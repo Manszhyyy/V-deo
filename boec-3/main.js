@@ -6,7 +6,7 @@ import { clamp, seg, ss, eio, eo, lerp, hash, TAU } from '/core/lib.js';
 
 
 const EP = { title: 'ПУТЬ НАВЕРХ · СЕРИЯ 3', next: 'Серия 4 — по вашему выбору' };
-const BEATS = [['v1', 'deal'], ['v2', 'vs'], ['v3', 'camp', 6.4], ['v4', 'pads'], ['v5', 'scale'], ['v6', 'press'], ['v7', 'talk'], ['v8', 'faceoff'], ['v9', 'fight'], ['v11', 'ko'], ['v12', 'rank'], ['v10', 'choice']];
+const BEATS = [[null, 'cold', 2.4], ['v1', 'deal'], ['v2', 'vs'], ['v3', 'camp', 6.4], ['v4', 'pads'], ['v5', 'scale'], ['v6', 'press'], ['v7', 'talk'], ['v8', 'faceoff'], ['v9', 'fight'], ['v11', 'ko'], ['v12', 'rank'], ['v10', 'choice']];
 const CH = [['А', 'Переехать в топ-зал в Америке', '#ff4a4a'], ['Б', 'Остаться со своим тренером', '#4ad0ff']];
 const RED = { v1: ['а.', 'ufc.'], v2: ['скорпион,'], v3: ['пять'], v5: ['семьдесят', 'лёгкий'], v6: ['пресс-конференция.'], v8: ['толкает'], v11: ['апперкот.', 'нокаут!'], v12: ['пятнадцатый.', 'америки.'] };
 const W = 1080, H = 1920, QS = new URLSearchParams(location.search);
@@ -146,7 +146,7 @@ function fighter(x, yf, s, o = {}) {
   for (const sx of [-1, 1]) { const [gx, gy] = gp(sx); line([[sx * 118, -420], [sx * 130, -330, gx, gy + 30]], 64, INK); line([[sx * 118, -420], [sx * 130, -330, gx, gy + 30]], 50, sk); }
   g.restore();
   if (o.back) { g.save(); g.translate(x, yf - (520 * bh + bob) * s); g.scale(s, s); P(E(-99, 14, 17, 24), sk, 6); P(E(99, 14, 17, 24), sk, 6); P(E(0, 0, 102, 106), o.hair || KIDHAIR); g.restore(); }
-  else { head(x, yf - (520 * bh + bob) * s, s, o); if (o.blood) bloodNose(x + (o.turn || 0) * 44 * s, yf - (520 * bh + bob) * s, s, o.blood, 0); }
+  else { head(x, yf - (520 * bh + bob) * s, s, o); if (o.blood) bloodNose(x + (o.turn || 0) * 44 * s, yf - (520 * bh + bob) * s, s, o.blood, 0); if (o.bruise) bruiseAt(x, yf - (520 * bh + bob) * s, s, o.turn || 0, o.bruise); }
   g.save(); T(); const order = dir ? [-dir, dir] : (side > 0 ? [-1, 1] : [1, -1]);
   for (const sx of order) { const [gx, gy, gs] = gp(sx), k = sx === side ? pu : 0;
     if (dir && k > .12) { const a = Math.atan2(gy - (-420), gx - sx * 118); g.save(); g.translate(gx, gy); g.rotate(a);    // a punch: the fist points along the arm, at the opponent
@@ -224,6 +224,11 @@ function fightPose(dt) {
   return { me: { punch: me, side: meSide }, him: { punch: him, side: himSide }, meHit, himHit, shake, himX: lerp(800, 730, clamp(dt / 3.5, 0, 1)), meX: lerp(300, 340, clamp(dt / 3.5, 0, 1)) };
 }
 const BLOOD = '#c0141c';
+function bruiseAt(hx, hy, s, turn, a) {   // a black eye and a taped cut over the brow
+  const ex = hx + (38 * (1 - .2 * Math.abs(turn)) + turn * 32) * s, ey = hy - 6 * s; g.save(); g.globalAlpha = a;
+  P(E(ex, ey, 50 * s, 46 * s), null, 14 * s, 'rgba(110,40,120,.55)'); P(E(ex + 4 * s, ey + 30 * s, 30 * s, 10 * s), 'rgba(110,40,120,.35)', 0);
+  line([[ex - 34 * s, ey - 62 * s], [ex + 14 * s, ey - 50 * s]], 6 * s, BLOOD); line([[ex - 20 * s, ey - 72 * s], [ex - 6 * s, ey - 42 * s]], 9 * s, 'rgba(244,240,230,.9)'); line([[ex + 2 * s, ey - 70 * s], [ex + 12 * s, ey - 44 * s]], 9 * s, 'rgba(244,240,230,.9)');
+  g.restore(); }
 function bloodNose(x, hy, s, a, t) {   // a cartoon nosebleed: a trickle from the nose to the chin, a drop at the end
   const y0 = hy + 34 * s, L = (18 + 46 * a) * s; g.save(); g.lineCap = 'round';
   for (const dx of [-7, 7]) { g.strokeStyle = BLOOD; g.lineWidth = 7 * s; g.beginPath(); g.moveTo(x + dx * s, y0); g.quadraticCurveTo(x + dx * s * 1.4, y0 + L * .6, x + dx * s * 1.1, y0 + L); g.stroke(); }
@@ -239,7 +244,7 @@ function duo(t, p, opp = BULL) {
   g.save(); g.translate(p.himX, yf); g.rotate(.12 * (p.himHit || 0) + fall * 1.0); g.translate(-p.himX, -yf);
   fighter(p.himX + fall * 60, yf + bobB * (1 - fall), 1.12, { ...opp, dir: -1, punch: p.him.punch, side: p.him.side === 1 ? -1 : 1, turn: -.7, look: [-.8, 0], mouth: fall > .3 ? 'o' : opp.mouth || 'smile', closed: fall > .3, blood: p.himBlood || 0 }); g.restore();
   const st = p.stun ? 1 : 0, sway = st ? Math.sin(t * 2.4) * .1 : 0; g.save(); g.translate(p.meX, yf); g.rotate(-.18 * (p.meHit || 0) + sway); g.translate(-p.meX, -yf);
-  fighter(p.meX, yf + bobA - (p.me.jump || 0) * 160, 1.12, { ...ME, dir: 1, punch: p.me.punch, side: p.me.side, kick: p.me.kick || 0, knee: p.me.knee || 0, style: p.me.style, turn: .7, look: [.8, 0], brow: st ? .8 : -.4, mouth: st ? 'o' : 'flat', closed: st && Math.sin(t * 3) > .6, pupil: st ? .45 : 1, blood: p.meBlood || 0 }); g.restore();
+  fighter(p.meX, yf + bobA - (p.me.jump || 0) * 160, 1.12, { ...ME, dir: 1, punch: p.me.punch, side: p.me.side, kick: p.me.kick || 0, knee: p.me.knee || 0, style: p.me.style, turn: .7, look: [.8, 0], brow: st ? .8 : -.4, mouth: st ? 'o' : 'flat', closed: st && Math.sin(t * 3) > .6, pupil: st ? .45 : 1, blood: p.meBlood || 0, bruise: p.meBruise || 0 }); g.restore();
   if (st) stars(t, p.meX, yf - 640, 120, 5);
 }
 // the basement ring: people all round, arms up
@@ -389,10 +394,27 @@ function usaHalf(t) { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColor
   for (let i = 0; i < 30; i++) textC('★', hash(i) * 540, 200 + hash(i * 3) * 700, 30 + hash(i * 7) * 30, 'rgba(255,255,255,.6)', 900);
   for (let i = 0; i < 6; i++) { const h = 300 + hash(i * 9) * 500; P(R(i * 95, 1500 - h, 90, h), '#160c2a', 0); for (let yy = 1520 - h; yy < 1480; yy += 46) P(R(i * 95 + 20, yy, 50, 16), hash(i + yy) > .5 ? '#ffd860' : '#3a2a4a', 0); }
   g.fillStyle = '#100818'; g.fillRect(0, 1500, W, 420); }
+function stamp(txt, x, y, rot, t0, t, size = 58) {   // a red stamp that slams in
+  if (t < t0) return; const k = eo(seg(t, t0, t0 + .18)); g.save(); g.translate(x, y); g.rotate(rot); g.scale(1.5 - .5 * k, 1.5 - .5 * k); g.globalAlpha = k;
+  g.font = `900 ${size}px Rubik`; const w = g.measureText(txt).width + 60, hh = size + 36; P(R(-w / 2, -hh / 2, w, hh, 6), '#d8202a', 0); P(R(-w / 2 + 8, -hh / 2 + 8, w - 16, hh - 16, 4), null, 4, 'rgba(255,255,255,.85)');
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(txt, 0, 4); g.restore(); }
+function headline(txt, a, y = 330, col = '#fff') { if (a <= 0) return; g.save(); g.globalAlpha = a; g.font = '900 64px Rubik'; g.letterSpacing = '14px'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineJoin = 'round'; g.lineWidth = 10; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(txt, 547, y); g.fillStyle = col; g.fillText(txt, 547, y); g.letterSpacing = '0px';
+  const w = Math.min(760, g.measureText(txt).width * .6); P(R(540 - w / 2 * a, y + 52, w * a, 7, 3), '#ffc83a', 0); g.restore(); }
+function noScreen(t, a) { if (a <= 0) return; g.save(); g.globalAlpha = a; g.fillStyle = '#08080c'; g.fillRect(0, 0, W, H);
+  for (const [y, r] of [[330, -.12], [1560, .1]]) { g.save(); g.translate(540, y); g.rotate(r); P(R(-800, -45, 1600, 90, 0), '#ffc83a', 0); for (let i = -20; i < 20; i++) P(L([[i * 80, -45], [i * 80 + 40, -45], [i * 80 - 10, 45], [i * 80 - 50, 45]]), '#111', 0); g.restore(); }
+  g.font = '900 320px Rubik'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = '#ff2a3a'; g.shadowBlur = 60; g.fillStyle = Math.sin(t * 40) > -.7 ? '#ff4a5a' : '#8a2a32'; g.fillText('НО', 540, 960); g.restore(); }
 // ---------------------------------------------------------------- shots
 function scene(t) {
   const s = shotAt(t), u = clamp(seg(t, b0(s), b1(s)), 0, 1); g.save();
   switch (s) {
+    case 'cold': { const rw = ss(seg(u, .68, .8)); if (rw > 0) g.filter = 'grayscale(1)';
+      g.fillStyle = '#07070c'; g.fillRect(0, 0, W, H); beam([[500, 0], [580, 0], [900, 1500], [180, 1500]], '#fff4d8', .13); P(R(0, 1250, W, 670), '#121218', 0);
+      const br = Math.sin(t * 5) * 10; g.save(); g.translate(0, br); kid(540, 1080, 2.2, { ...ME, hood: SKIN, bare: true, look: [0, .5], brow: .6, mouth: 'o', open: .5, sweat: true, pupil: .8 });
+      bruiseAt(540, 1080, 2.2, 0, 1); bloodNose(540, 1080, 2.2, 1, t); g.restore();
+      stamp('«ОТПРАВЛЮ ТЕБЯ', 540, 400, -.04, b0('cold') + .25, t, 66); stamp('ОБРАТНО В ПОДВАЛ»', 540, 540, .03, b0('cold') + .6, t, 66);
+      if (rw > 0) { g.filter = 'none'; shade(.35 * rw, '0,0,0'); g.save(); g.globalAlpha = rw; textC('◀◀', 540, 900, 220, '#fff', 900); g.restore(); headline('8 НЕДЕЛЬ НАЗАД', rw, 1180); for (let i = 0; i < 6; i++) P(R(0, ((t * 2400 + i * 330) % H), W, 6), 'rgba(255,255,255,.25)', 0); }
+      vignette(.6); break; }
     case 'deal': { lockers(t); shade(.2); push(540, 1100, lerp(1.0, 1.06, u));
       kid(540, 560, 1.5, { ...ME, hood: SKIN, bare: true, look: [0, .7], brow: -.2, mouth: u > .8 ? 'smile' : 'flat', blink: blinkAt(t, 1.3) });
       contract(540, 1250, 1.6, -.03, 1); const p = ss(seg(u, .25, .8)); g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#1a2a8a'; g.lineWidth = 7; g.beginPath();
@@ -410,7 +432,7 @@ function scene(t) {
       g.font = '900 56px Rubik'; g.lineWidth = 12; g.strokeText('ЧЕРЕЗ 8 НЕДЕЛЬ', 540, 520); g.fillStyle = '#ffd23a'; g.fillText('ЧЕРЕЗ 8 НЕДЕЛЬ', 540, 520);
       g.font = '900 170px Rubik'; g.lineWidth = 20; g.strokeText('VS', 540, 1000); g.fillStyle = '#ff3b2b'; g.fillText('VS', 540, 1000); g.restore(); vignette(.45); break; }
     case 'camp': { const t1 = WT('v3', 4) - .1, t2 = t1 + 1.4, t3 = t2 + 1.4;
-      if (t < t1) alarm(t);
+      if (t < t1) { alarm(t); headline('8 НЕДЕЛЬ АДА', ss(seg(t, b0('camp'), b0('camp') + .3)), 420, '#ffc83a'); }
       else if (t < t2) { dawn(t); runner(470, 1530, 1.15, t * 11); }
       else if (t < t3) { gym(t); const ph = t * 10, pu = Math.max(0, Math.sin(ph)), sd = Math.floor(ph / Math.PI) % 2 ? 1 : -1; bag2(t, 720, 1540, pu);
         fighter(380, 1860, 1.12, { ...ME, dir: 1, punch: pu, side: sd, turn: .7, look: [.8, 0], brow: -.5, mouth: 'flat', sweat: true }); }
@@ -433,19 +455,20 @@ function scene(t) {
       boss(540, 1050 + 520 * 1.05, 1.05, { look: [k > .3 ? .6 : 0, 0], mouth: 'flat' });
       P(R(20, 1330, 1040, 330, 10), '#101018', 7); g.save(); g.font = '900 52px Rubik'; g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText('ПРЕСС-КОНФЕРЕНЦИЯ', 540, 1410); g.restore();
       mic(205, 1240, 1.0); mic(540, 1240, 1.0); mic(lerp(875, 830, k), lerp(1240, 1100, k), 1.0, -.3 * k); if (k > 0) { P(E(lerp(875, 850, k), lerp(1400, 1260, k), 40, 36), SCORP.skin, 5); }
-      flashes(t, 8); vignette(.45); break; }
+      headline('ПРЕСС-КОНФЕРЕНЦИЯ', ss(seg(u, 0, .12)) * (1 - ss(seg(u, .55, .7))), 330); flashes(t, 8); vignette(.45); break; }
     case 'talk': { pressWall(t); push(540, 900, lerp(1.0, 1.06, u)); const on = t > VO.find(v => v.id === 'v7').t && t < VEND('v7');
       kid(540, 980, 2.5, { ...SCORP, hood: '#141414', look: [0, .1], mouth: talkM(t, on), open: .8, brow: -.5 }); mic(700, 1220, 2.0, -.5); P(E(760, 1420, 70, 64), SCORP.skin, 6);
+      stamp('ИЗ ПОДВАЛА?', 300, 390, -.08, WT('v7', 1), t, 56); stamp('ОБРАТНО!', 760, 520, .07, WT('v7', 7), t, 64); stamp('ВО 2-М РАУНДЕ', 420, 650, -.03, WT('v7', 9), t, 54);
       flashes(t, 8); vignette(.5); break; }
     case 'faceoff': { pressWall(t); const tS = WT('v8', 3), tB = WT('v8', 5), sh = ss(seg(t, tS, tS + .25)), sp = ss(seg(t, tB, tB + .5));
       P(R(0, 1500, W, 420), '#0a0a12', 0);
       g.save(); g.translate(320 - 90 * sh - 40 * sp, 1000); g.rotate(-.12 * sh * (1 - sp)); kid(0, 0, 2.0, { ...ME, hood: '#1e2a4a', turn: .7, look: [1, 0], brow: sh > .5 ? -.9 : -.6, mouth: 'flat' }); g.restore();
       kid(760 - 70 * (sh - sp * .8) + 40 * sp, 990, 2.0, { ...SCORP, hood: '#141414', turn: -.7, look: [-1, 0], mouth: sh > 0 && sp < .5 ? 'o' : 'smile', brow: -.6 });
       if (sh > 0 && sp < 1) for (const sx of [-1, 1]) { line([[760 + sx * 60, 1300], [470, 1180 + sx * 40]], 80, INK); line([[760 + sx * 60, 1300], [470, 1180 + sx * 40]], 64, '#141414'); }
-      if (sp > 0) bouncer(540, lerp(2600, 2050, sp), 1.6); flashes(t, 10); vignette(.5); break; }
-    case 'fight': { const dt = t - b0('fight'), p = exchange(dt % 3.0, [[.2, 'him', 1], [.6, 'him', -1], [1.0, 'me', 1], [1.4, 'him', 1], [1.9, 'him', -1], [2.4, 'me', -1]]); p.meBlood = ss(seg(dt, .75, 1.3)); p.himBlood = .4 * ss(seg(dt, 1.2, 1.6));
-      push(540, 1500, 1.12, p.shake ? 8 * Math.sin(t * 60) : 0, 0); cage(t, () => duo(t, p, SCORP), { noBar: true }); vignette(.55); break; }
-    case 'ko': { const tI = WT('v11', 8) + .1, TIRED = { ...SCORP, guard: false, sweat: true, mouth: 'o', open: .8 }; finishAt(t, tI, TIRED, 'upper', { blood: 1, meBlood: 1, himBlood: .5 + .5 * ss(seg(t, tI, tI + .3)) }); bigLabel('НОКАУТ!', 'UFC · 1–0', ss(seg(t, tI + .25, tI + .45))); vignette(.5); break; }
+      if (sp > 0) bouncer(540, lerp(2600, 2050, sp), 1.6); flashes(t, 10); stamp('ТОЛЧОК!', 540, 420, -.06, tS, t, 80); vignette(.5); break; }
+    case 'fight': { const dt = t - b0('fight'), p = exchange(dt % 3.0, [[.2, 'him', 1], [.6, 'him', -1], [1.0, 'me', 1], [1.4, 'him', 1], [1.9, 'him', -1], [2.4, 'me', -1]]); p.meBlood = ss(seg(dt, .75, 1.3)); p.himBlood = .4 * ss(seg(dt, 1.2, 1.6)); p.meBruise = ss(seg(dt, 1.5, 2.0));
+      push(540, 1500, 1.12, p.shake ? 8 * Math.sin(t * 60) : 0, 0); cage(t, () => duo(t, p, SCORP), { noBar: true }); g.setTransform(1, 0, 0, 1, 0, 0); headline('ДЕНЬ БОЯ', ss(seg(u, 0, .1)) * (1 - ss(seg(u, .5, .65))), 360); vignette(.55); break; }
+    case 'ko': { const tI = WT('v11', 8) + .1, TIRED = { ...SCORP, guard: false, sweat: true, mouth: 'o', open: .8 }; finishAt(t, tI, TIRED, 'upper', { blood: 1, meBlood: 1, meBruise: 1, himBlood: .5 + .5 * ss(seg(t, tI, tI + .3)) }); bigLabel('НОКАУТ!', 'UFC · 1–0', ss(seg(t, tI + .25, tI + .45))); vignette(.5); noScreen(t, t < WT('v11', 1) - .05 ? 1 : 0); break; }
     case 'rank': { rankBoard2(t, u); const tp = WT('v12', 5); if (t > tp) { const k = eo(seg(t, tp, tp + .4)); shade(.55 * k); g.save(); g.translate(540, lerp(2400, 1050, k)); g.rotate(Math.sin(t * 40) * .03);
         phone(0, 0, 1.6, 0, () => { g.fillStyle = '#16244a'; g.fillRect(-114, -236, 228, 472); textC('ВХОДЯЩИЙ', 0, -170, 26, 'rgba(255,255,255,.7)', 700); textC('ТОП-ЗАЛ', 0, -90, 40, '#fff', 900); textC('США', 0, -40, 40, '#ffd23a', 900); P(E(-60, 160, 34, 34), '#3ac85a', 0); P(E(60, 160, 34, 34), '#e83a3a', 0); }); g.restore(); }
       vignette(.4); break; }
@@ -455,13 +478,20 @@ function scene(t) {
   g.restore();
 }
 const CAPY = t => .84;
-function clock(t) {
-  const sh = shotAt(t), txt = sh === 'camp' ? 'НЕДЕЛЯ 1' : sh === 'pads' ? 'НЕДЕЛЯ 5' : sh === 'scale' ? 'НЕДЕЛЯ 8' : ['press', 'talk', 'faceoff'].includes(sh) ? 'ДО БОЯ 2 ДНЯ' : sh === 'fight' ? (u2 => u2 < .5 ? 'Р1' : 'Р2')(seg(t, b0('fight'), b1('fight'))) : sh === 'ko' ? 'Р3 · 1:46' : sh === 'rank' ? 'НА СЛЕДУЮЩИЙ ДЕНЬ' : sh === 'choice' ? 'ТВОЙ ВЫБОР' : 'UFC';
-  g.save(); const bw2 = txt.length > 6 ? 30 + txt.length * 13 : 92; rr(W / 2 - bw2, 92, bw2 * 2, 64, 20); g.fillStyle = 'rgba(16,16,26,.78)'; g.fill(); textC(txt, W / 2, 125, 40, '#fff', 700); g.restore();
-  if (t < 3.0) { g.save(); g.globalAlpha = 1 - ss(seg(t, 2.4, 3.0)); textC(EP.title, W / 2, 196, 34, 'rgba(255,255,255,.9)', 700); g.restore(); }
+const CHAP = { cold: '00 · ДЕНЬ БОЯ', deal: '01 · КОНТРАКТ', vs: '02 · СОПЕРНИК', camp: '03 · ЛАГЕРЬ', pads: '03 · ЛАГЕРЬ', scale: '04 · ВЕС', press: '05 · ПРЕСС-КОНФЕРЕНЦИЯ', talk: '05 · ПРЕСС-КОНФЕРЕНЦИЯ', faceoff: '05 · ПРЕСС-КОНФЕРЕНЦИЯ', fight: '06 · БОЙ', ko: '06 · БОЙ', rank: '07 · РЕЙТИНГ', choice: '08 · ВЫБОР' };
+function clock(t) {   // a documentary frame: corner brackets, the series and the tag at the top, the chapter and a progress bar at the bottom
+  const sh = shotAt(t), tag = sh === 'cold' ? 'ПЕРЕРЫВ · Р2' : sh === 'camp' ? 'НЕДЕЛЯ 1' : sh === 'pads' ? 'НЕДЕЛЯ 5' : sh === 'scale' ? 'НЕДЕЛЯ 8' : ['press', 'talk', 'faceoff'].includes(sh) ? 'ДО БОЯ 2 ДНЯ' : sh === 'fight' ? (u2 => u2 < .5 ? 'РАУНД 1' : 'РАУНД 2')(seg(t, b0('fight'), b1('fight'))) : sh === 'ko' ? 'РАУНД 3' : sh === 'rank' ? 'НА СЛЕДУЮЩИЙ ДЕНЬ' : sh === 'choice' ? 'ТВОЙ ВЫБОР' : 'UFC · ДЕБЮТ';
+  g.save(); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 4; const m = 56, c = 46;
+  for (const [x, y, dx, dy] of [[m, 150, 1, 1], [W - m, 150, -1, 1], [m, H - 120, 1, -1], [W - m, H - 120, -1, -1]]) { g.beginPath(); g.moveTo(x, y + dy * c); g.lineTo(x, y); g.lineTo(x + dx * c, y); g.stroke(); }
+  g.font = '700 30px Rubik'; g.letterSpacing = '4px'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.6)';
+  const T = (txt, x, y, al, col) => { g.textAlign = al; g.strokeText(txt, x, y); g.fillStyle = col; g.fillText(txt, x, y); };
+  T('ПУТЬ НАВЕРХ · 3', m + 20, 182, 'left', 'rgba(255,255,255,.85)'); T(tag, W - m - 20, 182, 'right', '#ffc83a'); T(CHAP[sh] || '', m + 20, H - 152, 'left', 'rgba(255,255,255,.8)'); g.letterSpacing = '0px';
+  P(R(m, H - 104, W - 2 * m, 5, 2), 'rgba(255,255,255,.18)', 0); P(R(m, H - 104, (W - 2 * m) * clamp(t / DUR, 0, 1), 5, 2), '#ffc83a', 0); g.restore();
 }
 function epEvents() {
-  const ev = [{ t: b0('deal') + (b1('deal') - b0('deal')) * .85, type: 'sting' }, { t: b0('camp'), type: 'buzz', d: WT('v3', 4) - .1 - b0('camp') }];
+  const ev = [{ t: 0, type: 'heart', d: b0('cold') + 1.5 }, { t: b0('cold') + .25, type: 'thud' }, { t: b0('cold') + .6, type: 'thud' }, { t: b0('cold') + 1.6, type: 'flicker', d: .7 },
+    { t: WT('v7', 1), type: 'pop' }, { t: WT('v7', 7), type: 'pop' }, { t: WT('v7', 9), type: 'pop' }, { t: b0('ko'), type: 'hit' },
+    { t: b0('deal') + (b1('deal') - b0('deal')) * .85, type: 'sting' }, { t: b0('camp'), type: 'buzz', d: WT('v3', 4) - .1 - b0('camp') }];
   const c1 = WT('v3', 4) - .1; ev.push({ t: c1, type: 'steps', d: 1.4 });
   for (let x = c1 + 1.4; x < b1('pads'); x += Math.PI / 10) if (x < c1 + 2.8 || (x > b0('pads') && x < b0('pads') + (b1('pads') - b0('pads')) * .62)) ev.push({ t: x + .05, type: 'thud' });
   for (const at of [.1, .5, .9, 1.2, 1.7, 2.1, 2.5]) if (c1 + 2.8 + at < b1('camp')) ev.push({ t: c1 + 2.8 + at + .15, type: 'thud' });
