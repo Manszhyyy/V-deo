@@ -146,7 +146,7 @@ function fighter(x, yf, s, o = {}) {
   for (const sx of [-1, 1]) { const [gx, gy] = gp(sx); line([[sx * 118, -420], [sx * 130, -330, gx, gy + 30]], 64, INK); line([[sx * 118, -420], [sx * 130, -330, gx, gy + 30]], 50, sk); }
   g.restore();
   if (o.back) { g.save(); g.translate(x, yf - (520 * bh + bob) * s); g.scale(s, s); P(E(-99, 14, 17, 24), sk, 6); P(E(99, 14, 17, 24), sk, 6); P(E(0, 0, 102, 106), o.hair || KIDHAIR); g.restore(); }
-  else head(x, yf - (520 * bh + bob) * s, s, o);
+  else { head(x, yf - (520 * bh + bob) * s, s, o); if (o.blood) bloodNose(x + (o.turn || 0) * 44 * s, yf - (520 * bh + bob) * s, s, o.blood, 0); }
   g.save(); T(); const order = dir ? [-dir, dir] : (side > 0 ? [-1, 1] : [1, -1]);
   for (const sx of order) { const [gx, gy, gs] = gp(sx), k = sx === side ? pu : 0;
     if (dir && k > .12) { const a = Math.atan2(gy - (-420), gx - sx * 118); g.save(); g.translate(gx, gy); g.rotate(a);    // a punch: the fist points along the arm, at the opponent
@@ -223,12 +223,23 @@ function fightPose(dt) {
     if (who === 'me') { me = v; meSide = side; himHit = Math.max(himHit, h); } else { him = v; himSide = side; meHit = Math.max(meHit, h); } if (v > .85) shake = 1; } }
   return { me: { punch: me, side: meSide }, him: { punch: him, side: himSide }, meHit, himHit, shake, himX: lerp(800, 730, clamp(dt / 3.5, 0, 1)), meX: lerp(300, 340, clamp(dt / 3.5, 0, 1)) };
 }
+const BLOOD = '#c0141c';
+function bloodNose(x, hy, s, a, t) {   // a cartoon nosebleed: a trickle from the nose to the chin, a drop at the end
+  const y0 = hy + 34 * s, L = (18 + 46 * a) * s; g.save(); g.lineCap = 'round';
+  for (const dx of [-7, 7]) { g.strokeStyle = BLOOD; g.lineWidth = 7 * s; g.beginPath(); g.moveTo(x + dx * s, y0); g.quadraticCurveTo(x + dx * s * 1.4, y0 + L * .6, x + dx * s * 1.1, y0 + L); g.stroke(); }
+  P(E(x + 8 * s, y0 + L + 6 * s, 7 * s, 9 * s), BLOOD, 0); g.restore();
+}
+function splash(cx, cy, k, n = 9) {   // drops flying out from the face after a hard hit (k: seconds since the impact)
+  if (k <= 0 || k > 1.2) return; for (let i = 0; i < n; i++) { const a = -.9 + hash(i * 13) * 1.3, v = 420 + hash(i * 7) * 520, r = 6 + hash(i * 3) * 9;
+    const x = cx + Math.cos(a) * v * k, y = cy + Math.sin(a) * v * k + 900 * k * k; if (y < 1880) P(E(x, y, r, r * 1.2), BLOOD, 0); }
+}
+function puddle(spots, a) { if (a <= 0) return; g.save(); g.globalAlpha = a; for (const [x, y, r] of spots) P(E(x, y, r * 1.6, r * .55), '#9a1016', 0); g.restore(); }
 function duo(t, p, opp = BULL) {
   const yf = 1860, bobA = Math.sin(t * 6) * 6, bobB = Math.sin(t * 6 + 1.5) * 6, fall = p.fall || 0;
   g.save(); g.translate(p.himX, yf); g.rotate(.12 * (p.himHit || 0) + fall * 1.0); g.translate(-p.himX, -yf);
-  fighter(p.himX + fall * 60, yf + bobB * (1 - fall), 1.12, { ...opp, dir: -1, punch: p.him.punch, side: p.him.side === 1 ? -1 : 1, turn: -.7, look: [-.8, 0], mouth: fall > .3 ? 'o' : opp.mouth || 'smile', closed: fall > .3 }); g.restore();
+  fighter(p.himX + fall * 60, yf + bobB * (1 - fall), 1.12, { ...opp, dir: -1, punch: p.him.punch, side: p.him.side === 1 ? -1 : 1, turn: -.7, look: [-.8, 0], mouth: fall > .3 ? 'o' : opp.mouth || 'smile', closed: fall > .3, blood: p.himBlood || 0 }); g.restore();
   const st = p.stun ? 1 : 0, sway = st ? Math.sin(t * 2.4) * .1 : 0; g.save(); g.translate(p.meX, yf); g.rotate(-.18 * (p.meHit || 0) + sway); g.translate(-p.meX, -yf);
-  fighter(p.meX, yf + bobA - (p.me.jump || 0) * 160, 1.12, { ...ME, dir: 1, punch: p.me.punch, side: p.me.side, kick: p.me.kick || 0, knee: p.me.knee || 0, style: p.me.style, turn: .7, look: [.8, 0], brow: st ? .8 : -.4, mouth: st ? 'o' : 'flat', closed: st && Math.sin(t * 3) > .6, pupil: st ? .45 : 1 }); g.restore();
+  fighter(p.meX, yf + bobA - (p.me.jump || 0) * 160, 1.12, { ...ME, dir: 1, punch: p.me.punch, side: p.me.side, kick: p.me.kick || 0, knee: p.me.knee || 0, style: p.me.style, turn: .7, look: [.8, 0], brow: st ? .8 : -.4, mouth: st ? 'o' : 'flat', closed: st && Math.sin(t * 3) > .6, pupil: st ? .45 : 1, blood: p.meBlood || 0 }); g.restore();
   if (st) stars(t, p.meX, yf - 640, 120, 5);
 }
 // the basement ring: people all round, arms up
@@ -295,12 +306,13 @@ function exchange(dt, beats) {
   return { me: { punch: me, side: meSide }, him: { punch: him, side: himSide }, meHit, himHit, shake, himX: 740, meX: 330 };
 }
 // a finish timed so that the strike lands at tImp: step in, the strike, the impact (flash and burst), the fall
-function finishAt(t, tImp, opp, kind) {
+function finishAt(t, tImp, opp, kind, extra = {}) {
   const k = clamp(.49 + (t - tImp) / 2.1, 0, 1), st = ss(seg(k, .15, .45)), imp = k > .44 && k < .54, fall = ss(seg(k, .48, .8)), sr = st * (1 - ss(seg(k, .55, .75)));
   const me = kind === 'kick' ? { kick: sr } : kind === 'knee' ? { knee: sr, jump: sr * 1.3 } : { punch: sr, side: 1, style: kind === 'straight' ? undefined : kind };
   const zoom = 1.08 + .2 * ss(seg(k, .3, .45)) * (1 - ss(seg(k, .7, .9))), step = sr * (kind === 'kick' ? 150 : 110);
   push(560, 1360, zoom, (imp ? 14 : 0) * Math.sin(t * 70), 0);
-  cage(t, () => { duo(t, { me, him: { punch: 0 }, himHit: st > .8 ? 1 : 0, fall, himX: 740, meX: 330 + step }, opp);
+  cage(t, () => { puddle([[860, 1840, 14], [905, 1856, 9], [950, 1836, 6]], extra.blood ? ss(seg(k, .75, .85)) : 0); duo(t, { me, him: { punch: 0 }, himHit: st > .8 ? 1 : 0, fall, himX: 740, meX: 330 + step, ...extra }, opp);
+    if (extra.blood) splash(700, 1300, t - tImp);
     if (imp) { const ix = 650, iy = 1230; for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; line([[ix + Math.cos(a) * 60, iy + Math.sin(a) * 60], [ix + Math.cos(a) * 150, iy + Math.sin(a) * 150]], 10, '#ffd23a'); } } }, { noBar: true });
   if (imp) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(0, 0, W, H); }
   g.setTransform(1, 0, 0, 1, 0, 0); return k;
@@ -431,9 +443,9 @@ function scene(t) {
       kid(760 - 70 * (sh - sp * .8) + 40 * sp, 990, 2.0, { ...SCORP, hood: '#141414', turn: -.7, look: [-1, 0], mouth: sh > 0 && sp < .5 ? 'o' : 'smile', brow: -.6 });
       if (sh > 0 && sp < 1) for (const sx of [-1, 1]) { line([[760 + sx * 60, 1300], [470, 1180 + sx * 40]], 80, INK); line([[760 + sx * 60, 1300], [470, 1180 + sx * 40]], 64, '#141414'); }
       if (sp > 0) bouncer(540, lerp(2600, 2050, sp), 1.6); flashes(t, 10); vignette(.5); break; }
-    case 'fight': { const dt = t - b0('fight'), p = exchange(dt % 3.0, [[.2, 'him', 1], [.6, 'him', -1], [1.0, 'me', 1], [1.4, 'him', 1], [1.9, 'him', -1], [2.4, 'me', -1]]);
+    case 'fight': { const dt = t - b0('fight'), p = exchange(dt % 3.0, [[.2, 'him', 1], [.6, 'him', -1], [1.0, 'me', 1], [1.4, 'him', 1], [1.9, 'him', -1], [2.4, 'me', -1]]); p.meBlood = ss(seg(dt, .75, 1.3)); p.himBlood = .4 * ss(seg(dt, 1.2, 1.6));
       push(540, 1500, 1.12, p.shake ? 8 * Math.sin(t * 60) : 0, 0); cage(t, () => duo(t, p, SCORP), { noBar: true }); vignette(.55); break; }
-    case 'ko': { const tI = WT('v11', 8) + .1, TIRED = { ...SCORP, guard: false, sweat: true, mouth: 'o', open: .8 }; finishAt(t, tI, TIRED, 'upper'); bigLabel('НОКАУТ!', 'UFC · 1–0', ss(seg(t, tI + .25, tI + .45))); vignette(.5); break; }
+    case 'ko': { const tI = WT('v11', 8) + .1, TIRED = { ...SCORP, guard: false, sweat: true, mouth: 'o', open: .8 }; finishAt(t, tI, TIRED, 'upper', { blood: 1, meBlood: 1, himBlood: .5 + .5 * ss(seg(t, tI, tI + .3)) }); bigLabel('НОКАУТ!', 'UFC · 1–0', ss(seg(t, tI + .25, tI + .45))); vignette(.5); break; }
     case 'rank': { rankBoard2(t, u); const tp = WT('v12', 5); if (t > tp) { const k = eo(seg(t, tp, tp + .4)); shade(.55 * k); g.save(); g.translate(540, lerp(2400, 1050, k)); g.rotate(Math.sin(t * 40) * .03);
         phone(0, 0, 1.6, 0, () => { g.fillStyle = '#16244a'; g.fillRect(-114, -236, 228, 472); textC('ВХОДЯЩИЙ', 0, -170, 26, 'rgba(255,255,255,.7)', 700); textC('ТОП-ЗАЛ', 0, -90, 40, '#fff', 900); textC('США', 0, -40, 40, '#ffd23a', 900); P(E(-60, 160, 34, 34), '#3ac85a', 0); P(E(60, 160, 34, 34), '#e83a3a', 0); }); g.restore(); }
       vignette(.4); break; }
