@@ -67,6 +67,16 @@ for e in EV:
         u = U(d); f = 300 + 120 * np.sin(2 * np.pi * .8 * u); x = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * (np.sin(2 * np.pi * 9 * u) > 0)
         place(fol, bp(x, 400, 2500) * np.sin(np.pi * u / d) * .07, t, 1.0, .3)
     elif ty == 'hit': u = U(2.0); place(mus, np.tanh(np.sin(2 * np.pi * 36 * u) * np.exp(-u / .9) * 1.6 + lp(nz(2.0), 200) * np.exp(-u / .3)) * .75, t, 1.0)
+    elif ty == 'beat':   # a training-montage groove: kick on every beat, snare on 2 and 4, eighth-note hats, a pulsing low bass
+        spb = 60 / e.get('bpm', 124); k = 0
+        while k * spb < d:
+            at = t + k * spb; env = min(1.0, (k + 1) / 4, max(0.0, (d - k * spb) / 1.5))
+            u = U(.35); f = 48 + 110 * np.exp(-u / .025); place(mus, np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-u / .13) * .85 * env, at, 1.0)
+            if k % 2: u = U(.25); place(mus, (bp(nz(.25), 1500, 6000) * np.exp(-u / .06) * .45 + np.sin(2 * np.pi * 185 * u) * np.exp(-u / .04) * .3) * env, at, 1.0, .1)
+            for o in (0, spb / 2):
+                u = U(.06); place(mus, bp(nz(.06), 6000, 11000) * np.exp(-u / .012) * .16 * env, at + o, 1.0, -.25)
+                u = U(spb / 2); place(mus, lp(np.sign(np.sin(2 * np.pi * 55 * u)), 300) * np.exp(-u / .12) * .22 * env, at + o, 1.0)
+            k += 1
     elif ty == 'pop': u = U(.25); place(fol, np.sin(2 * np.pi * (520 + 900 * np.exp(-u / .03)) * u) * np.exp(-u / .06) * .35, t, .7, 0)
 def drone(t0, t1, notes, amp, cut=900):
     i0, i1 = int(t0 * SR), min(N, int(t1 * SR)); u = np.arange(i1 - i0) / SR
