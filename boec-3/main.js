@@ -402,6 +402,13 @@ function stamp(txt, x, y, rot, t0, t, size = 58) {   // a red stamp that slams i
 function headline(txt, a, y = 330, col = '#fff') { if (a <= 0) return; g.save(); g.globalAlpha = a; g.font = '900 64px Rubik'; g.letterSpacing = '14px'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.lineJoin = 'round'; g.lineWidth = 10; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(txt, 547, y); g.fillStyle = col; g.fillText(txt, 547, y); g.letterSpacing = '0px';
   const w = Math.min(760, g.measureText(txt).width * .6); P(R(540 - w / 2 * a, y + 52, w * a, 7, 3), '#ffc83a', 0); g.restore(); }
+function quote(lines, by, t, t0) {   // a documentary quote: big white lines between yellow quote marks, the attribution under them
+  g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; const k0 = ss(seg(t, t0, t0 + .25)); if (k0 <= 0) { g.restore(); return; }
+  g.globalAlpha = k0; P(R(60, 300, 960, 420, 30), 'rgba(6,6,12,.72)', 0); g.font = '900 150px Rubik'; g.fillStyle = '#ffc83a'; g.fillText('«', 120, 360); g.fillText('»', 960, 650);
+  lines.forEach((ln, i) => { const k = ss(seg(t, t0 + .1 + i * .45, t0 + .35 + i * .45)); if (k <= 0) return; g.globalAlpha = k; g.font = '900 70px Rubik'; g.lineWidth = 12; g.strokeStyle = '#000';
+    g.strokeText(ln, 540, 440 + i * 110 + 20 * (1 - k)); g.fillStyle = '#fff'; g.fillText(ln, 540, 440 + i * 110 + 20 * (1 - k)); });
+  const kb = ss(seg(t, t0 + 1.1, t0 + 1.35)); if (kb > 0) { g.globalAlpha = kb; g.font = '700 40px Rubik'; g.letterSpacing = '6px'; g.fillStyle = '#ffc83a'; g.fillText(by, 547, 670); g.letterSpacing = '0px'; }
+  g.restore(); }
 function noScreen(t, a) { if (a <= 0) return; g.save(); g.globalAlpha = a; g.fillStyle = '#08080c'; g.fillRect(0, 0, W, H);
   for (const [y, r] of [[330, -.12], [1560, .1]]) { g.save(); g.translate(540, y); g.rotate(r); P(R(-800, -45, 1600, 90, 0), '#ffc83a', 0); for (let i = -20; i < 20; i++) P(L([[i * 80, -45], [i * 80 + 40, -45], [i * 80 - 10, 45], [i * 80 - 50, 45]]), '#111', 0); g.restore(); }
   g.font = '900 320px Rubik'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = '#ff2a3a'; g.shadowBlur = 60; g.fillStyle = Math.sin(t * 40) > -.7 ? '#ff4a5a' : '#8a2a32'; g.fillText('НО', 540, 960); g.restore(); }
@@ -481,9 +488,7 @@ function scene(t) {
         line([[sx, sy], [fx + 10, fy + 40]], 52, INK); line([[sx, sy], [fx + 10, fy + 40]], 40, '#1a1a1e'); P(E(fx + 10, fy + 40, 30, 30), SKIN, 5); }, { noBar: true });
       g.setTransform(1, 0, 0, 1, 0, 0);
       for (let i = 0; i < 70; i++) { const x = hash(i) * W + Math.sin(t * 2 + i) * 30, y = ((t - t0) * (380 + 300 * hash(i * 3)) + hash(i * 5) * 900 - 300) % (H + 100); g.save(); g.translate(x, y); g.rotate(t * 4 + i); P(R(-9, -5, 18, 10, 2), ['#ffd23a', '#ff4a4a', '#4ad0ff', '#fff'][i % 4], 0); g.restore(); }
-      const k = ss(seg(t, t0 + .35, t0 + .6)); if (k > 0) { g.save(); g.globalAlpha = k; P(R(60, 860, 400, 130, 36), '#fff', 7); P(L([[170, 985], [230, 985], [190, 1050]]), '#fff', 7); P(R(66, 866, 388, 116, 32), '#fff', 0); textC('Я ЖЕ ГОВОРИЛ!', 260, 928, 46, INK, 900); g.restore(); }
-      stamp('«ОБРАТНО В ПОДВАЛ»', 540, 420, -.04, t0 + .15, t, 60); const st = ss(seg(t, t0 + .8, t0 + 1.05)); if (st > 0) line([[170, 450], [170 + 740 * st, 380]], 16, '#111');
-      headline('НЕ СЕГОДНЯ', ss(seg(t, t0 + 1.1, t0 + 1.35)), 580, '#ffc83a'); vignette(.45); break; }
+      quote(['НЕ ЛЮБЛЮ ТЕХ,', 'КТО МНОГО БОЛТАЕТ'], '— ТЫ, ПОСЛЕ БОЯ', t, t0 + .2); vignette(.45); break; }
     case 'rank': { rankBoard2(t, u); const tp = WT('v12', 5); if (t > tp) { const k = eo(seg(t, tp, tp + .4)); shade(.55 * k); g.save(); g.translate(540, lerp(2400, 1050, k)); g.rotate(Math.sin(t * 40) * .03);
         phone(0, 0, 1.6, 0, () => { g.fillStyle = '#16244a'; g.fillRect(-114, -236, 228, 472); textC('ВХОДЯЩИЙ', 0, -170, 26, 'rgba(255,255,255,.7)', 700); textC('ТОП-ЗАЛ', 0, -90, 40, '#fff', 900); textC('США', 0, -40, 40, '#ffd23a', 900); P(E(-60, 160, 34, 34), '#3ac85a', 0); P(E(60, 160, 34, 34), '#e83a3a', 0); }); g.restore(); }
       vignette(.4); break; }
@@ -508,7 +513,7 @@ function epEvents() {
     { t: WT('v7', 1), type: 'pop' }, { t: WT('v7', 7), type: 'pop' }, { t: WT('v7', 9), type: 'pop' }, { t: b0('ko'), type: 'hit' },
     { t: b0('deal') + (b1('deal') - b0('deal')) * .85, type: 'sting' },
     { t: WT('v3', 4) - .1, type: 'beat', d: b1('scale') - WT('v3', 4) + .1, bpm: 124 }, { t: WT('v11', 9) + .45, type: 'crowd', d: b1('hug') - WT('v11', 9) - .45, chant: 1 },
-    { t: b0('hug') + .15, type: 'pop' }, { t: b0('hug') + .8, type: 'thud' }, { t: b0('camp'), type: 'buzz', d: WT('v3', 4) - .1 - b0('camp') }];
+    { t: b0('hug') + .3, type: 'pop' }, { t: b0('hug') + .75, type: 'pop' }, { t: b0('camp'), type: 'buzz', d: WT('v3', 4) - .1 - b0('camp') }];
   const c1 = WT('v3', 4) - .1; ev.push({ t: c1, type: 'steps', d: 1.4 });
   for (let x = c1 + 1.4; x < b1('pads'); x += Math.PI / 10) if (x < c1 + 2.8 || (x > b0('pads') && x < b0('pads') + (b1('pads') - b0('pads')) * .62)) ev.push({ t: x + .05, type: 'thud' });
   for (const at of [.1, .5, .9, 1.2, 1.7, 2.1, 2.5]) if (c1 + 2.8 + at < b1('camp')) ev.push({ t: c1 + 2.8 + at + .15, type: 'thud' });
