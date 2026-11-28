@@ -159,7 +159,7 @@ function scene(t) {
     arenaBg(); spaced('НЕЙРО', 540, 820, 190, '#fff', 10); spaced('ВЫБОР', 540, 1030, 190, '#ffc83a', 10); P(R(250, 1150, 580, 14, 6), '#ffc83a', 0); stampB('ИИ-СЕРИАЛЫ', 540, 1290, -.05, 70); corners(110, 560, 970, 1400, 70);
   } else if (s === 11) {   // banner: the title block (on the plain backdrop)
     spaced('ИИ-МУЛЬТСЕРИАЛЫ', 540, 640, 46, '#ffc83a', 14); spaced('НЕЙРО ВЫБОР', 540, 800, 118, '#fff', 5); P(R(290, 900, 500, 12, 6), '#ffc83a', 0);
-    spaced('ТЫ РЕШАЕШЬ, ЧТО БУДЕТ ДАЛЬШЕ', 540, 990, 44, '#fff', 4); stampB('НОВЫЙ СЕРИАЛ: ПУТЬ НАВЕРХ', 540, 1130, -.03, 50);
+    spaced('ТЫ РЕШАЕШЬ, ЧТО БУДЕТ ДАЛЬШЕ', 540, 990, 44, '#fff', 4); stampB('НОВАЯ СЕРИЯ КАЖДЫЙ ДЕНЬ', 540, 1130, -.03, 50);
   } else if (s === 12) {   // banner: the hero in a stance, facing right
     fighter(540, 1820, 1.55, { ...ME, dir: 1, turn: .7, look: [.8, 0], brow: -.6, mouth: 'flat', bruise: 1, blood: .5 });
   } else if (s === 13) {   // banner: Скорпион in a stance, facing left
