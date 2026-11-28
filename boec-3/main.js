@@ -6,7 +6,7 @@ import { clamp, seg, ss, eio, eo, lerp, hash, TAU } from '/core/lib.js';
 
 
 const EP = { title: 'ПУТЬ НАВЕРХ · СЕРИЯ 3', next: 'Серия 4 — по вашему выбору' };
-const BEATS = [[null, 'cold', 2.4], ['v1', 'deal'], ['v2', 'vs'], ['v3', 'camp', 6.4], ['v4', 'pads'], ['v5', 'scale'], ['v6', 'press'], ['v7', 'talk'], ['v8', 'faceoff'], ['v9', 'fight'], ['v11', 'ko'], [null, 'hug', 2.8], ['v12', 'rank'], ['v10', 'choice']];
+const BEATS = [[null, 'cold', 2.4], ['v1', 'deal'], ['v2', 'vs'], ['v3', 'camp', 6.4], ['v4', 'pads'], ['v5', 'scale'], ['v6', 'press'], ['v7', 'talk'], ['v8', 'faceoff'], ['v9', 'fight'], ['v11', 'ko'], ['v13', 'hug', 2.8], ['v12', 'rank'], ['v10', 'choice']];
 const CH = [['А', 'Переехать в топ-зал в Америке', '#ff4a4a'], ['Б', 'Остаться со своим тренером', '#4ad0ff']];
 const RED = { v1: ['а.', 'ufc.'], v2: ['скорпион,'], v3: ['пять'], v5: ['семьдесят', 'лёгкий'], v6: ['пресс-конференция.'], v8: ['толкает'], v11: ['апперкот.', 'нокаут!'], v12: ['пятнадцатый.', 'америки.'] };
 const W = 1080, H = 1920, QS = new URLSearchParams(location.search);
@@ -129,6 +129,7 @@ function fighter(x, yf, s, o = {}) {
       if (k > 0 && o.style === 'hook') return [lerp(sx * 70 + dir * 40, dir * (170 + 230 * k), k), -470 - 150 * Math.sin(Math.PI * Math.min(1, k * 1.2)) + 40 * k, 1];
       if (k > 0 && o.style === 'upper') return [lerp(sx * 60 + dir * 30, dir * 190, k), lerp(-280, -620, k), 1];
       return [lerp(sx * 70 + dir * 40, dir * (200 + 280 * k), lead ? k : k * .7), lerp(-470, -500, k), 1]; }
+    if (o.micHand === sx) return [sx * 30, -330, 1];
     if (o.raise === sx) return [sx * 175, -700, 1];
     if (o.guard === false) return [sx * 120, -230, 1];
     return [lerp(sx * 92, sx * 18, k), lerp(-462, -500, k), 1 + k * 1.7]; };
@@ -483,7 +484,8 @@ function scene(t) {
     case 'hug': { const t0 = b0('hug'); push(540, 1400, lerp(1.04, 1.0, u)); cage(t, () => {
         g.save(); g.translate(930, 1965); g.rotate(1.45); fighter(0, 0, 1.0, { ...SCORP, closed: true, mouth: 'o', blood: 1 }); g.restore();
         coach(185, 1860, .95, { cheer: t, turn: .5, look: [.8, 0], mouth: 'smile', brow: .4 });
-        fighter(450, 1860, 1.12, { ...ME, guard: false, raise: 1, mouth: 'smile', brow: .2, blood: 1, bruise: 1 });
+        const on13 = t > VO.find(v => v.id === 'v13').t && t < VEND('v13'); fighter(450, 1860, 1.12, { ...ME, guard: false, raise: 1, micHand: -1, mouth: on13 ? talkM(t, true) : 'smile', open: .6, brow: .2, blood: 1, bruise: 1 });
+        mic(440, 1352, .875, .17); P(E(416, 1490, 56, 63), GLOVE, 6); line([[416 - 29, 1490 + 38], [416 + 29, 1490 + 38]], 6, '#f4f0e6');
         referee(760, 1860, 1.08, true); const fx = 450 + 175 * 1.12, fy = 1860 - 700 * 1.12, sx = 760 - 110 * 1.08, sy = 1860 - 430 * 1.08;
         line([[sx, sy], [fx + 10, fy + 40]], 52, INK); line([[sx, sy], [fx + 10, fy + 40]], 40, '#1a1a1e'); P(E(fx + 10, fy + 40, 30, 30), SKIN, 5); }, { noBar: true });
       g.setTransform(1, 0, 0, 1, 0, 0);
@@ -529,7 +531,7 @@ function rr(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
 function words(v) { const raw = v.text.split(' ').filter(w => /[\wа-яё]/i.test(w)); const ws = WORDS[v.id] || raw.map((w, i) => [w, i * .3]); let q = false;
   return ws.map(([w, st], i) => { const o = raw[i] || w, open = /«/.test(o), close = /»/.test(o); if (open) q = true; const col = (RED[v.id] || []).includes(o.toLowerCase().replace(/«/g, '')) ? '#ff3b3b' : q ? '#5ec8ff' : '#ffffff'; if (close) q = false; return { w: o.replace(/[«»]/g, '').toUpperCase(), st, col }; }); }
 function captions(t) {
-  const v = VO.find(v => v.id !== 'v10' && t >= span(v)[0] && t < span(v)[1]); if (!v) return;
+  const v = VO.find(v => v.id !== 'v10' && v.id !== 'v13' && t >= span(v)[0] && t < span(v)[1]); if (!v) return;
   const [a, b] = span(v), al = ss(seg(t, a, a + .06)) * (1 - ss(seg(t, b - .12, b))), ws = words(v), chunks = []; let cur = [];
   ws.forEach((x, i) => { cur.push(i); if (cur.length === 3 || /[.,:!?—]$/.test(x.w)) { chunks.push(cur); cur = []; } }); if (cur.length) chunks.push(cur);
   let k = 0; ws.forEach((x, i) => { if (t >= v.t + x.st - .05) k = i; }); const ch = chunks.find(c => c.includes(k)), c0 = v.t + ws[ch[0]].st - .05, pop = eo(seg(t, c0, c0 + .12));
@@ -571,6 +573,6 @@ function events() {
   return ev.sort((a, b) => a.t - b.t);
 }
 window.render = render; window.DUR = DUR; window.EV = events();
-window.SUBS_CUES = VO.filter(v => v.id !== 'v10').map(v => { const [a, b] = span(v); return { t0: a, t1: b, text: v.text }; });
+window.SUBS_CUES = VO.filter(v => v.id !== 'v10' && v.id !== 'v13').map(v => { const [a, b] = span(v); return { t0: a, t1: b, text: v.text }; });
 await document.fonts.load('900 96px Rubik'); await document.fonts.load('700 40px Rubik');
 render(+(QS.get('t') ?? 5)); window.READY = true;
