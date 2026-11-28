@@ -3,7 +3,7 @@ import { clamp, seg, ss, eio, eo, lerp, hash, TAU } from '/core/lib.js';
 
 
 const EP = { title: '', next: '' };
-const BEATS = [[null, 's0', 1], [null, 's1', 1], [null, 's2', 1], [null, 's3', 1], [null, 's4', 1], [null, 's5', 1], [null, 's6', 1], [null, 's7', 1], [null, 's8', 1], ['v10', 'choice']];
+const BEATS = [[null, 's0', 1], [null, 's1', 1], [null, 's2', 1], [null, 's3', 1], [null, 's4', 1], [null, 's5', 1], [null, 's6', 1], [null, 's7', 1], [null, 's8', 1], [null, 's9', 1], [null, 's10', 1], [null, 's11', 1], [null, 's12', 1], [null, 's13', 1], ['v10', 'choice']];
 const CH = [['А', '', '#ff4a4a'], ['Б', '', '#4ad0ff']];
 const RED = {};
 const W = 1080, H = 1920, QS = new URLSearchParams(location.search);
@@ -121,7 +121,8 @@ function fighter(x, yf, s, o = {}) {
       if (k > 0 && o.style === 'hook') return [lerp(sx * 70 + dir * 40, dir * (170 + 230 * k), k), -470 - 150 * Math.sin(Math.PI * Math.min(1, k * 1.2)) + 40 * k, 1];
       if (k > 0 && o.style === 'upper') return [lerp(sx * 60 + dir * 30, dir * 190, k), lerp(-280, -620, k), 1];
       return [lerp(sx * 70 + dir * 40, dir * (200 + 280 * k), lead ? k : k * .7), lerp(-470, -500, k), 1]; }
-    if (o.raise === sx) return [sx * 150, -880, 1];
+    if (o.micHand === sx) return [sx * 30, -330, 1];
+    if (o.raise === sx) return [sx * 175, -700, 1];
     if (o.guard === false) return [sx * 120, -230, 1];
     return [lerp(sx * 92, sx * 18, k), lerp(-462, -500, k), 1 + k * 1.7]; };
   const T = () => { g.translate(x, yf - bob * s); g.scale(s * bw, s * bh); };
@@ -138,7 +139,7 @@ function fighter(x, yf, s, o = {}) {
   for (const sx of [-1, 1]) { const [gx, gy] = gp(sx); line([[sx * 118, -420], [sx * 130, -330, gx, gy + 30]], 64, INK); line([[sx * 118, -420], [sx * 130, -330, gx, gy + 30]], 50, sk); }
   g.restore();
   if (o.back) { g.save(); g.translate(x, yf - (520 * bh + bob) * s); g.scale(s, s); P(E(-99, 14, 17, 24), sk, 6); P(E(99, 14, 17, 24), sk, 6); P(E(0, 0, 102, 106), o.hair || KIDHAIR); g.restore(); }
-  else head(x, yf - (520 * bh + bob) * s, s, o);
+  else { head(x, yf - (520 * bh + bob) * s, s, o); if (o.blood) bloodNose(x + (o.turn || 0) * 44 * s, yf - (520 * bh + bob) * s, s, o.blood, 0); if (o.bruise) bruiseAt(x, yf - (520 * bh + bob) * s, s, o.turn || 0, o.bruise); }
   g.save(); T(); const order = dir ? [-dir, dir] : (side > 0 ? [-1, 1] : [1, -1]);
   for (const sx of order) { const [gx, gy, gs] = gp(sx), k = sx === side ? pu : 0;
     if (dir && k > .12) { const a = Math.atan2(gy - (-420), gx - sx * 118); g.save(); g.translate(gx, gy); g.rotate(a);    // a punch: the fist points along the arm, at the opponent
@@ -190,6 +191,23 @@ function hemi(cx, cy, sx, col, dark) {   // one half of a brain, seen from above
   for (const f of F) { g.beginPath(); g.moveTo(cx + sx * f[0][0], cy + f[0][1]); g.quadraticCurveTo(cx + sx * f[1][0], cy + f[1][1], cx + sx * f[2][0], cy + f[2][1]); g.stroke(); }
   g.restore();
 }
+const BLOOD = '#c0141c';
+function bruiseAt(hx, hy, s, turn, a) {   // a black eye and a taped cut over the brow
+  const ex = hx + (38 * (1 - .2 * Math.abs(turn)) + turn * 32) * s, ey = hy - 6 * s; g.save(); g.globalAlpha = a;
+  P(E(ex, ey, 50 * s, 46 * s), null, 14 * s, 'rgba(110,40,120,.55)'); P(E(ex + 4 * s, ey + 30 * s, 30 * s, 10 * s), 'rgba(110,40,120,.35)', 0);
+  line([[ex - 34 * s, ey - 62 * s], [ex + 14 * s, ey - 50 * s]], 6 * s, BLOOD); line([[ex - 20 * s, ey - 72 * s], [ex - 6 * s, ey - 42 * s]], 9 * s, 'rgba(244,240,230,.9)'); line([[ex + 2 * s, ey - 70 * s], [ex + 12 * s, ey - 44 * s]], 9 * s, 'rgba(244,240,230,.9)');
+  g.restore(); }
+function bloodNose(x, hy, s, a, t) {   // a cartoon nosebleed: a trickle from the nose to the chin, a drop at the end
+  const y0 = hy + 34 * s, L = (18 + 46 * a) * s; g.save(); g.lineCap = 'round';
+  for (const dx of [-7, 7]) { g.strokeStyle = BLOOD; g.lineWidth = 7 * s; g.beginPath(); g.moveTo(x + dx * s, y0); g.quadraticCurveTo(x + dx * s * 1.4, y0 + L * .6, x + dx * s * 1.1, y0 + L); g.stroke(); }
+  P(E(x + 8 * s, y0 + L + 6 * s, 7 * s, 9 * s), BLOOD, 0); g.restore();
+}
+function corners(x0, y0, x1, y1, c = 50, col = 'rgba(255,255,255,.6)') { g.save(); g.strokeStyle = col; g.lineWidth = 6;
+  for (const [x, y, dx, dy] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]) { g.beginPath(); g.moveTo(x, y + dy * c); g.lineTo(x, y); g.lineTo(x + dx * c, y); g.stroke(); } g.restore(); }
+function stampB(txt, x, y, rot, size) { g.save(); g.translate(x, y); g.rotate(rot); g.font = `900 ${size}px Rubik`; const w = g.measureText(txt).width + 60, hh = size + 36;
+  P(R(-w / 2, -hh / 2, w, hh, 6), '#d8202a', 0); P(R(-w / 2 + 8, -hh / 2 + 8, w - 16, hh - 16, 4), null, 4, 'rgba(255,255,255,.85)'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(txt, 0, 4); g.restore(); }
+function spaced(txt, x, y, size, col, sp) { g.save(); g.font = `900 ${size}px Rubik`; g.letterSpacing = sp + 'px'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = size * .16; g.strokeStyle = '#000'; g.strokeText(txt, x + sp / 2, y); g.fillStyle = col; g.fillText(txt, x + sp / 2, y); g.restore(); }
+function arenaBg() { g.fillStyle = '#07070c'; g.fillRect(0, 0, W, H); beam([[480, 0], [600, 0], [960, 1500], [120, 1500]], '#fff4d8', .14); glowAt(540, 1500, 700, 'rgba(255,200,80,.12)'); P(R(0, 1440, W, 480), '#101016', 0); }
 function scene(t) {
   const s = Math.floor(t); g.save(); g.fillStyle = BG; g.fillRect(0, 0, W, H);
   if (s === 0) {   // avatar: split red | blue, a big glowing AI chip
@@ -239,6 +257,20 @@ function scene(t) {
     g.shadowColor = '#ff3fb4'; g.shadowBlur = 60; g.lineWidth = 14; g.strokeStyle = '#ff7ad0'; g.strokeText('НВ', 540, 940); g.shadowBlur = 0; g.fillStyle = '#fff'; g.fillText('НВ', 540, 940); g.restore();
     for (const [y, h, dx] of [[820, 26, 40], [990, 18, -50], [1060, 12, 30]]) { const im = g.getImageData(0, y, W, h); g.putImageData(im, dx, y); }
     g.save(); g.font = '900 64px Rubik'; g.textAlign = 'center'; g.fillStyle = '#9ff3ff'; g.shadowColor = '#2fe6ff'; g.shadowBlur = 25; g.fillText('НЕЙРО ВЫБОР', 540, 1260); g.restore();
+  }
+  else if (s === 9) {   // avatar A: the hero under a spotlight, gloves up, a black eye
+    arenaBg(); kid(540, 960, 2.45, { ...ME, hood: SKIN, bare: true, look: [0, 0], brow: -.7, mouth: 'flat', pupil: .9 }); bruiseAt(540, 960, 2.45, 0, 1); bloodNose(540, 960, 2.45, .5, 0);
+    for (const sx of [-1, 1]) { P(E(540 + sx * 230, 1250, 120, 130), GLOVE, 9); line([[540 + sx * 230 - 60, 1330], [540 + sx * 230 + 60, 1330]], 10, '#f4f0e6'); }
+    corners(130, 520, 950, 1400, 70, 'rgba(255,200,58,.85)');
+  } else if (s === 10) {   // avatar B: the name, big, in the series' style
+    arenaBg(); spaced('НЕЙРО', 540, 820, 190, '#fff', 10); spaced('ВЫБОР', 540, 1030, 190, '#ffc83a', 10); P(R(250, 1150, 580, 14, 6), '#ffc83a', 0); stampB('ИИ-СЕРИАЛЫ', 540, 1290, -.05, 70); corners(110, 560, 970, 1400, 70);
+  } else if (s === 11) {   // banner: the title block (on the plain backdrop)
+    spaced('ИИ-МУЛЬТСЕРИАЛЫ', 540, 640, 46, '#ffc83a', 14); spaced('НЕЙРО ВЫБОР', 540, 800, 118, '#fff', 5); P(R(290, 900, 500, 12, 6), '#ffc83a', 0);
+    spaced('ТЫ РЕШАЕШЬ, ЧТО БУДЕТ ДАЛЬШЕ', 540, 990, 44, '#fff', 4); stampB('НОВЫЙ СЕРИАЛ: ПУТЬ НАВЕРХ', 540, 1130, -.03, 50);
+  } else if (s === 12) {   // banner: the hero in a stance, facing right
+    fighter(540, 1820, 1.55, { ...ME, dir: 1, turn: .7, look: [.8, 0], brow: -.6, mouth: 'flat', bruise: 1, blood: .5 });
+  } else if (s === 13) {   // banner: Скорпион in a stance, facing left
+    fighter(540, 1820, 1.55, { skin: '#c89070', hair: '#141414', beard: '#2a1a14', tattoo: true, shorts: '#6a2a8a', glove: '#1a1a1e', mean: true, brow: -.3, pupil: .8, dir: -1, turn: -.7, look: [-.8, 0], mouth: 'smile' });
   }
   g.restore();
 }
