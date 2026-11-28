@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""«Путь наверх» · серия 3 — sound: an alarm clock, running steps, the bag and the pads, camera clicks, a shove, the arena crowd, punches, a knockout, a phone buzzing; drones; narration (Gemini TTS «Charon», Скорпион «Fenrir»).
+"""«Путь наверх» · серия 3 — sound: an alarm clock, running steps, the bag and the pads, camera clicks, a shove, the arena crowd, punches, a knockout, a phone buzzing; drones; narration (Gemini Live «Puck», Скорпион «Fenrir»).
 Run: LIB=<library> $LIB/.venv/bin/python mix.py   (reads out/events.json)"""
 import os, sys, json
 import numpy as np, soundfile as sf, soxr
