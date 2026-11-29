@@ -1,14 +1,14 @@
 // «Путь наверх» · Серия 4 — a flat 2D sports-drama short about a fictional fighter (no real people; organisations named only, no logos).
 // The viewers chose А: America. He leaves his old coach, flies to Las Vegas with a backpack and $200, gets dropped on day one by a quiet
 // ex-world boxing champion, the new coach takes him to a desert camp (the hottest place on Earth, +50), two of the camp quit in the first week, and two months later he takes the man down. Then a call: No. 12 «Кобра»,
-// and the new coach wants him to fight from defence — the old one always told him to go forward. Who will be in his corner?
+// six weeks later the octagon: a takedown, the back, a rear-naked choke — Кобра taps, his first loss. Call out the champion or climb to the top 5?
 import { clamp, seg, ss, eio, eo, lerp, hash, TAU } from '/core/lib.js';
 
 
 const EP = { title: 'ПУТЬ НАВЕРХ · СЕРИЯ 4', next: 'Серия 5 — по вашему выбору' };
-const BEATS = [['h1', 'hook'], ['v1', 'recap'], ['v2', 'bye'], ['v3', 'flight'], ['v4', 'vegas'], ['v18', 'tests', 6.4], ['v19', 'weak'], ['v5', 'spar'], ['v6', 'down'], ['v7', 'nobody'], ['v8', 'camp1'], ['v15', 'desert'], ['v16', 'drills', 7.0], ['v17', 'quit'], ['v9', 'payback'], ['v20', 'retest'], ['v13', 'call'], ['v14', 'plan'], ['v10', 'choice']];
-const CH = [['А', 'Новый тренер из Вегаса', '#ff4a4a'], ['Б', 'Позвать старого тренера', '#4ad0ff']];
-const RED = { h1: ['пол.'], v1: ['америка.'], v2: ['готов».'], v3: ['200'], v6: ['полу.', 'чемпион'], v7: ['никто.'], v8: ['пустыню».'], v15: ['пятьдесят'], v16: ['борьба.', 'выносливость.', 'ударка.', 'ноги.'], v18: ['замеры.'], v19: ['слабый'], v20: ['сто', 'пять.', 'сильнее.'], v17: ['остаёшься.'], v9: ['впервые'], v13: ['кобра.'], v14: ['защиты».', 'вперёд.'] };
+const BEATS = [['h1', 'hook'], ['v1', 'recap'], ['v2', 'bye'], ['v3', 'flight'], ['v4', 'vegas'], ['v18', 'tests', 6.4], ['v19', 'weak'], ['v5', 'spar'], ['v6', 'down'], ['v7', 'nobody'], ['v8', 'camp1'], ['v15', 'desert'], ['v16', 'drills', 7.0], ['v17', 'quit'], ['v9', 'payback'], ['v20', 'retest'], ['v13', 'call'], ['v21', 'walkout'], ['v22', 'sub'], ['v23', 'tap'], ['v10', 'choice']];
+const CH = [['А', 'Сразу вызвать чемпиона', '#ff4a4a'], ['Б', 'Сначала подняться в топ-5', '#4ad0ff']];
+const RED = { h1: ['пол.'], v1: ['америка.'], v2: ['готов».'], v3: ['200'], v6: ['полу.', 'чемпион'], v7: ['никто.'], v8: ['пустыню».'], v15: ['пятьдесят'], v16: ['борьба.', 'выносливость.', 'ударка.', 'ноги.'], v18: ['замеры.'], v19: ['слабый'], v20: ['сто', 'пять.', 'сильнее.'], v17: ['остаёшься.'], v9: ['впервые'], v13: ['кобра.'], v21: ['кобра'], v22: ['удушающий.'], v23: ['стучит!', 'тебя.'] };
 const W = 1080, H = 1920, QS = new URLSearchParams(location.search);
 const J = async (u, d) => { try { return await (await fetch(u)).json(); } catch (e) { return d; } };
 const DURS = await J('vo/dur.json', {}), WORDS = await J('vo/words.json', {}), LINES = await J('vo/lines.json', []);
@@ -555,17 +555,33 @@ function scene(t) {
         coach(780, 1880, 1.1, { ...VEGAS, point: true, turn: -.4, look: [-.6, 0], mouth: talkM(t, t < WT('v14', 7) + .4) }); fighter(330, 1880, .95, { ...ME, guard: false, turn: .5, look: [.8, 0], brow: .3, mouth: 'flat' }); bubble('ПО-НАШЕМУ!', 760, 840, K('v14', 3), 1); }
       else { g.filter = 'grayscale(1)'; basement(t); coach(540, 1880, 1.25, { cheer: t, turn: 0, mouth: talkM(t, true), brow: -.4 }); g.filter = 'none'; shade(.2, '0,0,0'); bubble('ВПЕРЁД!', 540, 700, K('v14', 8), 1); headline('СТАРЫЙ ТРЕНЕР', K('v14', 9), 420, '#ffc83a'); }
       vignette(.5); break; }
-    case 'choice': { g.save(); g.beginPath(); g.rect(0, 0, 540, H); g.clip(); usaHalf(t); coach(270, 1900, 1.0, { ...VEGAS, turn: .3, look: [.4, 0], mouth: 'flat' }); g.restore();
-      g.save(); g.beginPath(); g.rect(540, 0, 540, H); g.clip(); g.save(); g.translate(810, 960); g.scale(.9, .9); g.translate(-540, -960); basement(t); g.restore(); g.fillStyle = '#4a4a4c'; g.fillRect(540, 1820, 540, 100); coach(810, 1900, 1.0, { turn: -.3, look: [-.4, 0], mouth: 'smile' }); g.restore();
-      line([[540, 0], [540, H]], 10, '#fff'); textC('ВЕГАС', 270, 380, 80, '#fff', 900); textC('СТАРЫЙ', 810, 380, 80, '#fff', 900); shade(.15); break; }
+    case 'walkout': { if (t < WT('v21', 3) - .1) { g.fillStyle = '#16244a'; g.fillRect(0, 0, W, H); const d = Math.min(42, Math.floor(ss(seg(t, b0('walkout'), WT('v21', 3) - .2)) * 42)); calendar(540, 900, 2.0, 'ДЕНЬ', String(d)); headline('6 НЕДЕЛЬ', 1, 420, '#ffc83a'); }
+      else { const k = ss(seg(t, WT('v21', 3), WT('v21', 3) + 1.4)), kx = lerp(1300, 740, k); push(540, 1500, 1.1); cage(t, () => { fighter(330, 1860, 1.12, { ...ME, dir: 1, turn: .7, look: [.8, 0], brow: -.6, mouth: 'flat' }); fighter(kx, 1860, 1.12, { ...KOBRA, dir: -1, turn: -.7, look: [-.8, 0], walk: k < 1 ? t * 7 : null, mouth: 'flat' }); }, { noBar: true });
+        g.setTransform(1, 0, 0, 1, 0, 0); bigLabel('КОБРА', '№12 · 0 ПОРАЖЕНИЙ', K('v21', 4), '#ff3b2b'); }
+      vignette(.5); break; }
+    case 'sub': { const s1 = WT('v22', 5) - .1, s2 = WT('v22', 8) - .05, s3 = WT('v22', 9) - .05;
+      if (t < s1) { const dt = (t - b0('sub')) % 1.6, p = exchange(dt, [[.1, 'him', 1], [.5, 'me', -1], [.9, 'him', -1], [1.2, 'me', 1]]); push(540, 1500, 1.12, p.shake ? 8 * Math.sin(t * 60) : 0, 0); cage(t, () => duo(t, p, KOBRA), { noBar: true }); }
+      else if (t < s2) { const k = clamp(seg(t, s1, s2), 0, 1); push(540, 1150, lerp(1.0, 1.1, k), 8 * (k > .45 && k < .6 ? 1 : 0) * Math.sin(t * 60), 0); cage(t, () => { g.save(); g.translate(-150, -330); shootPair(t, k, KOBRA); g.restore(); }); }
+      else { const c = t < s3 ? .25 : .25 + .45 * ss(seg(t, s3, b1('sub'))); push(560, 1100, lerp(1.0, 1.1, ss(seg(t, s2, b1('sub'))))); cage(t, () => backTake(560, 1150, 2.1, c, t, KOBRA)); }
+      g.setTransform(1, 0, 0, 1, 0, 0); vignette(.55); break; }
+    case 'tap': { const tp = WT('v23', 1), w0 = WT('v23', 2) - .1;
+      if (t < w0) { push(560, 1000, 1.08); cage(t, () => backTake(560, 1100, 2.4, 1, t, KOBRA)); g.setTransform(1, 0, 0, 1, 0, 0); const q = t > tp - .1 ? Math.abs(Math.sin((t - tp) * 9)) : 0; g.save(); g.translate(880, 1760 - 90 * q); P(E(0, 0, 90, 60), KOBRA.glove, 7); g.restore(); if (q > .85) for (let i = 0; i < 3; i++) line([[790 - i * 30, 1820], [760 - i * 50, 1880]], 7, '#ffd23a'); stamp('СТУЧИТ!', 540, 520, -.05, tp, t, 80); }
+      else { push(540, 1400, 1.02); cage(t, () => { g.save(); g.translate(900, 1965); g.rotate(1.45); fighter(0, 0, 1.0, { ...KOBRA, closed: true, mouth: 'o' }); g.restore(); fighter(420, 1860, 1.12, { ...ME, guard: false, raise: 1, mouth: 'smile', brow: .2, bruise: 1 });
+          referee(730, 1860, 1.08, true); const fx = 420 + 175 * 1.12, fy = 1860 - 700 * 1.12, sx = 730 - 110 * 1.08, sy = 1860 - 430 * 1.08; line([[sx, sy], [fx + 10, fy + 40]], 52, INK); line([[sx, sy], [fx + 10, fy + 40]], 40, '#1a1a1e'); P(E(fx + 10, fy + 40, 30, 30), SKIN, 5); }, { noBar: true });
+        g.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < 60; i++) { const x = hash(i) * W + Math.sin(t * 2 + i) * 30, y = ((t - w0) * (380 + 300 * hash(i * 3)) + hash(i * 5) * 900 - 300) % (H + 100); g.save(); g.translate(x, y); g.rotate(t * 4 + i); P(R(-9, -5, 18, 10, 2), ['#ffd23a', '#ff4a4a', '#4ad0ff', '#fff'][i % 4], 0); g.restore(); }
+        bigLabel('ПОБЕДА!', 'САБМИШН · UFC 2–0', ss(seg(t, w0, w0 + .2))); stamp('ПЕРВОЕ ПОРАЖЕНИЕ КОБРЫ', 540, 760, -.04, WT('v23', 3), t, 48); }
+      vignette(.5); break; }
+    case 'choice': { g.save(); g.beginPath(); g.rect(0, 0, 540, H); g.clip(); g.fillStyle = '#2a0c10'; g.fillRect(0, 0, W, H); glowAt(270, 900, 500, 'rgba(255,200,80,.35)'); belt(270, 900, .7, 0); g.restore();
+      g.save(); g.beginPath(); g.rect(540, 0, 540, H); g.clip(); g.fillStyle = '#0c1a3a'; g.fillRect(0, 0, W, H); for (let i = 0; i < 5; i++) { P(R(600, 640 + i * 110, 420, 84, 18), i === 4 ? '#b8322a' : '#1c2034', 5); textC(String(i + 1), 650, 684 + i * 110, 44, '#fff', 900); textC(i === 4 ? 'ТЫ?' : '???', 830, 684 + i * 110, 40, '#fff', 900); } g.restore();
+      line([[540, 0], [540, H]], 10, '#fff'); textC('ЧЕМПИОН', 270, 420, 70, '#ffc83a', 900); textC('ТОП-5', 810, 420, 70, '#fff', 900); shade(.15); break; }
   }
   g.restore();
 }
 function spaced(txt, x, y, size, col, sp) { g.save(); g.font = `900 ${size}px Rubik`; g.letterSpacing = sp + 'px'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = size * .16; g.strokeStyle = '#000'; g.strokeText(txt, x + sp / 2, y); g.fillStyle = col; g.fillText(txt, x + sp / 2, y); g.letterSpacing = '0px'; g.restore(); }
 const CAPY = t => .84;
-const CHAP = { hook: '00 · ДЕНЬ 1', recap: '01 · ВЫБОР', bye: '02 · ПРОЩАНИЕ', flight: '03 · ДОРОГА', vegas: '04 · ЛАС-ВЕГАС', tests: '04 · ЗАМЕРЫ', weak: '04 · ЗАМЕРЫ', spar: '04 · ЛАС-ВЕГАС', down: '04 · ЛАС-ВЕГАС', nobody: '04 · ЛАС-ВЕГАС', camp1: '05 · ЛАГЕРЬ', desert: '05 · ЛАГЕРЬ', drills: '05 · ЛАГЕРЬ', quit: '05 · ЛАГЕРЬ', payback: '05 · ЛАГЕРЬ', retest: '05 · ЗАМЕРЫ', cost: '06 · ЦЕНА', total: '06 · ЦЕНА', call: '06 · ЗВОНОК', plan: '07 · КОНФЛИКТ', choice: '08 · ВЫБОР' };
+const CHAP = { hook: '00 · ДЕНЬ 1', recap: '01 · ВЫБОР', bye: '02 · ПРОЩАНИЕ', flight: '03 · ДОРОГА', vegas: '04 · ЛАС-ВЕГАС', tests: '04 · ЗАМЕРЫ', weak: '04 · ЗАМЕРЫ', spar: '04 · ЛАС-ВЕГАС', down: '04 · ЛАС-ВЕГАС', nobody: '04 · ЛАС-ВЕГАС', camp1: '05 · ЛАГЕРЬ', desert: '05 · ЛАГЕРЬ', drills: '05 · ЛАГЕРЬ', quit: '05 · ЛАГЕРЬ', payback: '05 · ЛАГЕРЬ', retest: '05 · ЗАМЕРЫ', cost: '06 · ЦЕНА', total: '06 · ЦЕНА', call: '06 · ЗВОНОК', walkout: '07 · БОЙ', sub: '07 · БОЙ', tap: '07 · БОЙ', choice: '08 · ВЫБОР' };
 function clock(t) {   // the documentary frame from episode 3
-  const sh = shotAt(t), tag = { hook: 'ДЕНЬ 1', recap: 'СЕРИЯ 3', bye: 'ДОМА', flight: '14 ЧАСОВ', vegas: 'ЛАС-ВЕГАС', tests: 'ДЕНЬ 1', weak: 'ДЕНЬ 1', spar: 'ДЕНЬ 1', down: 'ДЕНЬ 1', nobody: 'ДЕНЬ 1', camp1: 'НЕДЕЛЯ 1', desert: 'ПУСТЫНЯ · +50°', drills: 'НЕДЕЛЯ 2–8', quit: 'НЕДЕЛЯ 1', payback: 'ДЕНЬ 60', retest: 'ДЕНЬ 60', cost: 'В МЕСЯЦ', total: 'В МЕСЯЦ', call: 'ДО БОЯ 6 НЕДЕЛЬ', plan: 'ДО БОЯ 6 НЕДЕЛЬ', choice: 'ТВОЙ ВЫБОР' }[sh] || '';
+  const sh = shotAt(t), tag = { hook: 'ДЕНЬ 1', recap: 'СЕРИЯ 3', bye: 'ДОМА', flight: '14 ЧАСОВ', vegas: 'ЛАС-ВЕГАС', tests: 'ДЕНЬ 1', weak: 'ДЕНЬ 1', spar: 'ДЕНЬ 1', down: 'ДЕНЬ 1', nobody: 'ДЕНЬ 1', camp1: 'НЕДЕЛЯ 1', desert: 'ПУСТЫНЯ · +50°', drills: 'НЕДЕЛЯ 2–8', quit: 'НЕДЕЛЯ 1', payback: 'ДЕНЬ 60', retest: 'ДЕНЬ 60', cost: 'В МЕСЯЦ', total: 'В МЕСЯЦ', call: 'ДО БОЯ 6 НЕДЕЛЬ', walkout: 'UFC · БОЙ', sub: 'РАУНД 1', tap: 'ПОБЕДА', choice: 'ТВОЙ ВЫБОР' }[sh] || '';
   g.save(); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 4; const m = 56, c = 46;
   for (const [x, y, dx, dy] of [[m, 150, 1, 1], [W - m, 150, -1, 1], [m, H - 120, 1, -1], [W - m, H - 120, -1, -1]]) { g.beginPath(); g.moveTo(x, y + dy * c); g.lineTo(x, y); g.lineTo(x + dx * c, y); g.stroke(); }
   g.font = '700 30px Rubik'; g.letterSpacing = '4px'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.6)';
@@ -577,7 +593,7 @@ function epEvents() {
   const ev = [{ t: b0('hook') + .2, type: 'pop' }, { t: b0('hook') + .45 + .49 * 1.3, type: 'hit' }, { t: b0('recap'), type: 'flicker', d: .8 }, { t: WT('v1', 3), type: 'pop' },
     { t: b0('flight'), type: 'flicker', d: 1.2 }, { t: WT('v5', 4), type: 'pop' }, { t: b0('down') + .1 + .49 * 1.3, type: 'hit' }, { t: WT('v6', 7), type: 'pop' },
     { t: b0('desert'), type: 'wind', d: b1('quit') - b0('desert') }, { t: b0('drills'), type: 'beat', d: b1('drills') - b0('drills'), bpm: 124 }, { t: WT('v17', 3), type: 'pop' }, { t: WT('v19', 4), type: 'pop' }, { t: WT('v20', 6), type: 'pop' }, { t: WT('v18', 6) + .35, type: 'thud' }, { t: WT('v9', 3) + .3, type: 'thud' }, { t: b0('payback') + .1, type: 'pop' },
-    { t: b0('call'), type: 'buzz', d: WT('v13', 3) - b0('call') - .1 }, { t: WT('v13', 7), type: 'sting' }, { t: WT('v13', 12), type: 'pop' }, { t: WT('v14', 8) - .1, type: 'flicker', d: .5 }];
+    { t: b0('call'), type: 'buzz', d: WT('v13', 3) - b0('call') - .1 }, { t: WT('v13', 7), type: 'sting' }, { t: WT('v13', 12), type: 'pop' }, { t: WT('v21', 3), type: 'crowd', d: b1('tap') - WT('v21', 3), chant: 1 }, { t: WT('v22', 5) + .4, type: 'thud' }, { t: WT('v23', 1), type: 'click' }, { t: WT('v23', 1) + .35, type: 'click' }, { t: WT('v23', 1) + .7, type: 'click' }, { t: WT('v23', 2) - .1, type: 'sting' }, { t: WT('v23', 1), type: 'pop' }, { t: WT('v23', 3), type: 'pop' }];
   for (let i = 0; i < 6; i++) ev.push({ t: WT('v4', 4) + i * .12, type: 'pop' });
   return ev;
 }
