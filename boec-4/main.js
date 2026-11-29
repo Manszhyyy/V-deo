@@ -1,14 +1,14 @@
 // «Путь наверх» · Серия 4 — a flat 2D sports-drama short about a fictional fighter (no real people; organisations named only, no logos).
 // The viewers chose А: America. He leaves his old coach, flies to Las Vegas with a backpack and $200, gets dropped on day one by a quiet
-// ex-world wrestling champion, trains twice a day and two months later takes him down. What a month costs. Then a call: No. 12 «Кобра»,
+// ex-world wrestling champion, trains twice a day and two months later takes him down. Then a call: No. 12 «Кобра»,
 // and the new coach wants him to fight from defence — the old one always told him to go forward. Who will be in his corner?
 import { clamp, seg, ss, eio, eo, lerp, hash, TAU } from '/core/lib.js';
 
 
 const EP = { title: 'ПУТЬ НАВЕРХ · СЕРИЯ 4', next: 'Серия 5 — по вашему выбору' };
-const BEATS = [['h1', 'hook'], ['v1', 'recap'], ['v2', 'bye'], ['v3', 'flight'], ['v4', 'vegas'], ['v5', 'spar'], ['v6', 'down'], ['v7', 'nobody'], ['v8', 'routine'], ['v9', 'payback'], ['v11', 'cost'], ['v12', 'total'], ['v13', 'call'], ['v14', 'plan'], ['v10', 'choice']];
+const BEATS = [['h1', 'hook'], ['v1', 'recap'], ['v2', 'bye'], ['v3', 'flight'], ['v4', 'vegas'], ['v5', 'spar'], ['v6', 'down'], ['v7', 'nobody'], ['v8', 'routine'], ['v9', 'payback'], ['v13', 'call'], ['v14', 'plan'], ['v10', 'choice']];
 const CH = [['А', 'Новый тренер из Вегаса', '#ff4a4a'], ['Б', 'Позвать старого тренера', '#4ad0ff']];
-const RED = { h1: ['пол.', 'месяц.'], v1: ['америка.'], v2: ['готов».'], v3: ['200'], v6: ['полу.', 'чемпион'], v7: ['никто.'], v8: ['каждый'], v9: ['впервые'], v11: ['цена.'], v12: ['полгода.'], v13: ['кобра.'], v14: ['защиты».', 'вперёд.'] };
+const RED = { h1: ['пол.'], v1: ['америка.'], v2: ['готов».'], v3: ['200'], v6: ['полу.', 'чемпион'], v7: ['никто.'], v8: ['каждый'], v9: ['впервые'], v13: ['кобра.'], v14: ['защиты».', 'вперёд.'] };
 const W = 1080, H = 1920, QS = new URLSearchParams(location.search);
 const J = async (u, d) => { try { return await (await fetch(u)).json(); } catch (e) { return d; } };
 const DURS = await J('vo/dur.json', {}), WORDS = await J('vo/words.json', {}), LINES = await J('vo/lines.json', []);
@@ -446,7 +446,7 @@ function costCard(t, ks, tot) { card(150, 300, 780, 760, 'ЦЕНА ОДНОГО 
 function scene(t) {
   const s = shotAt(t), u = clamp(seg(t, b0(s), b1(s)), 0, 1), K = (id, i, d = .25) => ss(seg(t, WT(id, i) - .05, WT(id, i) + d)); g.save();
   switch (s) {
-    case 'hook': { if (t < WT('h1', 13) - .1) { vegasGym(t); push(540, 1500, lerp(1.0, 1.06, u * 2)); const yf = 1860; g.translate(0, -400);
+    case 'hook': { if (true) { vegasGym(t); push(540, 1500, lerp(1.0, 1.06, u * 2)); const yf = 1860; g.translate(0, -400);
         fighter(240, yf, 1.0, { ...QUIET, guard: false, turn: .5, look: [.8, .4] });
         g.save(); g.translate(430, yf); g.rotate(1.15 * ss(seg(t, b0('hook') + .9, b0('hook') + 1.3))); g.translate(-430, -yf); fighter(430, yf, 1.0, { ...ME, guard: false, mouth: 'o', closed: t > b0('hook') + 1.3, bruise: 1 }); g.restore();
         if (t > b0('hook') + 1.3) stars(t, 950, 1580, 100, 5);
@@ -508,7 +508,7 @@ function scene(t) {
 }
 function spaced(txt, x, y, size, col, sp) { g.save(); g.font = `900 ${size}px Rubik`; g.letterSpacing = sp + 'px'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = size * .16; g.strokeStyle = '#000'; g.strokeText(txt, x + sp / 2, y); g.fillStyle = col; g.fillText(txt, x + sp / 2, y); g.letterSpacing = '0px'; g.restore(); }
 const CAPY = t => .84;
-const CHAP = { hook: '00 · ДЕНЬ 1', recap: '01 · ВЫБОР', bye: '02 · ПРОЩАНИЕ', flight: '03 · ДОРОГА', vegas: '04 · ЛАС-ВЕГАС', spar: '04 · ЛАС-ВЕГАС', down: '04 · ЛАС-ВЕГАС', nobody: '04 · ЛАС-ВЕГАС', routine: '05 · ЛАГЕРЬ', payback: '05 · ЛАГЕРЬ', cost: '06 · ЦЕНА', total: '06 · ЦЕНА', call: '07 · ЗВОНОК', plan: '08 · КОНФЛИКТ', choice: '09 · ВЫБОР' };
+const CHAP = { hook: '00 · ДЕНЬ 1', recap: '01 · ВЫБОР', bye: '02 · ПРОЩАНИЕ', flight: '03 · ДОРОГА', vegas: '04 · ЛАС-ВЕГАС', spar: '04 · ЛАС-ВЕГАС', down: '04 · ЛАС-ВЕГАС', nobody: '04 · ЛАС-ВЕГАС', routine: '05 · ЛАГЕРЬ', payback: '05 · ЛАГЕРЬ', cost: '06 · ЦЕНА', total: '06 · ЦЕНА', call: '06 · ЗВОНОК', plan: '07 · КОНФЛИКТ', choice: '08 · ВЫБОР' };
 function clock(t) {   // the documentary frame from episode 3
   const sh = shotAt(t), tag = { hook: 'ДЕНЬ 1', recap: 'СЕРИЯ 3', bye: 'ДОМА', flight: '14 ЧАСОВ', vegas: 'ЛАС-ВЕГАС', spar: 'ДЕНЬ 1', down: 'ДЕНЬ 1', nobody: 'ДЕНЬ 1', routine: 'НЕДЕЛЯ 1–8', payback: 'ДЕНЬ 60', cost: 'В МЕСЯЦ', total: 'В МЕСЯЦ', call: 'ДО БОЯ 6 НЕДЕЛЬ', plan: 'ДО БОЯ 6 НЕДЕЛЬ', choice: 'ТВОЙ ВЫБОР' }[sh] || '';
   g.save(); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 4; const m = 56, c = 46;
@@ -519,11 +519,10 @@ function clock(t) {   // the documentary frame from episode 3
   P(R(m, H - 104, W - 2 * m, 5, 2), 'rgba(255,255,255,.18)', 0); P(R(m, H - 104, (W - 2 * m) * clamp(t / DUR, 0, 1), 5, 2), '#ffc83a', 0); g.restore();
 }
 function epEvents() {
-  const ev = [{ t: b0('hook') + .2, type: 'pop' }, { t: b0('hook') + 1.15, type: 'thud' }, { t: WT('h1', 13), type: 'sting' }, { t: b0('recap'), type: 'flicker', d: .8 }, { t: WT('v1', 3), type: 'pop' },
+  const ev = [{ t: b0('hook') + .2, type: 'pop' }, { t: b0('hook') + 1.15, type: 'thud' }, { t: b0('recap'), type: 'flicker', d: .8 }, { t: WT('v1', 3), type: 'pop' },
     { t: b0('flight'), type: 'flicker', d: 1.2 }, { t: WT('v5', 4), type: 'pop' }, { t: b0('down') + .65, type: 'thud' }, { t: WT('v6', 7), type: 'pop' },
     { t: b0('routine'), type: 'beat', d: b1('payback') - b0('routine'), bpm: 124 }, { t: WT('v9', 3) + .3, type: 'thud' }, { t: b0('payback') + .1, type: 'pop' },
-    { t: b0('call'), type: 'buzz', d: WT('v13', 3) - b0('call') - .1 }, { t: WT('v13', 7), type: 'sting' }, { t: WT('v13', 12), type: 'pop' }, { t: WT('v12', 6), type: 'pop' }, { t: WT('v14', 8) - .1, type: 'flicker', d: .5 }];
-  for (const i of [3, 8, 12, 16]) ev.push({ t: WT('v11', i), type: 'ring', d: .5 }); ev.push({ t: WT('v12', 0), type: 'ring', d: .8 });
+    { t: b0('call'), type: 'buzz', d: WT('v13', 3) - b0('call') - .1 }, { t: WT('v13', 7), type: 'sting' }, { t: WT('v13', 12), type: 'pop' }, { t: WT('v14', 8) - .1, type: 'flicker', d: .5 }];
   for (let i = 0; i < 6; i++) ev.push({ t: WT('v4', 4) + i * .12, type: 'pop' });
   return ev;
 }
