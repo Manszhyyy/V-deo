@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""«Путь наверх» · серия 4 — sound: pops for stamps, a plane, knockout hits, a training beat, cash-register rings for the prices, a phone, stings; drones; narration (Gemini TTS «Charon»).
+"""«Путь наверх» · серия 4 — sound: pops for stamps, a plane, knockout hits, the desert wind, a training beat, a phone, stings; drones; narration (Gemini TTS «Charon»).
 Run: LIB=<library> $LIB/.venv/bin/python mix.py   (reads out/events.json)"""
 import os, sys, json
 import numpy as np, soundfile as sf, soxr
@@ -77,6 +77,8 @@ for e in EV:
                 u = U(.06); place(mus, bp(nz(.06), 6000, 11000) * np.exp(-u / .012) * .16 * env, at + o, 1.0, -.25)
                 u = U(spb / 2); place(mus, lp(np.sign(np.sin(2 * np.pi * 55 * u)), 300) * np.exp(-u / .12) * .22 * env, at + o, 1.0)
             k += 1
+    elif ty == 'wind':   # hot desert wind: low noise that swells and dies
+        u = U(d); x = lp(nz(d), 500) * (0.6 + 0.4 * np.sin(2 * np.pi * .3 * u + 1)) * np.clip(u / 1.0, 0, 1) * np.clip((d - u) / 1.0, 0, 1); place(amb, x * .5, t, 1.0, 0)
     elif ty == 'pop': u = U(.25); place(fol, np.sin(2 * np.pi * (520 + 900 * np.exp(-u / .03)) * u) * np.exp(-u / .06) * .35, t, .7, 0)
 def drone(t0, t1, notes, amp, cut=900):
     i0, i1 = int(t0 * SR), min(N, int(t1 * SR)); u = np.arange(i1 - i0) / SR
