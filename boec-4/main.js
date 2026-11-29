@@ -6,9 +6,9 @@ import { clamp, seg, ss, eio, eo, lerp, hash, TAU } from '/core/lib.js';
 
 
 const EP = { title: 'ПУТЬ НАВЕРХ · СЕРИЯ 4', next: 'Серия 5 — по вашему выбору' };
-const BEATS = [['h1', 'hook'], ['v1', 'recap'], ['v2', 'bye'], ['v3', 'flight'], ['v4', 'vegas'], ['v18', 'tests', 6.4], ['v19', 'weak'], ['v5', 'spar'], ['v6', 'down'], ['v7', 'nobody'], ['v8', 'camp1'], ['v15', 'desert'], ['v16', 'drills', 7.0], ['v17', 'quit'], ['v9', 'payback'], ['v20', 'retest'], ['v13', 'call'], ['v21', 'walkout'], ['v22', 'sub'], ['v23', 'tap'], ['v10', 'choice']];
+const BEATS = [['h1', 'hook'], ['v1', 'recap'], ['v2', 'bye'], ['v3', 'flight'], ['v4', 'vegas'], ['v5', 'spar'], ['v6', 'down'], ['v7', 'nobody'], ['v8', 'camp1'], ['v15', 'desert'], ['v16', 'drills', 7.0], ['v17', 'quit'], ['v9', 'payback'], ['v13', 'call'], ['v21', 'walkout'], ['v22', 'sub'], ['v23', 'tap'], ['v10', 'choice']];
 const CH = [['А', 'Сразу вызвать чемпиона', '#ff4a4a'], ['Б', 'Сначала подняться в топ-5', '#4ad0ff']];
-const RED = { h1: ['пол.'], v1: ['америка.'], v2: ['готов».'], v3: ['200'], v6: ['полу.', 'чемпион'], v7: ['никто.'], v8: ['пустыню».'], v15: ['пятьдесят'], v16: ['борьба.', 'выносливость.', 'ударка.', 'ноги.'], v18: ['замеры.'], v19: ['слабый'], v20: ['сто', 'пять.', 'сильнее.'], v17: ['остаёшься.'], v9: ['впервые'], v13: ['кобра.'], v21: ['кобра'], v22: ['удушающий.'], v23: ['стучит!', 'тебя.'] };
+const RED = { h1: ['пол.'], v1: ['америка.'], v2: ['готов».'], v3: ['200'], v6: ['полу.', 'чемпион'], v7: ['никто.'], v8: ['пустыню».'], v15: ['пятьдесят'], v16: ['борьба.', 'выносливость.', 'ударка.', 'ноги.'], v17: ['остаёшься.'], v9: ['впервые'], v13: ['кобра.'], v21: ['кобра'], v22: ['удушающий.'], v23: ['стучит!', 'тебя.'] };
 const W = 1080, H = 1920, QS = new URLSearchParams(location.search);
 const J = async (u, d) => { try { return await (await fetch(u)).json(); } catch (e) { return d; } };
 const DURS = await J('vo/dur.json', {}), WORDS = await J('vo/words.json', {}), LINES = await J('vo/lines.json', []);
@@ -592,7 +592,7 @@ function clock(t) {   // the documentary frame from episode 3
 function epEvents() {
   const ev = [{ t: b0('hook') + .2, type: 'pop' }, { t: b0('hook') + .45 + .49 * 1.3, type: 'hit' }, { t: b0('recap'), type: 'flicker', d: .8 }, { t: WT('v1', 3), type: 'pop' },
     { t: b0('flight'), type: 'flicker', d: 1.2 }, { t: WT('v5', 4), type: 'pop' }, { t: b0('down') + .1 + .49 * 1.3, type: 'hit' }, { t: WT('v6', 7), type: 'pop' },
-    { t: b0('desert'), type: 'wind', d: b1('quit') - b0('desert') }, { t: b0('drills'), type: 'beat', d: b1('drills') - b0('drills'), bpm: 124 }, { t: WT('v17', 3), type: 'pop' }, { t: WT('v19', 4), type: 'pop' }, { t: WT('v20', 6), type: 'pop' }, { t: WT('v18', 6) + .35, type: 'thud' }, { t: WT('v9', 3) + .3, type: 'thud' }, { t: b0('payback') + .1, type: 'pop' },
+    { t: b0('desert'), type: 'wind', d: b1('quit') - b0('desert') }, { t: b0('drills'), type: 'beat', d: b1('drills') - b0('drills'), bpm: 124 }, { t: WT('v17', 3), type: 'pop' },  { t: WT('v9', 3) + .3, type: 'thud' }, { t: b0('payback') + .1, type: 'pop' },
     { t: b0('call'), type: 'buzz', d: WT('v13', 3) - b0('call') - .1 }, { t: WT('v13', 7), type: 'sting' }, { t: WT('v13', 12), type: 'pop' }, { t: WT('v21', 3), type: 'crowd', d: b1('tap') - WT('v21', 3), chant: 1 }, { t: WT('v22', 5) + .4, type: 'thud' }, { t: WT('v23', 1), type: 'click' }, { t: WT('v23', 1) + .35, type: 'click' }, { t: WT('v23', 1) + .7, type: 'click' }, { t: WT('v23', 2) - .1, type: 'sting' }, { t: WT('v23', 1), type: 'pop' }, { t: WT('v23', 3), type: 'pop' }];
   for (let i = 0; i < 6; i++) ev.push({ t: WT('v4', 4) + i * .12, type: 'pop' });
   return ev;
