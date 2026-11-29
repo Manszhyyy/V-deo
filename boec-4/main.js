@@ -6,9 +6,9 @@ import { clamp, seg, ss, eio, eo, lerp, hash, TAU } from '/core/lib.js';
 
 
 const EP = { title: 'ПУТЬ НАВЕРХ · СЕРИЯ 4', next: 'Серия 5 — по вашему выбору' };
-const BEATS = [['h1', 'hook'], ['v1', 'recap'], ['v2', 'bye'], ['v3', 'flight'], ['v4', 'vegas'], ['v5', 'spar'], ['v6', 'down'], ['v7', 'nobody'], ['v8', 'camp1'], ['v15', 'desert'], ['v16', 'grind'], ['v17', 'quit'], ['v9', 'payback'], ['v13', 'call'], ['v14', 'plan'], ['v10', 'choice']];
+const BEATS = [['h1', 'hook'], ['v1', 'recap'], ['v2', 'bye'], ['v3', 'flight'], ['v4', 'vegas'], ['v18', 'tests', 6.4], ['v19', 'weak'], ['v5', 'spar'], ['v6', 'down'], ['v7', 'nobody'], ['v8', 'camp1'], ['v15', 'desert'], ['v16', 'drills', 7.0], ['v17', 'quit'], ['v9', 'payback'], ['v20', 'retest'], ['v13', 'call'], ['v14', 'plan'], ['v10', 'choice']];
 const CH = [['А', 'Новый тренер из Вегаса', '#ff4a4a'], ['Б', 'Позвать старого тренера', '#4ad0ff']];
-const RED = { h1: ['пол.'], v1: ['америка.'], v2: ['готов».'], v3: ['200'], v6: ['полу.', 'чемпион'], v7: ['никто.'], v8: ['пустыню».'], v15: ['пятьдесят'], v16: ['песку.', 'жаре.'], v17: ['остаёшься.'], v9: ['впервые'], v13: ['кобра.'], v14: ['защиты».', 'вперёд.'] };
+const RED = { h1: ['пол.'], v1: ['америка.'], v2: ['готов».'], v3: ['200'], v6: ['полу.', 'чемпион'], v7: ['никто.'], v8: ['пустыню».'], v15: ['пятьдесят'], v16: ['борьба.', 'выносливость.', 'ударка.', 'ноги.'], v18: ['замеры.'], v19: ['слабый'], v20: ['сто', 'пять.', 'сильнее.'], v17: ['остаёшься.'], v9: ['впервые'], v13: ['кобра.'], v14: ['защиты».', 'вперёд.'] };
 const W = 1080, H = 1920, QS = new URLSearchParams(location.search);
 const J = async (u, d) => { try { return await (await fetch(u)).json(); } catch (e) { return d; } };
 const DURS = await J('vo/dur.json', {}), WORDS = await J('vo/words.json', {}), LINES = await J('vo/lines.json', []);
@@ -459,6 +459,20 @@ function desert(t, o = {}) {   // the desert camp: a white-hot sky (or a red sun
 function signPost(x, y, txt) { P(R(x - 14, y, 28, 340, 6), '#5a3a22', 6); g.save(); g.translate(x, y); g.rotate(-.04); P(R(-260, -70, 520, 140, 12), '#6a4428', 7); textC(txt, 0, 4, 58, '#fff4dc', 900); g.restore(); }
 function thermo(x, y, k) { P(R(x - 34, y - 300, 68, 360, 34), '#fbf8f0', 7); P(E(x, y + 60, 60, 60), '#d8202a', 7); P(R(x - 16, y - 260 * k, 32, 260 * k + 40, 16), '#d8202a', 0); for (let i = 0; i <= 5; i++) line([[x + 34, y - i * 52], [x + 54, y - i * 52]], 4); textC('+' + Math.round(50 * k) + '°', x + 150, y - 250 * k, 80, '#d8202a', 900); }
 function van(x, y, s) { g.save(); g.translate(x, y); g.scale(s, s); P(R(-220, -170, 440, 170, 30), '#e8e4dc', 7); P(R(-180, -150, 120, 70, 10), '#6aa8ff', 5); P(R(-40, -150, 120, 70, 10), '#6aa8ff', 5); for (const dx of [-120, 0]) P(E(dx + 20, -105, 26, 28), '#16161c', 0); P(E(-130, 0, 44, 44), '#16161c', 6); P(E(130, 0, 44, 44), '#16161c', 6); g.restore(); }
+function statCard(t, title, rows, x = 120, y = 360, w = 840) {   // a game-like character card: label, value, a bar; rows = [label, value, bar 0..1, k, colour]
+  card(x, y, w, 150 + rows.length * 112, title); rows.forEach(([l, v, b, k, col], i) => { if (k <= 0) return; const yy = y + 190 + i * 112; g.save(); g.globalAlpha = k;
+    g.font = '900 40px Rubik'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = INK; g.fillText(l, x + 50, yy); g.textAlign = 'right'; g.fillStyle = col || INK; g.fillText(v, x + w - 50, yy);
+    P(R(x + 50, yy + 30, w - 100, 18, 9), 'rgba(0,0,0,.1)', 0); P(R(x + 50, yy + 30, (w - 100) * b * k, 18, 9), col || '#2a5ad8', 0); g.restore(); }); }
+function tape(x, y, r, k) { g.save(); g.lineWidth = 16; g.strokeStyle = '#ffd23a'; g.beginPath(); g.ellipse(x, y, r, r * .35, 0, Math.PI * .1, Math.PI * (.1 + 1.9 * k)); g.stroke(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); g.restore(); }
+function readout(x, y, txt, col = '#3aff7a') { P(R(x - 200, y - 70, 400, 140, 20), '#0a0a0e', 7); g.save(); g.font = '900 96px Rubik'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = col; g.shadowBlur = 24; g.fillStyle = col; g.fillText(txt, x, y + 4); g.restore(); }
+function bench(t, k) {   // a side view of the bench press: the hero on the bench, the bar going up and down
+  P(R(200, 1240, 680, 60, 16), '#3a3a46', 7); P(R(260, 1300, 30, 200, 6), '#2a2a30', 5); P(R(800, 1300, 30, 200, 6), '#2a2a30', 5); P(R(820, 900, 26, 400, 6), '#5a5a64', 5);
+  g.save(); g.translate(520, 1240); g.rotate(-Math.PI / 2); fighter(0, 0, .85, { ...ME, guard: false, mouth: 'o', brow: .7, sweat: true }); g.restore();
+  const by = lerp(1150, 980, (Math.sin(t * 4) * .5 + .5) * k); line([[560, 1210], [560, by]], 40, INK); line([[560, 1210], [560, by]], 28, SKIN); line([[340, by], [900, by]], 14, '#8a8a90'); for (const x of [380, 860]) P(R(x - 24, by - 90, 48, 180, 10), '#16161c', 5);
+}
+function punchMachine(t, n) { P(R(700, 700, 260, 900, 20), '#c0141c', 8); P(E(700, 980, 90, 120), '#2a2a30', 7); readout(830, 820, String(Math.round(n)), '#ffd23a'); P(R(720, 1500, 220, 100, 10), '#16161c', 6); }
+function skillBar(name, k, y = 470) { P(R(140, y - 50, 800, 100, 24), 'rgba(10,10,16,.75)', 0); g.save(); g.font = '900 40px Rubik'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(name, 180, y + 2); g.restore(); P(R(640, y - 14, 260, 28, 14), 'rgba(255,255,255,.2)', 0); P(R(640, y - 14, 260 * k, 28, 14), '#3aff7a', 0); }
+function bagFrame(x, hit) { P(R(x - 200, 820, 24, 760, 6), '#6a4428', 6); P(R(x + 176, 820, 24, 760, 6), '#6a4428', 6); P(R(x - 210, 800, 420, 36, 8), '#6a4428', 6); g.save(); g.translate(x, 836); g.rotate(hit * .12); line([[0, 0], [0, 80]], 6, '#8a8a90'); P(R(-90, 80, 180, 520, 60), '#2a2a30', 7); g.restore(); }
 // ---------------------------------------------------------------- shots
 function scene(t) {
   const s = shotAt(t), u = clamp(seg(t, b0(s), b1(s)), 0, 1), K = (id, i, d = .25) => ss(seg(t, WT(id, i) - .05, WT(id, i) + d)); g.save();
@@ -486,6 +500,17 @@ function scene(t) {
     case 'vegas': { vegas(t); push(540, 900, lerp(1.0, 1.08, u)); P(R(240, 980, 600, 520, 10), '#14141c', 8); g.save(); g.font = '900 64px Rubik'; g.textAlign = 'center'; g.shadowColor = '#ff3ab0'; g.shadowBlur = 30; g.fillStyle = '#ff6ac8'; g.fillText('FIGHT CLUB', 540, 1080); g.restore();
       P(R(440, 1300, 200, 200, 6), '#ffd890', 6); g.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < 6; i++) { const k = ss(seg(t, WT('v4', 4) + i * .12, WT('v4', 4) + i * .12 + .2)); if (k > 0) { g.save(); g.globalAlpha = k; belt(160 + i * 152, 760, .3 * (.6 + .4 * k), 0); g.restore(); } }
       headline('6 ЧЕМПИОНОВ UFC', K('v4', 4), 880, '#ffc83a'); vignette(.45); break; }
+    case 'tests': { const a1 = WT('v18', 3) - .05, q = (b1('tests') - a1) / 4, a2 = a1 + q, a3 = a1 + 2 * q, a4 = a1 + 3 * q;
+      if (t < a1) { vegasGym(t); coach(700, 1880, 1.1, { ...VEGAS, turn: -.3, look: [-.5, .3], mouth: 'flat' }); P(R(520, 1150, 150, 200, 10), '#c8a070', 6); P(R(535, 1170, 120, 165, 6), '#fbf8f0', 0); fighter(300, 1880, 1.0, { ...ME, guard: false, turn: .4, look: [.7, 0], brow: .3, mouth: 'flat' }); headline('ЗАМЕРЫ', K('v18', 2), 420, '#ffc83a'); }
+      else if (t < a2) { vegasGym(t); shade(.3); kid(540, 700, 1.4, { ...ME, hood: SKIN, bare: true, look: [.6, .5], mouth: 'flat' }); line([[420, 1000], [700, 1250]], 150, INK); line([[420, 1000], [700, 1250]], 130, SKIN); P(E(560, 1110, 100, 80), SKIN, 0);
+        tape(560, 1110, 110, ss(seg(t, a1, a1 + .5))); readout(540, 1450, '36 СМ'); headline('РУКИ', 1, 1310); }
+      else if (t < a3) { vegasGym(t); shade(.3); bench(t, 1); readout(540, 600, '80 КГ'); headline('ЖИМ ЛЁЖА', 1, 440); }
+      else if (t < a4) { vegasGym(t); const pk = ss(seg(t, a3 + .2, a3 + .45)); punchMachine(t, 450 * ss(seg(t, a3 + .35, a3 + .9))); fighter(360, 1880, 1.12, { ...ME, dir: 1, punch: pk * (1 - ss(seg(t, a3 + .5, a3 + .7))), side: 1, turn: .7, look: [.8, 0], brow: -.6, mouth: 'flat' }); headline('СИЛА УДАРА', 1, 440); }
+      else { vegasGym(t); shade(.3); const st = 1 - ss(seg(t, a4, b1('tests'))) * .75; P(R(190, 820, 700, 70, 35), 'rgba(0,0,0,.4)', 0); P(R(190, 820, 700 * st, 70, 35), st > .4 ? '#3aff7a' : '#ff4a4a', 0); headline('ВЫНОСЛИВОСТЬ', 1, 700);
+        fighter(540, 1880, 1.0, { ...ME, guard: false, look: [0, .5], brow: .7, mouth: 'o', open: .8, sweat: true }); }
+      g.setTransform(1, 0, 0, 1, 0, 0); vignette(.45); break; }
+    case 'weak': { vegasGym(t); shade(.5); statCard(t, 'ТЫ · ДЕНЬ 1', [['РУКИ', '36 см', .45, 1, '#e89a2a'], ['ЖИМ ЛЁЖА', '80 кг', .4, K('v19', 0), '#e89a2a'], ['СИЛА УДАРА', '450 кг', .3, K('v19', 2), '#d8202a'], ['ВЫНОСЛИВОСТЬ', '3 раунда', .5, 1, '#e89a2a'], ['ЧЕЛЮСТЬ', '★★★☆☆', .6, 1, '#e89a2a']]);
+      stamp('САМЫЙ СЛАБЫЙ В ЗАЛЕ', 540, 1240, -.04, WT('v19', 4), t, 54); vignette(.4); break; }
     case 'spar': { vegasGym(t); push(540, 1500, 1.08); const yf = 1860; fighter(330, yf, 1.12, { ...ME, dir: 1, turn: .7, look: [.8, 0], brow: -.3, mouth: 'flat' }); fighter(740, yf, 1.12, { ...QUIET, dir: -1, turn: -.7, look: [-.8, 0] });
       g.setTransform(1, 0, 0, 1, 0, 0); stamp('КТО ЭТО?', 740, 520, .06, WT('v5', 4), t, 70); vignette(.5); break; }
     case 'down': { vegasGym(t); const t0 = b0('down') + .1, tI = t0 + .49 * 1.3, FZ = .45, fr = t >= tI && t < tI + FZ, tw = t < tI ? t : fr ? tI + .01 : t - FZ, k = clamp(seg(tw, t0, t0 + 1.3), 0, 1);
@@ -500,12 +525,13 @@ function scene(t) {
       coach(780, 1880, 1.1, { ...VEGAS, point: true, turn: -.4, look: [-.6, 0], mouth: talkM(t, t > WT('v8', 4) - .05 && t < VEND('v8')) });
       g.setTransform(1, 0, 0, 1, 0, 0); bubble('СОБИРАЙСЯ!', 720, 760, K('v8', 4) * (1 - K('v8', 5)), 1); bubble('ЕДЕМ В ПУСТЫНЮ!', 640, 760, K('v8', 5), 1); vignette(.5); break; }
     case 'desert': { desert(t); push(540, 1100, lerp(1.0, 1.08, u)); signPost(330, 1080, 'ДОЛИНА СМЕРТИ'); g.setTransform(1, 0, 0, 1, 0, 0); thermo(830, 900, ss(seg(t, WT('v15', 5) - .2, WT('v15', 6) + .5))); vignette(.35); break; }
-    case 'grind': { const a1 = WT('v16', 3) - .05, a2 = WT('v16', 6) - .05, a3 = WT('v16', 9) - .05;
-      if (t < a1) alarm(t);
-      else if (t < a2) { desert(t); g.save(); g.translate(0, -60); runner(470, 1560, 1.15, t * 9); g.restore(); for (let i = 0; i < 6; i++) { const x = ((i * 220 - t * 500) % 1320 + 1320) % 1320 - 120; P(E(x, 1580 + (i % 2) * 30, 30, 10), 'rgba(160,90,40,.5)', 0); } }
-      else if (t < a3) { desert(t); const dt = (t - a2) % 1.6, p = exchange(dt, [[.1, 'me', 1], [.5, 'him', -1], [.9, 'me', -1], [1.2, 'him', 1]]); g.save(); g.translate(0, -120); duo(t, { ...p, meBlood: .4 }, QUIET); g.restore(); }
-      else { desert(t); shade(.2); card(170, 420, 740, 560, 'ВОДА'); for (const [i, tm] of [[0, '06:00'], [1, '12:00'], [2, '18:00']]) row(230, 620 + i * 100, 620, tm, '1 СТАКАН', 1, '#2a5ad8');
-        P(R(440, 1100, 200, 380, 40), 'rgba(200,230,255,.6)', 7); P(R(452, 1400, 176, 68, 30), 'rgba(80,160,255,.7)', 0); P(R(490, 1050, 100, 60, 14), '#2a5ad8', 6); }
+    case 'drills': { const a1 = WT('v16', 5) - .05, q4 = (b1('drills') - a1) / 4, a2 = a1 + q4, a3 = a1 + 2 * q4, a4 = a1 + 3 * q4, sk = (t0, t1) => ss(seg(t, t0, t1));
+      if (t < a1) { desert(t); coach(780, 1880, 1.1, { ...VEGAS, point: true, turn: -.4, look: [-.6, 0], mouth: 'flat' }); fighter(320, 1880, 1.0, { ...ME, guard: true, turn: .5, look: [.8, 0], brow: -.5, mouth: 'flat', sweat: true }); headline('ВСЁ ПО КРУГУ', K('v16', 2), 420, '#fff'); }
+      else if (t < a2) { desert(t); g.save(); g.translate(-60, -300); shootPair(t, ((t - a1) % 1.2) / 1.2, QUIET); g.restore(); skillBar('БОРЬБА', sk(a1, a2)); }
+      else if (t < a3) { desert(t); g.save(); g.translate(0, -60); runner(470, 1560, 1.15, t * 9); g.restore(); skillBar('ВЫНОСЛИВОСТЬ', sk(a2, a3)); }
+      else if (t < a4) { desert(t); const ph = t * 11, pu = Math.max(0, Math.sin(ph)), sd = Math.floor(ph / Math.PI) % 2 ? 1 : -1, yf = 1880, py = yf - 500 * 1.12;
+        coach(800, yf, 1.08, { ...VEGAS, pads: [[650 - (sd < 0 ? pu * 30 : 0), py - 40], [660 - (sd > 0 ? pu * 30 : 0), py + 70]], turn: -.5, look: [-.8, 0], mouth: 'o' }); fighter(330 + pu * 30, yf, 1.12, { ...ME, dir: 1, punch: pu, side: sd, turn: .7, look: [.8, 0], brow: -.5, mouth: 'flat', sweat: true }); skillBar('УДАРКА', sk(a3, a4)); }
+      else { desert(t); const kk = Math.max(0, Math.sin(t * 6)); bagFrame(740, kk); fighter(400 + kk * 60, 1880, 1.12, { ...ME, dir: 1, kick: kk, turn: .7, look: [.8, 0], brow: -.5, mouth: 'flat', sweat: true }); skillBar('НОГИ', sk(a4, b1('drills'))); }
       g.setTransform(1, 0, 0, 1, 0, 0); vignette(.4); break; }
     case 'quit': { desert(t, { sunset: true }); const vx = lerp(700, -400, ss(seg(t, WT('v17', 3) - .3, b1('quit')))); van(vx, 1560, 1.2);
       fighter(830, 1900, 1.0, { ...ME, guard: false, turn: -.3, look: [-.6, 0], brow: -.5, mouth: 'flat', sweat: true }); stamp('УЕХАЛИ: 2', 300, 560, -.06, WT('v17', 3), t, 64);
@@ -514,6 +540,9 @@ function scene(t) {
       g.setTransform(1, 0, 0, 1, 0, 0); stamp('2 МЕСЯЦА СПУСТЯ', 540, 420, -.04, b0('payback') + .1, t, 64); vignette(.5); break; }
     case 'cost': { burst(t, '#2aa85a', '#1f8a48'); costCard(t, [K('v11', 3), K('v11', 8), K('v11', 12), K('v11', 16)], 0); break; }
     case 'total': { burst(t, '#2aa85a', '#1f8a48'); costCard(t, [1, 1, 1, 1], K('v12', 0)); { const km = K('v12', 6); if (km > 0) { g.save(); g.globalAlpha = km; P(R(560, 1110, 440, 170, 22), '#fbf8f0', 6); textC('ГОНОРАР ЗА ДЕБЮТ', 780, 1160, 32, INK, 900); textC('$18 000', 780, 1228, 64, '#1f9a4a', 900); g.restore(); } } stamp('ХВАТИТ НА 6 МЕСЯЦЕВ', 780, 1370, -.04, WT('v12', 9), t, 46); break; }
+    case 'retest': { vegasGym(t); shade(.5); const up = (a, b, k) => k > 0 ? a + ' → ' + b : a;
+      statCard(t, 'ТЫ · ДЕНЬ 60', [['РУКИ', '36 → 38 см', .55, 1, '#1f9a4a'], ['ЖИМ ЛЁЖА', '80 → 105 кг', .7, K('v20', 2), '#1f9a4a'], ['СИЛА УДАРА', '450 → 900 кг', .9, K('v20', 5), '#1f9a4a'], ['ВЫНОСЛИВОСТЬ', '3 → 5 раундов', .9, 1, '#1f9a4a'], ['ЧЕЛЮСТЬ', '★★★★☆', .8, 1, '#1f9a4a']]);
+      stamp('В 2 РАЗА СИЛЬНЕЕ', 540, 1240, -.04, WT('v20', 6), t, 60); vignette(.4); break; }
     case 'call': { if (t < WT('v13', 3) - .1) { g.fillStyle = '#16244a'; g.fillRect(0, 0, W, H); g.save(); g.translate(540, 1000); g.rotate(Math.sin(t * 40) * .04);
         phone(0, 0, 1.7, 0, () => { g.fillStyle = '#0e1a34'; g.fillRect(-114, -236, 228, 472); textC('ВХОДЯЩИЙ', 0, -170, 24, 'rgba(255,255,255,.7)', 700); textC('МЕНЕДЖЕР', 0, -100, 34, '#fff', 900); P(E(-60, 160, 34, 34), '#3ac85a', 0); P(E(60, 160, 34, 34), '#e83a3a', 0); }); g.restore(); }
       else { g.fillStyle = '#2a0c10'; g.fillRect(0, 0, W, H); P(L([[620, 0], [W, 0], [W, H], [460, H]]), '#0c1a2a', 0); line([[620, 0], [460, H]], 12, '#fff');
@@ -534,9 +563,9 @@ function scene(t) {
 }
 function spaced(txt, x, y, size, col, sp) { g.save(); g.font = `900 ${size}px Rubik`; g.letterSpacing = sp + 'px'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = size * .16; g.strokeStyle = '#000'; g.strokeText(txt, x + sp / 2, y); g.fillStyle = col; g.fillText(txt, x + sp / 2, y); g.letterSpacing = '0px'; g.restore(); }
 const CAPY = t => .84;
-const CHAP = { hook: '00 · ДЕНЬ 1', recap: '01 · ВЫБОР', bye: '02 · ПРОЩАНИЕ', flight: '03 · ДОРОГА', vegas: '04 · ЛАС-ВЕГАС', spar: '04 · ЛАС-ВЕГАС', down: '04 · ЛАС-ВЕГАС', nobody: '04 · ЛАС-ВЕГАС', camp1: '05 · ЛАГЕРЬ', desert: '05 · ЛАГЕРЬ', grind: '05 · ЛАГЕРЬ', quit: '05 · ЛАГЕРЬ', payback: '05 · ЛАГЕРЬ', cost: '06 · ЦЕНА', total: '06 · ЦЕНА', call: '06 · ЗВОНОК', plan: '07 · КОНФЛИКТ', choice: '08 · ВЫБОР' };
+const CHAP = { hook: '00 · ДЕНЬ 1', recap: '01 · ВЫБОР', bye: '02 · ПРОЩАНИЕ', flight: '03 · ДОРОГА', vegas: '04 · ЛАС-ВЕГАС', tests: '04 · ЗАМЕРЫ', weak: '04 · ЗАМЕРЫ', spar: '04 · ЛАС-ВЕГАС', down: '04 · ЛАС-ВЕГАС', nobody: '04 · ЛАС-ВЕГАС', camp1: '05 · ЛАГЕРЬ', desert: '05 · ЛАГЕРЬ', drills: '05 · ЛАГЕРЬ', quit: '05 · ЛАГЕРЬ', payback: '05 · ЛАГЕРЬ', retest: '05 · ЗАМЕРЫ', cost: '06 · ЦЕНА', total: '06 · ЦЕНА', call: '06 · ЗВОНОК', plan: '07 · КОНФЛИКТ', choice: '08 · ВЫБОР' };
 function clock(t) {   // the documentary frame from episode 3
-  const sh = shotAt(t), tag = { hook: 'ДЕНЬ 1', recap: 'СЕРИЯ 3', bye: 'ДОМА', flight: '14 ЧАСОВ', vegas: 'ЛАС-ВЕГАС', spar: 'ДЕНЬ 1', down: 'ДЕНЬ 1', nobody: 'ДЕНЬ 1', camp1: 'НЕДЕЛЯ 1', desert: 'ПУСТЫНЯ · +50°', grind: 'НЕДЕЛЯ 2–8', quit: 'НЕДЕЛЯ 1', payback: 'ДЕНЬ 60', cost: 'В МЕСЯЦ', total: 'В МЕСЯЦ', call: 'ДО БОЯ 6 НЕДЕЛЬ', plan: 'ДО БОЯ 6 НЕДЕЛЬ', choice: 'ТВОЙ ВЫБОР' }[sh] || '';
+  const sh = shotAt(t), tag = { hook: 'ДЕНЬ 1', recap: 'СЕРИЯ 3', bye: 'ДОМА', flight: '14 ЧАСОВ', vegas: 'ЛАС-ВЕГАС', tests: 'ДЕНЬ 1', weak: 'ДЕНЬ 1', spar: 'ДЕНЬ 1', down: 'ДЕНЬ 1', nobody: 'ДЕНЬ 1', camp1: 'НЕДЕЛЯ 1', desert: 'ПУСТЫНЯ · +50°', drills: 'НЕДЕЛЯ 2–8', quit: 'НЕДЕЛЯ 1', payback: 'ДЕНЬ 60', retest: 'ДЕНЬ 60', cost: 'В МЕСЯЦ', total: 'В МЕСЯЦ', call: 'ДО БОЯ 6 НЕДЕЛЬ', plan: 'ДО БОЯ 6 НЕДЕЛЬ', choice: 'ТВОЙ ВЫБОР' }[sh] || '';
   g.save(); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 4; const m = 56, c = 46;
   for (const [x, y, dx, dy] of [[m, 150, 1, 1], [W - m, 150, -1, 1], [m, H - 120, 1, -1], [W - m, H - 120, -1, -1]]) { g.beginPath(); g.moveTo(x, y + dy * c); g.lineTo(x, y); g.lineTo(x + dx * c, y); g.stroke(); }
   g.font = '700 30px Rubik'; g.letterSpacing = '4px'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.6)';
@@ -547,7 +576,7 @@ function clock(t) {   // the documentary frame from episode 3
 function epEvents() {
   const ev = [{ t: b0('hook') + .2, type: 'pop' }, { t: b0('hook') + .45 + .49 * 1.3, type: 'hit' }, { t: b0('recap'), type: 'flicker', d: .8 }, { t: WT('v1', 3), type: 'pop' },
     { t: b0('flight'), type: 'flicker', d: 1.2 }, { t: WT('v5', 4), type: 'pop' }, { t: b0('down') + .1 + .49 * 1.3, type: 'hit' }, { t: WT('v6', 7), type: 'pop' },
-    { t: b0('desert'), type: 'wind', d: b1('quit') - b0('desert') }, { t: WT('v16', 3) - .05, type: 'beat', d: b1('payback') - WT('v16', 3), bpm: 124 }, { t: WT('v17', 3), type: 'pop' }, { t: b0('grind'), type: 'buzz', d: WT('v16', 3) - b0('grind') - .1 }, { t: WT('v9', 3) + .3, type: 'thud' }, { t: b0('payback') + .1, type: 'pop' },
+    { t: b0('desert'), type: 'wind', d: b1('quit') - b0('desert') }, { t: b0('drills'), type: 'beat', d: b1('drills') - b0('drills'), bpm: 124 }, { t: WT('v17', 3), type: 'pop' }, { t: WT('v19', 4), type: 'pop' }, { t: WT('v20', 6), type: 'pop' }, { t: WT('v18', 6) + .35, type: 'thud' }, { t: WT('v9', 3) + .3, type: 'thud' }, { t: b0('payback') + .1, type: 'pop' },
     { t: b0('call'), type: 'buzz', d: WT('v13', 3) - b0('call') - .1 }, { t: WT('v13', 7), type: 'sting' }, { t: WT('v13', 12), type: 'pop' }, { t: WT('v14', 8) - .1, type: 'flicker', d: .5 }];
   for (let i = 0; i < 6; i++) ev.push({ t: WT('v4', 4) + i * .12, type: 'pop' });
   return ev;
