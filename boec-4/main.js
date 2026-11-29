@@ -1,6 +1,6 @@
 // «Путь наверх» · Серия 4 — a flat 2D sports-drama short about a fictional fighter (no real people; organisations named only, no logos).
 // The viewers chose А: America. He leaves his old coach, flies to Las Vegas with a backpack and $200, gets dropped on day one by a quiet
-// ex-world wrestling champion, trains twice a day and two months later takes him down. Then a call: No. 12 «Кобра»,
+// ex-world boxing champion, trains twice a day and two months later takes him down. Then a call: No. 12 «Кобра»,
 // and the new coach wants him to fight from defence — the old one always told him to go forward. Who will be in his corner?
 import { clamp, seg, ss, eio, eo, lerp, hash, TAU } from '/core/lib.js';
 
@@ -482,7 +482,7 @@ function scene(t) {
       push(540, 1500, 1.04 + .12 * ss(seg(k, .3, .5)) * (1 - ss(seg(k, .8, 1))), fr ? 10 * Math.sin(t * 70) : 0, 0); if (fr) g.filter = 'grayscale(1) contrast(1.3)';
       g.translate(-170, -400); koPair(tw, k, QUIET, ME, 270, 560, 1860); if (k >= .85) stars(t, 1105, 1540, 100, 5); g.filter = 'none';
       g.setTransform(1, 0, 0, 1, 0, 0); if (fr) { g.fillStyle = 'rgba(200,0,24,.22)'; g.fillRect(0, 0, W, H); for (let i = 0; i < 28; i++) { const a = i / 28 * TAU + .1; line([[390 + Math.cos(a) * 240, 840 + Math.sin(a) * 240], [390 + Math.cos(a) * 1400, 840 + Math.sin(a) * 1400]], 6, 'rgba(255,255,255,.35)'); } }
-      P(R(360, 330, 360, 130, 24), '#14141c', 6); textC('0:30', 540, 398, 90, '#ff4a4a', 900); stamp('ЭКС-ЧЕМПИОН МИРА ПО БОРЬБЕ', 540, 560, -.04, WT('v6', 7), t, 50); vignette(.5); break; }
+      P(R(360, 330, 360, 130, 24), '#14141c', 6); textC('0:30', 540, 398, 90, '#ff4a4a', 900); stamp('ЭКС-ЧЕМПИОН МИРА ПО БОКСУ', 540, 560, -.04, WT('v6', 7), t, 50); vignette(.5); break; }
     case 'nobody': { vegasGym(t); for (let i = 0; i < 4; i++) { const x = 140 + i * 270, p = Math.max(0, Math.sin(t * 8 + i * 1.7)); g.save(); g.globalAlpha = .55; fighter(x, 1700, .8, { ...QUIET, skin: '#22222c', shorts: '#16161c', glove: '#16161c', dir: i % 2 ? -1 : 1, punch: p, side: 1, turn: i % 2 ? -.7 : .7 }); g.restore(); }
       shade(.35); fighter(540, 1880, 1.0, { ...ME, guard: false, look: [0, .6], brow: .7, mouth: 'flat', bruise: 1 }); glowAt(540, 1500, 400, 'rgba(255,240,200,.25)');
       headline('ЗДЕСЬ ТЫ — НИКТО', K('v7', 4), 520, '#fff'); vignette(.6); break; }
