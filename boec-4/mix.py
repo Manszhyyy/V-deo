@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""«Путь наверх» · серия 4 — sound: pops for stamps, a plane, thuds for takedowns, a training beat, cash-register rings for the prices, a phone, stings; drones; narration (Gemini TTS «Charon»).
+"""«Путь наверх» · серия 4 — sound: pops for stamps, a plane, knockout hits, a training beat, cash-register rings for the prices, a phone, stings; drones; narration (Gemini TTS «Charon»).
 Run: LIB=<library> $LIB/.venv/bin/python mix.py   (reads out/events.json)"""
 import os, sys, json
 import numpy as np, soundfile as sf, soxr

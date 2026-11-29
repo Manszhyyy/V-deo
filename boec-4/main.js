@@ -144,7 +144,7 @@ function fighter(x, yf, s, o = {}) {
   if (o.stocky && !o.back) P(E(0, -300, 92, 70), sk, 5);
   if (o.shark) P(L([[-30, -300], [10, -390], [30, -300]]), '#2a3a5a', 5);
   if (o.tattoo) { P(L([[-100, -420], [-70, -380], [-110, -350]]), null, 6, '#2a2a4a'); P(E(80, -390, 22, 22), null, 5, '#2a2a4a'); }
-  for (const sx of [-1, 1]) { const [gx, gy] = gp(sx); line([[sx * 118, -420], [sx * 130, -330, gx, gy + 30]], 64, INK); line([[sx * 118, -420], [sx * 130, -330, gx, gy + 30]], 50, sk); }
+  for (const sx of [-1, 1]) { const [gx, gy] = gp(sx); line([[sx * 118, -420], [sx * 130, -330, gx, gy + 30]], 64, INK); line([[sx * 118, -420], [sx * 130, -330, gx, gy + 30]], 50, sk); if (o.ink) for (let q = .25; q < .9; q += .16) { const ax = lerp(sx * 122, gx, q), ay = lerp(-400, gy + 30, q); P(E(ax, ay, 12, 9), null, 5, '#2a2a4a'); line([[ax - 14, ay + 14], [ax + 14, ay + 18]], 4, '#2a2a4a'); } }
   g.restore();
   if (o.back) { g.save(); g.translate(x, yf - (520 * bh + bob) * s); g.scale(s, s); P(E(-99, 14, 17, 24), sk, 6); P(E(99, 14, 17, 24), sk, 6); P(E(0, 0, 102, 106), o.hair || KIDHAIR); g.restore(); }
   else { head(x, yf - (520 * bh + bob) * s, s, o); if (o.blood) bloodNose(x + (o.turn || 0) * 44 * s, yf - (520 * bh + bob) * s, s, o.blood, 0); if (o.bruise) bruiseAt(x, yf - (520 * bh + bob) * s, s, o.turn || 0, o.bruise); }
@@ -416,7 +416,7 @@ function noScreen(t, a) { if (a <= 0) return; g.save(); g.globalAlpha = a; g.fil
   for (const [y, r] of [[330, -.12], [1560, .1]]) { g.save(); g.translate(540, y); g.rotate(r); P(R(-800, -45, 1600, 90, 0), '#ffc83a', 0); for (let i = -20; i < 20; i++) P(L([[i * 80, -45], [i * 80 + 40, -45], [i * 80 - 10, 45], [i * 80 - 50, 45]]), '#111', 0); g.restore(); }
   g.font = '900 320px Rubik'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = '#ff2a3a'; g.shadowBlur = 60; g.fillStyle = Math.sin(t * 40) > -.7 ? '#ff4a5a' : '#8a2a32'; g.fillText('НО', 540, 960); g.restore(); }
 // ---------------------------------------------------------------- episode 4: America
-const QUIET = { skin: '#8a5a3a', bald: true, beard: '#1a1210', shorts: '#14141a', glove: '#e8e4dc', brow: .1, mouth: 'flat', pupil: .9 };
+const QUIET = { tattoo: true, ink: true, skin: '#8a5a3a', bald: true, beard: '#1a1210', shorts: '#14141a', glove: '#e8e4dc', brow: .1, mouth: 'flat', pupil: .9 };
 const VEGAS = { suit: '#16161c', legs: '#101014', head: { hair: '#1a1a1a', must: false, cap: '#f4f0e6', beard: '#2a2a2a', skin: '#c89070' } };
 function civ(x, yf, s, o = {}) {   // the hero in street clothes: a dark hoodie, jeans, white sneakers; hand = [x, y] for a handshake
   g.save(); g.translate(x, yf); g.scale(s, s);
@@ -442,14 +442,20 @@ function vegasGym(t) { gym(t, { wall: '#2a2e3a', mat: '#1c1c24', motto: 'VEGAS F
 function costCard(t, ks, tot) { card(150, 300, 780, 760, 'ЦЕНА ОДНОГО МЕСЯЦА'); const R0 = [['Зал', '$1 000'], ['Квартира', '$800'], ['Еда и диетолог', '$600'], ['Восстановление', '$500']];
   R0.forEach(([l, v], i) => row(210, 520 + i * 100, 660, l, v, ks[i], '#c0141c')); if (tot > 0) { line([[210, 920], [870, 920]], 5, 'rgba(0,0,0,.3)'); row(210, 980, 660, 'ИТОГО', '≈ $2 900', tot, '#c0141c'); }
   const fear = ks.reduce((a, b) => a + b, 0) / 4 + tot * .5; kid(300, 1300, 1.25, { ...ME, hood: '#3a3a46', look: [.5, -.6], brow: .3 + .6 * Math.min(1, fear), pupil: 1 - .45 * Math.min(1, fear), mouth: fear > .6 ? 'o' : 'flat', open: .4 + .5 * fear, sweat: fear > .3 }); }
+function koPair(t, k, A, V, ax, vx, yf) {
+  const st = ss(seg(k, .15, .45)), sr = st * (1 - ss(seg(k, .55, .75))), imp = k > .44 && k < .54, fall = ss(seg(k, .5, .85)), hit = st > .8 ? 1 : 0;
+  g.save(); g.translate(vx, yf); g.rotate(.18 * hit * (1 - fall) + fall * 1.0); g.translate(-vx, -yf); fighter(vx + fall * 60, yf, 1.0, { ...V, dir: -1, turn: -.7, look: [-.8, 0], mouth: hit ? 'o' : 'flat', open: .9, closed: fall > .5, bruise: 1, blood: hit }); g.restore();
+  fighter(ax + sr * 90, yf, 1.0, { ...A, dir: 1, punch: sr, side: 1, style: 'hook', turn: .7, look: [.8, 0] });
+  if (imp) { const ix = vx - 40, iy = yf - 560; for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; line([[ix + Math.cos(a) * 60, iy + Math.sin(a) * 60], [ix + Math.cos(a) * 160, iy + Math.sin(a) * 160]], 10, '#ffd23a'); } }
+  return { imp, fall };
+}
 // ---------------------------------------------------------------- shots
 function scene(t) {
   const s = shotAt(t), u = clamp(seg(t, b0(s), b1(s)), 0, 1), K = (id, i, d = .25) => ss(seg(t, WT(id, i) - .05, WT(id, i) + d)); g.save();
   switch (s) {
     case 'hook': { if (true) { vegasGym(t); push(540, 1500, lerp(1.0, 1.06, u * 2)); const yf = 1860; g.translate(0, -400);
-        fighter(240, yf, 1.0, { ...QUIET, guard: false, turn: .5, look: [.8, .4] });
-        g.save(); g.translate(430, yf); g.rotate(1.15 * ss(seg(t, b0('hook') + .9, b0('hook') + 1.3))); g.translate(-430, -yf); fighter(430, yf, 1.0, { ...ME, guard: false, mouth: 'o', closed: t > b0('hook') + 1.3, bruise: 1 }); g.restore();
-        if (t > b0('hook') + 1.3) stars(t, 950, 1580, 100, 5);
+        const kk = clamp(seg(t, b0('hook') + .45, b0('hook') + 1.75), 0, 1), r = koPair(t, kk, QUIET, ME, 100, 390, yf);
+        if (kk >= .85) stars(t, 935, 1540, 100, 5); if (r.imp) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(0, 0, W, H); }
         g.setTransform(1, 0, 0, 1, 0, 0); stamp('ДЕНЬ 1', 540, 420, -.05, b0('hook') + .2, t, 80); }
       else { burst(t, '#2aa85a', '#1f8a48'); card(220, 560, 640, 560, 'ЦЕНА МЕСЯЦА'); const k = eo(seg(t, WT('h1', 13), WT('h1', 13) + .3)); g.save(); g.translate(540, 900); g.scale(.6 + .4 * k, .6 + .4 * k); textC('$ ???', 0, 0, 170, '#c0141c', 900); g.restore();
         const b = Math.abs(Math.sin(t * 5)) * 30; P(E(540, 480 - b, 70, 70), '#ffd23a', 7); textC('?', 540, 484 - b, 90, INK, 900); }
@@ -472,11 +478,11 @@ function scene(t) {
       headline('6 ЧЕМПИОНОВ UFC', K('v4', 4), 880, '#ffc83a'); vignette(.45); break; }
     case 'spar': { vegasGym(t); push(540, 1500, 1.08); const yf = 1860; fighter(330, yf, 1.12, { ...ME, dir: 1, turn: .7, look: [.8, 0], brow: -.3, mouth: 'flat' }); fighter(740, yf, 1.12, { ...QUIET, dir: -1, turn: -.7, look: [-.8, 0] });
       g.setTransform(1, 0, 0, 1, 0, 0); stamp('КТО ЭТО?', 740, 520, .06, WT('v5', 4), t, 70); vignette(.5); break; }
-    case 'down': { vegasGym(t); const k = clamp(seg(t, b0('down'), b0('down') + 1.3), 0, 1); push(540, 1500, 1.08 + .1 * ss(seg(k, .3, .5)) * (1 - ss(seg(k, .8, 1))), k > .45 && k < .55 ? 10 * Math.sin(t * 70) : 0, 0);
-      g.translate(-130, -400); const fl = ss(seg(k, .45, .9)), mx = lerp(200, 380, ss(seg(k, .2, .7))), dip = ss(seg(k, .1, .45));
-      g.save(); g.translate(500, 1860); g.rotate(fl * 1.15); g.translate(-500, -1860); fighter(500 + fl * 80, 1860, 1.0, { ...ME, dir: -1, turn: -.7, look: [-.8, 0], mouth: k > .5 ? 'o' : 'flat', open: .8, bruise: 1 }); g.restore();
-      g.save(); g.translate(mx, 1860); g.rotate(dip * .75 + fl * .5); g.translate(-mx, -1860); fighter(mx, 1860 + dip * 110 + fl * 140, 1.0, { ...QUIET, dir: 1, turn: .7, look: [.8, .2] }); g.restore();
-      if (k >= 1) stars(t, 960, 1640, 100, 5); g.setTransform(1, 0, 0, 1, 0, 0); P(R(360, 330, 360, 130, 24), '#14141c', 6); textC('0:30', 540, 398, 90, '#ff4a4a', 900); stamp('ЭКС-ЧЕМПИОН МИРА ПО БОРЬБЕ', 540, 560, -.04, WT('v6', 7), t, 50); vignette(.5); break; }
+    case 'down': { vegasGym(t); const t0 = b0('down') + .1, tI = t0 + .49 * 1.3, FZ = .45, fr = t >= tI && t < tI + FZ, tw = t < tI ? t : fr ? tI + .01 : t - FZ, k = clamp(seg(tw, t0, t0 + 1.3), 0, 1);
+      push(540, 1500, 1.04 + .12 * ss(seg(k, .3, .5)) * (1 - ss(seg(k, .8, 1))), fr ? 10 * Math.sin(t * 70) : 0, 0); if (fr) g.filter = 'grayscale(1) contrast(1.3)';
+      g.translate(-170, -400); koPair(tw, k, QUIET, ME, 270, 560, 1860); if (k >= .85) stars(t, 1105, 1540, 100, 5); g.filter = 'none';
+      g.setTransform(1, 0, 0, 1, 0, 0); if (fr) { g.fillStyle = 'rgba(200,0,24,.22)'; g.fillRect(0, 0, W, H); for (let i = 0; i < 28; i++) { const a = i / 28 * TAU + .1; line([[390 + Math.cos(a) * 240, 840 + Math.sin(a) * 240], [390 + Math.cos(a) * 1400, 840 + Math.sin(a) * 1400]], 6, 'rgba(255,255,255,.35)'); } }
+      P(R(360, 330, 360, 130, 24), '#14141c', 6); textC('0:30', 540, 398, 90, '#ff4a4a', 900); stamp('ЭКС-ЧЕМПИОН МИРА ПО БОРЬБЕ', 540, 560, -.04, WT('v6', 7), t, 50); vignette(.5); break; }
     case 'nobody': { vegasGym(t); for (let i = 0; i < 4; i++) { const x = 140 + i * 270, p = Math.max(0, Math.sin(t * 8 + i * 1.7)); g.save(); g.globalAlpha = .55; fighter(x, 1700, .8, { ...QUIET, skin: '#22222c', shorts: '#16161c', glove: '#16161c', dir: i % 2 ? -1 : 1, punch: p, side: 1, turn: i % 2 ? -.7 : .7 }); g.restore(); }
       shade(.35); fighter(540, 1880, 1.0, { ...ME, guard: false, look: [0, .6], brow: .7, mouth: 'flat', bruise: 1 }); glowAt(540, 1500, 400, 'rgba(255,240,200,.25)');
       headline('ЗДЕСЬ ТЫ — НИКТО', K('v7', 4), 520, '#fff'); vignette(.6); break; }
@@ -519,8 +525,8 @@ function clock(t) {   // the documentary frame from episode 3
   P(R(m, H - 104, W - 2 * m, 5, 2), 'rgba(255,255,255,.18)', 0); P(R(m, H - 104, (W - 2 * m) * clamp(t / DUR, 0, 1), 5, 2), '#ffc83a', 0); g.restore();
 }
 function epEvents() {
-  const ev = [{ t: b0('hook') + .2, type: 'pop' }, { t: b0('hook') + 1.15, type: 'thud' }, { t: b0('recap'), type: 'flicker', d: .8 }, { t: WT('v1', 3), type: 'pop' },
-    { t: b0('flight'), type: 'flicker', d: 1.2 }, { t: WT('v5', 4), type: 'pop' }, { t: b0('down') + .65, type: 'thud' }, { t: WT('v6', 7), type: 'pop' },
+  const ev = [{ t: b0('hook') + .2, type: 'pop' }, { t: b0('hook') + .45 + .49 * 1.3, type: 'hit' }, { t: b0('recap'), type: 'flicker', d: .8 }, { t: WT('v1', 3), type: 'pop' },
+    { t: b0('flight'), type: 'flicker', d: 1.2 }, { t: WT('v5', 4), type: 'pop' }, { t: b0('down') + .1 + .49 * 1.3, type: 'hit' }, { t: WT('v6', 7), type: 'pop' },
     { t: b0('routine'), type: 'beat', d: b1('payback') - b0('routine'), bpm: 124 }, { t: WT('v9', 3) + .3, type: 'thud' }, { t: b0('payback') + .1, type: 'pop' },
     { t: b0('call'), type: 'buzz', d: WT('v13', 3) - b0('call') - .1 }, { t: WT('v13', 7), type: 'sting' }, { t: WT('v13', 12), type: 'pop' }, { t: WT('v14', 8) - .1, type: 'flicker', d: .5 }];
   for (let i = 0; i < 6; i++) ev.push({ t: WT('v4', 4) + i * .12, type: 'pop' });
