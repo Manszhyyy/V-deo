@@ -1,14 +1,14 @@
 // «Путь наверх» · Серия 5 — a flat 2D sports-drama short about a fictional fighter (no real people; organisations named only, no logos).
 // The viewers chose А: fight through the pain. The Vegas coach says «not a word to the doctors», two months of left-hand-only and kicks,
 // No. 8 «Палач» (25 knockouts), the medical where he squeezes his fist and smiles, the first right hand — pain, Палач presses,
-// round two only kicks, a head kick, a knockout, top 10. Then the crack is a fracture — and the coach gets an envelope for making him fight.
+// round two only kicks, a head kick, a knockout, top 10. Then the crack is a fracture: surgery and six months out — and a call: a title fight in three months.
 import { clamp, seg, ss, eio, eo, lerp, hash, TAU } from '/core/lib.js';
 
 
 const EP = { title: 'ПУТЬ НАВЕРХ · СЕРИЯ 5', next: 'Серия 6 — по вашему выбору' };
-const BEATS = [['h1', 'hook'], ['v1', 'recap'], ['v2', 'secret'], ['v3', 'train', 4.2], ['v4', 'opp'], ['v5', 'medic'], ['v6', 'pain'], ['v7', 'press'], ['v8', 'kicks'], ['v9', 'ko'], ['v11', 'top10'], ['v12', 'fracture'], ['v13', 'envelope'], ['v10', 'choice']];
-const CH = [['А', 'Уйти от тренера', '#ff4a4a'], ['Б', 'Остаться: он сделал тебя сильнее', '#4ad0ff']];
-const RED = { h1: ['трещиной', 'тренер.'], v1: ['боль.'], v2: ['ни', 'слова.'], v3: ['левой.', 'ноги.'], v4: ['палач.', 'нокаутов.'], v5: ['улыбаешься'], v6: ['боль.'], v7: ['давить.'], v8: ['ноги.'], v9: ['хай-кик.', 'нокаут!'], v11: ['топ-10'], v12: ['переломом.'], v13: ['конверт.', 'бонус'] };
+const BEATS = [['h1', 'hook'], ['v1', 'recap'], ['v2', 'secret'], ['v3', 'train', 4.2], ['v4', 'opp'], ['v5', 'medic'], ['v6', 'pain'], ['v7', 'press'], ['v8', 'kicks'], ['v9', 'ko'], ['v11', 'top10'], ['v12', 'fracture'], ['v13', 'offer'], ['v10', 'choice']];
+const CH = [['А', 'Операция — и пропустить шанс', '#ff4a4a'], ['Б', 'Бой за пояс со сломанной рукой', '#4ad0ff']];
+const RED = { h1: ['трещиной', 'тренер.'], v1: ['боль.'], v2: ['ни', 'слова.'], v3: ['левой.', 'ноги.'], v4: ['палач.', 'нокаутов.'], v5: ['улыбаешься'], v6: ['боль.'], v7: ['давить.'], v8: ['ноги.'], v9: ['хай-кик.', 'нокаут!'], v11: ['топ-10'], v12: ['переломом.'], v13: ['операция', 'пояс'] };
 const W = 1080, H = 1920, QS = new URLSearchParams(location.search);
 const J = async (u, d) => { try { return await (await fetch(u)).json(); } catch (e) { return d; } };
 const DURS = await J('vo/dur.json', {}), WORDS = await J('vo/words.json', {}), LINES = await J('vo/lines.json', []);
@@ -477,7 +477,14 @@ function bagFrame(x, hit) { P(R(x - 200, 820, 24, 760, 6), '#6a4428', 6); P(R(x 
 const PALACH = { skin: '#d8a888', bald: true, beard: '#1a1a1a', tattoo: true, ink: true, scar: true, shorts: '#111116', glove: '#8a1a1a', mean: true, pupil: .7, brow: -.4 };
 const DOC = { coat: '#f4f6fa', tie: '#2a5ad8', hair: '#9a9a9a', glasses: true };
 function spaced(txt, x, y, size, col, sp) { g.save(); g.font = `900 ${size}px Rubik`; g.letterSpacing = sp + 'px'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = size * .16; g.strokeStyle = '#000'; g.strokeText(txt, x + sp / 2, y); g.fillStyle = col; g.fillText(txt, x + sp / 2, y); g.letterSpacing = '0px'; g.restore(); }
-function tapedFist(x, y, s, pulse) { glowAt(x, y, 220 * s, `rgba(255,30,40,${.25 + .45 * pulse})`, 1); g.save(); g.translate(x, y); g.scale(s, s); P(R(-110, -90, 220, 180, 60), SKIN, 7); for (let i = -2; i <= 2; i++) line([[-110, i * 34], [110, i * 34 + 10]], 16, '#f4f0e6'); line([[-80, -90], [-80, -140]], 40, INK); g.restore(); }
+function tapedFist(x, y, s, pulse) {   // a clenched fist seen from the front: four curled fingers, the thumb across them, tape round the wrist and knuckles, the cracked bone glowing
+  glowAt(x + 30 * s, y - 20 * s, 200 * s, `rgba(255,30,40,${.25 + .45 * pulse})`, 1); g.save(); g.translate(x, y); g.scale(s, s);
+  P(R(-80, 60, 160, 150, 30), SKIN, 7); for (const yy of [90, 130, 170]) line([[-80, yy], [80, yy + 8]], 18, '#f4f0e6');
+  P(R(-118, -60, 236, 150, 50), SKIN, 7);
+  for (let i = 0; i < 4; i++) { const fx = -88 + i * 58; P(R(fx - 27, -128, 54, 96, 26), SKIN, 7); line([[fx - 14, -70], [fx + 14, -70]], 4, 'rgba(0,0,0,.35)'); P(E(fx, -120, 14, 8), 'rgba(255,255,255,.35)', 0); }
+  line([[-120, -20], [120, -10]], 22, '#f4f0e6'); line([[-120, -20], [120, -10]], 4, 'rgba(0,0,0,.12)');
+  P(L([[-118, 10], [-40, -20], [40, -10], [30, 30], [-100, 50]]), SKIN, 7); line([[-40, 0], [20, 4]], 4, 'rgba(0,0,0,.3)');
+  g.restore(); }
 function xrayBox(t, broken, crackK) { glowAt(540, 820, 700, 'rgba(160,210,255,.35)'); P(R(180, 360, 720, 900, 20), '#cfe6ff', 8); P(R(220, 400, 640, 820, 10), '#13233f', 0); const B = '#e8f2ff';
   for (const dx of [-50, 50]) P(R(500 + dx - 22, 900, 44, 300, 22), B, 0); P(E(540, 860, 130, 70), B, 0);
   [[400, 700], [470, 660], [540, 650], [610, 660], [680, 700]].forEach(([x, y], i) => { line([[540 + (i - 2) * 40, 840], [x, y]], 26, B); line([[x, y], [x + (i - 2) * 6, y - 110]], 22, B); line([[x + (i - 2) * 6, y - 120], [x + (i - 2) * 10, y - 200]], 18, B); });
@@ -489,6 +496,12 @@ function rank10(t, u) { g.fillStyle = '#0a0c16'; g.fillRect(0, 0, W, H); glowAt(
   for (let i = 1; i <= 11; i++) textC(String(i), 95, top + (i - 1) * rh + 2, 42, i === 11 ? 'rgba(255,255,255,.3)' : 'rgba(255,255,255,.6)', 900);
   N.forEach((n, j) => { const i = j + 1, pos = i + clamp(i + 1 - r, 0, 1); g.save(); g.globalAlpha = clamp(11.6 - pos, 0, 1); rowR(pos, n, n === 'ПАЛАЧ' ? '#3a1a1e' : '#1c2034'); g.restore(); });
   const y = top + (r - 1) * rh; g.save(); g.shadowColor = '#ffd23a'; g.shadowBlur = 30; P(R(140, y - 44, 820, 90, 20), '#b8322a', 7); g.restore(); textC('ТЫ', 560, y + 2, 52, '#fff', 900); }
+function combo(dt, seq) {   // seq: [start, move, dur]; moves: jab (left), cross (right), hook, upper, kick, knee; the opponent is rocked at each peak
+  const me = { punch: 0, side: 1, style: undefined, kick: 0, knee: 0 }; let hit = 0;
+  for (const [st, mv, d] of seq) { const k = (dt - st) / d; if (k <= 0 || k >= 1) continue; const v = Math.sin(Math.PI * k); if (v > .85) hit = 1;
+    if (mv === 'kick') me.kick = v; else if (mv === 'knee') me.knee = v; else { me.punch = v; me.side = mv === 'jab' ? -1 : 1; me.style = mv === 'hook' ? 'hook' : mv === 'upper' ? 'upper' : undefined; } }
+  return { me, hit };
+}
 function hallway(t) { g.fillStyle = '#1c2230'; g.fillRect(0, 0, W, H); P(R(0, 1400, W, 520), '#12161e', 0); line([[0, 1400], [W, 1400]], 6); for (let i = 0; i < 3; i++) { P(E(260 + i * 300, 180, 70, 22), '#e8eef8', 4); glowAt(260 + i * 300, 200, 360, 'rgba(230,240,255,.25)'); }
   P(R(0, 300, 230, 1110, 0), '#0c0f16', 0); P(R(220, 300, 26, 1110, 0), '#3a4252', 0); }
 // ---------------------------------------------------------------- shots
@@ -517,36 +530,43 @@ function scene(t) {
       scout(780, 1900, 1.1, { ...DOC, look: [-.6, .2], mouth: 'flat' }); kid(330, 1000, 1.7, { ...ME, hood: SKIN, bare: true, look: [.6, 0], brow: .5, mouth: 'smile', sweat: true });
       g.save(); g.beginPath(); g.arc(300, 1560, 200, 0, TAU); g.clip(); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); tapedFist(300, 1560, .95, Math.abs(Math.sin(t * 6))); g.restore(); g.lineWidth = 10; g.strokeStyle = '#111'; g.beginPath(); g.arc(300, 1560, 200, 0, TAU); g.stroke();
       stamp('ДОПУЩЕН', 740, 760, -.06, WT('v5', 6), t, 70); vignette(.4); break; }
-    case 'pain': { const tI = WT('v6', 4) + .1, FZ = .5, fr = t >= tI && t < tI + FZ, v = t < tI ? t : fr ? tI : t - FZ, k = clamp(.5 + (v - tI) / .8, 0, 1), pu = Math.sin(Math.PI * clamp((v - (tI - .35)) / .7, 0, 1));
+    case 'pain': { const tI = WT('v6', 4) + .1, FZ = .5, fr = t >= tI && t < tI + FZ, v = t < tI ? t : fr ? tI : t - FZ;
+      const c = combo(v - (tI - 1.0), [[0, 'jab', .4], [.45, 'jab', .4], [.75, 'cross', .5]]), hurt = t > tI;
       push(540, 1500, 1.12 + (fr ? .12 : 0), fr ? 10 * Math.sin(t * 70) : 0, 0); if (fr) g.filter = 'grayscale(1) contrast(1.3)';
-      cage(t, () => { fighter(740, 1860, 1.12, { ...PALACH, dir: -1, turn: -.7, look: [-.8, 0], mouth: 'flat' }); fighter(330, 1860, 1.12, { ...ME, dir: 1, punch: pu, side: 1, turn: .7, look: [.8, 0], brow: t > tI ? .9 : -.6, mouth: t > tI ? 'o' : 'flat', open: .9 }); }, { noBar: true });
-      g.filter = 'none'; g.setTransform(1, 0, 0, 1, 0, 0); if (t >= tI) { const a = fr ? 1 : Math.max(0, 1 - (t - tI - FZ) * 1.5); glowAt(760, 1150, 320, 'rgba(255,20,40,.9)', a); if (fr) { g.fillStyle = 'rgba(200,0,24,.2)'; g.fillRect(0, 0, W, H); line([[700, 1080], [740, 1130], [710, 1160], [760, 1210]], 12, '#ff2a3a'); } }
+      cage(t, () => duo(t, { me: { ...c.me, punch: hurt && !fr ? 0 : c.me.punch }, him: { punch: 0 }, himHit: c.hit && !hurt ? 1 : 0, himX: 740, meX: 330, stun: false }, PALACH), { noBar: true });
+      g.filter = 'none'; g.setTransform(1, 0, 0, 1, 0, 0); if (hurt) { const a = fr ? 1 : Math.max(0, 1 - (t - tI - FZ) * 1.5); glowAt(760, 1150, 320, 'rgba(255,20,40,.9)', a); if (fr) { g.fillStyle = 'rgba(200,0,24,.2)'; g.fillRect(0, 0, W, H); line([[700, 1080], [740, 1130], [710, 1160], [760, 1210]], 12, '#ff2a3a'); } }
       vignette(.55); break; }
-    case 'press': { const dt = t - b0('press'), p = exchange(dt % 2.4, [[.1, 'him', 1], [.45, 'him', -1], [.8, 'him', 1], [1.3, 'him', -1], [1.7, 'him', 1]]); p.meX = lerp(330, 250, u); p.himX = lerp(740, 600, u); p.meBlood = .5;
+    case 'press': { const dt = (t - b0('press')) % 2.4, p = exchange(dt, [[.1, 'him', 1], [.4, 'him', -1], [.7, 'him', 1], [1.5, 'him', -1], [1.8, 'him', 1]]), c = combo(dt, [[1.0, 'jab', .35], [1.2, 'kick', .5]]);
+      p.me = c.me.punch || c.me.kick ? c.me : p.me; p.meX = lerp(330, 250, u); p.himX = lerp(740, 620, u); p.meBlood = .5; if (c.hit) p.himHit = 1;
       push(540, 1500, 1.12, p.shake ? 8 * Math.sin(t * 60) : 0, 0); cage(t, () => duo(t, p, PALACH), { noBar: true }); vignette(.55); break; }
-    case 'kicks': { const dt = t - b0('kicks'), kk = Math.max(0, Math.sin(dt * 5)); push(540, 1500, 1.12); cage(t, () => duo(t, { me: { kick: kk }, him: { punch: 0 }, himHit: kk > .85 ? 1 : 0, himX: 740, meX: 330 + kk * 120 }, PALACH), { noBar: true });
+    case 'kicks': { const dt = (t - b0('kicks')) % 3.0, c = combo(dt, [[0, 'kick', .6], [.7, 'jab', .35], [.95, 'kick', .6], [1.65, 'knee', .55], [2.3, 'kick', .6]]); push(540, 1300, 1.04);
+      cage(t, () => { g.save(); g.translate(0, -300); duo(t, { me: c.me, him: { punch: 0 }, himHit: c.hit, himX: 740, meX: 330 + (c.me.kick || c.me.knee) * 110 }, PALACH); g.restore(); }, { noBar: true });
       g.setTransform(1, 0, 0, 1, 0, 0); stamp('ТОЛЬКО НОГИ', 540, 420, -.04, WT('v8', 5), t, 64); vignette(.55); break; }
     case 'ko': { const tI = WT('v9', 6) + .1, FZ = .55, fr = t >= tI && t < tI + FZ, v = t < tI ? t : fr ? tI + .02 : t - FZ;
-      if (fr) g.filter = 'grayscale(1) contrast(1.3)'; finishAt(v, tI, { ...PALACH, guard: t > WT('v9', 2) ? false : undefined }, 'kick', { blood: 1, meBlood: .5 }); g.filter = 'none';
+      if (fr) g.filter = 'grayscale(1) contrast(1.3)';
+      if (v < tI - .75) { const c = combo(v - b0('ko'), [[.1, 'jab', .35], [.5, 'jab', .35], [.95, 'cross', .4]]); push(540, 1500, 1.12); cage(t, () => duo(t, { me: c.me, him: { punch: 0 }, himHit: c.hit, himX: 740, meX: 330, meBlood: .5 }, { ...PALACH, guard: t > WT('v9', 2) ? false : undefined }), { noBar: true }); g.setTransform(1, 0, 0, 1, 0, 0); }
+      else finishAt(v, tI, { ...PALACH, guard: false }, 'kick', { blood: 1, meBlood: .5 }); g.filter = 'none';
       if (fr) { g.fillStyle = 'rgba(200,0,24,.22)'; g.fillRect(0, 0, W, H); for (let i = 0; i < 28; i++) { const a = i / 28 * TAU + .1; line([[650 + Math.cos(a) * 260, 1180 + Math.sin(a) * 260], [650 + Math.cos(a) * 1400, 1180 + Math.sin(a) * 1400]], 6, 'rgba(255,255,255,.35)'); } }
       bigLabel('НОКАУТ!', 'ХАЙ-КИК · UFC 3–0', ss(seg(t, tI + FZ, tI + FZ + .15))); vignette(.5); break; }
     case 'top10': rank10(t, u); vignette(.4); break;
     case 'fracture': { lockers(t); shade(.55); xrayBox(t, true, K('v12', 7, .3)); stamp('ПЕРЕЛОМ', 540, 1330, -.05, WT('v12', 7), t, 90); vignette(.5); break; }
-    case 'envelope': { hallway(t); const ke = ss(seg(t, WT('v13', 4) - .1, WT('v13', 4) + .6));
-      coach(560, 1900, 1.05, { ...VEGAS, turn: .4, look: [.6, 0], mouth: 'smile', shake: [lerp(560 + 130, 700, ke), lerp(1900 - 240, 1900 - 360, ke)] }); scout(900, 1900, 1.05, { coat: '#0c0c10', tie: '#b8322a', hair: '#2a2a2a', glasses: true, look: [-.6, 0], mouth: 'smile' });
-      g.save(); g.translate(lerp(820, 690, ke), lerp(1500, 1530, ke)); g.rotate(-.1); P(R(-70, -45, 140, 90, 6), '#e8d8a8', 5); textC('$', 0, 4, 54, '#1f9a4a', 900); g.restore();
-      kid(150, 1010, 1.3, { ...ME, hood: SKIN, bare: true, turn: .7, look: [1, 0], brow: .8, mouth: 'o', open: .5 });
-      stamp('БОНУС ЗА ВЫХОД', 600, 520, -.04, WT('v13', 6), t, 60); vignette(.6); break; }
-    case 'choice': { g.save(); g.beginPath(); g.rect(0, 0, 540, H); g.clip(); hallway(t); P(R(300, 380, 200, 90, 10), '#1f9a4a', 6); textC('ВЫХОД', 400, 428, 44, '#fff', 900); civ(300, 1900, .95, { bag: true, face: { look: [.6, 0], brow: -.6, mouth: 'flat' } }); g.restore();
-      g.save(); g.beginPath(); g.rect(540, 0, 540, H); g.clip(); vegasGym(t); civ(760, 1900, .9, { face: { look: [.5, 0], brow: .3, mouth: 'flat' } }); coach(940, 1900, .95, { ...VEGAS, turn: -.4, look: [-.6, 0], mouth: 'smile', shake: [800, 1900 - 450] }); g.restore();
-      line([[540, 0], [540, H]], 10, '#fff'); textC('УЙТИ', 270, 300, 70, '#ffc83a', 900); textC('ОСТАТЬСЯ', 810, 300, 70, '#fff', 900); shade(.15); break; }
+    case 'offer': { const ph = t > WT('v13', 7) - .1;
+      if (!ph) { lockers(t); shade(.4); scout(760, 1900, 1.1, { ...DOC, look: [-.6, .2], mouth: talkM(t, true) }); kid(330, 1000, 1.6, { ...ME, hood: SKIN, bare: true, look: [.6, 0], brow: .7, mouth: 'flat' });
+        card(170, 360, 740, 300, 'ОПЕРАЦИЯ'); textC('6 МЕСЯЦЕВ БЕЗ БОЁВ', 540, 560, 50, '#c0141c', 900); }
+      else { g.fillStyle = '#16244a'; g.fillRect(0, 0, W, H); glowAt(540, 1500, 600, 'rgba(255,200,80,.3)'); belt(540, 1500, .9, 0);
+        g.save(); g.translate(540, 820); g.rotate(Math.sin(t * 40) * .03); phone(0, 0, 1.3, 0, () => { g.fillStyle = '#0e1a34'; g.fillRect(-114, -236, 228, 472); textC('UFC', 0, -150, 50, '#ff3b2b', 900); textC('БОЙ', 0, -60, 40, '#fff', 900); textC('ЗА ПОЯС', 0, -10, 34, '#ffd23a', 900); textC('ЧЕРЕЗ 3 МЕС.', 0, 60, 26, '#fff', 900); P(E(-60, 160, 34, 34), '#3ac85a', 0); P(E(60, 160, 34, 34), '#e83a3a', 0); }); g.restore(); }
+      vignette(.5); break; }
+    case 'choice': { g.save(); g.beginPath(); g.rect(0, 0, 540, H); g.clip(); g.fillStyle = '#dfe9ef'; g.fillRect(0, 0, W, H); P(R(0, 1500, W, 420), '#a8bcc8', 0); P(R(60, 1350, 440, 140, 20), '#f4f6fa', 6); P(R(60, 1300, 140, 80, 20), '#fbfbfb', 5);
+      kid(300, 1180, 1.0, { ...ME, hood: '#a8c8e8', look: [0, -.3], brow: .4, mouth: 'flat' }); P(R(340, 1290, 150, 70, 30), '#f4f0e6', 6); P(L([[60, 300], [480, 300], [480, 380], [60, 380]]), '#c0141c', 0); textC('ОПЕРАЦИЯ', 270, 342, 50, '#fff', 900); g.restore();
+      g.save(); g.beginPath(); g.rect(540, 0, 540, H); g.clip(); g.fillStyle = '#2a0c10'; g.fillRect(0, 0, W, H); glowAt(810, 900, 500, 'rgba(255,200,80,.4)'); belt(810, 900, .7, 0); tapedFist(810, 1400, .9, Math.abs(Math.sin(t * 4))); g.restore();
+      line([[540, 0], [540, H]], 10, '#fff'); textC('ЛЕЧИТЬСЯ', 270, 520, 64, '#14141c', 900); textC('ЗА ПОЯС', 810, 520, 64, '#ffc83a', 900); shade(.15); break; }
   }
   g.restore();
 }
 const CAPY = t => .84;
-const CHAP = { hook: '00 · ТРЕЩИНА', recap: '01 · ВЫБОР', secret: '02 · ТАЙНА', train: '03 · ПОДГОТОВКА', opp: '04 · СОПЕРНИК', medic: '05 · МЕДОСМОТР', pain: '06 · БОЙ', press: '06 · БОЙ', kicks: '06 · БОЙ', ko: '06 · БОЙ', top10: '07 · ТОП-10', fracture: '08 · ПРАВДА', envelope: '08 · ПРАВДА', choice: '09 · ВЫБОР' };
+const CHAP = { hook: '00 · ТРЕЩИНА', recap: '01 · ВЫБОР', secret: '02 · ТАЙНА', train: '03 · ПОДГОТОВКА', opp: '04 · СОПЕРНИК', medic: '05 · МЕДОСМОТР', pain: '06 · БОЙ', press: '06 · БОЙ', kicks: '06 · БОЙ', ko: '06 · БОЙ', top10: '07 · ТОП-10', fracture: '08 · ПЕРЕЛОМ', offer: '08 · ПЕРЕЛОМ', choice: '09 · ВЫБОР' };
 function clock(t) {
-  const sh = shotAt(t), tag = { hook: 'ДО БОЯ 1 ЧАС', recap: 'СЕРИЯ 4', secret: 'ДО БОЯ 2 МЕСЯЦА', train: 'НЕДЕЛЯ 1–8', opp: '№8', medic: 'ДЕНЬ БОЯ', pain: 'РАУНД 1', press: 'РАУНД 1', kicks: 'РАУНД 2', ko: 'РАУНД 2', top10: 'НА СЛЕДУЮЩИЙ ДЕНЬ', fracture: 'РАЗДЕВАЛКА', envelope: 'КОРИДОР', choice: 'ТВОЙ ВЫБОР' }[sh] || '';
+  const sh = shotAt(t), tag = { hook: 'ДО БОЯ 1 ЧАС', recap: 'СЕРИЯ 4', secret: 'ДО БОЯ 2 МЕСЯЦА', train: 'НЕДЕЛЯ 1–8', opp: '№8', medic: 'ДЕНЬ БОЯ', pain: 'РАУНД 1', press: 'РАУНД 1', kicks: 'РАУНД 2', ko: 'РАУНД 2', top10: 'НА СЛЕДУЮЩИЙ ДЕНЬ', fracture: 'РАЗДЕВАЛКА', offer: 'РАЗДЕВАЛКА', choice: 'ТВОЙ ВЫБОР' }[sh] || '';
   g.save(); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 4; const m = 56, c = 46;
   for (const [x, y, dx, dy] of [[m, 150, 1, 1], [W - m, 150, -1, 1], [m, H - 120, 1, -1], [W - m, H - 120, -1, -1]]) { g.beginPath(); g.moveTo(x, y + dy * c); g.lineTo(x, y); g.lineTo(x + dx * c, y); g.stroke(); }
   g.font = '700 30px Rubik'; g.letterSpacing = '4px'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.6)';
@@ -558,8 +578,8 @@ function epEvents() {
   const ev = [{ t: 0, type: 'heart', d: b1('hook') }, { t: WT('h1', 6), type: 'pop' }, { t: WT('v1', 2), type: 'pop' }, { t: b0('train'), type: 'beat', d: b1('train') - b0('train'), bpm: 124 },
     { t: b0('opp') + .2, type: 'sting' }, { t: WT('v4', 4), type: 'pop' }, { t: b0('medic'), type: 'heart', d: b1('medic') - b0('medic') }, { t: WT('v5', 6), type: 'pop' },
     { t: b0('pain'), type: 'crowd', d: b1('ko') + 1.5 - b0('pain'), chant: 1 }, { t: WT('v6', 4) + .1, type: 'hit' }, { t: WT('v8', 5), type: 'pop' }, { t: WT('v9', 6) + .1, type: 'hit' },
-    { t: b0('fracture') + .2, type: 'sting' }, { t: WT('v12', 7), type: 'pop' }, { t: WT('v13', 6), type: 'pop' }];
-  for (const at of [.1, .45, .8, 1.3, 1.7]) ev.push({ t: b0('press') + at + .15, type: 'thud' }); for (let x = b0('kicks') + .3; x < b1('kicks'); x += TAU / 5) ev.push({ t: x, type: 'thud' });
+    { t: b0('fracture') + .2, type: 'sting' }, { t: WT('v12', 7), type: 'pop' }, { t: WT('v13', 7) - .1, type: 'buzz', d: 1.5 }, { t: WT('v13', 9), type: 'sting' }];
+  for (const at of [.1, .45, .8, 1.3, 1.7]) ev.push({ t: b0('press') + at + .15, type: 'thud' }); for (let x = b0('kicks'); x < b1('kicks'); x += 3.0) for (const at of [.3, 1.0, 1.25, 1.95, 2.6]) if (x + at < b1('kicks')) ev.push({ t: x + at, type: 'thud' });
   return ev;
 }
 // ---------------------------------------------------------------- HUD: clock badge, captions, the choice
