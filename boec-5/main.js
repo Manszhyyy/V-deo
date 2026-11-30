@@ -6,9 +6,9 @@ import { clamp, seg, ss, eio, eo, lerp, hash, TAU } from '/core/lib.js';
 
 
 const EP = { title: 'ПУТЬ НАВЕРХ · СЕРИЯ 5', next: 'Серия 6 — по вашему выбору' };
-const BEATS = [['h1', 'hook'], ['v1', 'recap'], ['v2', 'secret'], ['v3', 'train', 4.2], ['v4', 'opp'], ['v5', 'medic'], ['v6', 'pain'], ['v7', 'press'], ['v8', 'kicks'], ['v9', 'ko'], ['v11', 'top10'], ['v12', 'fracture'], ['v13', 'offer'], ['v10', 'choice']];
+const BEATS = [['h1', 'hook'], ['v1', 'recap'], ['v2', 'secret'], ['v3', 'train', 4.2], ['v4', 'opp'], ['v5', 'medic'], ['v6', 'pain'], ['v7', 'press'], ['v8', 'kicks'], ['v9', 'ko'], ['v11', 'top10'], ['v12', 'fracture'], ['v14', 'alone', 7.2], ['v13', 'offer'], ['v10', 'choice']];
 const CH = [['А', 'Операция — и пропустить шанс', '#ff4a4a'], ['Б', 'Бой за пояс со сломанной рукой', '#4ad0ff']];
-const RED = { h1: ['трещиной', 'тренер.'], v1: ['боль.'], v2: ['ни', 'слова.'], v3: ['левой.', 'ноги.'], v4: ['палач.', 'нокаутов.'], v5: ['улыбаешься'], v6: ['боль.'], v7: ['давить.'], v8: ['ноги.'], v9: ['хай-кик.', 'нокаут!'], v11: ['топ-10'], v12: ['переломом.'], v13: ['операция', 'пояс'] };
+const RED = { h1: ['трещиной', 'тренер.'], v1: ['боль.'], v2: ['ни', 'слова.'], v3: ['левой.', 'ноги.'], v4: ['палач.', 'нокаутов.'], v5: ['улыбаешься'], v6: ['боль.'], v7: ['давить.'], v8: ['ноги.'], v9: ['хай-кик.', 'нокаут!'], v11: ['топ-10'], v12: ['переломом.'], v13: ['операция', 'пояс'], v14: ['закончилось?'] };
 const W = 1080, H = 1920, QS = new URLSearchParams(location.search);
 const J = async (u, d) => { try { return await (await fetch(u)).json(); } catch (e) { return d; } };
 const DURS = await J('vo/dur.json', {}), WORDS = await J('vo/words.json', {}), LINES = await J('vo/lines.json', []);
@@ -550,6 +550,17 @@ function scene(t) {
       bigLabel('НОКАУТ!', 'ХАЙ-КИК · UFC 3–0', ss(seg(t, tI + FZ, tI + FZ + .15))); vignette(.5); break; }
     case 'top10': rank10(t, u); vignette(.4); break;
     case 'fracture': { lockers(t); shade(.55); xrayBox(t, true, K('v12', 7, .3)); stamp('ПЕРЕЛОМ', 540, 1330, -.05, WT('v12', 7), t, 90); vignette(.5); break; }
+    case 'alone': { g.fillStyle = '#1a1e28'; g.fillRect(0, 0, W, H); for (let i = 0; i < 6; i++) { P(R(20 + i * 178, 300, 170, 1000, 6), '#2e3644', 6); P(R(150 + i * 178, 800, 12, 60, 4), '#6a6a70', 3); }
+      g.fillStyle = '#12151c'; g.fillRect(0, 1300, W, 620); const fl = Math.sin(t * 23) > .92 || Math.sin(t * 7.3) > .97 ? .35 : 1; const sw = Math.sin(t * .9) * .12;
+      g.save(); g.translate(540, 0); g.rotate(sw); line([[0, 0], [0, 170]], 5); P(E(0, 200, 26, 34), fl > .5 ? '#fff4c8' : '#6a6450', 5); g.restore(); glowAt(540 + Math.sin(sw) * 200, 300, 900, `rgba(255,230,160,${.32 * fl})`);
+      push(540, 1250, lerp(1.0, 1.14, u)); kid(560, 1080, 1.5, { ...ME, hood: SKIN, bare: true, look: [0, .9], brow: .9, mouth: 'flat', blink: blinkAt(t, 4), bruise: 1 }); bruiseAt(560, 1080, 1.5, 0, 1);
+      P(R(40, 1440, 1000, 60, 14), '#6a4a34', 7); P(R(90, 1500, 30, 260, 6), '#4a3424', 5); P(R(960, 1500, 30, 260, 6), '#4a3424', 5);
+      P(R(370, 1420, 380, 150, 50), '#1e2a4a', 7); for (const kx of [455, 665]) { P(R(kx - 52, 1540, 104, 230, 40), SKIN, 7); P(E(kx, 1790, 70, 30), '#f4f0e6', 7); }
+      P(R(380, 1360, 360, 90, 40), '#f4f0e6', 7); line([[400, 1385], [720, 1392]], 4, 'rgba(0,0,0,.12)'); line([[400, 1420], [720, 1427]], 4, 'rgba(0,0,0,.12)');
+      const tr = (t * .6) % 1; if (tr < .7) P(E(560 - 50 * 1.5, 1080 + 30 * 1.5 + tr * 160, 9, 13), 'rgba(120,190,255,.85)', 0);
+      g.save(); g.translate(180, 1430); g.rotate(-.05); P(R(-80, -22, 160, 44, 10), '#16161c', 5); g.restore(); if (Math.sin(t * 5) > -.2) { glowAt(180, 1420, 150, 'rgba(80,160,255,.5)', 1); }
+      g.setTransform(1, 0, 0, 1, 0, 0); { const kp = ss(seg(t, b0('alone') + 1.2, b0('alone') + 1.6)); if (kp > 0) { g.save(); g.globalAlpha = kp; P(R(110, 360, 420, 150, 24), 'rgba(16,20,30,.92)', 4, 'rgba(255,255,255,.25)'); textC('ПРОПУЩЕННЫЙ', 320, 410, 30, '#ff6a6a', 900); textC('СТАРЫЙ ТРЕНЕР', 320, 465, 36, '#fff', 900); g.restore(); } }
+      vignette(.7); break; }
     case 'offer': { const ph = t > WT('v13', 7) - .1;
       if (!ph) { lockers(t); shade(.4); scout(760, 1900, 1.1, { ...DOC, look: [-.6, .2], mouth: talkM(t, true) }); kid(330, 1000, 1.6, { ...ME, hood: SKIN, bare: true, look: [.6, 0], brow: .7, mouth: 'flat' });
         card(170, 360, 740, 300, 'ОПЕРАЦИЯ'); textC('6 МЕСЯЦЕВ БЕЗ БОЁВ', 540, 560, 50, '#c0141c', 900); }
@@ -564,9 +575,9 @@ function scene(t) {
   g.restore();
 }
 const CAPY = t => .84;
-const CHAP = { hook: '00 · ТРЕЩИНА', recap: '01 · ВЫБОР', secret: '02 · ТАЙНА', train: '03 · ПОДГОТОВКА', opp: '04 · СОПЕРНИК', medic: '05 · МЕДОСМОТР', pain: '06 · БОЙ', press: '06 · БОЙ', kicks: '06 · БОЙ', ko: '06 · БОЙ', top10: '07 · ТОП-10', fracture: '08 · ПЕРЕЛОМ', offer: '08 · ПЕРЕЛОМ', choice: '09 · ВЫБОР' };
+const CHAP = { hook: '00 · ТРЕЩИНА', recap: '01 · ВЫБОР', secret: '02 · ТАЙНА', train: '03 · ПОДГОТОВКА', opp: '04 · СОПЕРНИК', medic: '05 · МЕДОСМОТР', pain: '06 · БОЙ', press: '06 · БОЙ', kicks: '06 · БОЙ', ko: '06 · БОЙ', top10: '07 · ТОП-10', fracture: '08 · ПЕРЕЛОМ', alone: '08 · ПЕРЕЛОМ', offer: '08 · ПЕРЕЛОМ', choice: '09 · ВЫБОР' };
 function clock(t) {
-  const sh = shotAt(t), tag = { hook: 'ДО БОЯ 1 ЧАС', recap: 'СЕРИЯ 4', secret: 'ДО БОЯ 2 МЕСЯЦА', train: 'НЕДЕЛЯ 1–8', opp: '№8', medic: 'ДЕНЬ БОЯ', pain: 'РАУНД 1', press: 'РАУНД 1', kicks: 'РАУНД 2', ko: 'РАУНД 2', top10: 'НА СЛЕДУЮЩИЙ ДЕНЬ', fracture: 'РАЗДЕВАЛКА', offer: 'РАЗДЕВАЛКА', choice: 'ТВОЙ ВЫБОР' }[sh] || '';
+  const sh = shotAt(t), tag = { hook: 'ДО БОЯ 1 ЧАС', recap: 'СЕРИЯ 4', secret: 'ДО БОЯ 2 МЕСЯЦА', train: 'НЕДЕЛЯ 1–8', opp: '№8', medic: 'ДЕНЬ БОЯ', pain: 'РАУНД 1', press: 'РАУНД 1', kicks: 'РАУНД 2', ko: 'РАУНД 2', top10: 'НА СЛЕДУЮЩИЙ ДЕНЬ', fracture: 'РАЗДЕВАЛКА', alone: 'ПОСЛЕ БОЯ', offer: 'РАЗДЕВАЛКА', choice: 'ТВОЙ ВЫБОР' }[sh] || '';
   g.save(); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 4; const m = 56, c = 46;
   for (const [x, y, dx, dy] of [[m, 150, 1, 1], [W - m, 150, -1, 1], [m, H - 120, 1, -1], [W - m, H - 120, -1, -1]]) { g.beginPath(); g.moveTo(x, y + dy * c); g.lineTo(x, y); g.lineTo(x + dx * c, y); g.stroke(); }
   g.font = '700 30px Rubik'; g.letterSpacing = '4px'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.6)';
@@ -577,7 +588,7 @@ function clock(t) {
 function epEvents() {
   const ev = [{ t: 0, type: 'heart', d: b1('hook') }, { t: WT('h1', 6), type: 'pop' }, { t: WT('v1', 2), type: 'pop' }, { t: b0('train'), type: 'beat', d: b1('train') - b0('train'), bpm: 124 },
     { t: b0('opp') + .2, type: 'sting' }, { t: WT('v4', 4), type: 'pop' }, { t: b0('medic'), type: 'heart', d: b1('medic') - b0('medic') }, { t: WT('v5', 6), type: 'pop' },
-    { t: b0('pain'), type: 'crowd', d: b1('ko') + 1.5 - b0('pain'), chant: 1 }, { t: WT('v6', 4) + .1, type: 'hit' }, { t: WT('v8', 5), type: 'pop' }, { t: WT('v9', 6) + .1, type: 'hit' },
+    { t: b0('pain'), type: 'crowd', d: b1('ko') + 1.5 - b0('pain'), chant: 1 }, { t: b0('alone'), type: 'heart', d: b1('alone') - b0('alone') - .3 }, { t: b0('alone') + 1.2, type: 'buzz', d: .8 }, { t: WT('v6', 4) + .1, type: 'hit' }, { t: WT('v8', 5), type: 'pop' }, { t: WT('v9', 6) + .1, type: 'hit' },
     { t: b0('fracture') + .2, type: 'sting' }, { t: WT('v12', 7), type: 'pop' }, { t: WT('v13', 7) - .1, type: 'buzz', d: 1.5 }, { t: WT('v13', 9), type: 'sting' }];
   for (const at of [.1, .45, .8, 1.3, 1.7]) ev.push({ t: b0('press') + at + .15, type: 'thud' }); for (let x = b0('kicks'); x < b1('kicks'); x += 3.0) for (const at of [.3, 1.0, 1.25, 1.95, 2.6]) if (x + at < b1('kicks')) ev.push({ t: x + at, type: 'thud' });
   return ev;
