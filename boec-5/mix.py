@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""«Путь наверх» · серия 5 — sound: a heartbeat, pops for stamps, a training beat, the arena crowd, knockout hits, thuds, stings; drones; narration (Gemini TTS «Charon»).
+"""«Путь наверх» · серия 5 — sound: a heartbeat, pops for stamps, a training beat, the arena crowd, knockout hits, thuds, stings; drones; narration (Gemini TTS «Charon»), Палач «Algieba».
 Run: LIB=<library> $LIB/.venv/bin/python mix.py   (reads out/events.json)"""
 import os, sys, json
 import numpy as np, soundfile as sf, soxr
