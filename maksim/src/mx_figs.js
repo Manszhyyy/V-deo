@@ -39,121 +39,15 @@ const POSE = {
   raise2: () => ({ fa: [2.8, .15], na: [2.6, .2], fl: [-.12, 0], nl: [.12, 0], lean: -.06 }),
   point: () => ({ fa: [.1, .2], na: [1.5, .05], fl: [-.06, 0], nl: [.1, -.02], lean: .02 }),
   kneel: () => ({ fa: [.1, .2], na: [0, .2], fl: [-.05, -1.5], nl: [1.45, -1.45], lean: .05, kneel: 1 }),
-  ride: () => ({ fa: [.5, .9], na: [.6, .9], fl: [1.0, -1.3], nl: [1.1, -1.4], lean: .05, sit: 1 }),
+  ride: () => ({ fa: [.5, .9], na: [.6, .9], fl: [.75, -.95], nl: [.85, -1.0], lean: .05, sit: 1 }),
   sit: () => ({ fa: [.4, .9], na: [.5, .9], fl: [1.5, -1.5], nl: [1.55, -1.55], lean: 0, sit: 1 }),
   stagger: () => ({ fa: [-.6, .5], na: [.5, .8], fl: [-.2, -.3], nl: [.35, -.4], lean: -.25, crouch: 60 }),
   hurt: () => ({ fa: [.3, .5], na: [.9, 1.6], fl: [-.15, -.2], nl: [.25, -.3], lean: .3, crouch: 50 }),
   carry: () => ({ fa: [.5, 1.2], na: [.6, 1.25], fl: [-.06, 0], nl: [.1, -.02], lean: 0 }),
 };
-// kit: 'general' | 'legion' | 'praet' | 'centurion' | 'barb' | 'glad' | 'emperor' (Коммод, gold) | 'toga' (Марк Аврелий) | 'tunic' | 'slave'
-function fig(x, yf, s, o = {}) {
-  const d = o.dir || 1, p = o.pose || POSE.stand(), sk = o.skin || SK.hero, kit = o.kit === 'dress' ? 'toga' : (o.kit || 'tunic'), TC = o.kit === 'dress' ? (o.col || '#3a5a8a') : '#efe8da', big = o.big || 1, S2 = s * big;
-  const bob = (p.bob || 0) + (p.crouch || 0), hipY = -480 + bob + (p.kneel ? 245 : 0) + (p.sit ? 190 : 0);
-  g.save(); g.translate(x, yf); g.scale(S2 * d, S2);
-  if (!o.noShadow && !p.sit) { g.save(); g.globalAlpha = .28; F(E(10, 0, 170, 26), '#000', 0); g.restore(); }
-  g.translate(0, hipY); g.rotate(p.lean || 0);
-  const SH = [0, -320], cloth = { general: '#9a1418', legion: '#a81c1c', praet: '#4a1a4a', centurion: '#a81c1c', barb: '#6a5034', glad: '#e8dcc0', emperor: '#5a1a6a', toga: TC, tunic: o.col || '#8a6a48', slave: '#9a8a6a' }[kit];
-  const armor = { general: 'cuir', legion: 'seg', praet: 'seg', centurion: 'seg', emperor: 'gold' }[kit], legCol = kit === 'barb' ? '#5a4a3a' : sk;
-  // legs: thigh 240, shin 235
-  const legs = (side) => { const [a1, a2] = side ? p.nl : p.fl, hx = side ? 14 : -14, [kx, ky] = pt(hx, -10, a1, 240), [ax, ay] = pt(kx, ky, a1 + a2, 235), sc = side ? 0 : -.14;
-    if (kit === 'barb') chain([[hx, -10], [kx, ky], [ax, ay]], PANTP, shadeCol('#6a5a44', sc)); else chain([[hx, -10], [kx, ky], [ax, ay]], LEGP, shadeCol(legCol, sc));
-    if (kit === 'barb') for (let i = 1; i < 4; i++) { const q = i * .25; line([[kx + (ax - kx) * q - 34, ky + (ay - ky) * q], [kx + (ax - kx) * q + 34, ky + (ay - ky) * q + 10]], 4, '#3a2a1a'); }
-    if (side && kit !== 'toga') { g.save(); g.globalAlpha = .3; line([[kx + 18, ky - 10], [kx + 26, ky + 10]], 2.5, OUT); g.restore(); }
-    // the foot / sandal
-    const fc = kit === 'slave' ? shadeCol(sk, sc) : kit === 'barb' ? '#3a2a1e' : shadeCol('#6a4428', sc);
-    F(L([[ax - 24, ay - 14], [ax + 18, ay - 12], [ax + 58, ay + 2], [ax + 60, ay + 14], [ax - 26, ay + 14]]), fc, 2.5);
-    if (kit !== 'barb' && kit !== 'toga' && kit !== 'slave') for (let i = 1; i < 4; i++) { const q = .62 + i * .1; line([[kx + (ax - kx) * q - 22, ky + (ay - ky) * q + 4], [kx + (ax - kx) * q + 20, ky + (ay - ky) * q - 6]], 3, '#4a2a14'); }
-    if ((side && (armor === 'cuir' || armor === 'gold' || o.greave)) || (kit === 'glad' && side)) { const ux = kx + (ax - kx) * .08, uy = ky + (ay - ky) * .08, lx = kx + (ax - kx) * .82, ly = ky + (ay - ky) * .82;
-      F(L([[ux - 30, uy - 4], [ux + 34, uy], [lx + 26, ly], [lx - 22, ly]]), grad(kx - 30, 0, kx + 30, 0, [[0, '#6a6a74'], [.55, armor === 'gold' ? '#f0d070' : '#d8dce4'], [1, '#8a8a94']]), 2.5); }
-    return [ax, ay]; };
-  // arms: upper 190, forearm 175
-  const arm = (near) => { const [a1, a2] = near ? p.na : p.fa, sx = near ? 30 : -24, sy = SH[1] + 14, [ex, ey] = pt(sx, sy, a1, 190), [hx, hy] = pt(ex, ey, a1 + a2, 170), sc = near ? 0 : -.16;
-    const sleeve = (armor || kit === 'legion') ? cloth : (kit === 'toga' ? TC : kit === 'tunic' || kit === 'slave' ? cloth : null);
-    chain([[sx, sy], [ex, ey], [hx, hy]], ARMP, shadeCol(sk, sc));
-    if (sleeve) { const [mx, my] = pt(sx, sy, a1, kit === 'toga' ? 175 : 85); chain([[sx, sy - 6], [mx, my]], (i, t) => [lerp(44, 40, t), lerp(44, 40, t)], shadeCol(sleeve, sc)); }
-    else if (o.muscle !== false) { g.save(); g.globalAlpha = .3; const [m1x, m1y] = pt(sx, sy, a1, 60); line([[m1x + Math.cos(a1) * 14, m1y - Math.sin(a1) * 14], [m1x + Math.cos(a1) * 30, m1y - Math.sin(a1) * 30]], 3, OUT); g.restore(); }
-    if ((kit === 'glad' && !near) || (o.manica && !near)) { for (let i = 0; i < 5; i++) { const q = .08 + i * .17, cx = ex + (hx - ex) * q, cy = ey + (hy - ey) * q; F(E(cx, cy, 34, 13, -(a1 + a2) + Math.PI / 2 + Math.PI / 2), grad(cx - 30, 0, cx + 30, 0, [[0, '#7a7e88'], [.6, '#d8dce4'], [1, '#9a9ea8']]), 2); } }
-    if (armor === 'cuir' || armor === 'gold' || kit === 'centurion' || kit === 'praet') { const q1 = .2, q2 = .75; chain([[ex + (hx - ex) * q1, ey + (hy - ey) * q1], [ex + (hx - ex) * q2, ey + (hy - ey) * q2]], (i, t) => [31 - t * 6, 31 - t * 6], armor === 'gold' ? '#a8801a' : '#5a3a22', 2.5); }
-    // the fist
-    const fa = a1 + a2; g.save(); g.translate(hx, hy); g.rotate(-fa); F(L([[-24, -6], [-26, 26], [-8, 40], [22, 38], [28, 14], [22, -8]]), shadeCol(sk, sc - .04), 2.5); g.globalAlpha = .45; line([[-14, 30], [16, 30]], 2, OUT); line([[18, 6], [26, 18]], 2, OUT); g.restore();
-    return [hx, hy, fa]; };
-  // the cloak behind everything
-  if (o.cloak) { const cc = o.cloak, wv = Math.sin((o.t || 0) * 3) * 20 + (p.lean || 0) * 200 + (p.bob ? 60 : 0); F(L([[-40, SH[1] - 10], [70, SH[1] - 10], [-60 - wv * .3, 120], [-240 - wv, 260 + (p.bob ? -80 : 0)], [-170 - wv * .6, -60]]), grad(-200, 0, 60, 0, [[0, shadeCol(cc, -.45)], [1, cc]])); }
-  // the far arm (the weapon arm) and its weapon
-  const W1 = arm(false); weapon(W1[0], W1[1], W1[2], o);
-  const f1 = legs(false);
-  // the torso: a 3/4 silhouette — a curved back, a deep chest in front, a narrower waist
-  const ch = SH[1], TP = (k = 0) => () => { g.moveTo(-66 - k, 10); g.bezierCurveTo(-92 - k, -120, -104 - k, ch + 90, -78 - k, ch + 10); g.quadraticCurveTo(-40, ch - 22 - k, 20, ch - 20 - k); g.quadraticCurveTo(84 + k, ch - 18 - k, 100 + k, ch + 50);
-    g.bezierCurveTo(118 + k, ch + 120, 92 + k, ch + 190, 78 + k, ch + 240); g.quadraticCurveTo(70 + k, -60, 74 + k, 10); g.closePath(); };
-  const metal = (M) => grad(-100, 0, 110, 0, [[0, M[0]], [.6, M[1]], [.85, M[2]], [1, M[1]]]);
-  if (kit === 'glad' || kit === 'slave' || kit === 'barb') { F(TP(), grad(-100, 0, 110, 0, [[0, shadeCol(sk, -.32)], [.6, sk], [1, shadeCol(sk, .12)]])); torsoMuscle(ch);
-    if (kit === 'barb' && o.fur !== false) { F(L([[-90, ch + 10], [-50, ch - 14], [-24, ch + 150], [-84, ch + 210]]), '#6a4a2a', 2.5); F(L([[50, ch - 16], [96, ch + 30], [86, ch + 200], [36, ch + 150]]), '#6a4a2a', 2.5); } }
-  else F(TP(), grad(-100, 0, 110, 0, [[0, shadeCol(cloth, -.35)], [.6, cloth], [1, shadeCol(cloth, .1)]]));
-  if (armor === 'seg') { g.save(); g.beginPath(); TP(4)(); g.clip(); for (let i = 0; i < 8; i++) { const y0 = 6 - i * 36; F(L([[-130, y0 + 6], [140, y0 - 4], [140, y0 - 38], [-130, y0 - 28]]), metal(['#50545e', '#c4c8d2', '#f0f2f6']), 2.5); }
-    g.restore(); F(L([[-70, ch - 8], [20, ch - 26], [80, ch - 14], [92, ch + 54], [-86, ch + 60]]), metal(['#5a5e68', '#d0d4dc', '#f4f6fa']), 2.5); for (const xx of [-40, 40]) F(E(xx, ch + 60, 7, 7), '#c8a040', 1.5); }
-  if (armor === 'cuir' || armor === 'gold') { const M = armor === 'gold' ? ['#7a5a10', '#e8c048', '#fff0a8'] : ['#5a5e68', '#c8ccd6', '#f6f8fc'];
-    F(TP(5), metal(M)); g.save(); g.globalAlpha = .55; line([[14, ch + 70], [60, ch + 118, 104, ch + 84]], 3, M[0]); line([[-6, ch + 74], [-40, ch + 116, -84, ch + 92]], 3, M[0]); line([[24, ch + 150], [28, -40]], 2.5, M[0]); for (const yy of [-80, -130, -180]) line([[-20, yy], [70, yy - 6]], 2.5, M[0]); g.restore();
-    if (armor === 'gold') { F(E(40, ch + 110, 16, 16), '#c8241c', 2); F(E(40, ch + 110, 26, 26), null, 2.5, '#7a5a10'); } F(R(-96, -36, 196, 24, 6), '#7a1a1a', 2.5); }
-  if (armor || kit === 'centurion') { for (let i = 0; i < 8; i++) F(R(-80 + i * 20, -14, 18, 96, 4), armor === 'gold' ? '#c8a040' : '#6a4428', 2); F(L([[-100, -20], [104, -20], [104, 40], [-100, 40]]), null, 0); }
-  if (kit === 'glad') { F(L([[-100, -30], [100, -30], [86, 70], [0, 100], [-86, 70]]), '#ece0c8'); F(R(-104, -50, 210, 34, 8), '#6a4428'); F(E(10, -34, 14, 12), '#e0b030', 2); }
-  if (kit === 'slave') { F(L([[-98, -40], [100, -40], [86, 80], [10, 110], [-80, 70]]), '#8a7a5a'); F(R(-100, -54, 204, 22, 6), '#5a4a32'); }
-  if (kit === 'barb') F(R(-100, -24, 204, 30, 6), '#4a3220');
-  if (kit === 'tunic') { F(L([[-100, 20], [104, 20], [120, 160], [-110, 160]]), grad(-100, 0, 100, 0, [[0, shadeCol(cloth, -.3)], [1, cloth]])); F(R(-104, -30, 210, 28, 6), '#4a3020'); }
-  if (kit === 'toga') { F(L([[-90, 20], [94, 20], [130, 420 - hipY - 480], [-120, 420 - hipY - 480]]), grad(-100, 0, 100, 0, [[0, shadeCol(TC, -.32)], [.6, TC], [1, shadeCol(TC, .2)]])); F(L([[70, ch], [110, ch + 30], [-60, 0], [-104, 10]]), grad(-100, 0, 100, 0, [[0, shadeCol(TC, -.25)], [1, shadeCol(TC, .1)]])); if (o.kit !== 'dress') line([[78, ch + 6], [-80, 4]], 12, '#6a1a6a'); else F(R(-80, -10, 170, 18, 6), '#c8a040', 2); }
-  if (kit === 'emperor' || kit === 'general') { F(L([[60, ch - 4], [110, ch + 20], [80, ch + 50], [30, ch + 14]]), o.cloak || cloth); }
-  if (o.chains) { line([[-40, -60], [40, -40]], 8, '#5a5a62'); }
-  if (o.collar) F(R(-40, ch - 34, 80, 26, 8), '#5a5a62', 3);
-  if (o.tattoo && (kit === 'glad' || kit === 'slave')) { /* drawn on the near arm below */ }
-  // the near leg, the head, the near arm (shield arm)
-  legs(true);
-  chain([[4, ch + 20], [10, ch - 44]], (i, t) => [42, 36], shadeCol(sk, -.12));
-  g.save(); g.translate(18, ch - 108); g.scale(1.25, 1.25); g.rotate(-(p.lean || 0) * .5 + (o.headTilt || 0)); headR(o); g.restore();
-  const W2 = arm(true); if (o.tattoo) { g.save(); g.globalAlpha = .8; wolfMark(26 + Math.sin(p.na[0]) * 70, ch + 12 + Math.cos(p.na[0]) * 70, 1); g.restore(); }
-  shieldOf(W2[0], W2[1], W2[2], o);
-  if (o.wounds) for (const [wx, wy, wl] of o.wounds) wound(wx, wy - (hipY + 480) * 0 , wl || 1, o.t || 0);
-  g.restore(); }
-function torsoMuscle(ch) { g.save(); g.globalAlpha = .4; line([[0, ch + 40], [10, ch + 210]], 3, OUT); line([[-50, ch + 120], [0, ch + 135, 60, ch + 116]], 3, OUT); for (const yy of [ch + 175, ch + 220, ch + 262]) { line([[-6, yy], [44, yy - 4]], 2.5, OUT); line([[-50, yy], [-12, yy + 2]], 2.5, OUT); } line([[-70, ch + 40], [-30, ch + 90]], 2.5, OUT); g.restore(); }
 function wolfMark(x, y, s) { g.save(); g.translate(x, y); g.scale(s, s); F(L([[-16, 10], [-12, -14], [-4, -4], [6, -16], [8, -2], [18, 2], [10, 14]]), '#2a3a5a', 0); g.restore(); }
 // a wound: a dark cut with fresh blood running down
 function wound(x, y, k, t) { g.save(); F(L([[x - 26 * k, y - 8 * k], [x + 26 * k, y + 6 * k], [x - 22 * k, y + 2 * k]]), BLOOD, 2, '#4a0606'); for (let i = 0; i < 3; i++) { const dl = (40 + 50 * i) * k * Math.min(1, (t % 100) * .4 + .6); line([[x - 14 * k + i * 14 * k, y + 4 * k], [x - 14 * k + i * 14 * k + 2, y + dl]], 7 * k, BLOOD); F(E(x - 14 * k + i * 14 * k + 2, y + dl, 6 * k, 8 * k), BLOOD, 0); } g.restore(); }
-// a realistic head in three-quarter view, facing +x. o.face = { hair, beard, stubble, age, scar, skin } ; o.mouth: 'calm' | 'talk' | 'shout' | 'smirk' | 'pain' | 'grim' ; o.brow: -1 angry … 1 sad ; o.eyes: 'open' | 'closed' | 'wide'
-function headR(o) { const f = o.face || {}, sk = f.skin || o.skin || SK.hero, hel = o.helm;
-  g.save(); g.scale(.95, .95);
-  // the neck shadow, the skull and the jaw
-  F(L([[-58, -20], [-60, -70, -10, -86], [50, -82, 62, -30], [70, 0], [64, 24], [72, 40], [60, 52], [52, 76], [24, 92], [-8, 86], [-34, 60], [-52, 30]]), grad(-60, -60, 70, 60, [[0, shadeCol(sk, -.28)], [.55, sk], [1, shadeCol(sk, .1)]]));
-  if (f.fem) f.stubble = false;
-  if (f.beard) F(L([[-40, 40], [-20, 72], [10, 96], [44, 88], [64, 56], [52, 52], [40, 66], [18, 64], [0, 50], [-30, 26]]), f.beard, 2);
-  else if (f.stubble !== false) { g.save(); g.globalAlpha = .22; F(L([[-38, 36], [-18, 70], [14, 92], [46, 84], [62, 54], [40, 60], [0, 46]]), '#2a1a12', 0); g.restore(); }
-  // the ear
-  F(E(-14, 8, 12, 18), shadeCol(sk, -.12)); line([[-16, 0], [-10, 8, -16, 18]], 2.5, shadeCol(sk, -.45));
-  // the nose
-  F(L([[50, -14], [70, 22], [66, 28], [52, 28]]), shadeCol(sk, -.05), 2.5);
-  // the eyes and brows
-  const br = o.brow ?? 0, eyes = o.eyes || (o.blinkT && (o.blinkT % 3.7) < .12 ? 'closed' : 'open');
-  for (const [ex, sc] of [[30, 1], [62, .7]]) { const ey = -8;
-    if (eyes === 'closed') line([[ex - 11 * sc, ey], [ex + 11 * sc, ey + 1]], 3, OUT);
-    else { F(E(ex, ey, 12 * sc, eyes === 'wide' ? 8 : 5.5), '#f4f0e8', 2); F(E(ex + 3 * sc, ey, 4.5 * sc, eyes === 'wide' ? 5 : 4.5), f.eye || '#3a2a1a', 0); F(E(ex + 3 * sc, ey, 2 * sc, 2), '#000', 0); line([[ex - 12 * sc, ey - 4], [ex + 12 * sc, ey - 5]], 3, OUT); }
-    line([[ex - 14 * sc, ey - 16 - br * 6 + (br < 0 ? -br * 4 : 0)], [ex + 12 * sc, ey - 18 + br * 4 + (br < 0 ? br * 6 * -1 : 0)]], 5, f.hair || '#2a1a12'); }
-  if (o.brow < -.3) { g.save(); g.globalAlpha = .4; line([[44, -22], [48, -12]], 2.5, OUT); g.restore(); }
-  // the mouth
-  const m = o.mouth || 'calm', mo = m === 'talk' ? (Math.sin((o.t || 0) * 19) > -.1 ? 1 : .2) : 0;
-  if (m === 'shout' || mo > .5) F(E(48, 50, 13, m === 'shout' ? 16 : 8), '#3a0a0a', 2.5);
-  else if (m === 'smirk') line([[36, 50], [52, 50], [62, 42]], 3.5, '#5a2a22');
-  else if (m === 'pain') { F(L([[34, 46], [62, 46], [58, 56], [38, 56]]), '#3a0a0a', 2.5); line([[36, 50], [60, 50]], 2, '#e8e0d0'); }
-  else if (m === 'smile') line([[34, 46], [48, 54, 62, 44]], 3.5, '#5a2a22');
-  else line([[34, 50], [62, 49]], 3.5, m === 'grim' ? '#3a1a14' : f.fem ? '#b84a4a' : '#6a3a2a');
-  if (f.scar) line([[20, -34], [36, 20]], 3.5, '#9a4a44');
-  if (f.age) { g.save(); g.globalAlpha = .45; line([[52, 30], [36, 62]], 2.5, OUT); line([[-2, -40], [30, -42]], 2, OUT); line([[0, -50], [30, -52]], 2, OUT); line([[66, -6], [74, -2]], 2, OUT); g.restore(); }
-  if (o.bloodFace) { F(L([[40, -40], [52, -36], [46, 10], [40, 30], [36, 0]]), BLOOD, 0); }
-  if (o.sweat) F(E(-30, -30, 4, 7), 'rgba(200,230,255,.8)', 0);
-  // the hair
-  if (!hel || hel === 'none') { const hc = f.hair || '#2a1a12';
-    if (f.bald) F(L([[-56, -40], [-50, -70, -20, -80], [-10, -60], [-40, -20]]), hc, 2);
-    else if (f.long) F(L([[-62, 60], [-70, -40], [-40, -96], [20, -100], [62, -70], [68, -36], [44, -50], [10, -60], [-20, -40], [-30, 30], [-20, 90]]), hc, 2.5);
-    else F(L([[-58, 0], [-64, -60], [-20, -96], [30, -98], [64, -70], [70, -40], [56, -46], [40, -58], [20, -50], [0, -56], [-20, -44], [-30, -20], [-36, 10]]), hc, 2.5);
-    if (f.wreath) for (let i = 0; i < 9; i++) F(E(-50 + i * 13, -66 - Math.sin(i / 8 * Math.PI) * 26, 12, 6, i * .3 - 1.2), '#3a7a2a', 1.5); }
-  else helmet(hel, o.helmCol, o.crest);
-  g.restore(); }
 function helmet(type, col, crest) { const M = col || '#c8ccd6', dk = shadeCol(M.startsWith('#') ? M : '#c8ccd6', -.5);
   if (type === 'grill') { // a gladiator's closed helmet with a grille — the face is hidden
     g.save(); g.scale(.86, .86); g.translate(4, 6);
@@ -163,7 +57,7 @@ function helmet(type, col, crest) { const M = col || '#c8ccd6', dk = shadeCol(M.
   // a Roman legionary helmet: the bowl, the brow band, the neck guard, the cheek guard
   F(L([[-66, -10], [-70, -64, -20, -100], [40, -102, 68, -60], [72, -30], [-20, -30]]), grad(-70, -100, 80, -20, [[0, dk], [.6, M], [1, '#ffffff']]));
   F(L([[-66, -16], [-118, 6], [-110, 22], [-60, 8]]), M); F(L([[20, -34], [82, -40], [84, -28], [20, -24]]), M, 2.5);
-  F(L([[-6, -26], [26, -26], [30, 50], [8, 64], [-10, 40]]), grad(-6, 0, 30, 0, [[0, dk], [1, M]]));
+  F(L([[-46, -26], [-10, -26], [-6, 46], [-26, 60], [-48, 36]]), grad(-46, 0, -6, 0, [[0, dk], [1, M]]));
   F(E(0, -102, 10, 8), '#c8a040', 2); if (crest !== false) { const cc = crest || '#b81c1c'; if (type === 'trans') F(L([[-20, -96], [-30, -150], [40, -152], [36, -98]]), cc, 2.5); else { F(L([[-66, -82], [-40, -140], [30, -146], [76, -110], [50, -94], [-10, -104]]), cc, 2.5); g.save(); g.globalAlpha = .35; for (let i = 0; i < 6; i++) line([[-46 + i * 20, -100], [-36 + i * 20, -138]], 2, '#000'); g.restore(); } } }
 // weapons in the far hand; o.weapon: 'gladius' | 'spear' | 'axe' | 'hammer' | 'cup' | 'none'; o.wAng rotates it; o.bloody reddens the blade; o.blunt is a dull blade
 function weapon(hx, hy, a, o) { const w = o.weapon || 'none'; if (w === 'none') return; g.save(); g.translate(hx, hy); g.rotate(-a + Math.PI / 2 + (o.wAng || 0));
