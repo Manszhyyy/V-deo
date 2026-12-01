@@ -5,7 +5,7 @@ import { clamp, seg, ss, eio, eo, lerp, hash, TAU } from '/core/lib.js';
 
 
 const EP = { title: 'ПУТЬ НАВЕРХ · СЕРИЯ 6', next: 'Серия 7 — по вашему выбору' };
-const BEATS = [['v1', 'recap'], ['v2', 'surgery', 5.8], ['v3', 'doctor'], ['v4', 'tvroom'], ['v5', 'tvko', 6.2], ['v15', 'champ', 3.4], ['v16', 'taunt'], ['v6', 'comments', 5.0], ['v7', 'cast', 4.4], ['v8', 'weak'], ['v9', 'door'], ['v11', 'gloves'], ['v12', 'rehab', 6.6], ['v13', 'strong', 5.2], ['v14', 'call'], ['v17', 'league'], ['v10', 'choice']];
+const BEATS = [['v1', 'recap'], ['v2', 'surgery', 5.4], ['v3', 'doctor'], ['v4', 'tvroom'], ['v5', 'tvko', 5.9], ['v16', 'taunt'], ['v8', 'weak'], ['v9', 'door'], ['v11', 'gloves'], ['v12', 'rehab', 6.2], ['v13', 'strong', 5.0], ['v14', 'call'], ['v17', 'league'], ['v10', 'choice']];
 const CH = [['А', 'Бой за пояс с Палачом', '#ff4a4a'], ['Б', 'Миллион, но уйти из UFC', '#4ad0ff']];
 const RED = { v1: ['операция.'], v2: ['пластины.'], v3: ['потерять', 'руку».'], v4: ['больничной', 'палате.'], v5: ['палач.', 'нокаут.'], v15: ['камеру.'], v6: ['испугался».'], v7: ['не', 'знаешь,'], v8: ['мячик.'], v9: ['тренер'], v11: ['двумя».'], v12: ['тысяча'], v13: ['держит.'], v14: ['палач'], v17: ['миллион.', 'не', 'вернёшься.'] };
 const W = 1080, H = 1920, QS = new URLSearchParams(location.search);
@@ -611,10 +611,9 @@ function clock(t) {
 }
 function epEvents() {
   const ev = [{ t: WT('v1', 2), type: 'pop' }, { t: b0('surgery'), type: 'heart', d: b1('doctor') - b0('surgery') }, { t: WT('v2', 8), type: 'click' }, { t: WT('v2', 8) + .2, type: 'click' },
-    { t: b0('tvroom'), type: 'crowd', d: b1('champ') - b0('tvroom'), chant: 1 }, { t: b0('tvko') + (b1('tvko') - b0('tvko')) * .45, type: 'hit' }, { t: b0('champ') + .1, type: 'sting' },
-    { t: b0('taunt') + .1, type: 'sting' }, { t: b0('cast'), type: 'heart', d: b1('weak') - b0('cast') }, { t: WT('v9', 3), type: 'thud' }, { t: WT('v9', 3) + .3, type: 'thud' }, { t: WT('v9', 4) + .2, type: 'creak', d: 1.0 },
+    { t: b0('tvroom'), type: 'crowd', d: b1('tvko') - b0('tvroom'), chant: 1 }, { t: b0('tvko') + (b1('tvko') - b0('tvko')) * .45, type: 'hit' }, { t: b0('tvko') + (b1('tvko') - b0('tvko')) * .8, type: 'sting' },
+    { t: b0('taunt') + .1, type: 'sting' }, { t: b0('weak'), type: 'heart', d: b1('weak') - b0('weak') }, { t: WT('v9', 3), type: 'thud' }, { t: WT('v9', 3) + .3, type: 'thud' }, { t: WT('v9', 4) + .2, type: 'creak', d: 1.0 },
     { t: b0('rehab'), type: 'beat', d: b1('strong') - b0('rehab'), bpm: 124 }, { t: WT('v13', 6) + .2, type: 'hit' }, { t: WT('v13', 9), type: 'pop' }, { t: b0('call') + .1, type: 'ring', d: 1.2 }, { t: b0('league') + .2, type: 'sting' }];
-  for (const at of [1.0, 1.8, 2.6, 3.2]) ev.push({ t: b0('comments') + at, type: 'pop' });
   return ev;
 }
 // ---------------------------------------------------------------- HUD: clock badge, captions, the choice

@@ -93,9 +93,8 @@ function clock(t) {
 }
 function epEvents() {
   const ev = [{ t: WT('v1', 2), type: 'pop' }, { t: b0('surgery'), type: 'heart', d: b1('doctor') - b0('surgery') }, { t: WT('v2', 8), type: 'click' }, { t: WT('v2', 8) + .2, type: 'click' },
-    { t: b0('tvroom'), type: 'crowd', d: b1('champ') - b0('tvroom'), chant: 1 }, { t: b0('tvko') + (b1('tvko') - b0('tvko')) * .45, type: 'hit' }, { t: b0('champ') + .1, type: 'sting' },
-    { t: b0('taunt') + .1, type: 'sting' }, { t: b0('cast'), type: 'heart', d: b1('weak') - b0('cast') }, { t: WT('v9', 3), type: 'thud' }, { t: WT('v9', 3) + .3, type: 'thud' }, { t: WT('v9', 4) + .2, type: 'creak', d: 1.0 },
+    { t: b0('tvroom'), type: 'crowd', d: b1('tvko') - b0('tvroom'), chant: 1 }, { t: b0('tvko') + (b1('tvko') - b0('tvko')) * .45, type: 'hit' }, { t: b0('tvko') + (b1('tvko') - b0('tvko')) * .8, type: 'sting' },
+    { t: b0('taunt') + .1, type: 'sting' }, { t: b0('weak'), type: 'heart', d: b1('weak') - b0('weak') }, { t: WT('v9', 3), type: 'thud' }, { t: WT('v9', 3) + .3, type: 'thud' }, { t: WT('v9', 4) + .2, type: 'creak', d: 1.0 },
     { t: b0('rehab'), type: 'beat', d: b1('strong') - b0('rehab'), bpm: 124 }, { t: WT('v13', 6) + .2, type: 'hit' }, { t: WT('v13', 9), type: 'pop' }, { t: b0('call') + .1, type: 'ring', d: 1.2 }, { t: b0('league') + .2, type: 'sting' }];
-  for (const at of [1.0, 1.8, 2.6, 3.2]) ev.push({ t: b0('comments') + at, type: 'pop' });
   return ev;
 }
