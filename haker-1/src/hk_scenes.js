@@ -82,9 +82,11 @@ function scene(t) {
     case 'run': { street(t); const k = dt; fig(lerp(-100, 700, ss(seg(dt, 0, 4))), 1560, 1.0, { ...TIM, hood: '#26262e', pose: POSE.walk(t * 7), t, mouth: 'grim', brow: -.6 }); F(R(lerp(-160, 640, ss(seg(dt, 0, 4))), 1150, 110, 150, 20), '#3a5a3a', 5);
       if (dt > 1.6) { phoneBig(700, 360, 260, 460, (x, y, w, h) => { const off = ss(seg(dt, 2.2, 2.8)); g.fillStyle = off > .5 ? '#000' : '#2a3a5a'; g.fillRect(x, y, w, h); if (off < .5) mono('ВЫКЛЮЧИТЬ?', x + w / 2, y + h / 2, 30, '#fff', 'center'); }); } break; }
     case 'club': { club(t); push(540, 1300, lerp(1.0, 1.08, u)); F(R(320, 1330, 280, 24, 6), '#2a2a32', 4); F(R(330, 1210, 260, 130, 8), '#1a2848', 4); glowAt(460, 1260, 400, 'rgba(60,140,255,.4)'); fig(560, 1560, .95, { ...TIM, hood: '#26262e', dir: -1, pose: POSE.sit(), t, mouth: 'grim', brow: .3, look: [-.6, .4] }); break; }
-    case 'ultimatum': { club(t); const on = ss(seg(dt, .3, .6)); g.save(); g.fillStyle = `rgba(0,0,0,${.5 * on})`; g.fillRect(0, 0, W, H); g.restore(); push(540, 900, lerp(1.0, 1.15, u));
-      F(R(190, 620, 700, 600, 30), '#c8c0a8', 7); F(R(240, 670, 600, 460, 16), on > .5 ? '#0a1a0e' : '#1a1e1a', 4); if (on > .5) { mono('СДАЙСЯ САМ.', 540, 800, 66, '#3aff8a', 'center'); mono('У ТЕБЯ СУТКИ.', 540, 900, 66, '#3aff8a', 'center'); mono(timerTxt(86400 - dt * 1), 540, 1030, 80, '#ff3a3a', 'center'); glowAt(540, 900, 600, 'rgba(58,255,138,.25)'); }
-      g.save(); g.beginPath(); g.rect(0, 1200, W, 720); g.clip(); fig(540, 1900, 1.2, { ...TIM, hood: '#26262e', dir: 1, pose: POSE.stand(), back: true, t }); g.restore(); break; }
+    case 'ultimatum': { club(t); const on = ss(seg(dt, .3, .6)); g.save(); g.fillStyle = `rgba(0,0,0,${.5 * on})`; g.fillRect(0, 0, W, H); g.restore(); push(560, 1000, lerp(1.0, 1.08, u));
+      F(R(60, 1130, 700, 34, 8), '#3a2c22', 5); for (const lx of [90, 700]) F(R(lx, 1164, 26, 360, 6), '#2a2018', 4);   // the old desk
+      F(R(110, 600, 600, 530, 30), '#c8c0a8', 7); F(R(150, 640, 520, 400, 16), on > .5 ? '#0a1a0e' : '#1a1e1a', 4); F(R(330, 1080, 160, 50, 6), '#b8b098', 4);
+      if (on > .5) { mono('СДАЙСЯ САМ.', 410, 750, 56, '#3aff8a', 'center'); mono('У ТЕБЯ СУТКИ.', 410, 840, 56, '#3aff8a', 'center'); mono(timerTxt(86400 - dt), 410, 960, 72, '#ff3a3a', 'center'); glowAt(410, 840, 560, 'rgba(58,255,138,.25)'); }
+      chair(880, 1540, .95); fig(880, 1540, .95, { ...TIM, hood: '#26262e', dir: -1, pose: { ...POSE.sit(), na: [.6, 1.4], fa: [.5, 1.3] }, t, mouth: 'pain', brow: .8, eyes: on > .5 ? 'wide' : 'open', look: [-1, -.3] }); break; }
     case 'choice': { g.fillStyle = '#0a0a12'; g.fillRect(0, 0, W, H); break; }
   }
   g.restore(); if (s !== 'choice') grade(t);
