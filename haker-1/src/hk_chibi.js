@@ -102,6 +102,7 @@ function headR(o) { const f = o.face || {}, sk = f.skin || o.skin || SK.hero, he
   if (o.sweat) F(E(-40, -36, 5, 8), 'rgba(200,230,255,.85)', 1.5);
   if (o.neckMarks) for (const xx of [-10, 14, 34]) F(E(xx, 82, 8, 5), 'rgba(70,50,130,.8)', 0);
   if (o.shades) { F(R(6, -26, 42, 26, 9), '#0c0c10', 2.5); F(R(56, -25, 22, 24, 7), '#0c0c10', 2); line([[48, -16], [56, -16]], 3, '#0c0c10'); line([[6, -18], [-24, -14]], 3, '#0c0c10'); g.save(); g.globalAlpha = .35; line([[12, -20], [24, -10]], 3, '#fff'); g.restore(); }
+  if (o.phones) { line([[-40, -60], [-20, -110, 30, -96]], 12, '#e8443c'); F(R(-46, -14, 30, 50, 12), '#e8443c', 3); }
   if (o.glasses) { F(E(26, -10, 22, 22), null, 3, '#2a2a2a'); F(E(66, -10, 11, 20), null, 3, '#2a2a2a'); line([[-26, -10], [4, -10]], 3, '#2a2a2a'); }
   // the hair
   if (o.hood) { F(() => { g.moveTo(-70, 70); g.bezierCurveTo(-110, 10, -96, -110, -6, -108); g.bezierCurveTo(70, -108, 96, -60, 86, -20); g.quadraticCurveTo(60, -62, 10, -60); g.quadraticCurveTo(-30, -56, -40, -10); g.quadraticCurveTo(-44, 40, -24, 90); g.closePath(); }, o.hood, 3); } else
