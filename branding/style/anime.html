@@ -1,0 +1,89 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Аниме-стиль</title>
+<style>@font-face{font-family:Rubik;src:url(../../haker-1/fonts/rubik-cyrillic-900-normal.woff2);font-weight:900}
+@font-face{font-family:Rubik;src:url(../../haker-1/fonts/rubik-latin-900-normal.woff2);font-weight:900;unicode-range:U+0000-00FF}
+@font-face{font-family:Rubik;src:url(../../haker-1/fonts/rubik-cyrillic-700-normal.woff2);font-weight:700}
+html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script>
+// An anime-style hero, drawn with code: detailed eyes (a gradient iris, a pupil, two highlights, a heavy upper lash), spiky hair locks with a shadow tone and a highlight ring,
+// cel shading (one hard shadow tone), a coloured line (not black), a neon rim light, a dramatic background.
+const cv = document.getElementById('c'), g = cv.getContext('2d'); cv.width = 1920; cv.height = 1080; const TAU = Math.PI * 2;
+const C = { skin: '#f6d8c4', skinS: '#e2a99a', line: '#3a2030', hair: '#1c2033', hairS: '#0e1020', hairH: '#5a6aa8', iris1: '#0e2a5a', iris2: '#3ec8ff', rim: '#4af0ff', jacket: '#16181f', jacketS: '#0a0b10', accent: '#ff3b5c' };
+const path = (fn) => { g.beginPath(); fn(); };
+const B = (pts) => () => { g.moveTo(...pts[0]); for (const p of pts.slice(1)) p.length === 6 ? g.bezierCurveTo(...p) : p.length === 4 ? g.quadraticCurveTo(...p) : g.lineTo(...p); g.closePath(); };
+function fillS(fn, col) { path(fn); g.fillStyle = col; g.fill(); }
+function strokeS(fn, col, w) { path(fn); g.strokeStyle = col; g.lineWidth = w; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke(); }
+function clipTo(fn, draw) { g.save(); path(fn); g.clip(); draw(); g.restore(); }
+function lin(x0, y0, x1, y1, st) { const gr = g.createLinearGradient(x0, y0, x1, y1); st.forEach(([o, c]) => gr.addColorStop(o, c)); return gr; }
+function glow(x, y, r, col, a = 1) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); g.restore(); }
+// ---------------------------------------------------------------- background: a night sky gradient, a big moon, city silhouettes, neon bokeh, speed lines
+function background() { g.fillStyle = lin(0, 0, 0, 1080, [[0, '#0a0620'], [.55, '#2a0f45'], [1, '#ff3b5c']]); g.fillRect(0, 0, 1920, 1080);
+  glow(1350, 380, 520, 'rgba(255,120,180,.35)'); path(() => g.arc(1350, 380, 210, 0, TAU)); g.fillStyle = '#ffe6f0'; g.fill(); glow(1350, 380, 300, 'rgba(255,230,240,.5)');
+  for (let i = 0; i < 26; i++) { const x = i * 80 - 40, h = 160 + ((i * 97) % 260); g.fillStyle = '#12081e'; g.fillRect(x, 1080 - h, 74, h); for (let k = 0; k < 8; k++) if ((i * 31 + k * 7) % 5 === 0) { g.fillStyle = k % 2 ? '#4af0ff' : '#ff3b5c'; g.fillRect(x + 12 + (k % 3) * 18, 1080 - h + 20 + Math.floor(k / 3) * 34, 8, 14); } }
+  for (let i = 0; i < 30; i++) { const x = (i * 263) % 1920, y = (i * 151) % 700, r = 10 + (i * 13) % 40; glow(x, y, r * 2, i % 2 ? 'rgba(74,240,255,.25)' : 'rgba(255,59,92,.25)'); }
+  g.save(); g.globalAlpha = .12; g.strokeStyle = '#fff'; for (let i = 0; i < 80; i++) { const a = i / 80 * TAU, r0 = 420 + (i * 37) % 200; g.lineWidth = 1 + (i % 3); path(() => { g.moveTo(560 + Math.cos(a) * r0, 560 + Math.sin(a) * r0); g.lineTo(560 + Math.cos(a) * 1800, 560 + Math.sin(a) * 1800); }); g.stroke(); } g.restore(); }
+// ---------------------------------------------------------------- the eye
+function eye(ex, ey, s, flip, look = [0, 0]) { g.save(); g.translate(ex, ey); g.scale(s * (flip ? -1 : 1), s);
+  const white = B([[-46, 4], [-30, -24, 20, -30, 44, -12], [40, 20, 10, 38, -20, 34], [-40, 28, -46, 4]]);
+  fillS(white, '#fbf6f4'); clipTo(white, () => {
+    const ix = 4 + look[0] * 6, iy = 6 + look[1] * 4; fillS(() => g.ellipse(ix, iy, 24, 32, 0, 0, TAU), lin(0, iy - 32, 0, iy + 32, [[0, C.iris1], [.55, '#1a62b8'], [1, C.iris2]]));
+    strokeS(() => g.ellipse(ix, iy, 24, 32, 0, 0, TAU), '#081a3a', 3); fillS(() => g.ellipse(ix, iy + 2, 11, 16, 0, 0, TAU), '#050a18');
+    g.save(); g.globalAlpha = .55; fillS(() => g.ellipse(ix, iy + 18, 16, 10, 0, 0, TAU), C.iris2); g.restore();   // the glow at the bottom of the iris
+    fillS(() => g.ellipse(-50, -40, 120, 30, .1, 0, TAU), 'rgba(58,32,48,.28)');   // the shadow of the upper lid
+    fillS(() => g.ellipse(ix - 9, iy - 13, 9, 12, -.3, 0, TAU), '#ffffff'); fillS(() => g.ellipse(ix + 10, iy + 16, 4.5, 4.5, 0, 0, TAU), '#ffffff'); });
+  // the heavy upper lash with an outer flick, and the thin lower lash
+  fillS(B([[-50, 6], [-36, -30, 22, -38, 50, -16], [62, -24], [56, -10], [50, -6], [24, -24, -30, -22, -44, 10]]), C.line);
+  strokeS(() => { g.moveTo(-26, 36); g.quadraticCurveTo(4, 44, 30, 30); }, C.line, 3);
+  g.restore(); }
+// ---------------------------------------------------------------- the head (three-quarter view facing right)
+function head(x, y, s, mood = 'calm') { g.save(); g.translate(x, y); g.scale(s, s);
+  // back hair
+  fillS(B([[-150, -40], [-170, -200, 0, -250], [170, -210, 160, -40], [170, 80], [120, 40], [130, 140], [80, 60], [-90, 70], [-130, 150], [-120, 40], [-170, 90]]), C.hairS);
+  // neck with the chin shadow
+  const neck = B([[-46, 90], [-50, 220], [56, 220], [52, 90]]); fillS(neck, C.skin); clipTo(neck, () => fillS(B([[-60, 80], [70, 80], [70, 150], [0, 170], [-60, 140]]), C.skinS)); strokeS(neck, C.line, 4);
+  // the face: soft cheeks, a pointed chin
+  const face = B([[-104, -70], [-112, 10, -104, 60, -60, 110], [-20, 150, 30, 156, 48, 146], [80, 120, 104, 70, 108, 10], [110, -40, 100, -90, 80, -110], [0, -150, -80, -120, -104, -70]]);
+  fillS(face, C.skin); clipTo(face, () => { fillS(B([[60, -150], [200, -150], [200, 200], [40, 200], [80, 120], [96, 40], [92, -40]]), C.skinS); // the cel shadow on the far side
+    g.save(); g.globalAlpha = .35; fillS(() => g.ellipse(-56, 66, 30, 14, 0, 0, TAU), '#ff8aa0'); fillS(() => g.ellipse(64, 70, 22, 11, 0, 0, TAU), '#ff8aa0'); g.restore();   // the blush
+    g.save(); g.strokeStyle = 'rgba(220,90,110,.6)'; g.lineWidth = 2.5; for (let i = 0; i < 4; i++) { path(() => { g.moveTo(-74 + i * 10, 74); g.lineTo(-66 + i * 10, 60); }); g.stroke(); } g.restore();
+    fillS(B([[-110, -10], [-104, -80, -50, -110], [-60, -60, -90, -20]]), 'rgba(255,255,255,.25)'); });   // the light on the forehead side
+  strokeS(face, C.line, 4.5);
+  // the ear (behind the hair, on the far side)
+  fillS(() => g.ellipse(104, 14, 14, 24, .2, 0, TAU), C.skinS); strokeS(() => g.ellipse(104, 14, 14, 24, .2, 0, TAU), C.line, 3.5);
+  // eyes and brows
+  const look = [.6, 0]; eye(-46, 10, 1.0, false, look); eye(54, 12, .86, false, look);
+  const bA = mood === 'angry' ? .35 : mood === 'sad' ? -.3 : 0;
+  g.save(); g.translate(-46, -44); g.rotate(bA * -1); fillS(B([[-44, 6], [-10, -10, 30, -8], [44, -2], [30, 2, -10, 0, -44, 10]]), C.hair); g.restore();
+  g.save(); g.translate(56, -42); g.rotate(bA); fillS(B([[-34, -2], [0, -12, 30, -2], [34, 4], [10, 2, -10, 0, -34, 6]]), C.hair); g.restore();
+  // the nose: one small shadow stroke; the mouth
+  strokeS(() => { g.moveTo(12, 52); g.lineTo(20, 70); g.lineTo(10, 74); }, C.skinS, 4); strokeS(() => { g.moveTo(14, 72); g.lineTo(18, 72); }, C.line, 3);
+  if (mood === 'smirk') strokeS(() => { g.moveTo(-14, 104); g.quadraticCurveTo(14, 110, 40, 96); }, C.line, 4);
+  else if (mood === 'shout') { fillS(B([[-20, 96], [38, 92], [30, 128], [-10, 128]]), '#5a1020'); fillS(B([[-16, 98], [34, 95], [32, 104], [-14, 106]]), '#fff'); }
+  else strokeS(() => { g.moveTo(-6, 104); g.quadraticCurveTo(12, 108, 28, 102); }, C.line, 4);
+  // the bangs: spiky locks over the forehead, each with a shadow tone and a highlight ring
+  const locks = [[-150, -60, -118, 70, -96, -40], [-120, -120, -74, 40, -56, -70], [-70, -150, -34, 10, -4, -100], [-20, -160, 18, 30, 40, -110], [30, -150, 64, 0, 90, -90], [80, -130, 110, 40, 130, -50], [120, -90, 150, 110, 150, -10]];
+  for (const [x0, y0, tx, ty, x1, y1] of locks) { const L = B([[x0, y0], [(x0 + tx) / 2 - 10, (y0 + ty) / 2, tx, ty], [(tx + x1) / 2 + 6, (ty + y1) / 2, x1, y1], [(x0 + x1) / 2, -200]]);
+    fillS(L, C.hair); clipTo(L, () => { fillS(B([[tx - 4, ty], [x1 + 20, y1], [x1 + 30, -220], [tx + 30, -220]]), C.hairS); }); strokeS(L, C.line, 3.5); }
+  const top = B([[-170, -50], [-180, -220, 0, -260], [180, -230, 170, -40], [120, -120, 0, -150], [-120, -130, -170, -50]]); fillS(top, C.hair); clipTo(top, () => fillS(B([[60, -280], [220, -280], [220, -20], [100, -120]]), C.hairS)); strokeS(top, C.line, 4);
+  // the highlight ring across the hair
+  g.save(); g.globalAlpha = .9; for (let i = 0; i < 7; i++) { const hx = -120 + i * 38, hy = -170 + Math.abs(i - 3) * 10; fillS(B([[hx - 14, hy + 6], [hx, hy - 14], [hx + 16, hy + 4], [hx, hy + 22]]), C.hairH); } g.restore();
+  // spikes on the crown
+  for (const [sx, sy, ex, ey] of [[-110, -200, -150, -290], [-30, -240, -40, -330], [60, -235, 90, -320], [130, -190, 190, -250]]) { const S = B([[sx - 30, sy + 20], [ex, ey], [sx + 34, sy + 10]]); fillS(S, C.hair); strokeS(S, C.line, 3.5); }
+  // the neon rim light on the right edge of the face and the hair
+  g.save(); g.globalCompositeOperation = 'lighter'; strokeS(() => { g.moveTo(108, -20); g.bezierCurveTo(110, 40, 96, 90, 60, 128); }, 'rgba(74,240,255,.9)', 6); strokeS(() => { g.moveTo(150, -40); g.bezierCurveTo(176, -120, 150, -200, 90, -240); }, 'rgba(74,240,255,.8)', 6); g.restore();
+  g.restore(); }
+// ---------------------------------------------------------------- the torso: a techwear jacket with a high collar
+function torso(x, y, s) { g.save(); g.translate(x, y); g.scale(s, s);
+  const J = B([[-300, 420], [-280, 120, -150, 40], [-60, 0], [60, 0], [150, 40, 280, 120, 300, 420]]); fillS(J, C.jacket); clipTo(J, () => { fillS(B([[60, -20], [400, -20], [400, 460], [120, 460], [140, 200]]), C.jacketS); fillS(B([[-12, 0], [12, 0], [16, 460], [-16, 460]]), '#2a2e3a'); });
+  strokeS(J, C.line, 5);
+  const col = B([[-110, 40], [-90, -60], [-40, -40], [-30, 60]]), col2 = B([[110, 40], [90, -60], [40, -40], [30, 60]]); fillS(col, '#22252e'); strokeS(col, C.line, 4); fillS(col2, C.jacketS); strokeS(col2, C.line, 4);
+  fillS(B([[-200, 160], [-120, 150], [-120, 176], [-200, 186]]), C.accent); g.save(); g.globalCompositeOperation = 'lighter'; strokeS(() => { g.moveTo(296, 400); g.bezierCurveTo(280, 160, 200, 70, 150, 50); }, 'rgba(74,240,255,.7)', 6); g.restore();
+  g.restore(); }
+async function main() { await document.fonts.load('900 40px Rubik'); await document.fonts.load('700 40px Rubik');
+  background(); torso(560, 760, 1.25); head(560, 520, 1.55, 'smirk');
+  g.save(); g.font = '900 96px Rubik'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 14; g.strokeStyle = '#0a0620'; g.strokeText('АНИМЕ-СТИЛЬ', 1060, 820); g.fillStyle = '#fff'; g.fillText('АНИМЕ-СТИЛЬ', 1060, 820);
+  g.font = '700 38px Rubik'; g.fillStyle = '#4af0ff'; g.fillText('проба главного героя', 1064, 900); g.restore();
+  window.DONE = true; }
+main();
+</script></body></html>
