@@ -1,0 +1,131 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Комикс-нуар</title>
+<style>@font-face{font-family:Rubik;src:url(../../haker-1/fonts/rubik-cyrillic-900-normal.woff2);font-weight:900}
+@font-face{font-family:Rubik;src:url(../../haker-1/fonts/rubik-latin-900-normal.woff2);font-weight:900;unicode-range:U+0000-00FF}
+@font-face{font-family:Rubik;src:url(../../haker-1/fonts/rubik-cyrillic-700-normal.woff2);font-weight:700}
+html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script>
+// «Комикс-нуар» — a style proposal: mature proportions and sharp features, deep black shadows cut by hard edges, a thick ink line, a halftone dot screen, muted colours and one accent colour per series.
+const MODE = new URLSearchParams(location.search).get('m') || 'face';
+const cv = document.getElementById('c'), g = cv.getContext('2d'); cv.width = 1920; cv.height = 1080;
+const TAU = Math.PI * 2, INK = '#0b0b0e';
+let ACC = '#e8202e';
+const shade = (c, k) => { const n = parseInt(c.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
+// a halftone pattern (dots) used inside the half-shadow band
+function dots(col, step = 9, r = 2.4) { const c = document.createElement('canvas'); c.width = c.height = step * 2; const x = c.getContext('2d'); x.fillStyle = col; for (const [px, py] of [[step / 2, step / 2], [step * 1.5, step * 1.5]]) { x.beginPath(); x.arc(px, py, r, 0, TAU); x.fill(); } return g.createPattern(c, 'repeat'); }
+const P = (pts) => () => { g.moveTo(...pts[0]); for (const p of pts.slice(1)) p.length === 4 ? g.quadraticCurveTo(...p) : p.length === 6 ? g.bezierCurveTo(...p) : g.lineTo(...p); g.closePath(); };
+const EL = (x, y, rx, ry, a = 0) => () => g.ellipse(x, y, rx, ry, a, 0, TAU);
+// fill a shape, then its shadow (a polygon clipped to it), a halftone band along the shadow edge, then the ink line
+function form(shape, base, shadowPoly, o = {}) {
+  g.save(); g.beginPath(); shape(); g.fillStyle = base; g.fill(); g.clip();
+  if (shadowPoly) { if (o.half !== false) { g.save(); g.translate(-(o.halfW ?? 22), 0); g.beginPath(); shadowPoly(); g.fillStyle = dots(o.dotCol || 'rgba(11,11,14,.55)', o.step || 9, o.dotR || 2.6); g.fill(); g.restore(); }
+    g.beginPath(); shadowPoly(); g.fillStyle = o.shadow || INK; g.fill(); }
+  if (o.rim) { g.beginPath(); o.rim(); g.fillStyle = o.rimCol || ACC; g.fill(); }
+  g.restore(); g.beginPath(); shape(); g.lineWidth = o.lw ?? 7; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke(); }
+function ink(pts, w, col = INK) { g.beginPath(); g.moveTo(...pts[0]); for (const p of pts.slice(1)) p.length === 4 ? g.quadraticCurveTo(...p) : g.lineTo(...p); g.lineWidth = w; g.strokeStyle = col; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(); }
+// ---------------------------------------------------------------- a head in three-quarter view, facing left-front; light from the upper left, shadow on the right
+// h: { skin, hair, style: 'sweep'|'buzz'|'long'|'bald'|'spike', beard, scar, mood: 'calm'|'angry'|'smirk'|'shock'|'sad'|'shout', eyeGlow, fem, age, helmet, hood }
+function head(x, y, s, h) { g.save(); g.translate(x, y); g.scale(s, s); const sk = h.skin || '#d9a98a', hc = h.hair || '#1c1714', m = h.mood || 'calm';
+  // the neck
+  form(P([[-48, 80], [-52, 190], [54, 200], [56, 70]]), sk, P([[0, 80], [60, 60], [70, 210], [-10, 210]]));
+  if (h.hood) form(P([[-150, 40], [-170, -150, -40, -210], [120, -200, 160, -60], [170, 140], [110, 240], [-130, 240]]), h.hood, P([[60, -210], [180, -160], [190, 260], [70, 260]]), { half: false });
+  // long hair behind
+  if (h.style === 'long') form(P([[-118, -40], [-140, 140, -110, 230], [40, 240], [120, 140], [110, -40]]), hc, P([[30, -60], [140, -60], [150, 250], [40, 250]]), { half: false });
+  // the skull and the jaw: a sharp chin, high cheekbones
+  const face = P([[-96, -40], [-104, -150, -10, -168], [90, -168, 108, -60], [112, 10], [100, 70], [62, 118], [10, 146], [-30, 138], [-70, 104], [-96, 50], [-102, -10]]);
+  form(face, sk, P([[38, -180], [130, -180], [130, 160], [0, 160], [26, 120], [58, 70], [66, 10], [50, -60]]), { halfW: 26 });
+  // cheekbone and jaw shadow cuts on the lit side
+  g.save(); g.beginPath(); face(); g.clip(); g.fillStyle = 'rgba(11,11,14,.9)'; g.beginPath(); P([[-96, 40], [-60, 70], [-30, 112], [-52, 116], [-90, 76]])(); g.fill(); g.restore();
+  if (h.beard) { g.save(); g.beginPath(); face(); g.clip(); form(P([[-104, 20], [-70, 100], [0, 150], [70, 112], [112, 30], [80, 60], [40, 70], [0, 62], [-40, 70], [-80, 50]]), h.beard, P([[30, 20], [130, 20], [130, 160], [10, 160]]), { half: false, lw: 0 }); g.restore(); }
+  // the ear (on the shadow side)
+  form(EL(104, 6, 16, 28, .1), sk, P([[100, -30], [130, -30], [130, 40], [100, 40]]), { half: false, lw: 6 });
+  // eyes: narrow, heavy upper lids; the far eye is smaller
+  const lid = m === 'shock' ? 0 : m === 'angry' ? .45 : m === 'sad' ? .35 : .28;
+  for (const [ex, sc] of [[-44, 1], [36, .82]]) { const ey = -24, w = 30 * sc, hh = (m === 'shock' ? 20 : 13) * sc;
+    g.save(); g.beginPath(); g.moveTo(ex - w, ey); g.quadraticCurveTo(ex, ey - hh * 2, ex + w, ey); g.quadraticCurveTo(ex, ey + hh * 1.3, ex - w, ey); g.closePath(); g.fillStyle = '#f2ece4'; g.fill(); g.clip();
+    g.beginPath(); g.arc(ex - 4 * sc, ey - 2, 11 * sc, 0, TAU); g.fillStyle = h.eyeGlow || '#3a2a1e'; g.fill(); g.beginPath(); g.arc(ex - 4 * sc, ey - 2, 5 * sc, 0, TAU); g.fillStyle = INK; g.fill(); g.beginPath(); g.arc(ex - 8 * sc, ey - 6, 3 * sc, 0, TAU); g.fillStyle = '#fff'; g.fill();
+    g.fillStyle = sk; g.fillRect(ex - w - 2, ey - hh * 2 - 4, w * 2 + 4, hh * 2 * lid + 6); g.restore();
+    ink([[ex - w - 4, ey + 1], [ex, ey - hh * 2 + hh * 2 * lid - 2, ex + w + 4, ey - 3]], 7); if (h.fem) ink([[ex - w - 4, ey], [ex - w - 14, ey - 8]], 5);
+    if (h.eyeGlow) { g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(ex, ey, 0, ex, ey, 60 * sc); gr.addColorStop(0, h.eyeGlow); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.globalAlpha = .5; g.fillRect(ex - 60, ey - 60, 120, 120); g.restore(); }
+    // brows: thick, angular
+    const bt = m === 'angry' ? 1 : m === 'sad' || m === 'shock' ? -1 : 0; g.save(); g.fillStyle = h.brow || hc; g.beginPath(); g.moveTo(ex - w - 8, ey - 26 - (bt < 0 ? -4 : 0)); g.lineTo(ex + w + 4, ey - 30 + bt * 12 * (ex < 0 ? 1 : -1)); g.lineTo(ex + w + 4, ey - 20 + bt * 12 * (ex < 0 ? 1 : -1)); g.lineTo(ex - w - 8, ey - 16); g.closePath(); g.fill(); g.restore(); }
+  // the nose: a hard shadow wedge and the nostril line
+  g.fillStyle = INK; g.beginPath(); g.moveTo(-6, -20); g.lineTo(10, 40); g.lineTo(-14, 46); g.lineTo(-2, 34); g.closePath(); g.fill(); ink([[-26, 44], [-12, 50], [4, 46]], 5);
+  // the mouth
+  if (m === 'shout') { form(P([[-36, 74], [16, 70], [10, 108], [-30, 106]]), '#3a0a10', null, { lw: 6 }); g.fillStyle = '#f2ece4'; g.fillRect(-30, 74, 42, 8); }
+  else if (m === 'smirk') ink([[-34, 86], [-6, 88], [16, 76]], 6);
+  else if (m === 'sad') ink([[-34, 92], [-10, 82], [12, 92]], 6);
+  else if (m === 'shock') form(EL(-10, 90, 12, 16), '#3a0a10', null, { lw: 6 });
+  else ink([[-34, 86], [12, 84]], m === 'angry' ? 8 : 6);
+  ink([[-24, 104], [0, 106]], 4, 'rgba(11,11,14,.6)');   // the under-lip shadow
+  if (h.scar) ink([[-70, -70], [-40, 0]], 5, '#7a2a2a');
+  if (h.age) { ink([[-80, -100], [-20, -110]], 3, 'rgba(11,11,14,.5)'); ink([[-70, 0], [-56, 10]], 3, 'rgba(11,11,14,.5)'); }
+  // the hair: sharp masses with a black shadow and a few white highlight strokes
+  const st = h.style || 'sweep';
+  if (st === 'sweep') { form(P([[-108, -30], [-118, -140], [-60, -200], [20, -206], [100, -176], [126, -100], [110, -50], [96, -90], [60, -124], [10, -120], [-30, -110], [-60, -86], [-80, -60], [-96, -20]]), hc, P([[30, -230], [150, -230], [150, -40], [100, -60], [70, -110], [30, -120]]), { half: false }); ink([[-70, -160], [-20, -184]], 5, 'rgba(255,255,255,.55)'); ink([[-40, -146], [10, -166]], 4, 'rgba(255,255,255,.4)'); }
+  if (st === 'spike') { form(P([[-108, -30], [-140, -120], [-96, -140], [-110, -220], [-40, -170], [-20, -250], [30, -176], [80, -230], [92, -160], [140, -150], [112, -60], [80, -110], [0, -120], [-70, -96], [-100, -30]]), hc, P([[40, -260], [160, -260], [160, -40], [90, -100], [40, -120]]), { half: false }); }
+  if (st === 'buzz') { g.save(); g.beginPath(); face(); g.clip(); g.fillStyle = 'rgba(28,23,20,.92)'; g.beginPath(); P([[-120, -60], [-120, -200], [140, -200], [140, -70], [90, -110], [0, -128], [-80, -108]])(); g.fill(); g.restore(); }
+  if (st === 'long') { form(P([[-112, 20], [-124, -150, -20, -184], [96, -176, 118, -60], [104, 0], [80, -96], [20, -120], [-40, -100], [-80, -50]]), hc, P([[30, -200], [140, -200], [140, 0], [80, -96], [30, -110]]), { half: false }); ink([[-70, -150], [-10, -172]], 5, 'rgba(255,255,255,.5)'); }
+  if (st === 'bald') { ink([[-60, -150], [-10, -162]], 6, 'rgba(255,255,255,.5)'); }
+  if (h.helmet) { form(P([[-122, -20], [-128, -170, 0, -190], [128, -170, 124, -20], [104, -50], [0, -78], [-104, -50]]), '#9aa0ac', P([[30, -200], [140, -200], [140, -30], [100, -50], [30, -70]]), { dotCol: 'rgba(11,11,14,.5)' }); form(P([[-30, -186], [-10, -290], [80, -286], [30, -180]]), ACC, P([[30, -290], [90, -290], [40, -180]]), { half: false }); }
+  g.restore(); }
+// ---------------------------------------------------------------- a full figure (feet at 0), heroic proportions; outfit: hoodie | boxer | legion | dress | coat
+const SH = (cx, top, bot, dx = 0) => P([[cx + dx, top], [3000, top], [3000, bot], [cx - dx, bot]]);   // the shadow: everything right of a slanted line through cx
+function limbShape(a, b, c, w1, w2, w3, bulge = 0) {   // a two-segment limb outline: a→b→c with widths, a bulge at the middle of the second segment (calf / forearm)
+  const n = (p, q) => { const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l]; };
+  const n1 = n(a, b), n2 = n(b, c), mid = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2];
+  return P([[a[0] + n1[0] * w1, a[1] + n1[1] * w1], [b[0] + n1[0] * w2, b[1] + n1[1] * w2], [mid[0] + n2[0] * (w2 + bulge), mid[1] + n2[1] * (w2 + bulge), c[0] + n2[0] * w3, c[1] + n2[1] * w3],
+    [c[0] - n2[0] * w3, c[1] - n2[1] * w3], [mid[0] - n2[0] * (w2 + bulge * .4), mid[1] - n2[1] * (w2 + bulge * .4), b[0] - n2[0] * w2, b[1] - n2[1] * w2], [a[0] - n1[0] * w1, a[1] - n1[1] * w1]]); }
+function hand(x, y, s, side, sk, glove) { if (glove) { form(EL(x, y, 52, 56), glove, SH(x + 6, y - 70, y + 70, 10)); ink([[x - 30, y - 10], [x + 10, y - 26]], 5, 'rgba(255,255,255,.4)'); return; }
+  form(P([[x - 22, y - 26], [x + 22, y - 26], [x + 26, y + 20], [x + 10, y + 38], [x - 14, y + 36], [x - 26, y + 14]]), sk, SH(x + 8, y - 40, y + 50, 6), { half: false, lw: 6 }); ink([[x - side * 24, y - 6], [x - side * 34, y + 16]], 6); }
+function body(x, y, s, o) { g.save(); g.translate(x, y); g.scale(s, s); const sk = o.skin || '#d9a98a', top = o.top || '#3a3e4a', bot = o.bottom || '#23262e', bare = o.outfit === 'boxer' || o.outfit === 'legion';
+  g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(10, 6, 190, 26, 0, 0, TAU); g.fill();
+  // legs: the back one straight, the front one a little out (contrapposto)
+  for (const [hx, kx, ax, sh] of [[-44, -58, -62, -1], [44, 66, 92, 1]]) { const lc = bare ? sk : o.outfit === 'coat' ? bot : bot;
+    form(limbShape([hx, -500], [kx, -250], [ax, -46], 58, 40, 24, 12), sh < 0 ? lc : lc, SH(kx + 16, -520, 0, 8));
+    form(P([[ax - 36, -60], [ax + 30, -64], [ax + 78, -30], [ax + 82, -2], [ax - 40, -2]]), o.shoes || '#16161a', SH(ax + 30, -70, 4, 6), { half: false, lw: 6 }); }
+  if (o.outfit === 'boxer') form(P([[-104, -600], [104, -600], [118, -420], [20, -400], [-118, -420]]), o.accent || ACC, SH(40, -610, -390, 10));
+  if (o.outfit === 'legion') { form(P([[-108, -580], [108, -580], [124, -430], [-124, -430]]), '#7a1818', SH(40, -590, -420, 10), { half: false }); for (let i = 0; i < 8; i++) form(P([[-112 + i * 28, -500], [-88 + i * 28, -500], [-90 + i * 28, -400], [-110 + i * 28, -400]]), '#5a3a22', null, { lw: 4 }); }
+  if (o.outfit === 'dress') form(P([[-104, -640], [104, -640], [170, -320], [-160, -320]]), top, SH(40, -650, -310, 30));
+  if (o.outfit === 'coat') form(P([[-120, -900], [120, -900], [150, -300], [10, -280], [-150, -300]]), top, SH(30, -910, -270, 20));
+  // the arms: shoulder → elbow → wrist, slightly bent; guard lifts the fists to the chin
+  const arm = (sx) => { const sh = [sx * 118, -850], el = o.guard ? [sx * 130, -690] : [sx * 142, -665], wr = o.guard ? [sx * 70, -830] : [sx * 150, -500];
+    const sleeve = bare ? sk : top, fore = bare || o.outfit === 'dress' ? sk : top;
+    form(limbShape(sh, el, wr, 36, 27, 21, 7), fore, sx > 0 ? SH(el[0] + 8, -900, -440, 6) : P([[sh[0] + 30, -900], [3000, -900], [3000, -440], [wr[0] + 20, -440]]), { halfW: 16 });
+    if (!bare && o.outfit !== 'dress') { /* the sleeve covers the whole arm in the fore colour */ }
+    hand(wr[0], wr[1] + (o.guard ? 0 : 26), 1, sx, sk, o.gloves); };
+  arm(-1);
+  // the torso: shoulders, chest, a tapered waist
+  const torso = P([[-84, -520], [-100, -640, -132, -800], [-140, -870, -60, -900], [60, -900], [140, -870, 132, -800], [100, -640, 84, -520]]);
+  const tc = o.outfit === 'boxer' ? sk : o.outfit === 'legion' ? '#a8aeb8' : top;
+  form(torso, tc, P([[30, -930], [3000, -930], [3000, -500], [50, -500], [80, -700]]), { halfW: 26 });
+  if (o.outfit === 'boxer') { ink([[-100, -830], [-20, -790, 30, -820]], 6, 'rgba(11,11,14,.75)'); ink([[0, -800], [-4, -560]], 5, 'rgba(11,11,14,.6)'); for (const yy of [-740, -690, -640, -590]) ink([[-64, yy], [-14, yy + 4]], 5, 'rgba(11,11,14,.6)'); }
+  if (o.outfit === 'legion') { g.save(); g.beginPath(); torso(); g.clip(); for (let i = 0; i < 7; i++) ink([[-150, -880 + i * 52], [150, -872 + i * 52]], 7, INK); g.restore(); form(P([[-150, -900], [-60, -930], [-40, -850], [-140, -820]]), '#b8bec8', null, { lw: 6 }); form(P([[150, -900], [60, -930], [40, -850], [140, -820]]), '#7a808c', null, { lw: 6 }); }
+  if (o.outfit === 'hoodie') { form(P([[-90, -900], [0, -940], [90, -900], [70, -860], [-70, -860]]), top, SH(30, -950, -850, 6), { half: false }); ink([[-30, -880], [-36, -790]], 5, '#e8e4dc'); ink([[24, -880], [28, -790]], 5, '#e8e4dc'); form(P([[-74, -690], [64, -690], [76, -600], [-86, -600]]), top, null, { lw: 5 }); }
+  if (o.outfit === 'coat') { ink([[0, -900], [0, -300]], 6); form(P([[0, -900], [-70, -900], [-30, -760]]), shade(top, -.2), null, { lw: 5 }); form(P([[0, -900], [70, -900], [30, -760]]), INK, null, { lw: 5 }); }
+  if (o.outfit === 'dress') { form(P([[-60, -900], [60, -900], [40, -860], [-40, -860]]), shade(top, .15), null, { lw: 5 }); }
+  arm(1);
+  if (o.prop === 'sword') { form(P([[230, -460], [246, -460], [244, -900], [238, -950], [232, -900]]), '#d8dce4', SH(240, -960, -450, 2), { half: false, lw: 5 }); form(P([[205, -470], [270, -470], [270, -450], [205, -450]]), '#c8a040', null, { lw: 5 }); }
+  if (o.prop === 'phone') { g.save(); g.translate(168, -470); g.rotate(-.2); form(P([[-24, -64], [24, -64], [24, 14], [-24, 14]]), '#16161a', null, { lw: 5 }); g.fillStyle = '#3ae8ff'; g.globalAlpha = .8; g.fillRect(-18, -58, 36, 64); g.restore(); }
+  g.restore(); head(x - 6 * s, y - 1035 * s, s * .9, o.head); }
+// ---------------------------------------------------------------- backgrounds
+function noirBg(col1, col2, accentGlow) { const gr = g.createLinearGradient(0, 0, 0, 1080); gr.addColorStop(0, col1); gr.addColorStop(1, col2); g.fillStyle = gr; g.fillRect(0, 0, 1920, 1080);
+  g.save(); g.globalAlpha = .12; g.fillStyle = dots('#000', 14, 4); g.fillRect(0, 0, 1920, 1080); g.restore();
+  if (accentGlow) { const r = g.createRadialGradient(1500, 300, 0, 1500, 300, 900); r.addColorStop(0, accentGlow); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 1920, 1080); } }
+function speedLines(cx, cy, n, col) { g.save(); g.strokeStyle = col; for (let i = 0; i < n; i++) { const a = i / n * TAU + (i % 3) * .01, r0 = 380 + (i * 37) % 160; g.lineWidth = 2 + (i % 4); g.beginPath(); g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); g.lineTo(cx + Math.cos(a) * 1600, cy + Math.sin(a) * 1600); g.stroke(); } g.restore(); }
+function title(t, x, y, sz, col = '#f2ece4', al = 'left') { g.save(); g.font = `900 ${sz}px Rubik`; g.textAlign = al; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = sz * .14; g.strokeStyle = INK; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); g.restore(); }
+async function main() { await document.fonts.load('900 40px Rubik'); await document.fonts.load('700 40px Rubik');
+  if (MODE === 'face') { noirBg('#2a2e3a', '#101218', 'rgba(232,32,46,.25)'); speedLines(560, 520, 70, 'rgba(242,236,228,.07)');
+    head(560, 560, 2.3, { skin: '#d9a98a', hair: '#16120f', style: 'sweep', mood: 'calm', hood: '#2a2e3a' });
+    head(1250, 600, 1.15, { skin: '#c8906a', hair: '#16120f', style: 'buzz', mood: 'angry', scar: true }); head(1600, 600, 1.15, { skin: '#e8c2a4', hair: '#4a2a1a', style: 'long', mood: 'calm', fem: true });
+    head(1250, 900, 1.0, { skin: '#b07850', hair: '#16120f', style: 'bald', beard: '#16120f', mood: 'smirk', eyeGlow: '#e8202e' }); head(1600, 900, 1.0, { skin: '#d9a98a', hair: '#888', style: 'buzz', beard: '#8a8a8a', mood: 'sad', age: true, helmet: true });
+    title('КОМИКС-НУАР', 1090, 140, 84); title('проба лиц', 1094, 210, 36, '#e8202e'); }
+  else { noirBg('#2a2e3a', '#101218', 'rgba(232,32,46,.2)'); title('КОМИКС-НУАР', 70, 90, 84); title('одна основа — любой сериал', 74, 160, 34, '#e8202e');
+    const cast = [['ХАКЕР', { outfit: 'hoodie', top: '#2c3040', bottom: '#20232c', prop: 'phone', head: { skin: '#d9a98a', style: 'sweep', mood: 'smirk', eyeGlow: '#3ae8ff' } }], ['БОЕЦ', { outfit: 'boxer', skin: '#c8906a', gloves: '#e8202e', guard: true, head: { skin: '#c8906a', style: 'buzz', mood: 'angry', scar: true } }],
+      ['ЛЕГИОНЕР', { outfit: 'legion', skin: '#b07850', prop: 'sword', head: { skin: '#b07850', style: 'buzz', beard: '#16120f', mood: 'calm', helmet: true } }], ['ШКОЛЬНИЦА', { outfit: 'dress', top: '#6a2a3a', bottom: '#20232c', head: { skin: '#e8c2a4', hair: '#3a2014', style: 'long', mood: 'calm', fem: true } }],
+      ['ДЕТЕКТИВ', { outfit: 'coat', top: '#4a4236', bottom: '#2a2620', head: { skin: '#d9a98a', hair: '#555', style: 'sweep', beard: '#555', mood: 'sad', age: true } }]];
+    cast.forEach(([n, o], i) => { const x = 230 + i * 365; body(x, 990, .66, o); title(n, x, 1045, 32, '#f2ece4', 'center'); }); }
+  window.DONE = true; }
+main();
+</script></body></html>
