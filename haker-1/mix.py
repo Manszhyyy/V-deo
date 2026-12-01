@@ -48,8 +48,9 @@ for e in EV:
         u = U(d); x = bp(nz(d), 1800, 7000) * (np.sin(2 * np.pi * 2.6 * u) > -.2) * np.clip(u / .2, 0, 1) * np.clip((d - u) / .2, 0, 1); place(fol, x * .05, t, 1.0, .3)
     elif ty == 'laugh':
         u = U(d); x = lp(bp(nz(d), 300, 1800) * (np.sin(2 * np.pi * 5.5 * u) > .1) * np.clip((d - u) / .4, 0, 1), 900); place(fol, x * .12, t, 1.0, 0)
-    elif ty == 'flicker':
-        u = U(d); place(fol, bp(nz(d), 2000, 8000) * (np.sin(2 * np.pi * 50 * u) > .3) * .05, t, 1.0, .3)
+    elif ty == 'flicker':   # an old neon sign: a soft low hum (no crackle), a little louder on each rare blink
+        u = U(d); hum = (np.sin(2 * np.pi * 100 * u) + .3 * np.sin(2 * np.pi * 200 * u)) * (.8 + .2 * np.sin(2 * np.pi * .4 * u)) * np.clip(u / .8, 0, 1) * np.clip((d - u) / .8, 0, 1)
+        place(amb, lp(hum, 600) * .03, t, 1.0, -.2)
     elif ty == 'rattle':
         for k in range(int(d * 9)): u = U(.12); place(fol, sum(np.sin(2 * np.pi * f * u) for f in (1900, 2900, 4300)) * np.exp(-u / .02) * .05, t + k / 9 + rng.uniform(0, .03), 1.0, .2)
     elif ty == 'write':
