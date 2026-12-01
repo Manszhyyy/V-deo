@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""«Путь наверх» · серия 5 — sound: a heartbeat, pops for stamps, a training beat, the arena crowd, knockout hits, thuds, stings; drones; narration (Gemini TTS «Charon»), Палач «Algieba».
+"""«Призрак» · серия 1 — sound: keyboard clicks, message pops, stings, a heartbeat, footsteps in the rain, a flickering neon sign; drones; narration (Gemini TTS «Charon»).
 Run: LIB=<library> $LIB/.venv/bin/python mix.py   (reads out/events.json)"""
 import os, sys, json
 import numpy as np, soundfile as sf, soxr
@@ -85,8 +85,13 @@ def drone(t0, t1, notes, amp, cut=900):
     x = sum(np.sin(2 * np.pi * 440 * 2 ** ((m - 69) / 12) * (1 + dd) * u) for m in notes for dd in (-.004, .004))
     x = lp(x, cut) * np.clip(u / 1.5, 0, 1) * np.clip((t1 - t0 - u) / .3, 0, 1) * amp
     mus[i0:i1, 0] += x; mus[i0:i1, 1] += np.roll(x, 300)
-drone(0, cue['fracture'], [38, 45], .04); drone(cue['fracture'], cue['alone'], [37, 44, 49], .05, 1000); drone(cue['alone'], cue['offer'], [45, 48, 52, 57], .05, 1400); drone(cue['offer'], cue['choice'], [37, 44, 49], .05, 1000)
+drone(0, cue['cursor'], [38, 45, 50], .04, 1200); drone(cue['cursor'], cue['run'], [37, 44, 49], .05, 1000); drone(cue['run'], cue['ultimatum'], [36, 43, 46], .05, 900); drone(cue['ultimatum'], cue['choice'], [35, 42, 47], .055, 1000)
 drone(cue['choice'] + .2, DUR, [36, 43, 48], .045)
+for e in EV:   # a low synth pulse under the hacking scenes
+    if e['type'] == 'cue' and e['name'] in ('night', 'admin', 'deep'):
+        t0 = e['t']; k = 0
+        while k * .5 < 5:
+            u = U(.3); place(mus, np.sin(2 * np.pi * 55 * u) * np.exp(-u / .12) * .35, t0 + k * .5, 1.0); k += 1
 # narration, compressed; levels set from the speech
 vo = np.zeros((N, 2), np.float32); vm = np.zeros(N)
 for e in EV:
