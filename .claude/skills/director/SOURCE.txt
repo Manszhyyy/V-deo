@@ -1,0 +1,2 @@
+From https://github.com/hoodini/ai-agents-skills (skills/director), MIT License per the repository README.
+Local change: a note at the top of SKILL.md for this project (the author prefers decisions made for him).

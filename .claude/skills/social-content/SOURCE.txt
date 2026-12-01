@@ -1,0 +1,1 @@
+From https://github.com/coreyhaines31/marketingskills (skills/social), MIT License (see LICENSE). Renamed to social-content; evals removed.
