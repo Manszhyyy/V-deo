@@ -1,0 +1,145 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Двойной свет</title>
+<style>@font-face{font-family:Rubik;src:url(../../haker-1/fonts/rubik-cyrillic-900-normal.woff2);font-weight:900}
+@font-face{font-family:Rubik;src:url(../../haker-1/fonts/rubik-latin-900-normal.woff2);font-weight:900;unicode-range:U+0000-00FF}
+@font-face{font-family:Rubik;src:url(../../haker-1/fonts/rubik-cyrillic-700-normal.woff2);font-weight:700}
+html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script>
+// «Двойной свет» — the channel's own character style. One base body for every series:
+//  · no black outlines: flat shapes, one hard cel shadow (the light comes from above-front);
+//  · the signature: every character has a RED rim light on the left edge (А) and a BLUE one on the right edge (Б);
+//  · proportions ≈ 1 : 4 (head : height), big glossy eyes with a coloured iris and one big highlight, a dot nose, geometric hair.
+const MODE = new URLSearchParams(location.search).get('m') || 'sheet';
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const [CW, CH] = { sheet: [1920, 1080], cast: [1920, 1080] }[MODE]; cv.width = CW; cv.height = CH;
+const TAU = Math.PI * 2, A = '#ff3b52', B = '#2f9bff';
+const shade = (c, k) => { const n = parseInt(c.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
+function fill(fn, c) { g.beginPath(); fn(); g.fillStyle = c; g.fill(); }
+// a shape with the style's lighting: base colour, a hard shadow on the lower-right, a red rim on the left edge and a blue rim on the right edge
+function lit(fn, c, o = {}) { const rim = o.rim ?? 9;
+  g.save(); g.beginPath(); fn(); g.clip();
+  g.fillStyle = c; g.fillRect(-3000, -3000, 6000, 6000);
+  g.fillStyle = shade(c, -.28); g.beginPath(); g.translate(o.sx ?? 14, o.sy ?? 10); fn(); g.translate(-(o.sx ?? 14), -(o.sy ?? 10)); g.rect(-3000, -3000, 6000, 6000); g.fill('evenodd');   // the shadow = what is NOT covered by the shape shifted towards the light
+  if (rim) { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = .9; g.fillStyle = A; g.beginPath(); g.translate(rim, 0); fn(); g.translate(-rim, 0); g.rect(-3000, -3000, 6000, 6000); g.fill('evenodd');
+    g.fillStyle = B; g.beginPath(); g.translate(-rim, 0); fn(); g.translate(rim, 0); g.rect(-3000, -3000, 6000, 6000); g.fill('evenodd'); }
+  g.restore(); }
+const RR = (x, y, w, h, r) => () => g.roundRect(x, y, w, h, r), EL = (x, y, rx, ry, a = 0) => () => g.ellipse(x, y, rx, ry, a, 0, TAU);
+const POLY = pts => () => { g.moveTo(...pts[0]); for (const p of pts.slice(1)) p.length === 4 ? g.quadraticCurveTo(...p) : g.lineTo(...p); g.closePath(); };
+// a limb as a tapered tube from A to B
+function tube(ax, ay, bx, by, r1, r2) { return () => { const dx = bx - ax, dy = by - ay, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, an = Math.atan2(dy, dx); g.moveTo(ax + nx * r1, ay + ny * r1); g.lineTo(bx + nx * r2, by + ny * r2); g.arc(bx, by, r2, an + Math.PI / 2, an - Math.PI / 2, true); g.lineTo(ax - nx * r1, ay - ny * r1); g.arc(ax, ay, r1, an - Math.PI / 2, an + Math.PI / 2, true); }; }
+const at = (x, y, a, l) => [x + Math.sin(a) * l, y + Math.cos(a) * l];
+// ---------------------------------------------------------------- the head
+// h = { skin, hair, hairStyle: 'side'|'buzz'|'bun'|'long'|'spike'|'bald'|'curly', iris, brows, beard, age, fem, mood: 'calm'|'smile'|'angry'|'sad'|'shock'|'smirk', hat: 'helmet'|'wreath'|'cap'|null, look }
+function head(x, y, s, h) { g.save(); g.translate(x, y); g.scale(s, s); const sk = h.skin, hc = h.hair || '#1a1414', m = h.mood || 'calm', lk = h.look || [0, 0];
+  // back hair
+  if (h.hairStyle === 'long') lit(POLY([[-108, -40], [-120, 120, -96, 200], [96, 200], [120, 120, 108, -40]]), shade(hc, -.1), { rim: 7 });
+  if (h.hairStyle === 'bun') lit(EL(0, -150, 46, 40), hc, { rim: 7 });
+  // ears and the head
+  lit(EL(-100, 10, 20, 26), shade(sk, -.05), { rim: 5 }); lit(EL(100, 10, 20, 26), shade(sk, -.05), { rim: 5 });
+  lit(POLY([[-96, -40], [-100, -120, 0, -126], [100, -120, 96, -40], [104, 50], [70, 106, 0, 118], [-70, 106, -104, 50]]), sk, { rim: 8 });
+  if (h.beard) lit(POLY([[-98, 30], [-90, 112, 0, 132], [90, 112, 98, 30], [60, 62], [0, 84, -60, 62]]), h.beard, { rim: 6 });
+  if (h.age) { g.globalAlpha = .25; fill(RR(-60, -70, 120, 6, 3), shade(sk, -.5)); fill(RR(-50, -54, 100, 5, 3), shade(sk, -.5)); g.globalAlpha = 1; }
+  // eyes: dark almond with a coloured iris ring and one big highlight
+  const ey = 4, ew = h.fem ? 30 : 27, ehOpen = m === 'shock' ? 40 : m === 'happy' ? 6 : 33;
+  for (const sx of [-1, 1]) { const ex = sx * 44;
+    if (m === 'smile') { g.save(); g.strokeStyle = '#1a1220'; g.lineWidth = 10; g.lineCap = 'round'; g.beginPath(); g.arc(ex, ey + 14, 22, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); g.restore(); continue; }
+    g.save(); g.beginPath(); g.ellipse(ex, ey, ew, ehOpen, 0, 0, TAU); g.clip(); fill(EL(ex, ey, ew, ehOpen), '#1a1220');
+    fill(EL(ex + lk[0] * 6, ey + 4 + lk[1] * 6, ew * .78, ehOpen * .8), h.iris || '#6a3a1e'); fill(EL(ex + lk[0] * 6, ey + 4 + lk[1] * 6, ew * .42, ehOpen * .44), '#120c14');
+    fill(EL(ex - 9 + lk[0] * 6, ey - 12, 9, 11), '#ffffff'); fill(EL(ex + 10, ey + 14, 4, 4), 'rgba(255,255,255,.8)');
+    if (m === 'angry') fill(POLY([[ex - 40, ey - 40], [ex + 40, ey - 40], [sx < 0 ? ex + 40 : ex - 40, ey - 6]]), sk);
+    if (m === 'sad') fill(POLY([[ex - 40, ey - 40], [ex + 40, ey - 40], [sx < 0 ? ex - 40 : ex + 40, ey - 8]]), sk);
+    g.restore();
+    if (h.fem) { g.save(); g.strokeStyle = '#1a1220'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(ex + sx * 22, ey - 22); g.lineTo(ex + sx * 34, ey - 30); g.stroke(); g.restore(); }
+    // brows
+    const bt = m === 'angry' ? 12 : m === 'sad' || m === 'shock' ? -12 : 0; g.save(); g.fillStyle = h.brows || hc; g.translate(ex, ey - 44); g.rotate(sx * (m === 'angry' ? -.32 : m === 'sad' ? .28 : 0)); g.beginPath(); g.roundRect(-22, -6 + (bt > 0 ? 6 : bt < 0 ? -6 : 0), 44, 12, 6); g.fill(); g.restore(); }
+  // nose and mouth
+  fill(POLY([[0, 30], [10, 52], [-6, 52]]), shade(sk, -.25));
+  g.save(); g.strokeStyle = '#3a1218'; g.fillStyle = '#3a1218'; g.lineWidth = 8; g.lineCap = 'round';
+  if (m === 'smile') { g.beginPath(); g.moveTo(-26, 70); g.quadraticCurveTo(0, 96, 26, 70); g.closePath(); g.fill(); fill(RR(-16, 72, 32, 8, 3), '#fff'); }
+  else if (m === 'shock') fill(EL(0, 80, 14, 18), '#3a1218');
+  else if (m === 'smirk') { g.beginPath(); g.moveTo(-18, 80); g.quadraticCurveTo(10, 84, 26, 70); g.stroke(); }
+  else if (m === 'sad') { g.beginPath(); g.moveTo(-20, 86); g.quadraticCurveTo(0, 74, 20, 86); g.stroke(); }
+  else if (m === 'angry') { g.beginPath(); g.moveTo(-22, 84); g.lineTo(22, 80); g.stroke(); }
+  else { g.beginPath(); g.moveTo(-16, 80); g.lineTo(16, 80); g.stroke(); }
+  g.restore();
+  if (!h.fem && !h.beard) { g.globalAlpha = .12; fill(EL(-62, 56, 16, 8), '#ff5a6a'); fill(EL(62, 56, 16, 8), '#ff5a6a'); g.globalAlpha = 1; } else if (h.fem) { g.globalAlpha = .3; fill(EL(-62, 52, 18, 9), '#ff5a7a'); fill(EL(62, 52, 18, 9), '#ff5a7a'); g.globalAlpha = 1; }
+  // front hair
+  const st = h.hairStyle || 'side';
+  if (st === 'side') lit(POLY([[-104, -20], [-112, -120, -10, -132], [96, -130, 108, -40], [90, -60], [60, -96, 10, -86], [-40, -80, -70, -50], [-90, -30]]), hc, { rim: 7 });
+  if (st === 'buzz') { g.globalAlpha = .85; lit(POLY([[-100, -30], [-104, -118, 0, -124], [104, -118, 100, -30], [86, -70, 0, -82], [-86, -70, -100, -30]]), hc, { rim: 5 }); g.globalAlpha = 1; }
+  if (st === 'spike') lit(POLY([[-104, -20], [-120, -100], [-80, -110], [-90, -170], [-30, -128], [-10, -190], [30, -130], [70, -176], [80, -110], [118, -100], [104, -30], [80, -70, 0, -80], [-80, -70, -104, -20]]), hc, { rim: 7 });
+  if (st === 'long' || st === 'bun') lit(POLY([[-108, 10], [-114, -120, 0, -130], [114, -120, 108, 10], [96, -50], [50, -92, 0, -80], [-50, -92, -96, -50]]), hc, { rim: 7 });
+  if (st === 'curly') for (const [cx, cy, r] of [[-80, -70, 40], [-40, -112, 42], [10, -124, 42], [60, -110, 40], [92, -70, 34], [-100, -24, 30]]) lit(EL(cx, cy, r, r), hc, { rim: 6 });
+  if (st === 'bald') { g.globalAlpha = .25; fill(EL(-30, -96, 40, 14, -.3), '#ffffff'); g.globalAlpha = 1; }
+  if (h.hat === 'helmet') { lit(POLY([[-118, -10], [-122, -140, 0, -150], [122, -140, 118, -10], [100, -40], [0, -64], [-100, -40]]), '#c8ccd8', { rim: 8 }); lit(POLY([[-26, -150], [-10, -230], [60, -228], [26, -146]]), '#d02a2a', { rim: 6 }); lit(RR(-130, -22, 36, 120, 14), '#b8bccc', { rim: 5 }); lit(RR(94, -22, 36, 120, 14), '#b8bccc', { rim: 5 }); }
+  if (h.hat === 'wreath') for (let i = 0; i < 11; i++) lit(EL(-100 + i * 20, -96 - Math.sin(i / 10 * Math.PI) * 34, 18, 9, (i - 5) * .22), '#3a8a3a', { rim: 3 });
+  if (h.hat === 'cap') { lit(POLY([[-108, -40], [-108, -130, 0, -136], [108, -130, 108, -40]]), '#d02a2a', { rim: 7 }); lit(RR(-20, -54, 170, 24, 12), '#a81e1e', { rim: 4 }); }
+  g.restore(); }
+// ---------------------------------------------------------------- the body (feet at y = 0)
+// p = { skin, top, top2 (front panel colour), bottom, shoes, outfit: 'hoodie'|'tee'|'boxer'|'armor'|'toga'|'dress'|'track', gloves, arms: 'down'|'wave'|'fists'|'point'|'cross', prop: 'laptop'|'sword'|'phone'|null, head: {…} }
+function person(x, y, s, p) { g.save(); g.translate(x, y); g.scale(s, s); const sk = p.skin;
+  g.globalAlpha = .35; fill(EL(0, 6, 150, 22), '#000'); g.globalAlpha = 1;
+  const legC = p.outfit === 'boxer' || p.outfit === 'armor' || p.outfit === 'toga' ? sk : (p.bottom || '#2a3048');
+  // legs and shoes
+  for (const sx of [-1, 1]) { lit(tube(sx * 34, -300, sx * 38, -40, 34, 28), sx < 0 ? shade(legC, -.08) : legC, { rim: 7 });
+    if (p.outfit === 'armor') lit(RR(sx * 38 - 32, -170, 64, 120, 20), '#c8ccd8', { rim: 5 });
+    lit(RR(sx * 38 - 38, -52, 86, 48, 22), p.shoes || '#f0f0f4', { rim: 6 }); }
+  if (p.outfit === 'boxer') lit(RR(-92, -350, 184, 110, 30), p.bottom || '#1e2a4a', { rim: 7 });
+  if (p.outfit === 'dress' || p.outfit === 'toga') lit(POLY([[-90, -360], [90, -360], [118, p.outfit === 'toga' ? -60 : -170], [-118, p.outfit === 'toga' ? -60 : -170]]), p.top, { rim: 8 });
+  if (p.outfit === 'armor') { for (let i = 0; i < 6; i++) lit(RR(-104 + i * 35, -330, 30, 110, 10), '#6a4428', { rim: 4 }); }
+  // the arms (behind the torso for the far one)
+  const arm = (sx, kind) => { const sh = [sx * 92, -560]; let a1, a2; if (kind === 'wave' && sx > 0) { a1 = 2.6; a2 = .4; } else if (kind === 'fists') { a1 = .9; a2 = 2.1; } else if (kind === 'point' && sx > 0) { a1 = 1.7; a2 = 0; } else if (kind === 'cross') { a1 = .6; a2 = 1.9; } else { a1 = sx * .12; a2 = sx * .05; }
+    let ang = sx > 0 ? a1 : -a1, ang2 = sx > 0 ? a1 + a2 : -(a1 + a2);
+    if (kind === 'cross') { ang = sx * .3; ang2 = -sx * 1.75; } if (kind === 'fists') { ang = sx * .4; ang2 = -sx * 2.75; } const [ex, ey] = at(...sh, ang, 130), [hx, hy] = at(ex, ey, ang2, kind === 'cross' ? 100 : 120);
+    const sleeve = p.outfit === 'boxer' || p.outfit === 'armor' || p.outfit === 'tee' ? sk : p.top; lit(tube(...sh, ex, ey, 30, 26), sleeve, { rim: 6 }); lit(tube(ex, ey, hx, hy, 26, 22), p.outfit === 'tee' || p.outfit === 'boxer' || p.outfit === 'armor' ? sk : sleeve, { rim: 6 });
+    if (p.gloves) lit(EL(hx, hy, 44, 40), p.gloves, { rim: 6 }); else lit(EL(hx, hy, 26, 24), sk, { rim: 5 });
+    return [hx, hy]; };
+  // the torso
+  const top = p.outfit === 'boxer' ? sk : p.outfit === 'armor' ? '#b8bcc8' : p.top;
+  const H1 = arm(-1, p.arms), H2 = p.arms === 'cross' ? null : null;
+  lit(POLY([[-100, -360], [-116, -560, -60, -592], [60, -592], [116, -560, 100, -360], [0, -340]]), top, { rim: 9 });
+  if (p.top2) { g.save(); g.beginPath(); POLY([[-100, -360], [-116, -560, -60, -592], [60, -592], [116, -560, 100, -360], [0, -340]])(); g.clip(); fill(RR(0, -600, 130, 280, 0), p.top2); g.restore(); }
+  if (p.outfit === 'boxer') { g.globalAlpha = .25; fill(RR(-4, -520, 8, 120, 4), shade(sk, -.5)); for (const yy of [-500, -460, -420]) { fill(RR(-50, yy, 40, 6, 3), shade(sk, -.5)); fill(RR(10, yy, 40, 6, 3), shade(sk, -.5)); } g.globalAlpha = 1; }
+  if (p.outfit === 'armor') for (let i = 0; i < 5; i++) fill(RR(-100, -560 + i * 40, 200, 6, 3), 'rgba(40,44,60,.4)');
+  if (p.outfit === 'hoodie') { lit(POLY([[-70, -592], [0, -612], [70, -592], [50, -570], [-50, -570]]), shade(p.top, -.15), { rim: 5 }); fill(RR(-56, -440, 112, 50, 18), shade(p.top2 || p.top, -.12)); }
+  if (p.outfit === 'toga') lit(POLY([[60, -592], [100, -560], [-60, -360], [-100, -380]]), shade(p.top, -.08), { rim: 5 });
+  if (p.outfit === 'track') { fill(RR(-6, -590, 12, 230, 4), '#ffffff'); }
+  if (p.badge) { fill(EL(48, -500, 20, 20), p.badge); }
+  const H3 = arm(1, p.arms);
+  if (p.prop === 'laptop') { lit(POLY([[-90, -400], [90, -400], [110, -380], [-110, -380]]), '#2a2e3a', { rim: 5 }); lit(POLY([[-80, -400], [80, -400], [70, -500], [-70, -500]]), '#3a4a8a', { rim: 4 }); g.globalAlpha = .6; fill(EL(0, -450, 50, 30), '#8ad0ff'); g.globalAlpha = 1; }
+  if (p.prop === 'sword') { lit(POLY([[H3[0] - 6, H3[1] - 20], [H3[0] + 6, H3[1] - 20], [H3[0] + 4, H3[1] - 230], [H3[0], H3[1] - 260], [H3[0] - 4, H3[1] - 230]]), '#e8ecf4', { rim: 4 }); lit(RR(H3[0] - 30, H3[1] - 26, 60, 14, 6), '#d8a838', { rim: 3 }); }
+  if (p.prop === 'phone') lit(RR(H3[0] - 20, H3[1] - 60, 40, 70, 8), '#1a1a22', { rim: 4 });
+  g.restore();
+  head(x, y - 700 * s, s, p.head); }
+// ---------------------------------------------------------------- the cast: six characters from different series, one base
+const SK = ['#f3c9a8', '#e0a87e', '#b8805a', '#8a5a3e'];
+const CAST = [
+  ['ХАКЕР', 'Призрак', { skin: SK[0], top: '#2a2e40', top2: '#343a52', bottom: '#2a3a5a', shoes: '#f0f0f4', outfit: 'hoodie', arms: 'down', prop: 'phone', head: { skin: SK[0], hair: '#1a1414', hairStyle: 'side', iris: '#4a7a3a', mood: 'smirk' } }],
+  ['БОЕЦ', 'Путь наверх', { skin: SK[1], bottom: '#1e2a4a', shoes: '#1a1a1e', outfit: 'boxer', gloves: '#e0302c', arms: 'fists', head: { skin: SK[1], hair: '#2a1a12', hairStyle: 'buzz', iris: '#5a3a1e', mood: 'angry' } }],
+  ['ГЕНЕРАЛ', 'Гладиатор', { skin: SK[2], top: '#a81e1e', outfit: 'armor', shoes: '#5a3a22', arms: 'down', prop: 'sword', head: { skin: SK[2], hair: '#1a1210', hairStyle: 'buzz', beard: '#1a1210', iris: '#3a2a1a', mood: 'calm', hat: 'helmet' } }],
+  ['ИМПЕРАТОР', 'Гладиатор', { skin: SK[0], top: '#efe8da', outfit: 'toga', shoes: '#c8a040', arms: 'point', head: { skin: SK[0], hair: '#d8b060', hairStyle: 'curly', iris: '#3a6aa8', mood: 'smirk', hat: 'wreath' } }],
+  ['ШКОЛЬНИЦА', 'любой сериал', { skin: SK[0], top: '#c84a6a', bottom: '#2a2f45', shoes: '#f4f4f8', outfit: 'dress', arms: 'wave', head: { skin: SK[0], hair: '#3a2014', hairStyle: 'long', iris: '#6a3a1e', fem: true, mood: 'smile' } }],
+  ['ТРЕНЕР', 'Путь наверх', { skin: SK[2], top: '#2a3a7a', bottom: '#24305a', shoes: '#f0f0f4', outfit: 'track', arms: 'cross', head: { skin: SK[2], hair: '#9a9a9a', hairStyle: 'bald', beard: '#9a9a9a', age: true, iris: '#3a2a1a', mood: 'calm', hat: 'cap' } }],
+];
+function bg(w, h) { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#141026'); gr.addColorStop(1, '#0a0e1a'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  const r1 = g.createRadialGradient(0, h * .5, 0, 0, h * .5, w * .55); r1.addColorStop(0, 'rgba(255,59,82,.22)'); r1.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r1; g.fillRect(0, 0, w, h);
+  const r2 = g.createRadialGradient(w, h * .5, 0, w, h * .5, w * .55); r2.addColorStop(0, 'rgba(47,155,255,.22)'); r2.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r2; g.fillRect(0, 0, w, h); }
+function txt(t, x, y, sz, c = '#fff', al = 'center', wt = 900) { g.font = `${wt} ${sz}px Rubik`; g.textAlign = al; g.textBaseline = 'middle'; g.fillStyle = c; g.fillText(t, x, y); }
+async function main() { await document.fonts.load('900 40px Rubik'); await document.fonts.load('700 40px Rubik');
+  bg(CW, CH);
+  if (MODE === 'sheet') {
+    txt('ДВОЙНОЙ СВЕТ', 70, 86, 84, '#fff', 'left'); txt('стиль канала · одна основа для любого сериала', 74, 148, 30, '#ffd23a', 'left', 700);
+    g.save(); g.fillStyle = A; g.fillRect(74, 178, 160, 8); g.fillStyle = B; g.fillRect(234, 178, 160, 8); g.restore();
+    CAST.forEach(([name, ser, p], i) => { const x = 170 + i * 300; person(x, 900, .78, p); txt(name, x, 960, 32); txt(ser, x, 1000, 22, 'rgba(255,255,255,.6)', 'center', 700); });
+    // the rules card
+    txt('ПРАВИЛА СТИЛЯ', 1870, 86, 30, 'rgba(255,255,255,.85)', 'right'); txt('без чёрных обводок · одна жёсткая тень', 1870, 124, 22, 'rgba(255,255,255,.65)', 'right', 700);
+    txt('свет слева красный (А), справа синий (Б)', 1870, 154, 22, 'rgba(255,255,255,.65)', 'right', 700); txt('голова ≈ ¼ роста · большие блестящие глаза', 1870, 184, 22, 'rgba(255,255,255,.65)', 'right', 700);
+  } else {   // the emotions of one base head
+    txt('ЭМОЦИИ', 70, 86, 70, '#fff', 'left'); const h = CAST[0][2].head;
+    ['calm', 'smile', 'angry', 'sad', 'shock', 'smirk'].forEach((m, i) => { const x = 220 + i * 300; head(x, 520, 1.1, { ...h, mood: m }); txt({ calm: 'спокоен', smile: 'радость', angry: 'злость', sad: 'грусть', shock: 'шок', smirk: 'хитрый' }[m], x, 720, 30); });
+    txt('ОТТЕНКИ КОЖИ', 70, 900, 30, 'rgba(255,255,255,.75)', 'left'); ['#f3c9a8', '#e0a87e', '#b8805a', '#8a5a3e'].forEach((c, i) => { head(520 + i * 360, 900, .55, { ...CAST[i % 6][2].head, skin: c, hat: null, mood: 'calm' }); });
+  }
+  window.DONE = true; }
+main();
+</script></body></html>
