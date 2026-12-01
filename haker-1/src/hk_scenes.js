@@ -12,7 +12,7 @@ function desk(x, y) { F(R(x - 380, y, 760, 40, 8), '#3a2a20', 5); F(R(x - 350, y
 function monitor(x, y, w, h, draw, t) { F(R(x - 14, y - 14, w + 28, h + 28, 14), '#14141a', 6); g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = '#05080e'; g.fillRect(x, y, w, h); draw(x, y, w, h); g.globalAlpha = .08; for (let i = 0; i < h; i += 6) { g.fillStyle = '#000'; g.fillRect(x, y + i, w, 3); } g.restore(); F(R(x + w / 2 - 30, y + h + 14, 60, 60), '#14141a', 4); F(R(x + w / 2 - 110, y + h + 70, 220, 18, 6), '#14141a', 4); }
 const CODE = ['ssh root@edu-core-07', 'scan --ports 1-65535', 'found: admin_panel v2.3', 'bypass auth ......', 'inject token ######', 'decrypt grades.db', 'access level: ROOT', 'copy keys -> /ghost', 'erase logs ......', 'connect: OK'];
 function codeRain(x, y, w, h, t, col = '#3aff8a', n = 14, sz = 26) { const off = Math.floor(t * 6); for (let i = 0; i < n; i++) { const line_ = CODE[(i + off) % CODE.length]; mono('> ' + line_, x + 20, y + 30 + i * (sz + 12), sz, col); } }
-function hallway(t) { g.fillStyle = '#e4dccb'; g.fillRect(0, 0, W, H); F(R(0, 0, W, 240), '#f2eee4', 0); for (const lx of [200, 540, 880]) { F(R(lx - 120, 150, 240, 30, 10), '#ffffff', 4); glowAt(lx, 190, 260, 'rgba(255,250,220,.5)'); }
+function hallway(t) { g.fillStyle = '#e4dccb'; g.fillRect(0, 0, W, H); F(R(0, 0, W, 240), '#f2eee4', 0); for (const lx of [200, 540, 880]) { F(R(lx - 120, 40, 240, 30, 10), '#ffffff', 4); glowAt(lx, 80, 260, 'rgba(255,250,220,.5)'); }
   F(R(0, 230, W, 16), '#b8b0a0', 0); F(R(0, 900, W, 22), '#6a8aa8', 0);
   F(R(40, 300, 420, 360, 10), '#9ac8e8', 6); line([[250, 300], [250, 660]], 7, '#6a6a72'); line([[40, 480], [460, 480]], 7, '#6a6a72'); F(E(150, 380, 60, 26), 'rgba(255,255,255,.7)', 0); F(R(30, 650, 440, 26, 6), '#d8d0c0', 4);
   F(R(560, 300, 300, 230, 8), '#b8865a', 6); for (const [px, py, c] of [[590, 330, '#fff'], [700, 320, '#ffe88a'], [770, 410, '#ffb0b0'], [610, 430, '#b0e0ff']]) { F(R(px, py, 80, 70, 3), c, 3); F(E(px + 40, py + 6, 6, 6), '#e8443c', 0); } mono('НОВОСТИ', 710, 505, 26, '#fff', 'center');
@@ -90,10 +90,10 @@ function scene(t) {
   g.restore(); if (s !== 'choice') grade(t);
 }
 function grade(t) { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgb(190,184,198)'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 12; i++) { const x = (hash(i * 11) * W) % W, y = hash(i * 17) * 900 + 60, r = 10 + hash(i * 5) * 26; g.globalAlpha = .05 + .04 * Math.sin(t + i); F(E(x, y, r, r), '#ffe8b0', 0); } g.restore(); vignette(.6); }
-function hud(t) { g.save(); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 3; for (const [x, y, dx, dy] of [[40, 40, 1, 1], [W - 40, 40, -1, 1], [40, H - 40, 1, -1], [W - 40, H - 40, -1, -1]]) { g.beginPath(); g.moveTo(x + dx * 60, y); g.lineTo(x, y); g.lineTo(x, y + dy * 60); g.stroke(); }
-  g.font = '700 26px Rubik'; g.letterSpacing = '4px'; g.textBaseline = 'middle'; g.fillStyle = '#e8443c'; g.beginPath(); g.arc(78, 80, 8, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.8)'; g.textAlign = 'left'; g.fillText('ИСТОРИЯ', 98, 81); g.textAlign = 'right'; g.fillText('ПРИЗРАК · СЕРИЯ 1', W - 78, 81);
-  const T1 = T.choice; g.fillStyle = 'rgba(255,255,255,.15)'; g.fillRect(78, H - 60, W - 156, 5); g.fillStyle = '#e0b030'; g.fillRect(78, H - 60, (W - 156) * clamp(t / T1, 0, 1), 5); g.letterSpacing = '0px'; g.restore(); }
-const CAPY = t => .8;
+function hud(t) { g.save(); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 3; for (const [x, y, dx, dy] of [[40, 150, 1, 1], [W - 40, 150, -1, 1], [40, H - 300, 1, -1], [W - 40, H - 300, -1, -1]]) { g.beginPath(); g.moveTo(x + dx * 60, y); g.lineTo(x, y); g.lineTo(x, y + dy * 60); g.stroke(); }
+  g.font = '700 26px Rubik'; g.letterSpacing = '4px'; g.textBaseline = 'middle'; g.fillStyle = '#e8443c'; g.beginPath(); g.arc(78, 190, 8, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.8)'; g.textAlign = 'left'; g.fillText('ИСТОРИЯ', 98, 191); g.textAlign = 'right'; g.fillText('ПРИЗРАК · СЕРИЯ 1', W - 150, 191);
+  const T1 = T.choice; g.fillStyle = 'rgba(255,255,255,.15)'; g.fillRect(78, H - 330, W - 156, 5); g.fillStyle = '#e0b030'; g.fillRect(78, H - 330, (W - 156) * clamp(t / T1, 0, 1), 5); g.letterSpacing = '0px'; g.restore(); }
+const CAPY = t => .7;   // above the bottom UI of TikTok / Shorts / Reels
 function clock(t) { if (t < T.choice) hud(t); }
 function cardA(t, x, y, w, h) {   // А: give up — an office, the agent's hand takes the laptop, Тимур with his head down
   g.fillStyle = '#d8d4c8'; g.fillRect(x, y, w, h); F(R(x, y + h * .62, w, h * .38), '#8a7a62', 0); F(R(x + 80, y + 120, 260, 180, 8), '#a8c8e0', 5); F(R(x + 120, y + h * .52, w - 240, 30, 6), '#5a4030', 5);
@@ -104,15 +104,15 @@ function cardB(t, x, y, w, h) {   // Б: erase everything — the laptop shows �
   fig(x + w - 260, y + h * .9, .55, { ...TIM, hood: '#26262e', pose: POSE.walk(t * 4), t, mouth: 'grim', brow: -.5 }); glowAt(x + 280, y + 270, 300, 'rgba(255,60,60,.3)'); }
 function choice2(t) {
   const k = ss(seg(t, T.choice, T.choice + .4)); g.save(); g.globalAlpha = k; g.fillStyle = '#0a0a12'; g.fillRect(0, 0, W, H);
-  g.font = '900 70px Rubik'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 14; g.strokeStyle = '#000'; g.strokeText('ЧТО ТЫ СДЕЛАЕШЬ?', W / 2, 260); g.fillStyle = '#fff'; g.fillText('ЧТО ТЫ СДЕЛАЕШЬ?', W / 2, 260); g.restore();
+  g.font = '900 70px Rubik'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 14; g.strokeStyle = '#000'; g.strokeText('ЧТО ТЫ СДЕЛАЕШЬ?', W / 2 - 70, 250); g.fillStyle = '#fff'; g.fillText('ЧТО ТЫ СДЕЛАЕШЬ?', W / 2 - 70, 250); g.restore();
   const C = [['А', 'СДАТЬСЯ И ВСЁ ВЕРНУТЬ', '#e8443c', cardA], ['Б', 'СТЕРЕТЬ ВСЁ И ИСЧЕЗНУТЬ', '#2a7ae8', cardB]];
-  C.forEach(([Lt, txt, col, draw], i) => { const t0 = VO10().t + [0, OPTB()][i], uu = eo(seg(t, t0, t0 + .4)); if (uu <= 0) return; const x = 60, y = 330 + i * 690, w = W - 120, h = 650;
+  C.forEach(([Lt, txt, col, draw], i) => { const t0 = VO10().t + [0, OPTB()][i], uu = eo(seg(t, t0, t0 + .4)); if (uu <= 0) return; const x = 80, y = 320 + i * 600, w = W - 220, h = 570;
     g.save(); g.globalAlpha = uu; g.translate(0, 40 * (1 - uu)); rr(x, y, w, h, 34); g.save(); g.clip(); draw(t, x, y, w, h); g.restore();
     rr(x, y, w, h, 34); g.lineWidth = 9; g.strokeStyle = '#000'; g.stroke(); rr(x, y + h - 130, w, 130, 0); g.save(); g.clip(); g.fillStyle = 'rgba(8,8,14,.85)'; g.fillRect(x, y + h - 130, w, 130); g.restore();
     g.beginPath(); g.arc(x + 80, y + h - 65, 46, 0, TAU); g.fillStyle = col; g.fill(); g.lineWidth = 6; g.strokeStyle = '#000'; g.stroke(); g.font = '900 60px Rubik'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; const mL = g.measureText(Lt); g.fillText(Lt, x + 80, y + h - 65 + (mL.actualBoundingBoxAscent - mL.actualBoundingBoxDescent) / 2 - (mL.actualBoundingBoxAscent + mL.actualBoundingBoxDescent) / 2 + mL.actualBoundingBoxDescent);
-    g.font = '900 42px Rubik'; g.textAlign = 'left'; g.fillStyle = '#fff'; g.fillText(txt, x + 150, y + h - 62); g.textAlign = 'center'; g.restore(); });
+    g.font = '900 38px Rubik'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(txt, x + 150, y + h - 65); g.textAlign = 'center'; g.restore(); });
   const fk = ss(seg(t, VO10().t + (DURS.v10 ?? 4.5) + .2, VO10().t + (DURS.v10 ?? 4.5) + .7)); g.save(); g.globalAlpha = fk; g.font = '900 46px Rubik'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 12; g.strokeStyle = '#000';
-  g.strokeText('ПИШИ А ИЛИ Б 👇', W / 2, 1720); g.fillStyle = '#ffd23a'; g.fillText('ПИШИ А ИЛИ Б 👇', W / 2, 1720); g.restore();
+  g.strokeText('ПИШИ А ИЛИ Б 👇', W / 2 - 70, 1560); g.fillStyle = '#ffd23a'; g.fillText('ПИШИ А ИЛИ Б 👇', W / 2 - 70, 1560); g.restore();
 }
 function epEvents() {
   const ev = [], at = (s, o = 0) => b0(s) + o;
