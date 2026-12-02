@@ -4,7 +4,7 @@
 // Палач demands a rematch; the doctor warns one more hit on that hand and the plates won't hold. Choice: retire as the champion or one more time.
 //@@CFG
 const EP = { title: 'ПУТЬ НАВЕРХ · СЕРИЯ 7', next: 'Серия 8 — по вашему выбору' };
-const BEATS = [['v1', 'recap'], ['v2', 'camp', 5.4], ['v3', 'weighin', 5.6], ['v18', 'faceoff', 2.2], ['v4', 'whisper'], ['v5', 'walkout', 5.4], ['v17', 'enter', 4.8], ['v6', 'r1', 5.0], ['v7', 'down', 5.0], ['v8', 'count', 7.4], ['v9', 'getup'], ['v11', 'r3', 5.2], ['v12', 'ko', 5.0], ['v13', 'champ', 4.2], ['v14', 'belt'], ['v15', 'rematch'], ['v16', 'offer'], ['v10', 'choice']];
+const BEATS = [['v1', 'recap'], ['v2', 'camp', 5.4], ['v3', 'weighin', 4.6], ['v18', 'faceoff', 2.2], ['v4', 'whisper'], ['v5', 'walkout', 5.4], ['v17', 'enter', 4.8], ['v6', 'r1', 5.0], ['v7', 'down', 5.0], ['v8', 'count', 7.4], ['v9', 'getup'], ['v11', 'r3', 5.2], ['v12', 'ko', 5.0], ['v13', 'champ', 4.2], ['v14', 'belt'], ['v15', 'rematch'], ['v16', 'offer'], ['v10', 'choice']];
 const CH = [['А', 'Завершить карьеру чемпионом', '#ff4a4a'], ['Б', 'Ещё раз — реванш', '#4ad0ff']];
 const RED = { v1: ['палачом.'], v2: ['восемь', 'недель'], v4: ['пластины.'], v5: ['двадцать', 'тысяч'], v17: ['пояс', 'рефери.'], v6: ['правой', 'руке.'], v7: ['на', 'полу.'], v9: ['семь.'], v11: ['рука', 'держит.'], v12: ['падает'], v13: ['нокаут!', 'чемпион'], v14: ['пояс.'], v15: ['реванш!»'], v16: ['пластины', 'не', 'выдержат.'] };
 //@@SCENES

@@ -164,7 +164,7 @@ function clock(t) {
   P(R(m, H - 310, W - 2 * m, 5, 2), 'rgba(255,255,255,.18)', 0); P(R(m, H - 310, (W - 2 * m) * clamp(t / T.choice, 0, 1), 5, 2), '#ffc83a', 0); g.restore();
 }
 function epEvents() {
-  const ev = [{ t: WT('v1', 2), type: 'pop' }, { t: b0('weighin') + (b1('weighin') - b0('weighin')) * .24, type: 'pop' }, { t: b0('weighin') + (b1('weighin') - b0('weighin')) * .74, type: 'pop' }, { t: b0('whisper'), type: 'heart', d: b1('whisper') - b0('whisper') },
+  const ev = [{ t: WT('v1', 2), type: 'pop' }, { t: b0('weighin') + (b1('weighin') - b0('weighin')) * .24, type: 'pop' }, { t: b0('weighin') + (b1('weighin') - b0('weighin')) * .74, type: 'pop' }, ...[.12, .3, .36, .62, .8, .86].map(f => ({ t: b0('weighin') + (b1('weighin') - b0('weighin')) * f, type: 'click' })), { t: b0('whisper'), type: 'heart', d: b1('whisper') - b0('whisper') },
     { t: b0('walkout'), type: 'crowd', d: b1('belt') - b0('walkout'), chant: 1 }, { t: b0('walkout') + .1, type: 'sting' }, { t: WT('v7', 3), type: 'hit' }, { t: b0('count'), type: 'heart', d: b1('getup') - b0('count') },
     { t: WT('v12', 3) + .1, type: 'hit' }, { t: b0('champ') + .3, type: 'sting' }, { t: WT('v15', 6), type: 'pop' }, { t: b0('offer') + .2, type: 'sting' }];
   for (const h of campHits()) ev.push({ t: h, type: 'pad' });

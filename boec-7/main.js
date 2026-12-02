@@ -6,7 +6,7 @@ import { clamp, seg, ss, eio, eo, lerp, hash, TAU } from '/core/lib.js';
 
 
 const EP = { title: 'ПУТЬ НАВЕРХ · СЕРИЯ 7', next: 'Серия 8 — по вашему выбору' };
-const BEATS = [['v1', 'recap'], ['v2', 'camp', 5.4], ['v3', 'weighin', 5.6], ['v18', 'faceoff', 2.2], ['v4', 'whisper'], ['v5', 'walkout', 5.4], ['v17', 'enter', 4.8], ['v6', 'r1', 5.0], ['v7', 'down', 5.0], ['v8', 'count', 7.4], ['v9', 'getup'], ['v11', 'r3', 5.2], ['v12', 'ko', 5.0], ['v13', 'champ', 4.2], ['v14', 'belt'], ['v15', 'rematch'], ['v16', 'offer'], ['v10', 'choice']];
+const BEATS = [['v1', 'recap'], ['v2', 'camp', 5.4], ['v3', 'weighin', 4.6], ['v18', 'faceoff', 2.2], ['v4', 'whisper'], ['v5', 'walkout', 5.4], ['v17', 'enter', 4.8], ['v6', 'r1', 5.0], ['v7', 'down', 5.0], ['v8', 'count', 7.4], ['v9', 'getup'], ['v11', 'r3', 5.2], ['v12', 'ko', 5.0], ['v13', 'champ', 4.2], ['v14', 'belt'], ['v15', 'rematch'], ['v16', 'offer'], ['v10', 'choice']];
 const CH = [['А', 'Завершить карьеру чемпионом', '#ff4a4a'], ['Б', 'Ещё раз — реванш', '#4ad0ff']];
 const RED = { v1: ['палачом.'], v2: ['восемь', 'недель'], v4: ['пластины.'], v5: ['двадцать', 'тысяч'], v17: ['пояс', 'рефери.'], v6: ['правой', 'руке.'], v7: ['на', 'полу.'], v9: ['семь.'], v11: ['рука', 'держит.'], v12: ['падает'], v13: ['нокаут!', 'чемпион'], v14: ['пояс.'], v15: ['реванш!»'], v16: ['пластины', 'не', 'выдержат.'] };
 const W = 1080, H = 1920, QS = new URLSearchParams(location.search);
@@ -683,7 +683,7 @@ function clock(t) {
   P(R(m, H - 310, W - 2 * m, 5, 2), 'rgba(255,255,255,.18)', 0); P(R(m, H - 310, (W - 2 * m) * clamp(t / T.choice, 0, 1), 5, 2), '#ffc83a', 0); g.restore();
 }
 function epEvents() {
-  const ev = [{ t: WT('v1', 2), type: 'pop' }, { t: b0('weighin') + (b1('weighin') - b0('weighin')) * .24, type: 'pop' }, { t: b0('weighin') + (b1('weighin') - b0('weighin')) * .74, type: 'pop' }, { t: b0('whisper'), type: 'heart', d: b1('whisper') - b0('whisper') },
+  const ev = [{ t: WT('v1', 2), type: 'pop' }, { t: b0('weighin') + (b1('weighin') - b0('weighin')) * .24, type: 'pop' }, { t: b0('weighin') + (b1('weighin') - b0('weighin')) * .74, type: 'pop' }, ...[.12, .3, .36, .62, .8, .86].map(f => ({ t: b0('weighin') + (b1('weighin') - b0('weighin')) * f, type: 'click' })), { t: b0('whisper'), type: 'heart', d: b1('whisper') - b0('whisper') },
     { t: b0('walkout'), type: 'crowd', d: b1('belt') - b0('walkout'), chant: 1 }, { t: b0('walkout') + .1, type: 'sting' }, { t: WT('v7', 3), type: 'hit' }, { t: b0('count'), type: 'heart', d: b1('getup') - b0('count') },
     { t: WT('v12', 3) + .1, type: 'hit' }, { t: b0('champ') + .3, type: 'sting' }, { t: WT('v15', 6), type: 'pop' }, { t: b0('offer') + .2, type: 'sting' }];
   for (const h of campHits()) ev.push({ t: h, type: 'pad' });
