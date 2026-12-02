@@ -28,6 +28,7 @@ function fighter(x, yf, s, o = {}) {
   if (o.stocky && !o.back) P(E(0, -300, 92, 70), sk, 5);
   if (o.shark) P(L([[-30, -300], [10, -390], [30, -300]]), '#2a3a5a', 5);
   if (o.tattoo) { P(L([[-100, -420], [-70, -380], [-110, -350]]), null, 6, '#2a2a4a'); P(E(80, -390, 22, 22), null, 5, '#2a2a4a'); }
+  if (o.champ) { const cw = Math.min(1, o.champ); g.save(); g.scale(cw, 1); P(R(-128, -286, 256, 56, 14), '#1a1416', 6); for (const sx of [-1, 1]) P(R(sx * 94 - 18, -277, 36, 38, 8), '#e0b030', 4); if (!o.back) { glowAt(0, -258, 90, 'rgba(255,210,80,.35)', .8); P(E(0, -258, 60, 48), '#e8b830', 6); P(E(0, -258, 43, 34), '#f6d870', 4); textC('★', 0, -255, 50, '#b8322a', 900); } g.restore(); }   // the champion's belt worn on the waist
   for (const sx of [-1, 1]) { const [gx, gy] = gp(sx); line([[sx * 118, -420], [sx * 130, -330, gx, gy + 30]], 64, INK); line([[sx * 118, -420], [sx * 130, -330, gx, gy + 30]], 50, sk); if (o.ink) for (let q = .25; q < .9; q += .16) { const ax = lerp(sx * 122, gx, q), ay = lerp(-400, gy + 30, q); P(E(ax, ay, 12, 9), null, 5, '#2a2a4a'); line([[ax - 14, ay + 14], [ax + 14, ay + 18]], 4, '#2a2a4a'); } }
   g.restore();
   if (o.back) { g.save(); g.translate(x, yf - (520 * bh + bob) * s); g.scale(s, s); P(E(-99, 14, 17, 24), sk, 6); P(E(99, 14, 17, 24), sk, 6); P(E(0, 0, 102, 106), o.hair || KIDHAIR); g.restore(); }

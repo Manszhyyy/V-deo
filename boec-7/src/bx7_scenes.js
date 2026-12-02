@@ -79,7 +79,7 @@ function scene(t) {
     case 'whisper': { pressWall7(t); shade(.35); push(540, 900, lerp(1.0, 1.06, u)); const on = t > VO.find(v => v.id === 'v4').t && t < VEND('v4');
       kid(560, 900, 2.2, { ...PALACH, hood: '#141414', look: [-.3, .1], mouth: talkM(t, on), open: .5, brow: -.7 }); g.save(); g.globalAlpha = .9; P(R(110, 360, 300, 110, 24), 'rgba(16,20,30,.92)', 4, 'rgba(255,255,255,.25)'); textC('ШЁПОТОМ…', 260, 415, 38, '#ff6a6a', 900); g.restore(); vignette(.55); break; }
     case 'walkout': { const kw = ss(seg(u, 0, .72)), kc = ss(seg(u, .72, .9)), x = kc > 0 ? lerp(560, 775, kc) : lerp(-60, 560, kw), yf = lerp(1460, 1300, kc), mov = kw < 1 || (kc > 0 && kc < 1), cx = clamp(x, 330, 700); g.save(); g.translate(540, 1150); g.scale(1.3, 1.3); g.translate(-cx, -1150); arenaSide(t, 1);
-      fighter(x, yf, .78, { ...PALACH, walk: mov ? t * 7 : null, guard: false, turn: kc >= 1 ? 0 : .6, look: kc >= 1 ? [0, 0] : [.8, 0], mouth: 'smirk' }); belt(x + 30, yf - 300, .32, -.75); g.restore();
+      fighter(x, yf, .78, { ...PALACH, champ: 1, walk: mov ? t * 7 : null, guard: false, turn: kc >= 1 ? 0 : .6, look: kc >= 1 ? [0, 0] : [.8, 0], mouth: 'smirk' }); g.restore();
       textC('20 000 ЗРИТЕЛЕЙ', 540, 330, 46, '#ffc83a', 900); vignette(.45); break; }
     case 'enter': { const tTake = WT('v17', 0), tMe = WT('v17', 3), tDoor = WT('v17', 6), kb = ss(seg(t, tTake + .2, tTake + .9)), ku = ss(seg(t, tTake + .9, tTake + 1.5)), km = ss(seg(t, tMe - .1, tDoor + .2)), kd = ss(seg(t, tDoor + .1, tDoor + .7));
       const shake = t > tDoor + .65 && t < tDoor + .9 ? 6 * Math.sin(t * 70) : 0; push(540, 1200, 1, shake, 0);
@@ -87,9 +87,8 @@ function scene(t) {
         g.save(); g.beginPath(); g.rect(200 - gw, 815, gw, 375); g.clip(); g.strokeStyle = 'rgba(170,175,185,.6)'; g.lineWidth = 3; for (let q = -400; q < 700; q += 30) { g.beginPath(); g.moveTo(q, 815); g.lineTo(q + 375, 1190); g.stroke(); g.beginPath(); g.moveTo(q + 375, 815); g.lineTo(q, 1190); g.stroke(); } g.restore();
         for (const px of [20, 200]) P(R(px - 12, 800, 24, 410, 5), '#1a1a20', 6);
         g.save(); g.translate(0, UP); const yf = 1820;
-        fighter(800, yf, 1.0, { ...PALACH, turn: -.6, look: km > .2 ? [-.8, 0] : [-.6, -.3], mouth: 'smirk', guard: false });
-        if (kb <= 0) belt(830, yf - 390, .42, -.75);
-        const hy = kb < 1 ? lerp(yf - 330, yf - 300, kb) : lerp(yf - 300, yf - 860, ku), bx = kb < 1 ? lerp(800, 540, kb) : 540;
+        fighter(800, yf, 1.0, { ...PALACH, champ: kb <= 0 ? 1 : 0, turn: -.6, look: km > .2 ? [-.8, 0] : [-.6, -.3], mouth: 'smirk', guard: false });
+        const hy = kb < 1 ? lerp(yf - 258, yf - 300, kb) : lerp(yf - 300, yf - 860, ku), bx = kb < 1 ? lerp(800, 540, kb) : 540;
         if (kb > 0) refHold(540, yf, .9, bx, hy); else referee(540, yf, .9, false);
         if (km > 0) fighter(lerp(-170, 330, km), yf, 1.0, { ...ME, dir: 1, walk: km < 1 ? t * 7 : null, turn: .6, look: [.8, 0], brow: -.7, mouth: 'flat', guard: km >= 1 ? undefined : false });
         g.restore(); }, { noBar: true });
@@ -120,7 +119,7 @@ function scene(t) {
       vignette(.5); break; }
     case 'champ': { cage(t, () => { g.save(); g.translate(0, UP); g.save(); g.translate(150, 1840); g.rotate(1.5); fighter(0, 0, .8, { ...PALACH, closed: true, mouth: 'o', blood: 1 }); g.restore(); referee(760, 1760, .85, true); fighter(400, 1800, 1.0, { ...ME, raise: 1, turn: .3, look: [.2, -.4], mouth: 'o', open: .8, blood: .5 }); g.restore(); }, { noBar: true });
       g.setTransform(1, 0, 0, 1, 0, 0); bigLabel('НОКАУТ!', 'НОВЫЙ ЧЕМПИОН', ss(seg(u, .25, .35))); vignette(.5); break; }
-    case 'belt': { cage(t, () => { g.save(); g.translate(0, UP); fighter(400, 1800, 1.05, { ...ME, raise: 1, turn: .4, look: [.2, -.3], mouth: 'smile', blood: .5 }); belt(400, 1190, .6, Math.sin(t * 3) * .05); coach(720, 1800, .95, { look: [-.6, -.3], cheer: true, mouth: 'smile' }); g.restore(); }, { noBar: true });
+    case 'belt': { cage(t, () => { g.save(); g.translate(0, UP); const kw = ss(seg(u, .05, .3)); fighter(400, 1800, 1.05, { ...ME, champ: kw, raise: kw >= 1 ? 1 : 0, guard: false, turn: .4, look: kw >= 1 ? [.2, -.3] : [0, .5], mouth: 'smile', blood: .5 }); if (kw > 0 && kw < 1) glowAt(400, 1800 - 258 * 1.05, 220, 'rgba(255,220,120,.6)', 1); coach(720, 1800, .95, { look: [-.6, -.3], cheer: true, mouth: 'smile' }); g.restore(); }, { noBar: true });
       for (let i = 0; i < 40; i++) { const y = (dt * (300 + hash(i) * 300) + hash(i * 3) * 900) % 1500; P(R(hash(i * 7) * W, y, 16, 26), ['#ffd23a', '#ff4a3a', '#fff'][i % 3], 0); } vignette(.45); break; }
     case 'rematch': { pressWall7(t); shade(.3); push(540, 900, lerp(1.0, 1.06, u)); kid(540, 880, 2.2, { ...PALACH, hood: '#141414', look: [0, .1], mouth: 'o', open: .9, brow: -1, bruise: 1, blood: 1 }); mic(603, 1056, 1.8, -.45); P(E(672, 1202, 58, 54), PALACH.skin, 6);
       stamp('РЕВАНШ!', 540, 380, -.06, WT('v15', 6), t, 66); vignette(.55); break; }
@@ -130,7 +129,7 @@ function scene(t) {
       for (const [cx, cy, a] of [[596, 752, -1.4], [652, 772, -1.17]]) { g.save(); g.translate(cx, cy); g.rotate(a); P(R(-80, -15, 160, 30, 10), '#b8bcc8', 5, '#5a5e6a'); for (const q of [-55, -18, 18, 55]) P(E(q, 0, 7, 7), '#5a5e6a', 0); g.restore(); }
       const kr = ss(seg(t, WT('v16', 11) - .1, WT('v16', 11) + .3)); if (kr > 0) { g.globalAlpha = kr * (.6 + .4 * Math.sin(t * 9)); P(E(624, 762, 110, 140), null, 14, '#ff2a3a'); g.globalAlpha = 1; } g.restore();
       const on = t > VO.find(v => v.id === 'v16').t + WT('v16', 3) - VO.find(v => v.id === 'v16').t && t < VEND('v16');
-      fighter(300, 1700, 1.0, { ...ME, guard: false, turn: .5, look: [.6, -.6], brow: .9, mouth: 'flat', bruise: 1 }); belt(250, 1290, .42, -.35);
+      fighter(300, 1700, 1.0, { ...ME, champ: 1, guard: false, turn: .5, look: [.6, -.6], brow: .9, mouth: 'flat', bruise: 1 });
       docPoint(860, 1700, 1.0, 720 - 0, 770, { look: [-.5, -.2], mouth: talkM(t, on) });
       stamp('ЕЩЁ ОДИН УДАР?', 290, 600, -.06, WT('v16', 4), t, 50); vignette(.45); break; }
     case 'choice': { g.fillStyle = '#0a0a12'; g.fillRect(0, 0, W, H); break; }
@@ -139,10 +138,10 @@ function scene(t) {
 }
 function cardA(t, x, y, w, h) {   // А: retire as the champion — the gloves left in the centre of the cage, the hero walks away with the belt
   cardWin(x, y, w, 840, () => { cage(t, () => { beam([[360, 0], [440, 0], [560, 1340], [240, 1340]], '#fff2c8', .22); glowAt(400, 1320, 240, 'rgba(255,240,200,.45)');
-    gloveLying(340, 1320, .7, -.25); gloveLying(470, 1334, .7, .3); fighter(780, 1390, .62, { ...ME, back: true, guard: false, raise: 1 }); belt(756, 1150, .34, .6); }, { noBar: true }); }); }
+    gloveLying(340, 1320, .7, -.25); gloveLying(470, 1334, .7, .3); fighter(780, 1390, .62, { ...ME, champ: 1, back: true, guard: false, raise: 1 }); }, { noBar: true }); }); }
 function cardB(t, x, y, w, h) {   // Б: one more time — the face-off: the champion with the belt against a furious Палач
   cardWin(x, y, w, 1000, () => { cage(t, () => { glowAt(330, 1300, 420, 'rgba(60,140,255,.35)'); glowAt(760, 1300, 420, 'rgba(255,40,40,.4)');
-    fighter(370, 1820, 1.0, { ...ME, dir: 1, turn: .6, look: [.8, 0], brow: -.7, mouth: 'flat', guard: false }); belt(315, 1400, .45, -.4);
+    fighter(370, 1820, 1.0, { ...ME, champ: 1, dir: 1, turn: .6, look: [.8, 0], brow: -.7, mouth: 'flat', guard: false });
     fighter(715, 1820, 1.0, { ...PALACH, dir: -1, turn: -.6, look: [-.8, 0], mouth: 'o', open: .8, brow: -1, bruise: 1, guard: false }); }, { noBar: true }); });
   g.save(); g.font = '900 64px Rubik'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 12; g.strokeStyle = '#000'; g.strokeText('РЕВАНШ?', x + w / 2, y + 70); g.fillStyle = '#ff3a3a'; g.fillText('РЕВАНШ?', x + w / 2, y + 70); g.restore(); }
 function choice2(t) {
