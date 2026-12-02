@@ -101,12 +101,18 @@ function scene(t) {
       g.setTransform(1, 0, 0, 1, 0, 0); textC('РАУНД 2', 540, 330, 50, '#fff', 900); vignette(.55); break; }
     case 'count': { cage(t, () => { g.save(); g.translate(0, UP); referee(600, 1700, .85, true); g.save(); g.translate(930, 1830); g.rotate(-1.5); fighter(0, 0, .82, { ...ME, turn: .3, closed: t < WT('v8', 7), mouth: 'flat', blood: 1, bruise: 1 }); g.restore(); g.restore(); }, { noBar: true }); g.setTransform(1, 0, 0, 1, 0, 0);
       const n = t < WT('v8', 1) ? 1 : t < WT('v8', 2) ? 2 : 3; countFingers(820, 700, n); readout(540, 470, String(n), '#ffffff');
-      if (t > WT('v8', 7) - .1) { g.save(); g.globalAlpha = .92; P(R(80, 560, 560, 140, 30), '#ffffff', 6); textC('«ДВУМЯ, СЫНОК!»', 360, 630, 48, '#1a2a6a', 900); g.restore(); coach(170, 1050, .55, { look: [.7, -.2], mouth: 'o' }); }
       g.filter = 'none'; shade(.15, '40,0,0'); vignette(.6); break; }
+    case 'wait': { const n = Math.min(7, 4 + Math.floor(u * 4)); cage(t, () => { g.save(); g.translate(0, UP); referee(680, 1700, .85, true); g.save(); g.translate(930, 1830); g.rotate(-1.5); fighter(0, 0, .82, { ...ME, turn: .3, look: [-.6, -.4], brow: -.4, mouth: 'flat', blood: 1, bruise: 1 }); g.restore(); g.restore(); }, { noBar: true }); g.setTransform(1, 0, 0, 1, 0, 0);
+      countFingers(860, 700, 5); if (n > 5) countFingers(720, 700, n - 5); readout(540, 470, String(n), '#ffffff');
+      const on = t > VO.find(v => v.id === 'v19').t && t < VEND('v19'), ki = ss(seg(u, 0, .12));   // the coach in the corner: an inset with him shouting through the mesh
+      g.save(); g.globalAlpha = ki; g.translate(-40 * (1 - ki), 0); P(R(70, 560, 420, 460, 26), '#14141c', 8); g.save(); rr(70, 560, 420, 460, 26); g.clip(); glowAt(280, 760, 300, 'rgba(255,220,160,.3)');
+      coach(280, 1420, 1.0, { look: [.6, -.1], mouth: on ? 'o' : 'flat', open: on ? .9 : .3, brow: -.6, point: true }); g.strokeStyle = 'rgba(170,175,185,.5)'; g.lineWidth = 4; for (let q = -400; q < 900; q += 46) { g.beginPath(); g.moveTo(q, 560); g.lineTo(q + 460, 1020); g.stroke(); g.beginPath(); g.moveTo(q + 460, 560); g.lineTo(q, 1020); g.stroke(); } g.restore();
+      P(R(70, 560, 420, 460, 26), null, 8); g.restore();
+      shade(.15, '40,0,0'); vignette(.6); break; }
     case 'getup': { const k = ss(seg(u, 0, .45)); cage(t, () => { g.save(); g.translate(0, UP); fighter(780, 1800, 1.0, { ...PALACH, dir: -1, turn: -.6, look: [-.8, 0], mouth: 'smile', guard: false }); g.save(); g.translate(lerp(930, 330, k), lerp(1830, 1800, k)); g.rotate(-1.5 * (1 - k)); fighter(0, 0, lerp(.82, 1.0, k), { ...ME, dir: 1, turn: .6, look: [.8, 0], brow: -.9, mouth: 'flat', blood: 1, bruise: 1 }); g.restore(); g.restore(); }, { noBar: true });
-      g.setTransform(1, 0, 0, 1, 0, 0); readout(540, 470, '7', '#ffc83a'); vignette(.5); break; }
+      g.setTransform(1, 0, 0, 1, 0, 0); readout(540, 470, '8', '#ffc83a'); vignette(.5); break; }
     case 'r3': { const c = combo(dt % 2.4, [[.1, 'jab', .35], [.55, 'cross', .45]]); push(540, 1300, 1.06, c.hit ? 8 * Math.sin(t * 60) : 0, 0); const fp = footwork(t, { me: c.me, him: { punch: 0 } }); fightCage(t, () => duo(t, { ...fp, himHit: c.hit, meBlood: .5, himBlood: .4 }, PALACH));
-      g.setTransform(1, 0, 0, 1, 0, 0); textC('РАУНД 3', 540, 330, 50, '#fff', 900); if (t > WT('v11', 8)) stamp('РУКА ДЕРЖИТ', 540, 470, -.04, WT('v11', 8), t, 56); vignette(.5); break; }
+      g.setTransform(1, 0, 0, 1, 0, 0); textC('РАУНД 2', 540, 330, 50, '#fff', 900); if (t > WT('v11', 8)) stamp('РУКА ДЕРЖИТ', 540, 470, -.04, WT('v11', 8), t, 56); vignette(.5); break; }
     case 'ko': { const tI = WT('v12', 3) + .1, FZ = .55, fr = t >= tI && t < tI + FZ, v = t < tI ? t : fr ? tI + .02 : t - FZ; if (fr) g.filter = 'grayscale(1) contrast(1.3)';
       if (v < tI - .75) { const c = combo(v - b0('ko'), [[.1, 'hook', .45], [.6, 'upper', .45]]); push(540, 1300, 1.06); const fp = footwork(t, { me: c.me, him: { punch: 0 } }, clamp((tI - .75 - v) / .6, 0, 1)); fightCage(t, () => duo(t, { ...fp, himHit: c.hit, meBlood: .5 }, { ...PALACH, guard: false })); g.setTransform(1, 0, 0, 1, 0, 0); }
       else { cage(t, null, { noBar: true }); g.save(); g.translate(0, UP); finishAt(v, tI, { ...PALACH, guard: false }, 'upper', { blood: 1, meBlood: .5 }); g.restore(); P(R(0, H + UP - 4, W, -UP + 8), '#e4e4e8', 0); g.save(); g.strokeStyle = 'rgba(20,20,26,.28)'; g.lineWidth = 4; for (let x = -1200; x < W + 1200; x += 70) { g.beginPath(); g.moveTo(x, H + UP); g.lineTo(x + 280, H); g.stroke(); g.beginPath(); g.moveTo(x + 280, H + UP); g.lineTo(x, H); g.stroke(); } g.restore(); } g.filter = 'none';
@@ -152,9 +158,9 @@ function choice2(t) {
   g.strokeText('ПИШИ А ИЛИ Б 👇', W / 2 - 70, 1560); g.fillStyle = '#ffd23a'; g.fillText('ПИШИ А ИЛИ Б 👇', W / 2 - 70, 1560); g.restore();
 }
 const CAPY = t => .72;
-const CHAP = { recap: '01 · ВЫБОР', camp: '02 · ЛАГЕРЬ', weighin: '03 · ВЗВЕШИВАНИЕ', faceoff: '03 · ВЗВЕШИВАНИЕ', whisper: '03 · ВЗВЕШИВАНИЕ', walkout: '04 · БОЙ', enter: '04 · БОЙ', r1: '04 · БОЙ', down: '04 · БОЙ', count: '04 · БОЙ', getup: '04 · БОЙ', r3: '04 · БОЙ', ko: '04 · БОЙ', champ: '05 · ПОЯС', belt: '05 · ПОЯС', rematch: '06 · ЧТО ДАЛЬШЕ', offer: '06 · ВРАЧ', choice: '' };
+const CHAP = { recap: '01 · ВЫБОР', camp: '02 · ЛАГЕРЬ', weighin: '03 · ВЗВЕШИВАНИЕ', faceoff: '03 · ВЗВЕШИВАНИЕ', whisper: '03 · ВЗВЕШИВАНИЕ', walkout: '04 · БОЙ', enter: '04 · БОЙ', r1: '04 · БОЙ', down: '04 · БОЙ', count: '04 · БОЙ', wait: '04 · БОЙ', getup: '04 · БОЙ', r3: '04 · БОЙ', ko: '04 · БОЙ', champ: '05 · ПОЯС', belt: '05 · ПОЯС', rematch: '06 · ЧТО ДАЛЬШЕ', offer: '06 · ВРАЧ', choice: '' };
 function clock(t) {
-  const sh = shotAt(t), tag = { recap: 'СЕРИЯ 6', camp: 'ДО БОЯ 8 НЕДЕЛЬ', weighin: 'ДО БОЯ 1 ДЕНЬ', faceoff: 'ДО БОЯ 1 ДЕНЬ', whisper: 'ДО БОЯ 1 ДЕНЬ', walkout: 'ДЕНЬ БОЯ', enter: 'ДЕНЬ БОЯ', r1: 'РАУНД 1', down: 'РАУНД 2', count: 'РАУНД 2', getup: 'РАУНД 2', r3: 'РАУНД 3', ko: 'РАУНД 3', champ: 'РАУНД 3', belt: 'ЧЕМПИОН', rematch: 'ПОСЛЕ БОЯ', offer: 'ПОСЛЕ БОЯ' }[sh] || '';
+  const sh = shotAt(t), tag = { recap: 'СЕРИЯ 6', camp: 'ДО БОЯ 8 НЕДЕЛЬ', weighin: 'ДО БОЯ 1 ДЕНЬ', faceoff: 'ДО БОЯ 1 ДЕНЬ', whisper: 'ДО БОЯ 1 ДЕНЬ', walkout: 'ДЕНЬ БОЯ', enter: 'ДЕНЬ БОЯ', r1: 'РАУНД 1', down: 'РАУНД 2', count: 'РАУНД 2', wait: 'РАУНД 2', getup: 'РАУНД 2', r3: 'РАУНД 2', ko: 'РАУНД 2', champ: 'РАУНД 2', belt: 'ЧЕМПИОН', rematch: 'ПОСЛЕ БОЯ', offer: 'ПОСЛЕ БОЯ' }[sh] || '';
   if (sh === 'choice') return;
   g.save(); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 4; const m = 56, c = 46;
   for (const [x, y, dx, dy] of [[m, 150, 1, 1], [W - m, 150, -1, 1], [m, H - 300, 1, -1], [W - m, H - 300, -1, -1]]) { g.beginPath(); g.moveTo(x, y + dy * c); g.lineTo(x, y); g.lineTo(x + dx * c, y); g.stroke(); }
