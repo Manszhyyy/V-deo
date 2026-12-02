@@ -32,6 +32,10 @@ for e in EV:
         while k * .6 < d:
             for o, gg in ((0, 1), (.15, .6)): u = U(.25); place(mus, np.sin(2 * np.pi * 50 * u) * np.exp(-u / .06) * .6 * gg, t + k * .6 + o, 1.0)
             k += 1
+    elif ty == 'pad':   # a glove into a leather pad: a short dry smack and a soft low knock
+        u = U(.25); place(fol, (bp(nz(.25), 700, 3500) * np.exp(-u / .012) * .9 + np.sin(2 * np.pi * 130 * u) * np.exp(-u / .045) * .5) * .55, t, 1.0, .15)
+    elif ty == 'clang':   # the cage door shutting: a low knock and a ringing steel mesh, no harsh noise
+        u = U(1.4); place(fol, (np.sin(2 * np.pi * 70 * u) * np.exp(-u / .08) * .7 + sum(a * np.sin(2 * np.pi * f * u) for f, a in ((233, .3), (371, .22), (547, .14), (812, .08))) * np.exp(-u / .35)) * .5, t, 1.0, -.2)
     elif ty == 'thud': u = U(.4); place(fol, (np.sin(2 * np.pi * 75 * u) * np.exp(-u / .07) + bp(nz(.4), 300, 2500) * np.exp(-u / .02)) * .5, t, 1.0, 0)
     elif ty == 'crowd':
         u = U(d); x = bp(nz(d), 300, 3000) * .5 + lp(nz(d), 400)
