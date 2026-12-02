@@ -5,6 +5,7 @@ function countFingers(x, y, n) { g.save(); g.translate(x, y); P(R(-60, -10, 120,
 function pressWall7(t) { g.fillStyle = '#14244a'; g.fillRect(0, 0, W, H); g.font = '900 46px Rubik'; g.textAlign = 'center'; g.textBaseline = 'middle';
   for (let r = 0; r < 14; r++) for (let c = 0; c < 5; c++) { g.fillStyle = (r + c) % 2 ? 'rgba(255,255,255,.10)' : 'rgba(200,40,40,.22)'; g.fillText((r + c) % 2 ? 'ЛИГА' : 'БОЙ ВЕЧЕРА', 110 + c * 220 + (r % 2) * 110, 80 + r * 110); } }
 // the pads: steady punches, then exactly on the words «левая, правая, левая, правая»; the last one is the rear hand
+function footwork(t, p, fade = 1) { const sw = 90 * Math.sin(t * 1.1) * fade, gp = 28 * Math.sin(t * 2.3) * fade; p.meX = 330 + sw - gp + 45 * (p.me?.punch || 0); p.himX = 740 + sw + gp - 45 * (p.him?.punch || 0); return p; }
 function campHits() { const a = b0('camp'), w0 = WT('v2', 10), hs = []; for (let x = a + .5; x < w0 - .45; x += .75) hs.push(x); for (let i = 10; i < 14; i++) hs.push(WT('v2', i)); return hs; }
 // the arena from the side: the stands with phone lights, spotlights, the walkway to the steps and the open cage door on the platform
 function arenaSide(t, open = 1) {
@@ -41,6 +42,13 @@ function docPoint(x, yf, s, px, py, o = {}) {
 }
 function gloveLying(x, y, s, rot) { g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s); P(R(-110, -34, 60, 68, 12), '#f2f2f2', 6); P(E(0, 0, 80, 60), GLOVE, 6); P(E(20, -50, 36, 22, .4), GLOVE, 5); line([[-60, -40], [-60, 40]], 6, '#f4f0e6'); g.restore(); }
 function cardWin(x, y, w, Y0, draw) { const sc = w / W; g.save(); g.translate(x, y); g.scale(sc, sc); g.translate(0, -Y0); draw(); g.restore(); }
+// the weigh-in stage: the league wall, a lit floor, the front edge with a red banner
+function stage7(t) { pressWall7(t); glowAt(540, 1000, 760, 'rgba(255,255,255,.14)');
+  P(R(0, 1360, W, 160, 0), '#3a3f52', 0); for (let x = -60; x < W + 120; x += 120) line([[x, 1360], [x - 70, 1520]], 2, 'rgba(255,255,255,.08)'); line([[0, 1360], [W, 1360]], 4, 'rgba(255,255,255,.3)');
+  P(R(-10, 1520, W + 20, 420, 0), '#0e1426', 7); P(R(-10, 1545, W + 20, 70, 0), '#b8322a', 0); }
+// a platform scale: a steel deck on the floor and a console on a post with a green number
+function scaleP(x, yf, num) { P(R(x - 125, yf - 28, 250, 32, 8), '#8a909c', 6); P(R(x - 112, yf - 36, 224, 12, 4), '#c8ccd6', 4); line([[x - 150, yf - 10], [x - 165, yf - 300]], 12, '#2a2a30');
+  P(R(x - 215, yf - 370, 100, 70, 12), '#0a0a0e', 5); if (num) { g.save(); g.font = '900 32px Rubik'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#3aff7a'; g.fillText(num, x - 165, yf - 335); g.restore(); } }
 function scene(t) {
   const s = shotAt(t), u = clamp(seg(t, b0(s), b1(s)), 0, 1), K = (id, i, d = .25) => ss(seg(t, WT(id, i) - .05, WT(id, i) + d)), dt = t - b0(s); g.save();
   switch (s) {
@@ -54,8 +62,20 @@ function scene(t) {
       fighter(300, 1560, .9, { ...ME, dir: 1, punch: pk, side, turn: .6, look: [.8, 0], brow: -.6, sweat: true });
       if (pk > .85) glowAt(side === 1 ? lead[0] : rear[0], side === 1 ? lead[1] : rear[1], 90, 'rgba(255,240,200,.7)', 1);
       calendar(880, 420, .55, 'НЕДЕЛЯ', String(Math.min(8, 1 + Math.floor(u * 8)))); vignette(.4); break; }
-    case 'weighin': { pressWall7(t); push(540, 1000, lerp(1.0, 1.08, u)); P(R(380, 1330, 320, 40, 10), '#2a2a30', 6); readout(540, 470, '70.0', '#3aff7a'); textC('КГ', 700, 470, 40, '#fff', 900);
-      fighter(330, 1520, .8, { ...ME, dir: 1, turn: .6, look: [.8, 0], brow: -.7, mouth: 'flat', guard: false }); fighter(700 - K('v3', 3, .6) * 120, 1520, .85, { ...PALACH, dir: -1, turn: -.6, look: [-.8, 0], mouth: 'smirk', guard: false }); flashes(t, 6); vignette(.45); break; }
+    case 'weighin': { stage7(t); const yf = 1470, SX = 470, d = 34;
+      const pIn = ss(seg(u, .03, .17)), pOut = ss(seg(u, .43, .53)), mIn = ss(seg(u, .55, .67)), pOn = pIn >= 1 && pOut <= 0, mOn = mIn >= 1;
+      const px = pOut > 0 ? lerp(SX, 925, pOut) : lerp(925, SX, pIn), mx = lerp(150, SX, mIn), pw = (pIn > 0 && pIn < 1) || (pOut > 0 && pOut < 1), mw = mIn > 0 && mIn < 1;
+      const pNum = pOn && u > .24 ? '70.0' : null, mNum = mOn && u > .74 ? '69.9' : null;
+      boss(710, 1470, .8, { look: pOn || mOn ? [-.7, .1] : [0, 0], mouth: talkM(t, !!(pNum || mNum)) });
+      scaleP(SX, yf, pNum || mNum);
+      fighter(mx, yf - (mOn ? d : 0), .8, { ...ME, walk: mw ? t * 7 : null, guard: false, turn: mw ? .6 : mOn ? 0 : .5, look: pOn ? [.7, 0] : [0, 0], brow: -.5, mouth: 'flat' });
+      fighter(px, yf - (pOn ? d : 0), .82, { ...PALACH, walk: pw ? t * 7 : null, guard: false, raise: pOn && u > .26 ? 1 : 0, turn: pw ? (pOut > 0 ? .6 : -.6) : pOn ? 0 : -.5, look: mOn ? [-.7, 0] : [0, 0], mouth: 'smirk' });
+      if (pNum || mNum) { readout(540, 470, pNum || mNum, '#3aff7a'); textC('КГ', 700, 470, 40, '#fff', 900); textC(pNum ? 'ПАЛАЧ' : 'ТЫ', 540, 360, 44, '#ffc83a', 900); }
+      flashes(t, 5); vignette(.45); break; }
+    case 'faceoff': { stage7(t); push(540, 1100, lerp(1.0, 1.08, u)); const yf = 1470, k = ss(seg(t, WT('v18', 0), WT('v18', 2) + .2));
+      fighter(275, yf, .85, { ...ME, guard: false, turn: .6, look: [.8, 0], brow: -.7, mouth: 'flat' });
+      boss(540, yf, .8, { look: [.3 * k, 0], mouth: 'flat' }); const px = lerp(830, 780, k); g.save(); g.translate(px, yf); g.rotate(-.12 * k); g.translate(-px, -yf); fighter(px, yf, .87, { ...PALACH, guard: false, turn: -.6, look: [-.8, 0], mouth: 'smirk' }); g.restore();
+      flashes(t, 6); vignette(.45); break; }
     case 'whisper': { pressWall7(t); shade(.35); push(540, 900, lerp(1.0, 1.06, u)); const on = t > VO.find(v => v.id === 'v4').t && t < VEND('v4');
       kid(560, 900, 2.2, { ...PALACH, hood: '#141414', look: [-.3, .1], mouth: talkM(t, on), open: .5, brow: -.7 }); g.save(); g.globalAlpha = .9; P(R(110, 360, 300, 110, 24), 'rgba(16,20,30,.92)', 4, 'rgba(255,255,255,.25)'); textC('ШЁПОТОМ…', 260, 415, 38, '#ff6a6a', 900); g.restore(); vignette(.55); break; }
     case 'walkout': { const kw = ss(seg(u, 0, .72)), kc = ss(seg(u, .72, .9)), x = kc > 0 ? lerp(560, 775, kc) : lerp(-60, 560, kw), yf = lerp(1460, 1300, kc), mov = kw < 1 || (kc > 0 && kc < 1), cx = clamp(x, 330, 700); g.save(); g.translate(540, 1150); g.scale(1.3, 1.3); g.translate(-cx, -1150); arenaSide(t, 1);
@@ -74,9 +94,9 @@ function scene(t) {
         if (km > 0) fighter(lerp(-170, 330, km), yf, 1.0, { ...ME, dir: 1, walk: km < 1 ? t * 7 : null, turn: .6, look: [.8, 0], brow: -.7, mouth: 'flat', guard: km >= 1 ? undefined : false });
         g.restore(); }, { noBar: true });
       g.setTransform(1, 0, 0, 1, 0, 0); textC('20 000 ЗРИТЕЛЕЙ', 540, 330, 46, '#ffc83a', 900); if (ku > 0) stamp('ПОЯС НА КОНУ', 540, 460, -.04, tTake + 1.2, t, 52); vignette(.5); break; }
-    case 'r1': { const d2 = dt % 2.0, p = exchange(d2, [[.1, 'him', 1], [.5, 'him', 1], [.9, 'him', 1], [1.4, 'me', -1]]); p.meX = 330; p.himX = 740; push(540, 1300, 1.06, p.shake ? 8 * Math.sin(t * 60) : 0, 0);
+    case 'r1': { const d2 = dt % 2.0, p = exchange(d2, [[.1, 'him', 1], [.5, 'him', 1], [.9, 'him', 1], [1.4, 'me', -1]]); footwork(t, p); push(540, 1300, 1.06, p.shake ? 8 * Math.sin(t * 60) : 0, 0);
       fightCage(t, () => duo(t, { ...p, meBruise: .5 }, PALACH)); g.setTransform(1, 0, 0, 1, 0, 0); if (p.meHit > .5) glowAt(420, 1050 + UP + 280, 160, 'rgba(255,30,40,.6)', 1); textC('РАУНД 1', 540, 330, 50, '#fff', 900); vignette(.5); break; }
-    case 'down': { const kd = K('v7', 3, .4); if (kd < 1) { const d2 = dt % 2.0, p = exchange(d2, [[.2, 'him', 1]]); push(540, 1300, 1.06); fightCage(t, () => duo(t, { ...p, meHit: Math.max(p.meHit, kd), meX: 330, himX: 740, meBlood: .5 }, PALACH)); }
+    case 'down': { const kd = K('v7', 3, .4); if (kd < 1) { const d2 = dt % 2.0, p = exchange(d2, [[.2, 'him', 1]]); push(540, 1300, 1.06); footwork(t, p); fightCage(t, () => duo(t, { ...p, meHit: Math.max(p.meHit, kd), meBlood: .5 }, PALACH)); }
       else { cage(t, () => { g.save(); g.translate(0, UP); fighter(900, 1700, .85, { ...PALACH, dir: -1, turn: -.6, look: [-.8, .4], mouth: 'smirk', guard: false }); referee(560, 1700, .85, true); g.save(); g.translate(930, 1830); g.rotate(-1.5); fighter(0, 0, .82, { ...ME, turn: .3, closed: true, mouth: 'o', blood: 1, bruise: 1 }); g.restore(); g.restore(); }, { noBar: true }); }
       g.setTransform(1, 0, 0, 1, 0, 0); textC('РАУНД 2', 540, 330, 50, '#fff', 900); vignette(.55); break; }
     case 'count': { cage(t, () => { g.save(); g.translate(0, UP); referee(600, 1700, .85, true); g.save(); g.translate(930, 1830); g.rotate(-1.5); fighter(0, 0, .82, { ...ME, turn: .3, closed: t < WT('v8', 7), mouth: 'flat', blood: 1, bruise: 1 }); g.restore(); g.restore(); }, { noBar: true }); g.setTransform(1, 0, 0, 1, 0, 0);
@@ -85,10 +105,10 @@ function scene(t) {
       g.filter = 'none'; shade(.15, '40,0,0'); vignette(.6); break; }
     case 'getup': { const k = ss(seg(u, 0, .45)); cage(t, () => { g.save(); g.translate(0, UP); fighter(780, 1800, 1.0, { ...PALACH, dir: -1, turn: -.6, look: [-.8, 0], mouth: 'smile', guard: false }); g.save(); g.translate(lerp(930, 330, k), lerp(1830, 1800, k)); g.rotate(-1.5 * (1 - k)); fighter(0, 0, lerp(.82, 1.0, k), { ...ME, dir: 1, turn: .6, look: [.8, 0], brow: -.9, mouth: 'flat', blood: 1, bruise: 1 }); g.restore(); g.restore(); }, { noBar: true });
       g.setTransform(1, 0, 0, 1, 0, 0); readout(540, 470, '7', '#ffc83a'); vignette(.5); break; }
-    case 'r3': { const c = combo(dt % 2.4, [[.1, 'jab', .35], [.55, 'cross', .45]]); push(540, 1300, 1.06, c.hit ? 8 * Math.sin(t * 60) : 0, 0); fightCage(t, () => duo(t, { me: c.me, him: { punch: 0 }, himHit: c.hit, himX: 740, meX: 330, meBlood: .5, himBlood: .4 }, PALACH));
+    case 'r3': { const c = combo(dt % 2.4, [[.1, 'jab', .35], [.55, 'cross', .45]]); push(540, 1300, 1.06, c.hit ? 8 * Math.sin(t * 60) : 0, 0); const fp = footwork(t, { me: c.me, him: { punch: 0 } }); fightCage(t, () => duo(t, { ...fp, himHit: c.hit, meBlood: .5, himBlood: .4 }, PALACH));
       g.setTransform(1, 0, 0, 1, 0, 0); textC('РАУНД 3', 540, 330, 50, '#fff', 900); if (t > WT('v11', 8)) stamp('РУКА ДЕРЖИТ', 540, 470, -.04, WT('v11', 8), t, 56); vignette(.5); break; }
     case 'ko': { const tI = WT('v12', 3) + .1, FZ = .55, fr = t >= tI && t < tI + FZ, v = t < tI ? t : fr ? tI + .02 : t - FZ; if (fr) g.filter = 'grayscale(1) contrast(1.3)';
-      if (v < tI - .75) { const c = combo(v - b0('ko'), [[.1, 'hook', .45], [.6, 'upper', .45]]); push(540, 1300, 1.06); fightCage(t, () => duo(t, { me: c.me, him: { punch: 0 }, himHit: c.hit, himX: 740, meX: 330, meBlood: .5 }, { ...PALACH, guard: false })); g.setTransform(1, 0, 0, 1, 0, 0); }
+      if (v < tI - .75) { const c = combo(v - b0('ko'), [[.1, 'hook', .45], [.6, 'upper', .45]]); push(540, 1300, 1.06); const fp = footwork(t, { me: c.me, him: { punch: 0 } }, clamp((tI - .75 - v) / .6, 0, 1)); fightCage(t, () => duo(t, { ...fp, himHit: c.hit, meBlood: .5 }, { ...PALACH, guard: false })); g.setTransform(1, 0, 0, 1, 0, 0); }
       else { cage(t, null, { noBar: true }); g.save(); g.translate(0, UP); finishAt(v, tI, { ...PALACH, guard: false }, 'upper', { blood: 1, meBlood: .5 }); g.restore(); P(R(0, H + UP - 4, W, -UP + 8), '#e4e4e8', 0); g.save(); g.strokeStyle = 'rgba(20,20,26,.28)'; g.lineWidth = 4; for (let x = -1200; x < W + 1200; x += 70) { g.beginPath(); g.moveTo(x, H + UP); g.lineTo(x + 280, H); g.stroke(); g.beginPath(); g.moveTo(x + 280, H + UP); g.lineTo(x, H); g.stroke(); } g.restore(); } g.filter = 'none';
       if (fr) { g.fillStyle = 'rgba(200,0,24,.22)'; g.fillRect(0, 0, W, H); for (let i = 0; i < 28; i++) { const a = i / 28 * TAU + .1; line([[650 + Math.cos(a) * 260, 900 + Math.sin(a) * 260], [650 + Math.cos(a) * 1400, 900 + Math.sin(a) * 1400]], 6, 'rgba(255,255,255,.35)'); } }
       vignette(.5); break; }
@@ -132,9 +152,9 @@ function choice2(t) {
   g.strokeText('ПИШИ А ИЛИ Б 👇', W / 2 - 70, 1560); g.fillStyle = '#ffd23a'; g.fillText('ПИШИ А ИЛИ Б 👇', W / 2 - 70, 1560); g.restore();
 }
 const CAPY = t => .72;
-const CHAP = { recap: '01 · ВЫБОР', camp: '02 · ЛАГЕРЬ', weighin: '03 · ВЗВЕШИВАНИЕ', whisper: '03 · ВЗВЕШИВАНИЕ', walkout: '04 · БОЙ', enter: '04 · БОЙ', r1: '04 · БОЙ', down: '04 · БОЙ', count: '04 · БОЙ', getup: '04 · БОЙ', r3: '04 · БОЙ', ko: '04 · БОЙ', champ: '05 · ПОЯС', belt: '05 · ПОЯС', rematch: '06 · ЧТО ДАЛЬШЕ', offer: '06 · ВРАЧ', choice: '' };
+const CHAP = { recap: '01 · ВЫБОР', camp: '02 · ЛАГЕРЬ', weighin: '03 · ВЗВЕШИВАНИЕ', faceoff: '03 · ВЗВЕШИВАНИЕ', whisper: '03 · ВЗВЕШИВАНИЕ', walkout: '04 · БОЙ', enter: '04 · БОЙ', r1: '04 · БОЙ', down: '04 · БОЙ', count: '04 · БОЙ', getup: '04 · БОЙ', r3: '04 · БОЙ', ko: '04 · БОЙ', champ: '05 · ПОЯС', belt: '05 · ПОЯС', rematch: '06 · ЧТО ДАЛЬШЕ', offer: '06 · ВРАЧ', choice: '' };
 function clock(t) {
-  const sh = shotAt(t), tag = { recap: 'СЕРИЯ 6', camp: 'ДО БОЯ 8 НЕДЕЛЬ', weighin: 'ДО БОЯ 1 ДЕНЬ', whisper: 'ДО БОЯ 1 ДЕНЬ', walkout: 'ДЕНЬ БОЯ', enter: 'ДЕНЬ БОЯ', r1: 'РАУНД 1', down: 'РАУНД 2', count: 'РАУНД 2', getup: 'РАУНД 2', r3: 'РАУНД 3', ko: 'РАУНД 3', champ: 'РАУНД 3', belt: 'ЧЕМПИОН', rematch: 'ПОСЛЕ БОЯ', offer: 'ПОСЛЕ БОЯ' }[sh] || '';
+  const sh = shotAt(t), tag = { recap: 'СЕРИЯ 6', camp: 'ДО БОЯ 8 НЕДЕЛЬ', weighin: 'ДО БОЯ 1 ДЕНЬ', faceoff: 'ДО БОЯ 1 ДЕНЬ', whisper: 'ДО БОЯ 1 ДЕНЬ', walkout: 'ДЕНЬ БОЯ', enter: 'ДЕНЬ БОЯ', r1: 'РАУНД 1', down: 'РАУНД 2', count: 'РАУНД 2', getup: 'РАУНД 2', r3: 'РАУНД 3', ko: 'РАУНД 3', champ: 'РАУНД 3', belt: 'ЧЕМПИОН', rematch: 'ПОСЛЕ БОЯ', offer: 'ПОСЛЕ БОЯ' }[sh] || '';
   if (sh === 'choice') return;
   g.save(); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 4; const m = 56, c = 46;
   for (const [x, y, dx, dy] of [[m, 150, 1, 1], [W - m, 150, -1, 1], [m, H - 300, 1, -1], [W - m, H - 300, -1, -1]]) { g.beginPath(); g.moveTo(x, y + dy * c); g.lineTo(x, y); g.lineTo(x + dx * c, y); g.stroke(); }
@@ -144,7 +164,7 @@ function clock(t) {
   P(R(m, H - 310, W - 2 * m, 5, 2), 'rgba(255,255,255,.18)', 0); P(R(m, H - 310, (W - 2 * m) * clamp(t / T.choice, 0, 1), 5, 2), '#ffc83a', 0); g.restore();
 }
 function epEvents() {
-  const ev = [{ t: WT('v1', 2), type: 'pop' }, { t: b0('weighin') + .2, type: 'pop' }, { t: b0('whisper'), type: 'heart', d: b1('whisper') - b0('whisper') },
+  const ev = [{ t: WT('v1', 2), type: 'pop' }, { t: b0('weighin') + (b1('weighin') - b0('weighin')) * .24, type: 'pop' }, { t: b0('weighin') + (b1('weighin') - b0('weighin')) * .74, type: 'pop' }, { t: b0('whisper'), type: 'heart', d: b1('whisper') - b0('whisper') },
     { t: b0('walkout'), type: 'crowd', d: b1('belt') - b0('walkout'), chant: 1 }, { t: b0('walkout') + .1, type: 'sting' }, { t: WT('v7', 3), type: 'hit' }, { t: b0('count'), type: 'heart', d: b1('getup') - b0('count') },
     { t: WT('v12', 3) + .1, type: 'hit' }, { t: b0('champ') + .3, type: 'sting' }, { t: WT('v15', 6), type: 'pop' }, { t: b0('offer') + .2, type: 'sting' }];
   for (const h of campHits()) ev.push({ t: h, type: 'pad' });
