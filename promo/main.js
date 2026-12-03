@@ -3,14 +3,17 @@ const W = 1080, H = 1920, DUR = 15, cv = document.getElementById('c'), g = cv.ge
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1), ss = x => x * x * (3 - 2 * x), eo = x => 1 - Math.pow(1 - x, 3), lerp = (a, b, k) => a + (b - a) * k;
 const hash = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 const img = n => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = 'img/' + n + '.jpg'; });
-const FR = await Promise.all(['f1', 'f2', 'f3', 'f5', 'f7', 'f4', 'f6', 'f8'].map(img)), PH = await Promise.all(['p2', 'p3'].map(img));
+const FR = await Promise.all(['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8'].map(img)), PH = await Promise.all(['p2', 'p3'].map(img));
 await document.fonts.load('900 40px Rubik'); await document.fonts.load('700 40px Rubik');
+// a vertical (9:16) episode frame inside the 16:9 preview: blurred copy behind, the sharp frame in the middle
+function vert(im, x, y, w, h) { if (!im) return; g.save(); g.filter = 'blur(10px) brightness(.45)'; g.drawImage(im, 0, im.height * .3, im.width, im.width * h / w, x - 10, y - 10, w + 20, h + 20); g.restore(); const fw = h * 9 / 16; g.drawImage(im, x + (w - fw) / 2, y, fw, h); }
+const kadr = n => { const a = n % 100, b = n % 10; return a > 10 && a < 20 ? 'КАДРОВ' : b === 1 ? 'КАДР' : b > 1 && b < 5 ? 'КАДРА' : 'КАДРОВ'; };
 function rr(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
 function txt(s, x, y, sz, col, wt = 900, al = 'center', ls = 0) { g.font = `${wt} ${sz}px Rubik`; g.textAlign = al; g.textBaseline = 'middle'; g.letterSpacing = ls + 'px'; g.fillStyle = col; g.fillText(s, x, y); g.letterSpacing = '0px'; }
 function txtO(s, x, y, sz, col, a = 1) { g.save(); g.globalAlpha *= a; g.font = `900 ${sz}px Rubik`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = sz * .18; g.strokeStyle = '#000'; g.strokeText(s, x, y); g.fillStyle = col; g.fillText(s, x, y); g.restore(); }
 const STAGES = [[0, 'СЦЕНАРИЙ', '#ffd23a'], [3.2, 'ГОЛОСА', '#4ad0ff'], [6.2, 'КАДРЫ', '#ff5a8a'], [10, 'ГОТОВО', '#5aff8a']];
 const stageAt = t => { let k = 0; STAGES.forEach((s, i) => { if (t >= s[0]) k = i; }); return k; };
-const SCRIPT = ['Рим. Сто девяносто второй год.', 'Колизей забит до последнего места.', 'На песок выходит гладиатор.', 'Толпа замирает, а потом встаёт.', 'Потому что этот гладиатор —', 'император Рима.'];
+const SCRIPT = ['Три часа ночи.', 'Ты пишешь последнюю строчку кода', 'и жмёшь Enter.', 'На экране загорается:', '«Доступ разрешён».', ''];
 const COLS = ['#ff6a9a', '#5ae08a', '#ffb43a', '#4aa8ff', '#ffe04a', '#b07aff'];
 // clips on the timeline: [track, x0, w, appearTime]
 const CLIPS = []; { let id = 0; for (let tr = 0; tr < 6; tr++) { let x = 0; while (x < 1) { const w = .05 + hash(id * 3 + tr) * .12; CLIPS.push([tr, x, Math.min(w, 1 - x), .4 + (x * 9) + tr * .35 + hash(id) * .5]); x += w + .01 + hash(id * 7) * .03; id++; } } }
@@ -18,17 +21,17 @@ const CLIPS = []; { let id = 0; for (let tr = 0; tr < 6; tr++) { let x = 0; whil
 function screen(t) {
   const st = stageAt(t); g.fillStyle = '#1b1c22'; g.fillRect(0, 0, 1000, 640); g.fillStyle = '#26272f'; g.fillRect(0, 0, 1000, 26);
   for (const [i, c] of [[0, '#ff5f57'], [1, '#febc2e'], [2, '#28c840']]) { g.fillStyle = c; g.beginPath(); g.arc(16 + i * 18, 13, 5, 0, 7); g.fill(); }
-  txt('серия.proj — BUILDYOURSELF', 500, 14, 12, '#9a9aa8', 700);
+  txt('серия.proj', 500, 14, 12, '#9a9aa8', 700);
   // left panel: project files, the current stage glows
   g.fillStyle = '#212229'; g.fillRect(0, 26, 210, 360); const files = ['script.py', 'lines.json', 'vo/charon.wav', 'vo/hero.wav', 'scenes.js', 'figs.js', 'places.js', 'mix.py', 'build.sh', 'episode.mp4'];
   files.forEach((f, i) => { const on = [[0, 1], [2, 3], [4, 5, 6], [8, 9]][st].includes(i); if (on) { g.fillStyle = 'rgba(255,210,58,.16)'; g.fillRect(4, 40 + i * 30, 202, 26); } txt(f, 16, 53 + i * 30, 13, on ? '#ffd23a' : '#8a8a96', 700, 'left'); });
   // preview
   g.fillStyle = '#0c0c10'; g.fillRect(230, 40, 540, 330); const px = 240, py = 50, pw = 520, pht = 292;
   g.save(); g.beginPath(); g.rect(px, py, pw, pht); g.clip(); g.fillStyle = '#101018'; g.fillRect(px, py, pw, pht);
-  if (st === 0) { const n = (t - .3) * 26; let left = n; SCRIPT.forEach((l, i) => { const k = clamp(Math.floor(left), 0, l.length); if (k > 0) txt(l.slice(0, k), px + 24, py + 36 + i * 40, 20, i === 4 || i === 5 ? '#ffd23a' : '#e8e8f0', 700, 'left'); left -= l.length + 4; if (left < 0 && k < l.length && k > 0 && (t * 3) % 1 < .6) { g.font = '700 20px Rubik'; const w = g.measureText(l.slice(0, k)).width; g.fillStyle = '#ffd23a'; g.fillRect(px + 26 + w, py + 24 + i * 40, 3, 24); } }); }
+  if (st === 0) { const n = (t - .3) * 26; let left = n; SCRIPT.forEach((l, i) => { const k = clamp(Math.floor(left), 0, l.length); if (k > 0) txt(l.slice(0, k), px + 24, py + 36 + i * 40, 20, i === 3 || i === 4 ? '#5aff8a' : '#e8e8f0', 700, 'left'); left -= l.length + 4; if (left < 0 && k < l.length && k > 0 && (t * 3) % 1 < .6) { g.font = '700 20px Rubik'; const w = g.measureText(l.slice(0, k)).width; g.fillStyle = '#ffd23a'; g.fillRect(px + 26 + w, py + 24 + i * 40, 3, 24); } }); }
   else if (st === 1) { const k = seg(t, 3.3, 6.0); txt('ГОЛОС: CHARON', px + pw / 2, py + 40, 22, '#4ad0ff', 900, 'center', 4); for (let i = 0; i < 120; i++) { const x = px + 20 + i * 4, on = i / 120 < k, a = (Math.abs(Math.sin(i * .37) * Math.sin(i * .11 + 1)) * .8 + .1 * hash(i)) * 90; g.fillStyle = on ? '#4ad0ff' : '#2a3040'; g.fillRect(x, py + 170 - a, 3, a * 2); } g.fillStyle = '#fff'; g.fillRect(px + 20 + k * 480, py + 70, 2, 200); }
-  else if (st === 2) { const i = Math.floor((t - 6.2) / .42) % FR.length, fr = FR[i]; if (fr) g.drawImage(fr, px, py, pw, pht); const fl = 1 - seg((t - 6.2) % .42, 0, .12); if (fl > 0) { g.fillStyle = `rgba(255,255,255,${fl * .25})`; g.fillRect(px, py, pw, pht); } }
-  else { const fr = FR[0]; if (fr) g.drawImage(fr, px, py, pw, pht); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(px, py, pw, pht); const k = eo(seg(t, 10, 10.4)); g.save(); g.translate(px + pw / 2, py + pht / 2); g.scale(k, k); g.fillStyle = '#5aff8a'; g.beginPath(); g.arc(0, 0, 50, 0, 7); g.fill(); g.lineWidth = 12; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#0c2a14'; g.beginPath(); g.moveTo(-22, 2); g.lineTo(-6, 18); g.lineTo(24, -16); g.stroke(); g.restore(); }
+  else if (st === 2) { const i = Math.floor((t - 6.2) / .42) % FR.length, fr = FR[i]; vert(fr, px, py, pw, pht); const fl = 1 - seg((t - 6.2) % .42, 0, .12); if (fl > 0) { g.fillStyle = `rgba(255,255,255,${fl * .25})`; g.fillRect(px, py, pw, pht); } }
+  else { vert(FR[0], px, py, pw, pht); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(px, py, pw, pht); const k = eo(seg(t, 10, 10.4)); g.save(); g.translate(px + pw / 2, py + pht / 2); g.scale(k, k); g.fillStyle = '#5aff8a'; g.beginPath(); g.arc(0, 0, 50, 0, 7); g.fill(); g.lineWidth = 12; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#0c2a14'; g.beginPath(); g.moveTo(-22, 2); g.lineTo(-6, 18); g.lineTo(24, -16); g.stroke(); g.restore(); }
   g.restore(); const tc = Math.max(0, t - .3) * 24 | 0; txt(`00:${String((tc / 24 | 0) % 60).padStart(2, '0')}:${String(tc % 24).padStart(2, '0')}`, 250, 383, 12, '#c8c8d0', 700, 'left');
   // right panel: scopes that wiggle
   g.fillStyle = '#212229'; g.fillRect(790, 26, 210, 360); for (let c = 0; c < 3; c++) { g.strokeStyle = ['#ff5a5a', '#5aff8a', '#4aa8ff'][c]; g.lineWidth = 2; g.beginPath(); for (let i = 0; i <= 40; i++) { const x = 806 + i * 4.5, y = 120 + c * 6 - Math.sin(i * .3 + t * 2 + c) * 26 - Math.sin(i * .11 + c) * 18; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
@@ -58,9 +61,9 @@ function captions(t) {
   if (t < 12.6) { const a = ss(seg(t, .2, .7)); txtO('ИИ + 1 ЧЕЛОВЕК = МУЛЬТИК', 520, 230, 50, '#fff', a); txtO('КАК Я ДЕЛАЮ СЕРИИ', 520, 300, 34, '#ffd23a', a); }
   const st = stageAt(t), [t0, name, col] = STAGES[st]; if (t < 12.6 && !(st === 3 && t > 10.2)) { const k = eo(seg(t, t0, t0 + .35)), x = lerp(-300, 520, k); g.save(); g.globalAlpha = 1 - seg(t, (STAGES[st + 1] || [12.6])[0] - .2, (STAGES[st + 1] || [12.6])[0]); g.fillStyle = col; rr(x - 250, 1225, 500, 110, 55); g.fill(); txt(`${st + 1}. ${name}`, x, 1282, 58, '#111', 900); g.restore();
     const sub = ['ИИ пишет историю', 'ИИ озвучивает героев', 'код рисует каждый кадр', ''][st]; if (sub) txtO(sub, 520, 1400, 40, '#fff', k); }
-  if (st === 2) { const n = Math.floor(ss(seg(t, 6.3, 9.8)) * 16128); txtO(n.toLocaleString('ru-RU') + ' КАДРОВ', 520, 1470, 52, '#ff5a8a', seg(t, 6.3, 6.6)); }
+  if (st === 2) { const n = Math.floor(ss(seg(t, 6.3, 9.8)) * 1832); txtO(n.toLocaleString('ru-RU') + ' ' + kadr(n), 520, 1470, 52, '#ff5a8a', seg(t, 6.3, 6.6)); }
   if (t >= 12.6) { const a = ss(seg(t, 12.7, 13.2)); g.fillStyle = `rgba(0,0,0,${.75 * a})`; g.fillRect(0, 0, W, H); const k = eo(seg(t, 12.8, 13.3));
-    g.save(); g.translate(520, 760); g.scale(k, k); txtO('BUILDYOURSELF', 0, 0, 92, '#fff'); g.restore(); txtO('НОВАЯ СЕРИЯ —', 520, 900, 54, '#ffd23a', seg(t, 13.1, 13.4)); txtO('ПО ВАШЕМУ ВЫБОРУ', 520, 970, 54, '#ffd23a', seg(t, 13.2, 13.5));
+    g.save(); g.translate(520, 800); g.scale(k, k); txtO('НОВАЯ СЕРИЯ —', 0, 0, 70, '#ffd23a'); txtO('ПО ВАШЕМУ ВЫБОРУ', 0, 86, 70, '#ffd23a'); g.restore();
     const b = seg(t, 13.6, 13.9), p = 1 + .04 * Math.sin(t * 9); g.save(); g.globalAlpha = b; g.translate(520, 1150); g.scale(p, p); g.fillStyle = '#ff2a2a'; rr(-230, -55, 460, 110, 55); g.fill(); txt('ПОДПИШИСЬ', 0, 3, 54, '#fff'); g.restore(); }
 }
 window.DUR = DUR;
