@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------- «Призрак» · серия 2: erase everything and vanish
 const GIRL = { kit: 'hoodie', col: '#3a2a4a', pants: '#20202a', shoes: '#1a1a1e', face: { fem: true, long: true, hair: '#1a1414', streak: '#e8343e', eye: '#2a1a12' }, skin: '#ecc4a4' };
-const TIMH = { ...TIM, hood: '#26262e' };
+const TIMH = { ...TIM, hood: '#26262e', ghost: true };
 function crate(x, y, s) { g.save(); g.translate(x, y); g.scale(s, s); F(R(-95, -120, 190, 120, 8), '#5a4430', 5); line([[-95, -60], [95, -60]], 4, '#3a2a1e'); g.restore(); }
 function roofs(t, sp) { skyG('#06081a', '#1a1e3a'); F(E(1400 % W, 300, 70, 70), '#f8f0d0', 0); glowAt(860, 300, 300, 'rgba(250,240,200,.25)');
   for (let i = 0; i < 9; i++) { const x = ((i * 260 - sp * 600) % (W + 260) + W + 260) % (W + 260) - 130; F(R(x, 1100 - (i % 3) * 30, 250, 900, 0), '#2a2e3a', 4); F(R(x - 8, 1090 - (i % 3) * 30, 266, 20, 4), '#3a3e4a', 3); F(R(x + 80, 1200 - (i % 3) * 30, 90, 140, 4), '#1a1c26', 3); }
