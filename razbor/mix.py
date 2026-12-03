@@ -36,8 +36,8 @@ for e in EV:
         u = U(.12); place(np.sin(2 * np.pi * (600 + 900 * np.exp(-u / .02)) * u) * np.exp(-u / .035) * .12, t)
     elif ty == 'click': u = U(.03); place(np.diff(rng.standard_normal(len(u) + 1)) * np.exp(-u / .004) * (.08 + .05 * rng.random()), t)
     elif ty == 'tick': u = U(.06); place(np.sin(2 * np.pi * 2400 * u) * np.exp(-u / .01) * .12, t)
-    elif ty == 'whoosh':
-        u = U(.6); n = rng.standard_normal(len(u)); env = np.sin(np.pi * np.clip(u / .6, 0, 1)) ** 2; place(lp(n, .08) * env * 1.4, t - .25)
+    elif ty == 'whoosh':   # a soft tonal swish (rising sine), not noise — noise sounded like sweeping
+        u = U(.42); f = 260 * (3.0 ** (u / .42)); ph = 2 * np.pi * np.cumsum(f) / SR; env = np.sin(np.pi * np.clip(u / .42, 0, 1)) ** 3; place((np.sin(ph) + .3 * np.sin(2 * ph)) * env * .09, t - .2)
     elif ty == 'boom':
         u = U(1.2); place(np.sin(2 * np.pi * (40 + 60 * np.exp(-u / .08)) * u) * np.exp(-u / .45) * .5, t)
     elif ty == 'ding':
