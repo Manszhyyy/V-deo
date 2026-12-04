@@ -1,11 +1,56 @@
 // ---------------------------------------------------------------- «Лёгкие деньги» · серия 1: people, props, places, first-person shots (1080×1920)
-const ARMAN = { kit: 'hoodie', col: '#3a4252', pants: '#2a2e38', shoes: '#e8e8e4', face: { hair: '#1a1210', style: 'side', eye: '#2a1a12' }, skin: '#d8a47a' };
-const MOM = { kit: 'dress', col: '#7a5a4a', face: { fem: true, long: true, hair: '#2a1a14', age: 1 }, skin: '#d8a47a' };
-const KIDS = [{ kit: 'shirt', col: '#e8e4dc', pants: '#2a3a5a', face: { hair: '#6a4a2a', style: 'side' }, glasses: true, skin: '#f0c8a8' }, { kit: 'hoodie', col: '#4a6a9a', face: { hair: '#1a1410', style: 'buzz' }, skin: '#b8865e', logo: '#ffd23a' },
-  { kit: 'dress', col: '#b84a5a', face: { fem: true, hair: '#3a2014', pony: true }, skin: '#ecc4a4' }, { kit: 'shirt', col: '#5a8a5a', pants: '#3a3a3a', face: { hair: '#d8b060', style: 'curly' }, skin: '#f2d0b4' }];
-const PASSER = [{ kit: 'suit', col: '#2a2a30', face: { hair: '#1a1a1a' }, skin: '#d8a888' }, { kit: 'shirt', col: '#6a6a72', pants: '#2a2a2a', face: { hair: '#3a3a3a', beard: '#3a3a3a', style: 'buzz' }, skin: '#c8905e' },
-  { kit: 'dress', col: '#3a4a5a', face: { fem: true, long: true, hair: '#4a2a1a' }, skin: '#e8c0a0' }];
-const SKN = '#d8a47a', SLV = '#3a4252';
+// people are drawn in the «Путь наверх» style: the big round head (dn_head.js), thick ink outlines, a simple front-facing body with real clothes and sneakers
+const ARMAN = { top: '#3a4458', pants: '#2a3a5a', shoe: '#f4f0e6', face: { hair: '#1a1210', skin: '#ecbf98' } };
+const MOM = { girl: 1, kit: 'cardigan', top: '#c8645a', inner: '#f4e4d4', pants: '#3a3046', shoe: '#5a3a2a', ear: 1, lash: 1, face: { hc: '#3a2016', skin: '#f2cca8' } };
+const KIDS = [{ kit: 'shirt', top: '#e8e4dc', pants: '#2a3a5a', shoe: '#e8443c', face: { hair: '#6a4a2a', glasses: true, skin: '#f3c6a2' } }, { top: '#4a6a9a', pants: '#3a3a42', shoe: '#ffffff', face: { hair: '#141010', skin: '#c8905e' } },
+  { girl: 1, lash: 1, top: '#e8a0b4', pants: '#3a4a7a', shoe: '#ffffff', face: { hc: '#3a2014', skin: '#f3c6a2' } }, { top: '#5a8a5a', pants: '#3a3a3a', shoe: '#1a1a1a', face: { hair: '#d8a050', skin: '#f6d2b4' } }];
+const PASSER = [{ kit: 'coat', top: '#2a2a30', pants: '#1a1a20', shoe: '#0c0c0e', face: { hair: '#1a1a1a', skin: '#e0b088' } }, { top: '#6a6a72', pants: '#2a2a2a', shoe: '#3a3a3a', face: { bald: 1, beard: '#8a8a8a', glasses: true, skin: '#d8a888' } },
+  { girl: 1, lash: 1, kit: 'coat', top: '#3a6a7a', pants: '#2a2a3a', shoe: '#e8e4dc', face: { hc: '#6a3a1a', skin: '#f0c8a4' } }, { top: '#8a3a3a', pants: '#2a3a5a', shoe: '#f4f0e6', face: { hair: '#2a1a12', cap: '#1a1a22', skin: '#c8905e' } },
+  { girl: 1, lash: 1, kit: 'coat', top: '#c8a060', pants: '#3a3030', shoe: '#2a1a12', face: { hc: '#1a1210', mom: 1, skin: '#e8b890' } }, { top: '#2a4a3a', pants: '#1a1a20', shoe: '#ffffff', face: { hair: '#4a2a1a', beard: '#3a2214', skin: '#d8a070' } },
+  { top: '#4a4a8a', pants: '#2a2a2a', shoe: '#e8443c', face: { hair: '#101010', skin: '#9a6a48' } }, { kit: 'coat', top: '#9a8a7a', pants: '#2a2a30', shoe: '#1a1a1a', face: { hair: '#d0d0d0', glasses: true, skin: '#ecc4a0' } }];
+const SKN = '#ecbf98', SLV = '#3a4458';
+function limbI(pts, w, s, col) { line(pts, w + 12 * s, INK); line(pts, w, col); }
+function personArms(x, yf, s, o = {}) {   // thick arms from the shoulders to o.la / o.ra (world points), or hanging and swinging
+  const ph = o.walk, wk = ph != null, sw = wk ? Math.sin(ph) : 0, bob = wk ? Math.abs(Math.cos(ph)) * 8 : 0, dy = (o.crouch || 0) * 170, top = o.top || '#3a3a46', skin = o.face?.skin || SKN;
+  const X = v => x + v * s, Y = v => yf + (v + dy - bob) * s;
+  let la = o.la, ra = o.ra; if (o.phone) { la = la || [X(-40), Y(-318)]; ra = ra || [X(40), Y(-318)]; }
+  for (const sx of [-1, 1]) { const tg = sx < 0 ? la : ra, tx = tg ? tg[0] : X(sx * 132), ty = tg ? tg[1] : Y(-232 + (wk ? sx * sw * 16 : 0));
+    limbI([[X(sx * 108), Y(-420)], [tx, ty]], 46 * s, s, top); P(E(tx, ty, 28 * s, 28 * s), skin, 5 * s); }
+  if (o.phone) { const [col, cam, glow] = o.phone; handPhone(x, Y(-336), s * 1.05, col, 0, cam); if (glow) glowAt(x, Y(-430), 220 * s, 'rgba(110,200,255,.35)'); }
+}
+function person(x, yf, s, o = {}) {   // stand / walk (o.walk = phase) / crouch (o.crouch 0..1); o.legs = 0 hides the legs (behind a table or a blanket); o.arms = 0 → draw them later with personArms
+  const ph = o.walk, wk = ph != null, sw = wk ? Math.sin(ph) : 0, bob = wk ? Math.abs(Math.cos(ph)) * 8 : 0, cr = o.crouch || 0;
+  const top = o.top || '#3a3a46', pants = o.pants || '#2a3a5a', shoe = o.shoe || '#f4f0e6', fem = o.girl || o.face?.mom;
+  const dy = cr * 170, X = v => x + v * s, Y = v => yf + (v + dy - bob) * s;
+  const legs = () => { for (const sx of [-1, 1]) {
+    const lift = wk ? Math.max(0, sx * sw) * 18 * s : 0, fx = X(sx * (44 + 18 * cr)) + (wk ? sx * sw * 26 * s : 0), fy = yf - lift;
+    const hip = [X(sx * 44), Y(-200)], knee = [X(sx * (46 + 92 * cr)) + (wk ? sx * sw * 13 * s : 0), yf - (112 + 24 * cr) * s - lift * .5];
+    limbI([hip, knee, [fx, fy - 20 * s]], 58 * s, s, pants);
+    P(L([[fx - 46 * s, fy - 4 * s], [fx - 48 * s, fy - 34 * s, fx, fy - 36 * s], [fx + 48 * s, fy - 34 * s, fx + 46 * s, fy - 4 * s]]), shoe, 6 * s);   // a front-view sneaker
+    P(R(fx - 50 * s, fy - 10 * s, 100 * s, 14 * s, 6 * s), '#e8e4dc', 5 * s); line([[fx - 16 * s, fy - 30 * s], [fx + 16 * s, fy - 30 * s]], 4 * s, 'rgba(0,0,0,.35)'); } };
+  if (o.legs !== 0 && !cr) legs();
+  g.save(); g.translate(x, yf + (dy - bob) * s); g.scale(s, s);
+  if (o.kit === 'coat' || o.kit === 'cardigan') { P(L([[-110, -150], [-118, -410], [-80, -452], [80, -452], [118, -410], [110, -150]]), top); if (o.inner) P(L([[-46, -452], [0, -330], [46, -452]]), o.inner, 5); line([[0, o.inner ? -330 : -440], [0, -150]], 5); for (let i = 0; i < 3; i++) P(E(14, -300 + i * 50, 6, 6), INK, 0); }
+  else { P(L([[-112, -180], [-118, -410], [-80, -452], [80, -452], [118, -410], [112, -180]]), top);
+    if (o.kit === 'shirt') { P(L([[-46, -452], [0, -398], [46, -452]]), '#f4f0e6', 5); for (let i = 0; i < 4; i++) P(E(0, -370 + i * 46, 5, 5), INK, 0); }
+    else { P(L([[-70, -300], [70, -300], [62, -222], [-62, -222]]), 'rgba(0,0,0,.14)', 4); P(L([[-60, -452], [0, -420], [60, -452]]), 'rgba(0,0,0,.18)', 4); line([[-22, -432], [-26, -350]], 5, '#e8e4dc'); line([[22, -432], [26, -350]], 5, '#e8e4dc'); } }
+  g.restore();
+  if (o.legs !== 0 && cr) legs();   // squatting: the knees come out in front of the body
+  if (o.arms !== 0) personArms(x, yf, s, o);
+  const hy = Y(-520), F2 = o.face || {}; if (o.hood) P(E(x, hy + 10 * s, 130 * s, 132 * s), top, 7 * s);
+  headB(x, hy, s, { ...F2, girl: o.girl, look: o.look, mouth: o.mouth, brow: o.brow, blink: o.blink, closed: o.closed, open: o.open, sweat: o.sweat, tilt: o.tilt, mean: o.mean, turn: o.turn });
+  if (o.lash && !o.closed && !(o.blink > .5)) { g.save(); g.translate(x, hy); g.rotate(o.tilt || 0); g.scale(s, s); for (const sx of [-1, 1]) { line([[sx * 62, -24], [sx * 78, -34]], 6); line([[sx * 54, -34], [sx * 64, -46]], 6); } g.restore(); }
+  if (o.hood) P(L([[X(-124), hy + 14 * s], [X(-128), hy - 148 * s, x, hy - 150 * s], [X(128), hy - 148 * s, X(124), hy + 14 * s], [X(102), hy + 10 * s], [X(104), hy - 116 * s, x, hy - 120 * s], [X(-104), hy - 116 * s, X(-102), hy + 10 * s]]), top, 7 * s);
+  if (o.ear) for (const sx of [-1, 1]) P(E(X(sx * 102), hy + 44 * s, 9 * s, 9 * s), '#f0c040', 4 * s);
+}
+function handPhone(x, y, s, col, rot = 0, cam = 1) {   // a phone seen from the back: the case colour and the camera block tell the models apart
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s); P(R(-40, -78, 80, 156, 16), col, 6); P(R(-36, -74, 72, 148, 13), null, 3, 'rgba(255,255,255,.25)');
+  if (cam === 1) { P(R(-32, -68, 44, 44, 12), 'rgba(0,0,0,.55)', 4); for (const [cx, cy] of [[-20, -56], [-20, -36], [0, -46]]) P(E(cx, cy, 7, 7), '#1a2030', 3, '#888'); }
+  else if (cam === 2) { P(R(-32, -70, 64, 26, 12), '#16161c', 4); P(E(-15, -57, 7, 7), '#2a3a5a', 3, '#888'); P(E(15, -57, 7, 7), '#2a3a5a', 3, '#888'); }
+  else { P(E(-20, -56, 11, 11), '#16161c', 4); P(E(-20, -28, 11, 11), '#16161c', 4); P(E(4, -56, 4, 4), '#fff6c0', 0); }
+  P(E(0, 30, 12, 12), null, 3, 'rgba(0,0,0,.25)'); g.restore(); }
+function redPack(x, y, s, rot = 0) {   // the «закладка»: a tiny bundle wrapped in red tape
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s); P(R(-34, -22, 68, 44, 16), '#d8202a', 6); line([[-30, -6], [30, -12]], 5, '#a0101a'); line([[-28, 9], [32, 3]], 5, '#a0101a'); P(E(-12, -9, 9, 4), 'rgba(255,255,255,.55)', 0); g.restore(); }
 function mono(txt, x, y, sz, col, al = 'left') { g.save(); g.font = `700 ${sz}px Rubik`; g.textAlign = al; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(txt, x, y); g.restore(); }
 function chair(x, y, s, d = -1) { g.save(); g.translate(x, y); g.scale(-d * s, s); F(R(-60, -100, 130, 18, 5), '#6a4a32', 4); F(R(52, -260, 18, 170, 5), '#6a4a32', 4); for (const lx of [-54, 52]) F(R(lx, -84, 14, 84, 4), '#4a3424', 3); g.restore(); }
 function car(x, y, s) { g.save(); g.translate(x, y); g.scale(s, s); g.save(); g.globalAlpha = .35; F(E(0, 10, 420, 30), '#000', 0); g.restore(); F(L([[-400, -40], [-380, -170], [-200, -190], [-120, -320], [200, -320], [300, -190], [400, -170], [410, -40]]), grad(0, -320, 0, -40, [[0, '#3a3a44'], [.5, '#14141a'], [1, '#08080c']]), 7);
@@ -34,10 +79,41 @@ function msg(x, y, w, txt, me, a) {   // one chat bubble; '\n' splits lines; ret
   const ls = txt.split('\n'), h = 34 + ls.length * 50; if (a <= 0) return h; g.save(); g.globalAlpha = a; g.translate(0, (1 - a) * 24); g.font = '700 36px Rubik';
   const bw = Math.min(w - 120, Math.max(...ls.map(s => g.measureText(s).width)) + 56), bx = me ? x + w - 30 - bw : x + 30;
   F(R(bx, y, bw, h, 30), me ? '#2a6a4a' : '#232c36', 0); ls.forEach((s, i) => mono(s, bx + 28, y + 42 + i * 50, 36, '#fff')); g.restore(); return h; }
-function passportDoc(x, y, s, open = 1) { g.save(); g.translate(x, y); g.scale(s, s);
-  F(R(-190, -130, 380, 260, 18), '#e8e2d2', 5); F(R(-170, -110, 120, 150, 8), '#b8c4d0', 3); F(E(-110, -50, 34, 40), '#7a8a9a', 0); F(R(-150, -10, 80, 50, 20), '#7a8a9a', 0);
-  for (let i = 0; i < 5; i++) F(R(-20, -96 + i * 34, 180 - (i % 2) * 50, 14, 6), '#9aa0a8', 0); F(R(-170, 60, 340, 16, 6), '#b8b0a0', 0); F(R(-170, 88, 300, 16, 6), '#b8b0a0', 0); g.restore(); }
-function bundle(x, y, s, rot = 0) { g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s); F(R(-90, -60, 180, 120, 34), '#5a5a5e', 6); for (const k of [-40, 10]) F(R(-92, k, 184, 22, 4), '#8a8a90', 3); F(R(-20, -62, 26, 124, 4), '#8a8a90', 3); g.restore(); }
+function passportDoc(x, y, s, open = 1) {   // a made-up passport: the photo is Арман himself, a fictional name and date
+  g.save(); g.translate(x, y); g.scale(s, s);
+  F(R(-190, -130, 380, 260, 18), '#ece6d6', 5); g.save(); g.beginPath(); g.roundRect(-190, -130, 380, 260, 18); g.clip(); g.fillStyle = '#2a5a8a'; g.fillRect(-190, -130, 380, 46); g.restore(); textC('ПАСПОРТ', 0, -107, 26, '#fff', 900);
+  F(R(-172, -72, 120, 150, 8), '#d6e2ec', 3); g.save(); g.beginPath(); g.rect(-172, -72, 120, 150); g.clip(); g.fillStyle = ARMAN.top; g.beginPath(); g.ellipse(-112, 92, 62, 44, 0, 0, TAU); g.fill(); headB(-112, 4, .4, { ...ARMAN.face }); g.restore();
+  g.save(); g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#7a8088'; g.font = '700 14px Rubik'; g.fillText('ФАМИЛИЯ', -34, -64); g.fillText('ИМЯ', -34, -14); g.fillText('ДАТА РОЖДЕНИЯ', -34, 36);
+  g.fillStyle = '#1a1e26'; g.font = '900 28px Rubik'; g.fillText('ТЕМИРОВ', -34, -40); g.fillText('АРМАН', -34, 10); g.font = '700 24px Rubik'; g.fillText('12.03.2010', -34, 60);
+  g.fillStyle = '#6a6458'; g.font = '700 15px monospace'; g.fillText('P<TEMIROV<<ARMAN<<<<<<<<<<<', -172, 100); g.fillText('A0000000<0<<<1003120M<<<<<<', -172, 118); g.restore(); g.restore(); }
+function classroom(t) { g.fillStyle = '#e4dccb'; g.fillRect(0, 0, W, H); F(R(0, 1320, W, 600), '#b8a888', 0); for (let i = 0; i < 6; i++) line([[0, 1360 + i * 100], [W, 1350 + i * 106]], 3, 'rgba(0,0,0,.08)');
+  P(R(250, 340, 580, 320, 10), '#2f5a46', 8); line([[300, 420], [520, 410]], 4, 'rgba(255,255,255,.5)'); line([[300, 480], [460, 476]], 4, 'rgba(255,255,255,.4)'); P(R(250, 660, 580, 18, 4), '#8a6a4a', 5);
+  for (const wx of [40, 880]) { P(R(wx, 300, 160, 460, 8), '#8ab0d0', 7); line([[wx + 80, 300], [wx + 80, 760]], 6); } }
+function sneakerShot(t, dt) {   // close up, side view: my own worn sneaker — grey tape round the toe, the sole coming off at the front
+  g.fillStyle = '#c8bca4'; g.fillRect(0, 0, W, H); F(R(0, 900, W, 1020), '#a89878', 0); F(R(0, 840, W, 60), '#8a7a62', 0); for (let i = 0; i < 9; i++) line([[0, 960 + i * 110], [W, 950 + i * 116]], 3, 'rgba(0,0,0,.1)');
+  const tap = Math.max(0, Math.sin((dt - 1.7) * 6)), fl = .02 + tap * .13; g.save(); g.translate(500, 1080 - tap * 10); g.scale(1.1, 1.1);
+  P(E(60, 48, 380, 18), 'rgba(0,0,0,.25)', 0);
+  P(L([[-270, -1300], [-20, -1300], [-30, -280], [-262, -280]]), '#2a3a5a'); line([[-150, -1300], [-148, -300]], 4, 'rgba(0,0,0,.25)'); P(R(-276, -330, 262, 60, 12), '#2e3e60');   // the jeans
+  P(R(-260, -290, 236, 60, 8), '#e8e4dc', 6);   // the sock
+  P(L([[120, -30], [430, -34], [430, -30 + 300 * Math.tan(fl) + 30]]), '#1a1410', 0);   // the dark gap where the sole has come off
+  g.save(); g.translate(120, -30); g.rotate(fl); P(L([[0, 0], [300, 0], [330, 10, 324, 40], [300, 66, 250, 70], [0, 70]]), '#eeeae0'); line([[10, 46], [300, 46]], 4, '#b8b4aa'); g.restore();   // the toe of the sole hangs open
+  P(L([[-300, -30], [120, -30], [120, 40], [-286, 40], [-312, 6]]), '#eeeae0'); line([[-290, 16], [120, 16]], 4, '#b8b4aa');   // the back of the sole
+  const UP = L([[-300, -30], [-318, -190, -276, -280], [-30, -292], [10, -330], [70, -300], [60, -270], [200, -170], [340, -130, 420, -70], [440, -40, 420, -30]]);
+  P(UP, '#dcd6c8'); g.save(); g.beginPath(); UP(); g.clip();
+  P(L([[-250, -150], [40, -120], [180, -90], [190, -60], [30, -80], [-250, -110]]), '#c4beb0', 4);   // a plain side panel, no logo
+  for (const [a, b] of [[226, 282], [300, 350]]) { P(L([[a, -240], [b, -240], [b + 40, 40], [a + 40, 40]]), '#9aa0a8', 5); line([[a + 12, -230], [a + 46, 30]], 5, 'rgba(255,255,255,.45)'); for (let k = 0; k < 4; k++) line([[a + k * 15, -200 + k * 6], [a + k * 15 + 8, -190 + k * 6]], 3, '#7a8088'); }   // grey tape wrapped round the toe
+  for (let i = 0; i < 7; i++) P(E(-220 + hash(i * 5) * 360, -230 + hash(i * 9) * 180, 8 + hash(i) * 10, 5 + hash(i) * 6), 'rgba(110,90,60,.35)', 0);   // dirt
+  g.restore(); P(UP, null, 7);
+  for (let i = 0; i < 4; i++) { const lx = 70 + i * 42, ly = -268 + i * 26; line([[lx - 22, ly - 10], [lx + 20, ly + 20]], 7, '#f4f0e6'); line([[lx - 22, ly + 20], [lx + 20, ly - 10]], 7, '#f4f0e6'); }   // laces
+  P(L([[-282, -282], [-30, -292]], false), null, 9); g.restore(); }
+function yard(t) {   // a quiet courtyard behind the blocks: a wall, a fence, one tree and a bench — nobody around
+  skyV('#7a8cb0', '#e0cdb4'); P(R(-20, 260, 1120, 820, 0), '#9a8e80', 6); for (let r = 0; r < 6; r++) for (let i = 0; i < 6; i++) P(R(40 + i * 175, 320 + r * 120, 90, 80, 4), hash(r * 7 + i) > .7 ? '#e8d8a0' : '#4a5468', 4);
+  P(R(0, 1040, W, 880), '#6e7e4c', 0); P(L([[380, 1920], [520, 1040], [600, 1040], [880, 1920]]), '#9a9488', 0);
+  for (let i = 0; i < 13; i++) line([[i * 90, 960], [i * 90, 1100]], 9, '#4a4a50'); line([[0, 990], [W, 990]], 8, '#4a4a50'); line([[0, 1060], [W, 1060]], 8, '#4a4a50');   // the fence
+  P(R(180, 1270, 260, 26, 8), '#8a6a4a'); P(R(180, 1220, 260, 22, 8), '#8a6a4a'); for (const lx of [200, 400]) P(R(lx, 1296, 18, 90, 4), '#4a3a2a');   // the bench
+  P(L([[650, 1570], [668, 1150], [712, 1150], [730, 1570]]), '#6a4a30'); line([[690, 1250], [600, 1130]], 22, '#6a4a30');   // the tree
+  for (const [cx, cy, r] of [[690, 980, 230], [560, 1080, 150], [820, 1060, 160], [690, 860, 160]]) P(E(cx, cy, r, r * .9), '#4a7a3a'); for (let i = 0; i < 10; i++) P(E(560 + hash(i) * 260, 880 + hash(i * 3) * 240, 30, 24), '#5a8a46', 0);
+  P(E(690, 1572, 120, 14), 'rgba(0,0,0,.2)', 0); }
 function bedroom(t, glow) { g.fillStyle = '#0a0c14'; g.fillRect(0, 0, W, H); F(R(640, 360, 300, 400, 10), '#10141e', 5); F(R(656, 376, 268, 368, 6), '#16203a', 0); line([[790, 376], [790, 744]], 5, '#10141e'); line([[656, 560], [924, 560]], 5, '#10141e');
   for (let i = 0; i < 24; i++) F(E(660 + hash(i) * 260, 380 + hash(i * 3) * 360, 2, 2), '#fff', 0); F(R(0, 1380, W, 540), '#121420', 0); F(R(60, 260, 220, 300, 6), '#1a1e2a', 4); F(R(80, 290, 180, 110, 4), '#2a3044', 0);
   if (glow) glowAt(540, 1100, 700, glow, 1); }
@@ -68,29 +144,29 @@ function windowFrame(t, pull) { g.save(); g.fillStyle = '#20242e'; g.beginPath()
 function scene(t) {
   const s = shotAt(t), u = clamp(seg(t, b0(s), b1(s)), 0, 1), dt = t - b0(s); g.save();
   switch (s) {
-    case 'intro': { g.fillStyle = '#0a0a12'; g.fillRect(0, 0, W, H); beam([[440, 0], [640, 0], [900, 1500], [180, 1500]], '#fff8e0', .08); F(E(540, 1480, 300, 40), 'rgba(0,0,0,.5)', 0); push(540, 1100, lerp(1.0, 1.08, u));
-      fig(540, 1470, 1.15, { ...ARMAN, pose: { ...POSE.stand(), fa: [.25, .3], na: [.2, .3] }, t, mouth: 'grim', brow: -.2, look: [.3, 0] });
+    case 'intro': { g.fillStyle = '#0a0a12'; g.fillRect(0, 0, W, H); beam([[440, 0], [640, 0], [900, 1620], [180, 1620]], '#fff8e0', .08); F(E(540, 1610, 300, 40), 'rgba(0,0,0,.5)', 0); push(540, 1150, lerp(1.0, 1.08, u));
+      person(540, 1610, 1.4, { ...ARMAN, brow: .25, look: [.3, 0], blink: blinkAt(t, 1) });
       card(150, 300, 780, 190, 'АРМАН · 16 ЛЕТ', 'Астана, обычный школьник', ss(seg(dt, .2, .6)) * (1 - ss(seg(dt, 2.9, 3.2))));
       if (dt > 3.0) { bigText('ЛЁГКИЕ', 380, 130, '#fff', ss(seg(dt, 3.0, 3.3))); bigText('ДЕНЬГИ', 520, 130, '#3aff8a', ss(seg(dt, 3.2, 3.5)), dt % .8 < .1 ? dt : 0); } break; }
-    case 'shoes': { if (dt < 1.7) { g.fillStyle = '#e4dccb'; g.fillRect(0, 0, W, H); F(R(0, 1300, W, 620), '#b8a888', 0); F(R(80, 300, 300, 420, 8), '#5a7a9a', 6); F(R(700, 300, 300, 420, 8), '#5a7a9a', 6);
-        for (const [x, K, d] of [[200, KIDS[0], 1], [420, KIDS[2], 1], [700, KIDS[1], -1], [900, KIDS[3], -1]]) { fig(x, 1560, .78, { ...K, dir: d, pose: { ...POSE.stand(), na: [1.1, 1.0] }, t, mouth: 'smile', look: [d * .4, .8] }); const hx = x + d * 70, hy = 1250; F(R(hx - 22, hy - 40, 44, 76, 8), '#14141a', 3); F(R(hx - 16, hy - 34, 32, 62, 5), '#5ec8ff', 0); glowAt(hx, hy, 90, 'rgba(94,200,255,.5)'); }
-      } else { g.fillStyle = '#b8a888'; g.fillRect(0, 0, W, H); for (let i = 0; i < 9; i++) line([[0, 300 + i * 200], [W, 260 + i * 210]], 3, 'rgba(0,0,0,.12)'); for (let i = 0; i < 7; i++) line([[i * 180, 0], [i * 200 - 100, H]], 3, 'rgba(0,0,0,.08)');   // first person: looking down at my own sneakers
-        const k = ss(seg(dt, 1.7, 2.1)); push(540, 1100, lerp(1.15, 1.0, k));
-        F(L([[300, -40], [780, -40], [700, 700], [380, 700]]), '#2a2e38', 7); line([[540, 0], [540, 700]], 5, '#1a1e26');
-        for (const [sx, d] of [[400, -1], [680, 1]]) { g.save(); g.translate(sx, 1060); g.rotate(d * .12); F(R(-110, -340, 220, 560, 110), '#f0f0ec', 7); F(R(-80, 100, 160, 110, 50), '#d8d8d4', 3); for (let i = 0; i < 4; i++) line([[-50, -220 + i * 50], [50, -220 + i * 50]], 6, '#9a9aa0');
-          F(L([[-124, -40], [124, -90], [124, -10], [-124, 40]]), '#9aa0a8', 4); F(L([[-124, 90], [124, 60], [124, 130], [-124, 160]]), '#8a9098', 4); line([[-30, 160], [10, 210], [-10, 250]], 4, '#5a5a5e'); g.restore(); } } break; }
-    case 'mom': { kitchen(t); push(540, 1100, lerp(1.0, 1.06, u)); F(R(160, 1180, 620, 36, 8), '#7a5236', 6); for (const lx of [190, 730]) F(R(lx, 1216, 24, 340, 6), '#5a3a26', 4);
-      for (let i = 0; i < 5; i++) { g.save(); g.translate(300 + i * 70, 1168); g.rotate(-.1 + hash(i) * .2); F(R(-50, -10, 100, 14, 2), '#f4f4ec', 2); g.restore(); } F(R(560, 1110, 70, 60, 10), '#e8e4dc', 4);
-      chair(420, 1560, .95, 1); fig(420, 1560, .95, { ...MOM, pose: { ...POSE.sit(), na: [2.3, 1.9], fa: [1.2, .9] }, t, mouth: 'grim', brow: .7, eyes: dt > 2 ? 'closed' : undefined, look: [.6, .8], headTilt: .12 });
-      g.save(); g.globalAlpha = .9; F(R(860, 700, 180, 860, 0), '#2a2420', 0); g.restore(); fig(940, 1560, .8, { ...ARMAN, dir: -1, pose: POSE.stand(), t, mouth: 'grim', brow: .5, look: [-1, .2] }); break; }
+    case 'shoes': { if (dt < 1.7) { classroom(t); push(540, 1200, lerp(1.0, 1.05, dt / 1.7));   // everyone in class with a new phone — four different models, backs to us
+        for (const [x, K, col, cam] of [[175, KIDS[0], '#e8c87a', 1], [405, KIDS[2], '#ff8ab0', 3], [655, KIDS[1], '#26262c', 1], [895, KIDS[3], '#9a7ad8', 2]])
+          person(x, 1540, .82, { ...K, phone: [col, cam, 1], look: [0, .9], mouth: 'smile', blink: blinkAt(t, x) });
+      } else { push(540, 1200, lerp(1.12, 1.0, ss(seg(dt, 1.7, 2.2)))); sneakerShot(t, dt); } break; }
+    case 'mom': { kitchen(t); push(540, 1100, lerp(1.0, 1.06, u));
+      g.save(); g.globalAlpha = .9; F(R(840, 700, 200, 860, 0), '#2a2420', 0); g.restore(); person(940, 1560, .8, { ...ARMAN, look: [-1, .3], brow: .6, blink: blinkAt(t, 3) });   // me, in the doorway
+      const mx = 420, my = 1450, ms = .95; person(mx, my, ms, { ...MOM, legs: 0, arms: 0, look: [.2, .9], brow: .5, closed: dt > 2.3, blink: blinkAt(t, 5), tilt: .07 });
+      P(R(130, 1180, 680, 36, 8), '#7a5236'); P(R(144, 1216, 652, 360, 0), '#e8d8b8'); for (let i = 0; i < 6; i++) line([[160 + i * 110, 1222], [160 + i * 110, 1570]], 4, 'rgba(180,80,60,.25)');   // the table with a cloth
+      for (let i = 0; i < 5; i++) { g.save(); g.translate(270 + i * 62, 1172); g.rotate(-.12 + hash(i) * .24); P(R(-50, -12, 100, 16, 2), '#f6f6ee', 3); g.restore(); } P(R(600, 1110, 70, 66, 10), '#e8e4dc', 5); P(E(680, 1140, 16, 20), null, 5);   // bills, a mug
+      personArms(mx, my, ms, { ...MOM, la: [mx - 110, 1166], ra: [mx + 70, 1168] }); break; }
     case 'offer': { g.fillStyle = '#05060a'; g.fillRect(0, 0, W, H); glowAt(540, 800, 800, 'rgba(60,110,200,.25)'); const sh = Math.sin(t * 1.3) * 4;
       phoneBody((x, y, w, h) => { chatTop(x, y, w, '+7 7•• ••• •• ••', false, 'незнакомый номер'); let yy = y + 220; const A = [.3, 2.1, 2.9, 3.7], M = ['Привет 👋', 'Лёгкая работа.', 'Курьер.', 'От 50 000 ₸ в день 💸'];
         M.forEach((m, i) => { yy += msg(x, yy, w, m, false, ss(seg(dt, A[i], A[i] + .3))) + 22; }); mono('00:47', x + w / 2, y + 196, 24, '#5a6a7a', 'center'); }, sh);
       hands(sh, 0); break; }
-    case 'think': { bedroom(t, 'rgba(80,140,255,.3)'); bed(540, 1480); push(540, 1200, lerp(1.0, 1.08, u)); fig(560, 1430, .95, { ...ARMAN, pose: { ...POSE.sit(), na: [1.3, 1.0], fa: [1.2, 1.0] }, t, mouth: 'grim', brow: .3, look: [.4, .5] });
-      F(R(620, 1150, 60, 100, 10), '#14141a', 3); F(R(626, 1156, 48, 88, 6), '#5ec8ff', 0); glowAt(650, 1190, 260, 'rgba(94,200,255,.5)');
-      const k = ss(seg(dt, .2, .8)); if (k > 0) { g.save(); g.globalAlpha = k; F(E(440, 1000, 22, 22), '#fff', 4); F(E(400, 900, 34, 34), '#fff', 4); F(E(520, 560, 380, 250), '#fff', 7); g.font = '900 120px Rubik'; textC('50 000 ₸', 520, 540, 120, '#1a8a4a', 900); mono('в день', 520, 650, 46, '#555', 'center'); g.restore(); }
-      tag('ЗАКЛАДКИ', 540, 880, '#c8241c', ss(seg(dt, 1.3, 1.6)), 70); break; }
+    case 'think': { bedroom(t, 'rgba(80,140,255,.3)'); push(540, 1200, lerp(1.0, 1.08, u)); P(R(150, 1250, 300, 120, 44), '#c8ccd8');
+      person(560, 1590, .95, { ...ARMAN, legs: 0, phone: ['#2a2e36', 2, 1], look: [0, .8], brow: .35, blink: blinkAt(t, 2) });
+      P(L([[90, 1420], [990, 1400], [1010, 1720], [70, 1720]]), '#2a3048'); line([[200, 1500], [880, 1480]], 5, 'rgba(0,0,0,.3)'); P(R(60, 1710, 960, 90, 10), '#1a1e2c');   // the blanket over my legs
+      const k = ss(seg(dt, .2, .8)); if (k > 0) { g.save(); g.globalAlpha = k; F(E(440, 1000, 22, 22), '#fff', 4); F(E(400, 900, 34, 34), '#fff', 4); F(E(520, 560, 380, 250), '#fff', 7); textC('50 000 ₸', 520, 540, 120, '#1a8a4a', 900); mono('в день', 520, 650, 46, '#555', 'center'); g.restore(); }
+      tag('ЗАКЛАДКИ', 540, 860, '#c8241c', ss(seg(dt, 1.3, 1.6)), 70); break; }
     case 'curator': { g.fillStyle = '#05060a'; g.fillRect(0, 0, W, H); const sh = Math.sin(t * 1.3) * 4;
       phoneBody((x, y, w, h) => { chatTop(x, y, w, 'Куратор', true, 'был(а) недавно'); let yy = y + 220; const A = [.3, 1.4, 2.4];
         yy += msg(x, yy, w, 'Я по объявлению', true, ss(seg(dt, A[0], A[0] + .3))) + 22; yy += msg(x, yy, w, 'Привет. Имена нам\nне нужны.', false, ss(seg(dt, A[1], A[1] + .3))) + 22; msg(x, yy, w, 'Делай, что скажу —\nи будешь при деньгах.', false, ss(seg(dt, A[2], A[2] + .3)));
@@ -105,17 +181,33 @@ function scene(t) {
     case 'mistake': { g.fillStyle = '#05060a'; g.fillRect(0, 0, W, H); const k = ss(seg(dt, 0, .5)); push(540, 900, lerp(1.0, .7, k));
       phoneBody((x, y, w, h) => { chatTop(x, y, w, 'Куратор', true); F(R(x + w - 400, y + 380, 370, 280, 26), '#2a6a4a', 0); g.save(); g.translate(x + w - 215, y + 510); passportDoc(0, 0, .8); g.restore(); mono('✓✓ прочитано', x + w - 250, y + 690, 26, '#5ec8ff'); }, 0); g.restore(); g.save();
       g.fillStyle = `rgba(80,0,0,${.45 * ss(seg(dt, .5, .9))})`; g.fillRect(0, 0, W, H); bigText('ОШИБКА №1', 900, 120, '#ff3a3a', ss(seg(dt, .6, .9)), dt % .6 < .1 ? dt : 0); break; }
-    case 'garages': { const bob = Math.sin(t * 7) * 8; g.translate(0, bob); push(540, 900, lerp(1.0, 1.35, u)); garages(t, dt); bundle(760, 1290, .55, .2); glowAt(760, 1290, 140, 'rgba(255,230,180,.25)'); g.restore(); g.save();
+    case 'garages': { const bob = Math.sin(t * 7) * 8; g.translate(0, bob); push(540, 900, lerp(1.0, 1.35, u)); garages(t, dt); redPack(400, 1150, .42, .15); glowAt(400, 1150, 70 + 20 * Math.sin(t * 5), 'rgba(255,60,60,.45)'); g.restore(); g.save();
       const pa = 1 - ss(seg(dt, 2.6, 3.2)); if (pa > 0) { g.save(); g.globalAlpha = pa; g.translate(640, 1180); g.rotate(-.15); F(R(0, 0, 260, 470, 34), '#101014', 6); F(R(14, 14, 232, 442, 24), '#0d1116', 0); mono('Куратор', 40, 60, 26, '#fff'); F(R(24, 100, 212, 120, 18), '#232c36', 0); mono('Гаражи.', 44, 140, 26, '#fff'); mono('Третий ряд.', 44, 186, 26, '#fff');
         F(E(-20, 380, 70, 100), SKN, 6); F(L([[-120, 800], [-60, 360], [40, 400], [40, 800]]), SLV, 6); g.restore(); } break; }
-    case 'bundle': { g.fillStyle = '#2a2420'; g.fillRect(0, 0, W, H); garages(t, 0); g.fillStyle = 'rgba(10,8,6,.6)'; g.fillRect(0, 0, W, H); const sh = Math.sin(t * 45) * 7, sv = Math.cos(t * 38) * 5;   // close up: my own shaking hands around it
-      g.translate(sh, sv); push(540, 1100, lerp(1.0, 1.1, u)); F(L([[-80, H], [-80, 1300], [200, 1100], [400, 1180], [380, 1400], [160, H]]), SLV, 7); F(L([[1160, H], [1160, 1300], [880, 1100], [680, 1180], [700, 1400], [920, H]]), SLV, 7);
-      F(E(400, 1100, 170, 120), SKN, 7); F(E(680, 1100, 170, 120), SKN, 7); bundle(540, 1000, 1.5, -.08); for (let i = 0; i < 4; i++) F(R(300 + i * 60, 940 - (i % 2) * 10, 56, 120, 28), SKN, 5); F(R(700, 920, 56, 140, 28), SKN, 5);
+    case 'bundle': { g.fillStyle = '#2a2420'; g.fillRect(0, 0, W, H); garages(t, 0); g.fillStyle = 'rgba(10,8,6,.6)'; g.fillRect(0, 0, W, H); const sh = Math.sin(t * 45) * 7, sv = Math.cos(t * 38) * 5;   // close up: the tiny red packet in my shaking open hand
+      g.translate(sh, sv); push(540, 1150, lerp(1.0, 1.12, u)); P(L([[330, H + 40], [400, 1380], [690, 1380], [760, H + 40]]), SLV);
+      for (const [fx, fh, fr] of [[410, 230, -.16], [490, 270, -.05], [575, 262, .05], [655, 220, .16]]) { g.save(); g.translate(fx, 1040); g.rotate(fr); P(R(-36, -fh, 72, fh + 40, 36), SKN); line([[-20, -fh * .45], [20, -fh * .45]], 4, 'rgba(0,0,0,.25)'); g.restore(); }
+      g.save(); g.translate(350, 1220); g.rotate(-.95); P(R(-38, -190, 76, 200, 38), SKN); g.restore(); P(E(540, 1190, 200, 180), SKN); line([[400, 1150], [520, 1240], [660, 1200]], 4, 'rgba(0,0,0,.2)'); line([[420, 1260], [560, 1300]], 4, 'rgba(0,0,0,.2)');
+      redPack(545, 1170, 1.25, -.12); glowAt(545, 1170, 160, 'rgba(255,60,60,.3)');
       g.restore(); g.save(); g.fillStyle = 'rgba(0,0,0,.25)'; for (let i = 0; i < 3; i++) g.fillRect(0, (t * 900 + i * 640) % H, W, 6); break; }
-    case 'paranoia': { push(540, 1000, lerp(1.0, 1.1, u)); streetDay(t); const turn = ss(seg(dt, .3, .9));
-      car(lerp(1500, 860, ss(seg(dt, 1.4, 3.0))), 1180, .6);
-      for (const [x, y, sc, K, d] of [[200, 1240, .55, PASSER[2], 1], [800, 1300, .62, PASSER[1], -1], [330, 1620, .95, PASSER[0], 1]]) fig(x, y, sc, { ...K, dir: d, pose: POSE.walk(t * 4 + x), t, mouth: 'grim', brow: -.5 * turn, eyes: turn > .5 ? 'wide' : undefined, look: [d * (1 - turn) * .8, 0] });
-      g.restore(); g.save(); const p = .5 + .5 * Math.sin(t * 8); g.fillStyle = `rgba(160,0,0,${.12 + .1 * p})`; g.fillRect(0, 0, W, H); vignette(.9); break; }
+    case 'paranoia': {
+      if (dt < 3.1) { push(540, 1000, lerp(1.0, 1.08, dt / 3.1)); streetDay(t); const turn = ss(seg(dt, .5, 1.1));   // a busy street: everyone seems to look at me
+        car(lerp(1500, 840, ss(seg(dt, 1.0, 2.8))), 1110, .45);
+        const CROWD = [[120, 1040, .3, 7, 1], [400, 1030, .28, 3, -1], [700, 1050, .32, 1, -1], [930, 1060, .3, 6, 1], [240, 1150, .42, 4, 1], [820, 1170, .46, 5, -1], [540, 1120, .38, 2, 1], [110, 1380, .62, 6, -1], [960, 1400, .64, 0, -1], [330, 1600, .9, 2, 1], [800, 1620, .92, 3, -1]];
+        for (const [x0, y, sc, k, d] of CROWD) { const x = x0 + d * 46 * sc * dt; person(x, y, sc, { ...PASSER[k], walk: t * 6 + x0, look: [d * .8 * (1 - turn), 0], brow: -.5 * turn, mean: turn > .6 && k % 2 === 0, blink: blinkAt(t, x0) }); }
+        g.restore(); g.save(); const p = .5 + .5 * Math.sin(t * 8); g.fillStyle = `rgba(160,0,0,${.12 + .1 * p})`; g.fillRect(0, 0, W, H); vignette(.9); }
+      else if (dt < 4.9) { const d2 = dt - 3.1; yard(t);   // the empty courtyard: I walk up to the tree, squat, leave the tiny red packet, stand up
+        const wx = lerp(-160, 470, ss(seg(d2, 0, .85))), cr = ss(seg(d2, .85, 1.1)) * (1 - ss(seg(d2, 1.45, 1.75))), placed = d2 > 1.25;
+        person(wx, 1590, .78, { ...ARMAN, hood: 1, walk: d2 < .85 ? d2 * 10 : null, crouch: cr, ra: cr > .2 ? [lerp(wx + 100, 636, cr), lerp(1420, 1548, cr)] : null, look: [.8, .3 + .6 * cr], brow: .5, sweat: 1, blink: blinkAt(t, 9) });
+        if (placed) { redPack(636, 1552, .5, .12); glowAt(636, 1552, 60, 'rgba(255,60,60,.35)'); } g.fillStyle = 'rgba(20,0,0,.12)'; g.fillRect(0, 0, W, H); vignette(.7); }
+      else { const d3 = dt - 4.9, sh = Math.sin(t * 1.3) * 3; yard(t); redPack(636, 1552, .5, .12); g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, W, H);   // and the photo of it, through my phone camera
+        phoneBody((x, y, w, h) => { g.save(); g.translate(x + w / 2, y + h / 2); g.scale(2.4, 2.4); g.translate(-650, -1500); yard(t); redPack(636, 1552, .5, .12); g.restore();
+          const fx = x + w / 2 + (636 - 650) * 2.4, fy = y + h / 2 + (1552 - 1500) * 2.4, fk = ss(seg(d3, .3, .6)); g.strokeStyle = '#ffd23a'; g.lineWidth = 5; const r = lerp(150, 90, fk);
+          if (d3 > .2) for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { g.beginPath(); g.moveTo(fx + dx * r, fy + dy * (r - 34)); g.lineTo(fx + dx * r, fy + dy * r); g.lineTo(fx + dx * (r - 34), fy + dy * r); g.stroke(); }
+          F(E(x + w / 2, y + h - 140, 62, 62), '#fff', 6, '#888'); const fl = ss(seg(d3, .9, 1.0)) * (1 - ss(seg(d3, 1.0, 1.4))); if (fl > 0) { g.fillStyle = `rgba(255,255,255,${fl})`; g.fillRect(x, y, w, h); }
+          if (d3 > 1.1) { F(R(x + 40, y + h - 200, 110, 120, 12), '#222', 4, '#fff'); g.save(); g.beginPath(); g.rect(x + 44, y + h - 196, 102, 112); g.clip(); g.translate(x + 95, y + h - 140); g.scale(.45, .45); g.translate(-650, -1520); yard(t); redPack(636, 1552, .5, .12); g.restore(); } }, sh);
+        hands(sh, ss(seg(d3, .65, .9)) * (1 - ss(seg(d3, 1.0, 1.3)))); }
+      break; }
     case 'paid': { g.fillStyle = '#05060a'; g.fillRect(0, 0, W, H); const sh = Math.sin(t * 1.3) * 4;
       phoneBody((x, y, w, h) => { g.fillStyle = grad(x, y, x, y + h, [[0, '#1a2a4a'], [1, '#0a1020']]); g.fillRect(x, y, w, h); mono('21:14', x + w / 2, y + 260, 120, '#fff', 'center'); mono('пятница', x + w / 2, y + 360, 34, '#c8d0e0', 'center');
         const k = eo(seg(dt, .3, .7)); g.save(); g.globalAlpha = k; g.translate(0, (1 - k) * -60); F(R(x + 30, y + 440, w - 60, 180, 30), 'rgba(240,244,250,.95)', 0); F(R(x + 60, y + 474, 60, 60, 14), '#2a8a5a', 0); textC('₸', x + 90, y + 506, 40, '#fff', 900);
@@ -147,10 +239,12 @@ const CAPY = t => .7;   // above the bottom UI of TikTok / Shorts / Reels
 function clock(t) { if (t < T.choice) hud(t); }
 function cardA(t, x, y, w, h) {   // А: tell mum and go to the police — the kitchen, mum hugs Арман; a «ПОЛИЦИЯ» sign through the window
   g.fillStyle = '#d8ccb0'; g.fillRect(x, y, w, h); F(R(x, y + h * .66, w, h * .34), '#9a7a5a', 0); F(R(x + w - 330, y + 70, 260, 170, 8), '#1a2240', 5); F(R(x + w - 300, y + 120, 200, 60, 6), '#2a5ad8', 3); textC('ПОЛИЦИЯ', x + w - 200, y + 150, 30, '#fff', 900);
-  glowAt(x + w - 200, y + 150, 160, 'rgba(80,140,255,.4)'); fig(x + 260, y + h * .92, .62, { ...MOM, pose: { ...POSE.stand(), na: [1.3, .9], fa: [1.2, .9] }, t, mouth: 'grim', brow: .6, look: [1, 0] }); fig(x + 400, y + h * .92, .58, { ...ARMAN, dir: -1, pose: { ...POSE.stand(), na: [1.2, .8] }, t, mouth: 'grim', brow: .7, headTilt: .15 }); }
+  glowAt(x + w - 200, y + 150, 160, 'rgba(80,140,255,.4)'); const fy = y + h * .97;
+  person(x + 400, fy, .5, { ...ARMAN, la: [x + 300, fy - 150 * .5], look: [-1, .3], brow: .7, tilt: .12 }); person(x + 250, fy, .54, { ...MOM, ra: [x + 360, fy - 400 * .5], look: [1, .2], brow: .5, closed: 1 }); }
 function cardB(t, x, y, w, h) {   // Б: go out on the «shift» — night street, Арман in the hood with the phone, the dark car behind him
   g.fillStyle = '#080a14'; g.fillRect(x, y, w, h); for (let i = 0; i < 5; i++) { const bx = x + i * 190, bh = 160 + hash(i * 7) * 160; F(R(bx, y + h * .66 - bh, 170, bh, 0), '#12141e', 0); for (let k = 0; k < 4; k++) if (hash(i * 9 + k) > .4) F(R(bx + 20 + k * 36, y + h * .66 - bh + 30, 20, 26), '#e8c868', 0); }
-  F(R(x, y + h * .66, w, h * .34), '#1a1a22', 0); car(x + w - 230, y + h * .9, .42); fig(x + 260, y + h * .9, .6, { ...ARMAN, hood: SLV, pose: POSE.walk(t * 4), t, mouth: 'grim', brow: -.4 }); F(R(x + 300, y + h * .9 - 250, 34, 56, 6), '#5ec8ff', 3); glowAt(x + 317, y + h * .9 - 222, 80, 'rgba(94,200,255,.5)'); }
+  F(R(x, y + h * .66, w, h * .34), '#1a1a22', 0); car(x + w - 230, y + h * .9, .42); const fy = y + h * .97;
+  person(x + 260, fy, .52, { ...ARMAN, hood: 1, walk: t * 6, phone: ['#2a2e36', 2, 1], look: [0, .8], brow: .5 }); }
 function choice2(t) {
   const k = ss(seg(t, T.choice, T.choice + .4)); g.save(); g.globalAlpha = k; g.fillStyle = '#0a0a12'; g.fillRect(0, 0, W, H);
   g.font = '900 70px Rubik'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 14; g.strokeStyle = '#000'; g.strokeText('ЧТО МНЕ ДЕЛАТЬ?', W / 2 - 70, 250); g.fillStyle = '#fff'; g.fillText('ЧТО МНЕ ДЕЛАТЬ?', W / 2 - 70, 250); g.restore();
@@ -168,7 +262,7 @@ function epEvents() {
   ev.push({ t: at('intro', 3.0), type: 'sting' }); for (const o of [.3, 2.1, 2.9, 3.7]) ev.push({ t: at('offer', o), type: 'pop' }); ev.push({ t: at('think', 1.3), type: 'hit' });
   for (const o of [.3, 1.4, 2.4]) ev.push({ t: at('curator', o), type: 'pop' }); ev.push({ t: at('curator', 2.9), type: 'sting' }); ev.push({ t: at('passport', 1.6), type: 'click' }); ev.push({ t: at('passport', 2.2), type: 'pop' });
   ev.push({ t: at('mistake', .6), type: 'hit' }); ev.push({ t: at('garages', 0), type: 'steps', d: b1('garages') - b0('garages'), slow: 1 }); ev.push({ t: at('bundle', 0), type: 'heart', d: b1('paranoia') - b0('bundle') });
-  ev.push({ t: at('paranoia', 1.4), type: 'creak', d: 1.4 }); ev.push({ t: at('paid', .3), type: 'pop' }); for (const o of [.2, .7, 2.2]) ev.push({ t: at('easy', o), type: 'pop' });
+  ev.push({ t: at('paranoia', 1.4), type: 'creak', d: 1.4 }); ev.push({ t: at('paranoia', 3.1), type: 'steps', d: .85, slow: 1 }); ev.push({ t: at('paranoia', 4.35), type: 'pop' }); ev.push({ t: at('paranoia', 5.8), type: 'click' }); ev.push({ t: at('paid', .3), type: 'pop' }); for (const o of [.2, .7, 2.2]) ev.push({ t: at('easy', o), type: 'pop' });
   for (let x = at('threat', .3); x < at('threat', 2.0); x += .11) ev.push({ t: x, type: 'click' }); ev.push({ t: at('threat', 2.2), type: 'sting' }); ev.push({ t: at('threat', 2.3), type: 'heart', d: b1('noway') - at('threat', 2.3) }); ev.push({ t: at('threat', 3.6), type: 'pop' });
   ev.push({ t: at('noway', .8), type: 'hit' }); ev.push({ t: at('window', .1), type: 'creak', d: .8 }); ev.push({ t: at('window', 1.0), type: 'sting' });
   return ev;
