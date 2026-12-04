@@ -1,224 +1,246 @@
 <title>Пенка кофейня</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <style>
-/* VOICE occasion: a neighbourhood café landing page, warm and morning-bright
-   IDEA the café is called «Пенка» (milk foam): the latte-art heart is the brand mark, drawn into the logo, the hero cup and the loyalty card
-   PICTURE a morning window table: cup with a foam heart and rising steam, a croissant on a plate, sun over city roofs
-   COLOUR cream ground #f7f0e6, espresso ink #2e1c12, caramel #a8531c, foam #fffaf3, mint tag #3f7f68; dark mode turns to roasted brown
-   TYPE Unbounded (display, rounded and friendly) + Rubik (text), both with Kazakh letters
-   LAYOUT laptop: title and buttons left, scene right; phone: title, scene, buttons; then menu with tabs, pre-order with a receipt, loyalty card, contacts */
-:root{color-scheme:light dark;--bg:light-dark(#f7f0e6,#1c130e);--bg2:light-dark(#efe2cf,#261a13);--card:light-dark(#fffaf3,#2e2018);--ink:light-dark(#2e1c12,#f4e8da);--mute:light-dark(#6f5848,#c9b6a4);--acc:light-dark(#a8531c,#e59a5c);--accbg:light-dark(#a8531c,#d9864a);--onacc:light-dark(#fff,#1c130e);--mint:light-dark(#3f7f68,#7cc3a6);--line:light-dark(rgba(46,28,18,.16),rgba(244,232,218,.16))}
+/* VOICE occasion: a café landing page that feels like a 2026 product launch: bold, clean, quick to order from
+   IDEA «Пенка» (milk foam) as a hero product: a live 3D cappuccino with a foam heart turns on a podium in front of the giant brand word
+   PICTURE black stage, orange word ПЕНКА across the screen, white ceramic cup with steam; below it a bento grid of facts, a menu, an order drawer
+   COLOUR stage black #0e0d0c, cream #f3efe8, electric orange #ff5b23, latte #d9c2a5; light page with a dark-mode twin
+   TYPE Inter Tight 800–900 tight-tracked for display, Inter for text; both carry Kazakh letters
+   LAYOUT stage (word + 3D) then headline and buttons; marquee; bento 4→2→1 columns; menu 2→1; floating cart pill opens a side drawer (bottom sheet on phones) */
+:root{color-scheme:light dark;--bg:light-dark(#f3efe8,#0e0d0c);--bg2:light-dark(#e9e3d9,#171513);--card:light-dark(#fff,#1d1b19);--ink:light-dark(#141210,#f3efe8);--mute:light-dark(#6b645c,#a8a097);--line:light-dark(rgba(20,18,16,.1),rgba(243,239,232,.1));--acc:#ff5b23;--acct:light-dark(#d9430f,#ff7a4a);--ok:light-dark(#1f8a5b,#4fd39a);--r:28px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;margin:0}
-h1,h2,h3{font-family:Unbounded,Rubik,sans-serif;font-weight:700;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:800;letter-spacing:-.035em;line-height:1;margin:0;text-wrap:balance}
 a{color:inherit}
-.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1240px;margin:0 auto}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding-block:10px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
-.nav{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:20px}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 22px Unbounded,sans-serif;color:var(--acc)}
-.logo svg{width:36px;height:36px}
-.links{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
-.links a{text-decoration:none;color:var(--mute);font-weight:500}
-.links a:hover{color:var(--ink)}
-.lang{display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;flex:none}
-.lang button{background:none;border:0;color:var(--mute);font:500 14px Rubik,sans-serif;padding:7px 12px;cursor:pointer;min-height:36px}
-.lang button[aria-pressed=true]{background:var(--accbg);color:var(--onacc)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:99px;font:600 17px Rubik,sans-serif;text-decoration:none;cursor:pointer;border:2px solid var(--accbg);color:var(--ink);background:none}
-.btn.main{background:var(--accbg);color:var(--onacc)}
-.btn:hover{filter:brightness(1.06)}
-:is(.btn,.chip,.tab,.add,.q button,input,select):focus-visible{outline:3px solid var(--mint);outline-offset:2px}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
-.hero h1{font-size:clamp(36px,5vw,66px)}
-.hero h1 em{font-style:normal;color:var(--acc)}
-.lead{font-size:18px;color:var(--mute);max-width:32em;margin:18px 0 26px}
-.cta{display:flex;gap:12px;flex-wrap:wrap}
-.offer{display:inline-flex;align-items:center;gap:10px;margin-top:22px;background:var(--mint);color:light-dark(#fff,#10241c);font-weight:700;padding:8px 16px;border-radius:99px;transform:rotate(-2deg);justify-self:start}
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:28px;max-width:540px}
-.facts div{border-top:2px solid var(--accbg);padding-top:8px;color:var(--mute);font-size:14px}
-.facts b{display:block;font:700 22px Unbounded,sans-serif;color:var(--ink);white-space:nowrap}
-.scene{position:relative;aspect-ratio:1/1;max-height:620px;width:100%;border-radius:28px;overflow:hidden}
-.scene svg{position:absolute;inset:0;width:100%;height:100%}
-.steam path{animation:rise 3.2s ease-in-out infinite;opacity:0}
-.steam path:nth-child(2){animation-delay:1.05s}.steam path:nth-child(3){animation-delay:2.1s}
-@keyframes rise{0%{opacity:0;transform:translateY(20px)}30%{opacity:.85}100%{opacity:0;transform:translateY(-60px)}}
-@media(prefers-reduced-motion:reduce){.steam path{animation:none;opacity:.6}}
-h2{font-size:clamp(28px,3.6vw,44px)}
-.sub{color:var(--mute);margin:8px 0 22px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
-.tab{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 16px Rubik,sans-serif;cursor:pointer}
-.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.item{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px}
-.item h3{font:500 19px Rubik,sans-serif}
-.item p{margin:0;color:var(--mute);font-size:14px;flex:1}
-.item .hit{align-self:flex-start;font-size:12px;font-weight:700;color:var(--mint);border:1px solid var(--mint);border-radius:99px;padding:2px 8px}
-.foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.price{font:700 20px Unbounded,sans-serif;color:var(--acc);white-space:nowrap;margin-right:auto}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{min-height:40px;min-width:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px Rubik,sans-serif;cursor:pointer;white-space:nowrap}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.add{min-height:44px;padding:0 16px;border-radius:99px;border:0;background:var(--accbg);color:var(--onacc);font:600 15px Rubik,sans-serif;cursor:pointer;white-space:nowrap}
-.add.ok{background:var(--mint)}
-.order{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,28px)}
-.panel label{display:block;font-weight:500;margin:16px 0 8px}
-select,input{width:100%;min-height:48px;font:16px Rubik,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 12px}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.err{color:light-dark(#b3261e,#ff9a8a);font-size:14px;min-height:20px;margin-top:8px}
-.receipt{position:sticky;top:90px;background:#fffaf3;color:#2e1c12;border-radius:6px;padding:26px 22px 30px;box-shadow:0 10px 30px rgba(46,28,18,.18);font-variant-numeric:tabular-nums;--zig:radial-gradient(circle at 8px 0,transparent 7px,#fffaf3 7.5px);-webkit-mask:var(--zig) 0 100%/16px 10px repeat-x,linear-gradient(#000,#000) 0 0/100% calc(100% - 9px) no-repeat;mask:var(--zig) 0 100%/16px 10px repeat-x,linear-gradient(#000,#000) 0 0/100% calc(100% - 9px) no-repeat}
-.receipt h3{font-size:22px;text-align:center}
-.receipt .meta{text-align:center;color:#6f5848;font-size:14px;margin:4px 0 14px}
-.line{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed rgba(46,28,18,.25)}
-.line small{display:block;color:#6f5848}
-.q{display:flex;align-items:center;gap:4px}
-.q button{width:36px;height:36px;border-radius:50%;border:1px solid rgba(46,28,18,.3);background:#fff;color:#2e1c12;font:600 18px Rubik,sans-serif;cursor:pointer}
+button{font:inherit;color:inherit}
+.g{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1280px;margin:0 auto}
+:is(a,button,input,select):focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+/* nav */
+header{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:20;padding-top:14px;pointer-events:none}
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-inset-top,0px);background:#0e0d0c;z-index:21}
+.nav{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 18px;border-radius:99px;background:rgba(20,18,16,.62);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(255,255,255,.1);color:#f3efe8;pointer-events:auto}
+.logo{font:900 20px "Inter Tight",sans-serif;letter-spacing:-.04em;text-decoration:none;display:flex;align-items:center;gap:8px;margin-right:auto}
+.logo i{width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc)}
+.links{display:flex;gap:2px}
+.links a{text-decoration:none;padding:8px 14px;border-radius:99px;font-weight:500;color:#cfc8bf}
+.links a:hover{background:rgba(255,255,255,.08);color:#fff}
+.lang{display:flex;background:rgba(255,255,255,.08);border-radius:99px;padding:3px;flex:none}
+.lang button{background:none;border:0;padding:6px 12px;border-radius:99px;font-size:13px;font-weight:600;cursor:pointer;color:#cfc8bf;min-height:34px}
+.lang button[aria-pressed=true]{background:#f3efe8;color:#141210}
+/* hero */
+.hero{background:#0e0d0c;color:#f3efe8;padding-top:calc(env(safe-area-inset-top,0px) + 84px);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;left:50%;top:38%;width:min(900px,120vw);aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,91,35,.22),transparent);pointer-events:none}
+.tagline{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#a8a097;font-size:14px;position:relative;z-index:2}
+.tagline b{color:#f3efe8;font-weight:600}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4fd39a;margin-right:8px;box-shadow:0 0 10px #4fd39a;vertical-align:1px}
+.dot.off{background:#ff7a4a;box-shadow:0 0 10px #ff7a4a}
+.stage{position:relative;height:clamp(380px,62vh,640px);margin-top:8px}
+.word{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font:900 clamp(104px,24vw,400px)/.8 "Inter Tight",sans-serif;letter-spacing:-.07em;color:var(--acc);white-space:nowrap;user-select:none;z-index:1}
+#gl{position:absolute;inset:0;width:100%;height:100%;z-index:2;touch-action:pan-y;cursor:grab}
+#gl:active{cursor:grabbing}
+.no3d #gl{display:none}
+.hint{position:absolute;right:0;bottom:18px;z-index:3;font-size:13px;color:#a8a097;display:flex;align-items:center;gap:8px}
+.no3d .hint{display:none}
+.info{position:relative;z-index:3;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px 48px;align-items:end;padding-bottom:clamp(36px,5vw,64px)}
+.info h1{font-size:clamp(38px,5vw,72px)}
+.info h1 span{color:#a8a097}
+.info p{color:#cfc8bf;font-size:18px;margin:16px 0 0;max-width:30em}
+.cta{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 26px;border-radius:99px;font-weight:600;font-size:17px;text-decoration:none;border:0;cursor:pointer;transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.acc{background:var(--acc);color:#fff}
+.btn.ghost{background:rgba(255,255,255,.08);color:#f3efe8;border:1px solid rgba(255,255,255,.16)}
+.btn .arr{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff;color:var(--acc);margin-right:-14px;font-size:16px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;border:1px dashed rgba(255,255,255,.3);font-size:14px;color:#f3efe8}
+.pill b{color:var(--acc)}
+/* marquee */
+.marq{background:var(--acc);color:#fff;overflow:hidden;padding:16px 0;font:800 clamp(20px,2.4vw,30px) "Inter Tight",sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.marq div{display:inline-flex;gap:40px;padding-right:40px;animation:mq 32s linear infinite}
+.marq span::after{content:"✳";margin-left:40px;opacity:.7}
+@keyframes mq{to{transform:translateX(-100%)}}
+/* sections */
+section.sec{padding-block:clamp(56px,8vw,112px)}
+.head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:32px}
+.head h2{font-size:clamp(40px,6vw,88px)}
+.head p{color:var(--mute);max-width:26em;margin:0}
+.kick{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--acct);margin-bottom:14px;display:block}
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(200px,auto);gap:14px}
+.t{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;overflow:hidden;position:relative}
+.t h3{font-size:24px;letter-spacing:-.025em;line-height:1.1}
+.t p{margin:0;color:var(--mute)}
+.t .big{font:900 clamp(64px,8vw,128px)/.85 "Inter Tight",sans-serif;letter-spacing:-.06em}
+.t.w2{grid-column:span 2}.t.h2{grid-row:span 2}
+.t.dark{background:#141210;color:#f3efe8;border-color:#141210}.t.dark p{color:#a8a097}
+.t.acc{background:var(--acc);color:#fff;border-color:var(--acc)}.t.acc p{color:#fff;opacity:.9}
+.ring{width:min(260px,70%);aspect-ratio:1;align-self:center;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:10}
+.ring .prog{stroke:var(--acc);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100}
+.in .ring .prog{animation:fill 3s cubic-bezier(.3,.1,.2,1) .3s forwards}
+@keyframes fill{to{stroke-dashoffset:0}}
+.ring div{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:900 clamp(44px,5vw,72px)/.9 "Inter Tight",sans-serif;letter-spacing:-.05em}
+.ring small{display:block;font:500 15px Inter,sans-serif;letter-spacing:0;color:#a8a097;margin-top:6px}
+.stamps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.stamps span{aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mute)}
+.stamps span.on{border:0;background:var(--ink);color:var(--bg)}
+.stamps span.gift{border:0;background:var(--acc);color:#fff}
+.times{display:flex;gap:10px;flex-wrap:wrap}
+.times b{font:800 32px "Inter Tight",sans-serif;letter-spacing:-.04em;padding:6px 14px;border-radius:14px;background:var(--bg2)}
+/* menu */
+.tabs{display:inline-flex;gap:4px;padding:5px;border-radius:99px;background:var(--bg2);flex-wrap:wrap;margin-bottom:24px}
+.tab{border:0;background:none;padding:10px 20px;border-radius:99px;font-weight:600;cursor:pointer;color:var(--mute);min-height:44px}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;border-top:1px solid var(--line)}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 16px;align-items:center;padding:22px 0;border-bottom:1px solid var(--line)}
+.item h3{font-size:22px;letter-spacing:-.025em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hit{font:700 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--acc);padding:3px 8px;border-radius:99px}
+.item p{grid-column:1;margin:0;color:var(--mute);font-size:15px}
+.sizes{grid-column:1;display:flex;gap:4px}
+.sz{border:1px solid var(--line);background:none;border-radius:99px;min-width:40px;min-height:34px;font-size:13px;font-weight:600;cursor:pointer;color:var(--mute)}
+.sz[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
+.item .price{grid-column:2;grid-row:1/4;font:800 24px "Inter Tight",sans-serif;letter-spacing:-.03em;white-space:nowrap}
+.add{grid-column:3;grid-row:1/4;width:48px;height:48px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:24px;cursor:pointer;transition:transform .2s,background .2s;display:grid;place-items:center}
+.add:hover{transform:scale(1.08)}
+.add.ok{background:var(--ok);color:#fff}
+.note{color:var(--mute);font-size:14px;margin-top:20px}
+/* cart pill + drawer */
+.cartbtn{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translate(-50%,140%);z-index:15;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 20px;border-radius:99px;border:0;background:#141210;color:#f3efe8;box-shadow:0 14px 40px rgba(0,0,0,.35);cursor:pointer;transition:transform .35s cubic-bezier(.2,.9,.3,1.2);font-weight:600;white-space:nowrap;max-width:calc(100vw - 32px)}
+.cartbtn.show{transform:translate(-50%,0)}
+.cartbtn.bump{animation:bump .35s}
+@keyframes bump{50%{transform:translate(-50%,0) scale(1.06)}}
+.cartbtn .n{display:grid;place-items:center;min-width:26px;height:26px;border-radius:99px;background:var(--acc);font-size:14px;padding:0 6px}
+.cartbtn .go{background:#f3efe8;color:#141210;border-radius:99px;padding:10px 16px}
+dialog{border:0;padding:0;margin:0 0 0 auto;height:100%;max-height:none;width:min(460px,100vw);background:var(--bg);color:var(--ink);box-shadow:-20px 0 60px rgba(0,0,0,.3)}
+dialog[open]{animation:slide .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes slide{from{transform:translateX(100%)}}
+dialog::backdrop{background:rgba(10,9,8,.5);backdrop-filter:blur(4px)}
+.dw{display:flex;flex-direction:column;height:100%;padding:calc(20px + env(safe-area-inset-top,0px)) 22px calc(20px + env(safe-area-inset-bottom,0px));overflow-y:auto}
+.dw header{position:static;padding:0;pointer-events:auto;display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.dw h2{font-size:34px}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;font-size:20px;cursor:pointer}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.line small{display:block;color:var(--mute)}
+.q{display:flex;align-items:center;gap:2px;background:var(--bg2);border-radius:99px;padding:3px}
+.q button{width:34px;height:34px;border-radius:50%;border:0;background:none;font-size:18px;font-weight:600;cursor:pointer}
 .q span{min-width:20px;text-align:center;font-weight:700}
-.line b{white-space:nowrap;min-width:72px;text-align:right}
-.empty{text-align:center;color:#6f5848;padding:18px 0;border-bottom:1px dashed rgba(46,28,18,.25)}
-.tot{display:flex;justify-content:space-between;padding-top:10px;color:#6f5848}
-.tot.big{color:#2e1c12;font:700 26px Unbounded,sans-serif;align-items:baseline}
-.tot.disc{color:#3f7f68;font-weight:700}
-.receipt .note{font-size:14px;color:#4b3a2f;margin:12px 0 0;text-align:center}
-.receipt.done{outline:4px solid #3f7f68;outline-offset:4px}
-.loyal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
-.card{background:var(--accbg);color:var(--onacc);border-radius:24px;padding:26px;max-width:520px}
-.card h3{font-size:22px}
-.stamps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:20px 0 12px}
-.stamps span{aspect-ratio:1;border-radius:50%;border:2px dashed currentColor;display:grid;place-items:center;opacity:.7}
-.stamps span.on{border-style:solid;opacity:1;background:color-mix(in srgb,currentColor 18%,transparent)}
-.stamps span.gift{border-style:solid;opacity:1;background:var(--onacc);color:var(--accbg)}
-.stamps svg{width:60%;height:60%}
-.contacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:22px}
-.contacts div{border-top:2px solid var(--accbg);padding-top:12px}
-.contacts h3{font-size:18px;margin-bottom:8px}
-.contacts p{margin:2px 0;color:var(--mute)}
-footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:7;display:none;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;justify-content:space-between;align-items:center}
-@media(max-width:900px){.bar.show{display:flex}}
-@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.hero .txt{display:contents}.hero h1{order:1}.scene{order:2;max-height:440px}.lead{order:3}.cta{order:4}.offer{order:5}.facts{order:6}.menu{grid-template-columns:repeat(2,minmax(0,1fr))}.order,.loyal{grid-template-columns:minmax(0,1fr)}.receipt{position:static}}
-@media(max-width:720px){.links{display:none}.lang{margin-left:auto}.contacts{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.menu{grid-template-columns:minmax(0,1fr)}footer{padding-bottom:80px}}
-@media(max-width:420px){.two{grid-template-columns:minmax(0,1fr)}.facts b{font-size:18px}}
+.line b{min-width:76px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.empty{color:var(--mute);padding:24px 0;text-align:center;border-bottom:1px solid var(--line)}
+.dw label{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}
+select,input{width:100%;min-height:50px;font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.chk{display:flex!important;gap:10px;align-items:center;font-weight:500!important}
+.chk input{width:22px;min-height:22px;flex:none;accent-color:var(--acc)}
+.sum{margin-top:auto;padding-top:18px;font-variant-numeric:tabular-nums}
+.sum div{display:flex;justify-content:space-between;color:var(--mute);padding:3px 0}
+.sum .disc{color:var(--ok);font-weight:600}
+.sum .tot{color:var(--ink);font:800 30px "Inter Tight",sans-serif;letter-spacing:-.03em;padding-top:8px}
+.err{color:light-dark(#b3261e,#ff8a7a);font-size:14px;min-height:20px;margin:8px 0}
+.dw .btn{width:100%;justify-content:center}
+.done{text-align:center;padding:40px 0 20px}
+.done .ck{width:84px;height:84px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:40px;margin:0 auto 18px}
+.done p{color:var(--mute)}
+.done .no{font:900 48px "Inter Tight",sans-serif;letter-spacing:-.04em;color:var(--ink);margin:10px 0}
+footer{background:#0e0d0c;color:#a8a097;padding-block:48px calc(96px + env(safe-area-inset-bottom,0px))}
+.fgrid{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:28px}
+footer h3{color:#f3efe8;font-size:15px;letter-spacing:0;font-family:Inter,sans-serif;font-weight:600;margin-bottom:8px}
+footer p{margin:2px 0}
+footer .fw{font:900 clamp(56px,9vw,120px)/.8 "Inter Tight",sans-serif;letter-spacing:-.07em;color:var(--acc)}
+.sample{border-top:1px solid rgba(255,255,255,.1);margin-top:36px;padding-top:18px;font-size:13px}
+/* reveal */
+.rvon .rv{opacity:0;transform:translateY(28px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.rvon .rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.marq div{animation:none}.rvon .rv{opacity:1;transform:none}.in .ring .prog{animation:none;stroke-dashoffset:0}}
+@media(max-width:980px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.menu{grid-template-columns:minmax(0,1fr)}.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.fgrid>div:first-child{grid-column:1/-1}}
+@media(max-width:760px){.links{display:none}.info{grid-template-columns:minmax(0,1fr)}.cta{justify-content:flex-start}.stage{height:min(66vh,480px)}.word{top:40%}.hint{display:none}
+  dialog{width:100vw;height:auto;max-height:92vh;margin:auto 0 0;border-radius:24px 24px 0 0}dialog[open]{animation-name:up}.dw{height:auto;max-height:92vh}}
+@keyframes up{from{transform:translateY(100%)}}
+@media(max-width:560px){.bento{grid-template-columns:minmax(0,1fr)}.t.w2{grid-column:auto}.t.h2{grid-row:auto}.fgrid{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:minmax(0,1fr) auto}.item .price{grid-column:1;grid-row:auto;font-size:20px}.add{grid-column:2;grid-row:1/5}.btn{min-height:50px;padding:0 20px}}
 </style>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <symbol id="heart" viewBox="0 0 40 40"><path d="M20 34C10 26 4 20 4 13C4 8 8 5 12.5 5C16 5 18.5 7 20 10C21.5 7 24 5 27.5 5C32 5 36 8 36 13C36 20 30 26 20 34Z" fill="currentColor"/></symbol>
-  <symbol id="cupi" viewBox="0 0 40 40"><path d="M7 14H29V24C29 30 25 34 18 34C11 34 7 30 7 24Z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M29 17H32C35 17 35 25 32 25H29" fill="none" stroke="currentColor" stroke-width="3"/><path d="M13 5C11 8 15 9 13 12M19 5C17 8 21 9 19 12" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/></symbol>
-</defs></svg>
-
-<header><nav class="nav">
-  <a class="logo" href="#top"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="currentColor"/><use href="#heart" x="9" y="9" width="22" height="22" style="color:var(--bg)"/></svg>Пенка</a>
-  <div class="links"><a href="#menu" data-t="nMenu">Меню</a><a href="#order" data-t="nOrder">Предзаказ</a><a href="#loyal" data-t="nLoyal">Бонусы</a><a href="#contacts" data-t="nContacts">Контакты</a></div>
+<header class="g"><nav class="nav">
+  <a class="logo" href="#top"><i></i>пенка</a>
+  <div class="links"><a href="#about" data-t="nAbout">О нас</a><a href="#menu" data-t="nMenu">Меню</a><a href="#contacts" data-t="nContacts">Контакты</a></div>
   <div class="lang" role="group" aria-label="Язык / Тіл"><button id="ru" aria-pressed="true">РУС</button><button id="kk" aria-pressed="false">ҚАЗ</button></div>
 </nav></header>
 
 <main id="top">
-  <section class="band"><div class="wrap hero">
-    <div class="txt">
-      <h1><span data-t="h1a">Утро начинается</span> <em data-t="h1b">с пенки.</em></h1>
-      <p class="lead" data-t="lead">Кофе за 3 минуты и круассаны прямо из печи. Закажи заранее на сайте — заберёшь без очереди.</p>
-      <div class="cta"><a class="btn main" href="#menu" data-t="bMenu">Открыть меню</a><a class="btn" href="#order" data-t="bOrder">Заказать с собой</a></div>
-      <div class="offer">−20% <span data-t="offer">на первый заказ</span></div>
-      <div class="facts"><div><b>3 мин</b><span data-t="f1">готовим кофе</span></div><div><b>08–22</b><span data-t="f2">каждый день</span></div><div><b>6-й</b><span data-t="f3">кофе в подарок</span></div></div>
+  <section class="hero g"><div class="wrap">
+    <div class="tagline"><span data-t="tag">Кофейня в Астане · с 8:00 до 22:00</span><span><i class="dot" id="dot"></i><b id="open"></b></span></div>
+    <div class="stage" id="stage">
+      <div class="word" aria-hidden="true">ПЕНКА</div>
+      <canvas id="gl" role="img" aria-label="3D-чашка капучино с сердцем из пенки"></canvas>
+      <div class="hint" data-t="hint">← покрути чашку →</div>
     </div>
-    <div class="scene" role="img" aria-label="Чашка капучино с сердцем из пенки и круассан у окна">
-      <svg viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7c58b"/><stop offset=".6" stop-color="#f9dfb8"/><stop offset="1" stop-color="#fbeedb"/></linearGradient>
-          <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a5f36"/><stop offset="1" stop-color="#6e3f22"/></linearGradient>
-          <radialGradient id="foam" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#e9c9a0"/><stop offset=".75" stop-color="#c58d58"/><stop offset="1" stop-color="#8a5328"/></radialGradient>
-          <linearGradient id="cer" x1="0" x2="1"><stop offset="0" stop-color="#e6ddd0"/><stop offset=".45" stop-color="#fffdf8"/><stop offset="1" stop-color="#d9cdbd"/></linearGradient>
-          <linearGradient id="crois" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8a24e"/><stop offset="1" stop-color="#a95e1f"/></linearGradient>
-        </defs>
-        <rect width="600" height="600" fill="#5b3a26"/>
-        <rect x="40" y="40" width="520" height="330" rx="10" fill="url(#sky)"/>
-        <circle cx="430" cy="250" r="56" fill="#fff3d6"/><circle cx="430" cy="250" r="90" fill="#fff3d6" opacity=".35"/>
-        <g fill="#d9a77a" opacity=".85"><rect x="60" y="230" width="60" height="140"/><rect x="130" y="190" width="44" height="180"/><rect x="186" y="250" width="70" height="120"/><rect x="270" y="170" width="36" height="200"/><path d="M288 170L288 120" stroke="#d9a77a" stroke-width="4"/><rect x="318" y="240" width="64" height="130"/><rect x="480" y="210" width="60" height="160"/></g>
-        <g fill="#c48d60" opacity=".9"><rect x="40" y="300" width="90" height="70"/><rect x="150" y="285" width="110" height="85"/><rect x="300" y="310" width="120" height="60"/><rect x="440" y="290" width="120" height="80"/></g>
-        <path d="M300 40V370M40 205H560" stroke="#5b3a26" stroke-width="12"/>
-        <rect x="40" y="40" width="520" height="330" rx="10" fill="none" stroke="#4a2e1d" stroke-width="16"/>
-        <rect y="400" width="600" height="200" fill="url(#wood)"/>
-        <path d="M0 430H600M0 480Q300 470 600 486M0 540Q300 530 600 548" stroke="#5a3119" stroke-width="2" opacity=".5" fill="none"/>
-        <rect y="392" width="600" height="14" fill="#b67645"/>
-        <!-- croissant on plate -->
-        <ellipse cx="140" cy="500" rx="110" ry="34" fill="#000" opacity=".2"/>
-        <ellipse cx="138" cy="490" rx="108" ry="32" fill="url(#cer)"/><ellipse cx="138" cy="486" rx="84" ry="22" fill="#f3ece2"/>
-        <g transform="translate(138 470)"><path d="M-80 18Q-70-30 0-34Q70-30 80 18Q60 6 40 12Q20-6 0-4Q-20-6-40 12Q-60 6-80 18Z" fill="url(#crois)" stroke="#8a4a18" stroke-width="3"/><path d="M-40 12Q-36-14-20-24M0-4Q0-24 0-34M40 12Q36-14 20-24" stroke="#8a4a18" stroke-width="3" fill="none" opacity=".7"/><path d="M-30-20Q0-30 30-20" stroke="#ffd79a" stroke-width="5" fill="none" opacity=".6" stroke-linecap="round"/></g>
-        <!-- cup -->
-        <ellipse cx="390" cy="520" rx="150" ry="40" fill="#000" opacity=".22"/>
-        <ellipse cx="388" cy="508" rx="140" ry="38" fill="url(#cer)"/><ellipse cx="388" cy="502" rx="104" ry="26" fill="#ebe2d5"/>
-        <path d="M492 400C548 396 552 470 494 470" fill="none" stroke="url(#cer)" stroke-width="20"/><path d="M492 400C548 396 552 470 494 470" fill="none" stroke="#c9bba8" stroke-width="2"/>
-        <path d="M278 390H498Q498 500 388 504Q278 500 278 390Z" fill="url(#cer)"/>
-        <ellipse cx="388" cy="390" rx="110" ry="30" fill="#efe6da"/>
-        <ellipse cx="388" cy="392" rx="96" ry="24" fill="url(#foam)"/>
-        <g transform="translate(388 392) scale(1 .3)"><use href="#heart" x="-38" y="-40" width="76" height="76" style="color:#fdf3e2"/></g>
-        <g class="steam" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M350 350C334 320 366 300 350 270"/><path d="M390 345C374 312 406 292 390 258"/><path d="M430 350C414 320 446 300 430 270"/></g>
-      </svg>
+    <div class="info">
+      <div><h1><span data-t="h1a">Утро начинается</span><br><span style="color:#f3efe8" data-t="h1b">с пенки.</span></h1><p data-t="lead">Кофе за 3 минуты и круассаны прямо из печи. Закажи на сайте — заберёшь без очереди.</p></div>
+      <div class="cta"><span class="pill"><b>−20%</b> <span data-t="offer">на первый заказ</span></span><a class="btn acc" href="#menu"><span data-t="bMenu">Выбрать кофе</span><span class="arr">→</span></a></div>
     </div>
   </div></section>
 
-  <section class="band" id="menu" style="background:var(--bg2)"><div class="wrap">
-    <h2 data-t="mTitle">Меню</h2>
-    <p class="sub" data-t="mSub">Выбери размер и добавь в заказ. Цены примерные: это пример сайта для портфолио.</p>
-    <div class="tabs" id="tabs"></div>
+  <div class="marq" aria-hidden="true"><div id="mq1"></div><div id="mq2"></div></div>
+
+  <section class="sec g" id="about"><div class="wrap">
+    <div class="head rv"><div><span class="kick" data-t="aKick">Почему к нам</span><h2 data-t="aTitle">Быстро. Вкусно. Рядом.</h2></div></div>
+    <div class="bento">
+      <div class="t dark w2 h2 rv"><div><h3 data-t="b1t">Кофе за 3 минуты</h3><p data-t="b1p">Пока ты листаешь ленту, бариста уже наливает пенку.</p></div>
+        <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" stroke="rgba(255,255,255,.1)"/><circle class="prog" cx="60" cy="60" r="50" pathLength="100"/></svg><div><span>3:00<small data-t="b1s">и капучино готов</small></span></div></div></div>
+      <div class="t acc rv"><div class="big">−20%</div><p data-t="b2p">на первый заказ через сайт</p></div>
+      <div class="t rv"><h3 data-t="b3t">Круассаны из печи</h3><div class="times"><b>8:00</b><b>15:00</b></div><p data-t="b3p">Каждый день, пока тёплые</p></div>
+      <div class="t w2 rv"><div><h3 data-t="b4t">Шестой кофе — в подарок</h3><p data-t="b4p">Карта гостя живёт в телефоне. Собери пять отметок — шестой бесплатно.</p></div><div class="stamps" id="stamps"></div></div>
+    </div>
+  </div></section>
+
+  <section class="sec g" id="menu" style="background:var(--bg2)"><div class="wrap">
+    <div class="head rv"><div><span class="kick" data-t="mKick">Меню</span><h2 data-t="mTitle">Что будешь?</h2></div><p data-t="mSub">Нажми «+», выбери время — и забирай без очереди.</p></div>
+    <div class="tabs rv" id="tabs" role="group"></div>
     <div class="menu" id="list"></div>
-  </div></section>
-
-  <section class="band" id="order"><div class="wrap">
-    <h2 data-t="oTitle">Закажи заранее — забери без очереди</h2>
-    <p class="sub" data-t="oSub">Выбери время, и к твоему приходу всё будет готово.</p>
-    <div class="order">
-      <form class="panel" id="form" novalidate>
-        <label for="time" data-t="lTime" style="margin-top:0">Когда заберёшь</label><select id="time"></select>
-        <div class="two"><div><label for="nm" data-t="lName">Имя</label><input id="nm" autocomplete="given-name"></div><div><label for="ph" data-t="lPhone">Телефон</label><input id="ph" type="tel" inputmode="tel" placeholder="+7 7__ ___ __ __" autocomplete="tel"></div></div>
-        <label style="display:flex;gap:10px;align-items:center;font-weight:400"><input id="first" type="checkbox" checked style="width:22px;min-height:22px;flex:none"><span data-t="lFirst">Заказываю впервые (−20%)</span></label>
-        <div class="err" id="err" role="alert"></div>
-        <button class="btn main" type="submit" style="width:100%" data-t="bSend">Оформить заказ</button>
-      </form>
-      <aside class="receipt" id="receipt" aria-live="polite"></aside>
-    </div>
-  </div></section>
-
-  <section class="band" id="loyal" style="background:var(--bg2)"><div class="wrap loyal">
-    <div><h2 data-t="lTitle">Шестой кофе — в подарок</h2><p class="sub" data-t="lSub">За каждый кофе ставим отметку. Собери пять — шестой бесплатно. Карта живёт в телефоне, бумажку носить не нужно.</p></div>
-    <div class="card"><h3 data-t="cardT">Карта гостя</h3><div class="stamps" id="stamps"></div><div data-t="cardS">Ещё 2 кофе до подарка</div></div>
-  </div></section>
-
-  <section class="band" id="contacts"><div class="wrap">
-    <h2 data-t="cTitle">Где нас найти</h2>
-    <div class="contacts">
-      <div><h3 data-t="cAddrH">Адрес</h3><p data-t="cAddr">Астана, ул. Сыганак, 18</p><p data-t="cAddr2">Угловой вход, рядом с остановкой</p></div>
-      <div><h3 data-t="cHoursH">Часы работы</h3><p data-t="cHours">Каждый день 08:00–22:00</p><p data-t="cHours2">Выпечка из печи — в 8:00 и в 15:00</p></div>
-      <div><h3 data-t="cPhoneH">Связь</h3><p>+7 (700) 555-02-45</p><p>Instagram: @penka.coffee</p></div>
-    </div>
+    <p class="note" data-t="mNote">Цены примерные: это пример сайта для портфолио.</p>
   </div></section>
 </main>
 
-<footer class="band" style="padding-block:24px"><div class="wrap" data-t="foot">Пример сайта для портфолио. Кофейня, адрес, телефон и цены вымышленные.</div></footer>
-<a class="bar" id="bar" href="#order"></a>
+<footer class="g" id="contacts"><div class="wrap">
+  <div class="fgrid">
+    <div><div class="fw">пенка</div></div>
+    <div><h3 data-t="cAddrH">Адрес</h3><p data-t="cAddr">Астана, ул. Сыганак, 18</p><p data-t="cAddr2">Угловой вход, у остановки</p></div>
+    <div><h3 data-t="cHoursH">Часы</h3><p data-t="cHours">Каждый день 08:00–22:00</p></div>
+    <div><h3 data-t="cPhoneH">Связь</h3><p>+7 (700) 555-02-45</p><p>Instagram: @penka.coffee</p></div>
+  </div>
+  <div class="sample" data-t="foot">Пример сайта для портфолио. Кофейня, адрес, телефон и цены вымышленные.</div>
+</div></footer>
+
+<button class="cartbtn" id="cartbtn" type="button"><span id="cartlbl"></span><span class="n" id="cartn">0</span><span class="go" id="cartsum"></span></button>
+<dialog id="dlg" aria-labelledby="dlgT"><form class="dw" id="form" novalidate method="dialog"></form></dialog>
 
 <script>
 {
 const T = {
-  ru: { nMenu: 'Меню', nOrder: 'Предзаказ', nLoyal: 'Бонусы', nContacts: 'Контакты', h1a: 'Утро начинается', h1b: 'с пенки.', lead: 'Кофе за 3 минуты и круассаны прямо из печи. Закажи заранее на сайте — заберёшь без очереди.', bMenu: 'Открыть меню', bOrder: 'Заказать с собой', offer: 'на первый заказ', f1: 'готовим кофе', f2: 'каждый день', f3: 'кофе в подарок',
-    mTitle: 'Меню', mSub: 'Выбери размер и добавь в заказ. Цены примерные: это пример сайта для портфолио.', oTitle: 'Закажи заранее — забери без очереди', oSub: 'Выбери время, и к твоему приходу всё будет готово.', lTime: 'Когда заберёшь', lName: 'Имя', lPhone: 'Телефон', lFirst: 'Заказываю впервые (−20%)', bSend: 'Оформить заказ',
-    lTitle: 'Шестой кофе — в подарок', lSub: 'За каждый кофе ставим отметку. Собери пять — шестой бесплатно. Карта живёт в телефоне, бумажку носить не нужно.', cardT: 'Карта гостя', cardS: 'Ещё 2 кофе до подарка',
-    cTitle: 'Где нас найти', cAddrH: 'Адрес', cAddr: 'Астана, ул. Сыганак, 18', cAddr2: 'Угловой вход, рядом с остановкой', cHoursH: 'Часы работы', cHours: 'Каждый день 08:00–22:00', cHours2: 'Выпечка из печи — в 8:00 и в 15:00', cPhoneH: 'Связь', foot: 'Пример сайта для портфолио. Кофейня, адрес, телефон и цены вымышленные.',
-    cats: { coffee: 'Кофе', other: 'Не кофе', bake: 'Выпечка', bfast: 'Завтраки' }, add: 'В заказ', added: 'Добавлено ✓', hit: 'Хит',
-    rTitle: 'Твой заказ', rDone: 'Заказ принят!', rEmpty: 'Пока пусто. Добавь что-нибудь из меню.', rSub: 'Сумма', rDisc: 'Скидка 20%', rTot: 'Итого', rPick: 'Забрать', rNo: 'Заказ №', rNote: 'На настоящем сайте заказ сразу придёт бариста, а клиенту — сообщение в WhatsApp.',
-    today: 'Сегодня', tomorrow: 'Завтра', asap: 'Как можно скорее (~10 мин)', bar: n => `В заказе: ${n} шт.`, eEmpty: 'Добавь хотя бы одну позицию из меню.', eName: 'Напиши имя.', ePhone: 'Проверь телефон: нужно 11 цифр, начиная с +7.' },
-  kk: { nMenu: 'Мәзір', nOrder: 'Алдын ала тапсырыс', nLoyal: 'Бонустар', nContacts: 'Байланыс', h1a: 'Таң', h1b: 'көбіктен басталады.', lead: 'Кофе 3 минутта, круассандар пештен жаңа шыққан. Сайттан алдын ала тапсырыс бер — кезексіз аласың.', bMenu: 'Мәзірді ашу', bOrder: 'Өзіммен алу', offer: 'алғашқы тапсырысқа', f1: 'кофе дайындаймыз', f2: 'күн сайын', f3: 'кофе сыйлыққа',
-    mTitle: 'Мәзір', mSub: 'Көлемін таңдап, тапсырысқа қос. Бағалар шамамен: бұл портфолиоға арналған сайт үлгісі.', oTitle: 'Алдын ала тапсырыс бер — кезексіз ал', oSub: 'Уақытты таңда, сен келгенде бәрі дайын болады.', lTime: 'Қашан аласың', lName: 'Атың', lPhone: 'Телефон', lFirst: 'Алғаш рет тапсырыс беремін (−20%)', bSend: 'Тапсырысты рәсімдеу',
-    lTitle: 'Алтыншы кофе — сыйлыққа', lSub: 'Әр кофеге белгі қоямыз. Бесеуін жина — алтыншысы тегін. Карта телефоныңда, қағаз алып жүрудің қажеті жоқ.', cardT: 'Қонақ картасы', cardS: 'Сыйлыққа дейін тағы 2 кофе',
-    cTitle: 'Бізді қайдан табуға болады', cAddrH: 'Мекенжай', cAddr: 'Астана, Сығанақ көшесі, 18', cAddr2: 'Бұрыштағы кіреберіс, аялдаманың қасында', cHoursH: 'Жұмыс уақыты', cHours: 'Күн сайын 08:00–22:00', cHours2: 'Пештен жаңа тоқаштар — 8:00 мен 15:00-де', cPhoneH: 'Байланыс', foot: 'Портфолиоға арналған сайт үлгісі. Кофехана, мекенжай, телефон және бағалар ойдан шығарылған.',
-    cats: { coffee: 'Кофе', other: 'Кофесіз', bake: 'Тоқаштар', bfast: 'Таңғы ас' }, add: 'Тапсырысқа', added: 'Қосылды ✓', hit: 'Хит',
-    rTitle: 'Сенің тапсырысың', rDone: 'Тапсырыс қабылданды!', rEmpty: 'Әзірге бос. Мәзірден бірдеңе қос.', rSub: 'Сома', rDisc: '20% жеңілдік', rTot: 'Барлығы', rPick: 'Алу уақыты', rNo: 'Тапсырыс №', rNote: 'Нағыз сайтта тапсырыс бірден баристаға келеді, ал клиентке WhatsApp-қа хабарлама жіберіледі.',
-    today: 'Бүгін', tomorrow: 'Ертең', asap: 'Мүмкіндігінше тез (~10 мин)', bar: n => `Тапсырыста: ${n} дана`, eEmpty: 'Мәзірден кемінде бір позиция қос.', eName: 'Атыңды жаз.', ePhone: 'Телефонды тексер: +7-ден басталатын 11 сан керек.' }
+  ru: { nAbout: 'О нас', nMenu: 'Меню', nContacts: 'Контакты', tag: 'Кофейня в Астане · с 8:00 до 22:00', hint: '← покрути чашку →', h1a: 'Утро начинается', h1b: 'с пенки.', lead: 'Кофе за 3 минуты и круассаны прямо из печи. Закажи на сайте — заберёшь без очереди.', offer: 'на первый заказ', bMenu: 'Выбрать кофе',
+    mq: ['Кофе за 3 минуты', 'Круассаны из печи', 'Бауырсаки с мёдом', '−20% на первый заказ', 'Шестой кофе в подарок'],
+    aKick: 'Почему к нам', aTitle: 'Быстро. Вкусно. Рядом.', b1t: 'Кофе за 3 минуты', b1p: 'Пока ты листаешь ленту, бариста уже наливает пенку.', b1s: 'и капучино готов', b2p: 'на первый заказ через сайт', b3t: 'Круассаны из печи', b3p: 'Каждый день, пока тёплые', b4t: 'Шестой кофе — в подарок', b4p: 'Карта гостя живёт в телефоне. Собери пять отметок — шестой бесплатно.',
+    mKick: 'Меню', mTitle: 'Что будешь?', mSub: 'Нажми «+», выбери время — и забирай без очереди.', mNote: 'Цены примерные: это пример сайта для портфолио.',
+    cAddrH: 'Адрес', cAddr: 'Астана, ул. Сыганак, 18', cAddr2: 'Угловой вход, у остановки', cHoursH: 'Часы', cHours: 'Каждый день 08:00–22:00', cPhoneH: 'Связь', foot: 'Пример сайта для портфолио. Кофейня, адрес, телефон и цены вымышленные.',
+    open: 'Сейчас открыто · до 22:00', closed: 'Сейчас закрыто · откроемся в 8:00',
+    cats: { coffee: 'Кофе', other: 'Не кофе', bake: 'Выпечка', bfast: 'Завтраки' }, hit: 'хит', addL: 'Добавить', cart: 'Мой заказ', go: 'Оформить',
+    dT: 'Твой заказ', close: 'Закрыть', empty: 'Пока пусто. Добавь что-нибудь из меню.', lTime: 'Когда заберёшь', lName: 'Имя', lPhone: 'Телефон', lFirst: 'Заказываю впервые (−20%)', sub: 'Сумма', disc: 'Скидка 20%', tot: 'Итого', send: 'Отправить заказ',
+    doneT: 'Заказ принят!', doneNo: 'Номер заказа', doneP: 'На настоящем сайте заказ сразу придёт бариста, а тебе — сообщение в WhatsApp.', again: 'Готово',
+    today: 'Сегодня', tomorrow: 'Завтра', asap: 'Как можно скорее (~10 мин)', eEmpty: 'Добавь хотя бы одну позицию.', eName: 'Напиши имя.', ePhone: 'Проверь телефон: нужно 11 цифр, начиная с +7.' },
+  kk: { nAbout: 'Біз туралы', nMenu: 'Мәзір', nContacts: 'Байланыс', tag: 'Астанадағы кофехана · 8:00-ден 22:00-ге дейін', hint: '← кесені айналдыр →', h1a: 'Таң', h1b: 'көбіктен басталады.', lead: 'Кофе 3 минутта, круассандар пештен жаңа шыққан. Сайттан тапсырыс бер — кезексіз аласың.', offer: 'алғашқы тапсырысқа', bMenu: 'Кофе таңдау',
+    mq: ['Кофе 3 минутта', 'Пештен жаңа круассандар', 'Балмен бауырсақ', 'Алғашқы тапсырысқа −20%', 'Алтыншы кофе — сыйлыққа'],
+    aKick: 'Неге біз', aTitle: 'Жылдам. Дәмді. Жақын.', b1t: 'Кофе 3 минутта', b1p: 'Сен лентаны қарап отырғанда, бариста көбікті құйып та қояды.', b1s: 'капучино дайын', b2p: 'сайт арқылы алғашқы тапсырысқа', b3t: 'Пештен жаңа круассандар', b3p: 'Күн сайын, жылы кезінде', b4t: 'Алтыншы кофе — сыйлыққа', b4p: 'Қонақ картасы телефоныңда. Бес белгі жина — алтыншысы тегін.',
+    mKick: 'Мәзір', mTitle: 'Не ішесің?', mSub: '«+» бас, уақытты таңда — кезексіз ал.', mNote: 'Бағалар шамамен: бұл портфолиоға арналған сайт үлгісі.',
+    cAddrH: 'Мекенжай', cAddr: 'Астана, Сығанақ көшесі, 18', cAddr2: 'Бұрыштағы кіреберіс, аялдаманың қасында', cHoursH: 'Жұмыс уақыты', cHours: 'Күн сайын 08:00–22:00', cPhoneH: 'Байланыс', foot: 'Портфолиоға арналған сайт үлгісі. Кофехана, мекенжай, телефон және бағалар ойдан шығарылған.',
+    open: 'Қазір ашық · 22:00-ге дейін', closed: 'Қазір жабық · 8:00-де ашыламыз',
+    cats: { coffee: 'Кофе', other: 'Кофесіз', bake: 'Тоқаштар', bfast: 'Таңғы ас' }, hit: 'хит', addL: 'Қосу', cart: 'Тапсырысым', go: 'Рәсімдеу',
+    dT: 'Сенің тапсырысың', close: 'Жабу', empty: 'Әзірге бос. Мәзірден бірдеңе қос.', lTime: 'Қашан аласың', lName: 'Атың', lPhone: 'Телефон', lFirst: 'Алғаш рет тапсырыс беремін (−20%)', sub: 'Сома', disc: '20% жеңілдік', tot: 'Барлығы', send: 'Тапсырысты жіберу',
+    doneT: 'Тапсырыс қабылданды!', doneNo: 'Тапсырыс нөмірі', doneP: 'Нағыз сайтта тапсырыс бірден баристаға келеді, ал саған WhatsApp-қа хабарлама жіберіледі.', again: 'Дайын',
+    today: 'Бүгін', tomorrow: 'Ертең', asap: 'Мүмкіндігінше тез (~10 мин)', eEmpty: 'Кемінде бір позиция қос.', eName: 'Атыңды жаз.', ePhone: 'Телефонды тексер: +7-ден басталатын 11 сан керек.' }
 };
 const SZ = ['S', 'M', 'L'];
 const MENU = {
@@ -251,65 +273,150 @@ const MENU = {
 };
 const ALL = Object.values(MENU).flat(), byId = id => ALL.find(x => x.id === id);
 let L = 'ru'; try { L = localStorage.getItem('penka-lang') || 'ru'; } catch (e) { }
-const S = { cat: 'coffee', size: {}, cart: {}, done: false, no: 0, flash: '' };
+const S = { cat: 'coffee', size: {}, cart: {}, done: 0, flash: '', err: '', time: '', nm: '', ph: '', first: true };
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const tg = n => n.toLocaleString('ru-RU').replace(/ /g, ' ') + ' ₸';
-const pad = n => String(n).padStart(2, '0');
-function slots() {   // pickup times every 15 min, from ~15 min from now, within 08:00–22:00
-  const t = T[L], now = new Date(), out = [];
-  let d = new Date(now); d.setSeconds(0, 0); d.setMinutes(Math.ceil((d.getMinutes() + 15) / 15) * 15);
-  const open = h => h >= 8 && (h < 21 || (h === 21 && d.getMinutes() <= 45));
+const tg = n => n.toLocaleString('ru-RU').replace(/ /g, ' ') + ' ₸', pad = n => String(n).padStart(2, '0');
+const astana = () => { const d = new Date(); return new Date(d.getTime() + (d.getTimezoneOffset() + 300) * 60000); };   // Astana is UTC+5
+function slots() {
+  const t = T[L], now = astana(), out = []; let d = new Date(now); d.setSeconds(0, 0); d.setMinutes(Math.ceil((d.getMinutes() + 15) / 15) * 15);
   if (now.getHours() >= 8 && now.getHours() < 22) out.push({ v: 'asap', l: t.asap });
-  while (out.length < 14) {
-    if (!open(d.getHours())) { if (d.getHours() >= 21) d.setDate(d.getDate() + 1); d.setHours(8, 0); }
-    const day = d.toDateString() === now.toDateString() ? t.today : t.tomorrow;
-    out.push({ v: d.toISOString(), l: `${day}, ${pad(d.getHours())}:${pad(d.getMinutes())}` });
-    d = new Date(d.getTime() + 15 * 60000);
-  }
+  while (out.length < 14) { const h = d.getHours(); if (h < 8 || h > 21 || (h === 21 && d.getMinutes() > 45)) { if (h >= 8) d.setDate(d.getDate() + 1); d.setHours(8, 0); }
+    out.push({ v: d.getTime() + '', l: `${d.getDate() === now.getDate() ? t.today : t.tomorrow}, ${pad(d.getHours())}:${pad(d.getMinutes())}` }); d = new Date(d.getTime() + 15 * 60000); }
   return out;
 }
+function totals() { let n = 0, sum = 0; for (const [k, q] of Object.entries(S.cart)) { const [id, si] = k.split('|'); n += q; sum += byId(id).p[+si] * q; } const disc = S.first ? Math.round(sum * .2 / 10) * 10 : 0; return { n, sum, disc, tot: sum - disc }; }
 function render() {
   const t = T[L]; document.documentElement.lang = L;
   document.querySelectorAll('[data-t]').forEach(el => { const v = t[el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
   $('ru').setAttribute('aria-pressed', L === 'ru'); $('kk').setAttribute('aria-pressed', L === 'kk');
+  const h = astana().getHours(), op = h >= 8 && h < 22; $('open').textContent = op ? t.open : t.closed; $('dot').className = 'dot' + (op ? '' : ' off');
+  const mq = t.mq.map(s => `<span>${esc(s)}</span>`).join(''); $('mq1').innerHTML = mq; $('mq2').innerHTML = mq;
+  $('stamps').innerHTML = Array.from({ length: 6 }, (_, i) => `<span class="${i < 3 ? 'on' : i === 5 ? 'gift' : ''}">${i === 5 ? '♥' : i + 1}</span>`).join('');
   $('tabs').innerHTML = Object.keys(MENU).map(k => `<button type="button" class="tab" data-cat="${k}" aria-pressed="${k === S.cat}">${esc(t.cats[k])}</button>`).join('');
-  list();
-  const cur = $('time').value; $('time').innerHTML = slots().map(s => `<option value="${s.v}">${esc(s.l)}</option>`).join(''); if (cur && [...$('time').options].some(o => o.value === cur)) $('time').value = cur;
-  $('stamps').innerHTML = Array.from({ length: 6 }, (_, i) => `<span class="${i < 3 ? 'on' : i === 5 ? 'gift' : ''}"><svg viewBox="0 0 40 40"><use href="#${i === 5 ? 'heart' : 'cupi'}"/></svg></span>`).join('');
-  receipt();
+  list(); cart(); if ($('dlg').open) drawer();
 }
 function list() {
   const t = T[L];
-  $('list').innerHTML = MENU[S.cat].map(m => { const si = S.size[m.id] ?? (m.p.length > 1 ? 1 : 0);
-    return `<article class="item">${m.hit ? `<span class="hit">${t.hit}</span>` : ''}<h3>${esc(m[L][0])}</h3><p>${esc(m[L][1])}</p>
-      ${m.p.length > 1 ? `<div class="chips" role="group">${m.p.map((_, i) => `<button type="button" class="chip" data-size="${m.id}|${i}" aria-pressed="${i === si}">${SZ[i]}</button>`).join('')}</div>` : ''}
-      <div class="foot"><span class="price">${tg(m.p[si])}</span><button type="button" class="add${S.flash === m.id ? ' ok' : ''}" data-add="${m.id}|${si}">${S.flash === m.id ? t.added : t.add}</button></div></article>`; }).join('');
+  $('list').innerHTML = MENU[S.cat].map(m => { const si = S.size[m.id] ?? (m.p.length > 1 ? 1 : 0), ok = S.flash === m.id;
+    return `<div class="item"><h3>${esc(m[L][0])}${m.hit ? `<span class="hit">${t.hit}</span>` : ''}</h3><p>${esc(m[L][1])}</p>
+      ${m.p.length > 1 ? `<div class="sizes" role="group">${m.p.map((_, i) => `<button type="button" class="sz" data-size="${m.id}|${i}" aria-pressed="${i === si}">${SZ[i]}</button>`).join('')}</div>` : ''}
+      <span class="price">${tg(m.p[si])}</span><button type="button" class="add${ok ? ' ok' : ''}" data-add="${m.id}|${si}" aria-label="${esc(t.addL + ': ' + m[L][0])}">${ok ? '✓' : '+'}</button></div>`; }).join('');
 }
-function totals() { let n = 0, sum = 0; for (const [k, q] of Object.entries(S.cart)) { const [id, si] = k.split('|'); n += q; sum += byId(id).p[+si] * q; } const disc = $('first').checked ? Math.round(sum * .2 / 10) * 10 : 0; return { n, sum, disc, tot: sum - disc }; }
-function receipt() {
-  const t = T[L], { n, sum, disc, tot } = totals(), keys = Object.keys(S.cart), sel = $('time').selectedOptions[0];
-  $('receipt').className = 'receipt' + (S.done ? ' done' : '');
-  $('receipt').innerHTML = `<h3>${esc(S.done ? t.rDone : t.rTitle)}</h3><div class="meta">${S.done ? `${t.rNo} ${S.no} · ` : ''}${esc(t.rPick)}: ${esc(sel ? sel.textContent : '')}</div>
-    ${keys.length ? keys.map(k => { const [id, si] = k.split('|'), m = byId(id), q = S.cart[k];
-      return `<div class="line"><div>${esc(m[L][0])}${m.p.length > 1 ? `<small>${SZ[+si]}</small>` : ''}</div><div class="q"><button type="button" data-dec="${k}" aria-label="−">−</button><span>${q}</span><button type="button" data-inc="${k}" aria-label="+">+</button></div><b>${tg(m.p[+si] * q)}</b></div>`; }).join('') : `<div class="empty">${esc(t.rEmpty)}</div>`}
-    <div class="tot"><span>${t.rSub}</span><span>${tg(sum)}</span></div>${disc ? `<div class="tot disc"><span>${t.rDisc}</span><span>−${tg(disc)}</span></div>` : ''}
-    <div class="tot big"><span>${t.rTot}</span><span>${tg(tot)}</span></div>${S.done ? `<p class="note">${esc(t.rNote)}</p>` : ''}`;
-  $('bar').className = 'bar' + (n && !S.done ? ' show' : ''); $('bar').innerHTML = `<span>${esc(t.bar(n))}</span><span>${tg(tot)} →</span>`;
+function cart() { const t = T[L], { n, tot } = totals(); $('cartbtn').classList.toggle('show', n > 0 && !$('dlg').open); $('cartlbl').textContent = t.cart; $('cartn').textContent = n; $('cartsum').textContent = `${tg(tot)} →`; }
+function drawer() {
+  const t = T[L], f = $('form');
+  if (S.done) { f.innerHTML = `<header><span></span><button type="button" class="x" data-close aria-label="${t.close}">✕</button></header><div class="done"><div class="ck">✓</div><h2 id="dlgT">${t.doneT}</h2><div class="no">№ ${S.done}</div><p>${esc(t.doneP)}</p></div><button type="button" class="btn acc" data-close>${t.again}</button>`; return; }
+  const { sum, disc, tot } = totals(), keys = Object.keys(S.cart), sl = slots(); if (!sl.some(s => s.v === S.time)) S.time = sl[0].v;
+  f.innerHTML = `<header><h2 id="dlgT">${t.dT}</h2><button type="button" class="x" data-close aria-label="${t.close}">✕</button></header>
+    ${keys.length ? keys.map(k => { const [id, si] = k.split('|'), m = byId(id); return `<div class="line"><div>${esc(m[L][0])}${m.p.length > 1 ? `<small>${SZ[+si]}</small>` : ''}</div><div class="q"><button type="button" data-dec="${k}" aria-label="−">−</button><span>${S.cart[k]}</span><button type="button" data-inc="${k}" aria-label="+">+</button></div><b>${tg(m.p[+si] * S.cart[k])}</b></div>`; }).join('') : `<div class="empty">${esc(t.empty)}</div>`}
+    <label for="time">${t.lTime}</label><select id="time">${sl.map(s => `<option value="${s.v}" ${s.v === S.time ? 'selected' : ''}>${esc(s.l)}</option>`).join('')}</select>
+    <div class="two"><div><label for="nm">${t.lName}</label><input id="nm" autocomplete="given-name" value="${esc(S.nm)}"></div><div><label for="ph">${t.lPhone}</label><input id="ph" type="tel" inputmode="tel" placeholder="+7 7__ ___ __ __" autocomplete="tel" value="${esc(S.ph)}"></div></div>
+    <label class="chk"><input id="first" type="checkbox" ${S.first ? 'checked' : ''}>${esc(t.lFirst)}</label>
+    <div class="sum"><div><span>${t.sub}</span><span>${tg(sum)}</span></div>${disc ? `<div class="disc"><span>${t.disc}</span><span>−${tg(disc)}</span></div>` : ''}<div class="tot"><span>${t.tot}</span><span>${tg(tot)}</span></div></div>
+    <div class="err" role="alert">${esc(S.err)}</div><button type="submit" class="btn acc">${t.send}</button>`;
 }
 function setLang(l) { L = l; try { localStorage.setItem('penka-lang', l); } catch (e) { } render(); }
 $('ru').onclick = () => setLang('ru'); $('kk').onclick = () => setLang('kk');
-$('tabs').onclick = e => { const b = e.target.closest('[data-cat]'); if (!b) return; S.cat = b.dataset.cat; render(); };
+$('tabs').onclick = e => { const b = e.target.closest('[data-cat]'); if (b) { S.cat = b.dataset.cat; render(); } };
 let flashT;
 $('list').onclick = e => {
   const s = e.target.closest('[data-size]'); if (s) { const [id, i] = s.dataset.size.split('|'); S.size[id] = +i; list(); return; }
-  const a = e.target.closest('[data-add]'); if (a) { S.cart[a.dataset.add] = (S.cart[a.dataset.add] || 0) + 1; S.done = false; S.flash = a.dataset.add.split('|')[0]; list(); receipt(); clearTimeout(flashT); flashT = setTimeout(() => { S.flash = ''; list(); }, 1100); }
+  const a = e.target.closest('[data-add]'); if (!a) return; S.cart[a.dataset.add] = (S.cart[a.dataset.add] || 0) + 1; S.done = 0; S.flash = a.dataset.add.split('|')[0];
+  list(); cart(); const cb = $('cartbtn'); cb.classList.remove('bump'); void cb.offsetWidth; cb.classList.add('bump');
+  clearTimeout(flashT); flashT = setTimeout(() => { S.flash = ''; list(); }, 900);
 };
-$('receipt').onclick = e => { const i = e.target.closest('[data-inc]'), d = e.target.closest('[data-dec]'); if (!i && !d) return; const k = (i || d).dataset[i ? 'inc' : 'dec'];
-  S.cart[k] += i ? 1 : -1; if (S.cart[k] <= 0) delete S.cart[k]; S.done = false; receipt(); };
-['time', 'nm', 'ph', 'first'].forEach(id => $(id).addEventListener(id === 'time' ? 'change' : 'input', () => { S.done = false; receipt(); }));
-$('form').addEventListener('submit', e => { e.preventDefault(); const t = T[L], digits = $('ph').value.replace(/\D/g, '');
-  const err = !totals().n ? t.eEmpty : !$('nm').value.trim() ? t.eName : !(digits.length === 11 && /^[78]7/.test(digits)) ? t.ePhone : '';
-  $('err').textContent = err; S.done = !err; if (!err) S.no = 100 + Math.floor(Math.random() * 900); receipt(); if (!err) $('receipt').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
+$('cartbtn').onclick = () => { S.err = ''; drawer(); $('dlg').showModal(); cart(); };
+$('dlg').addEventListener('close', () => { if (S.done) { S.cart = {}; S.done = 0; } cart(); });
+$('dlg').addEventListener('click', e => { if (e.target === $('dlg') || e.target.closest('[data-close]')) $('dlg').close(); });
+$('form').addEventListener('click', e => { const i = e.target.closest('[data-inc]'), d = e.target.closest('[data-dec]'); if (!i && !d) return; const k = (i || d).dataset[i ? 'inc' : 'dec'];
+  S.cart[k] += i ? 1 : -1; if (S.cart[k] <= 0) delete S.cart[k]; drawer(); cart(); });
+$('form').addEventListener('input', e => { const id = e.target.id; if (id === 'nm' || id === 'ph') S[id] = e.target.value; });
+$('form').addEventListener('change', e => { const id = e.target.id; if (id === 'time') S.time = e.target.value; if (id === 'first') { S.first = e.target.checked; drawer(); } });
+$('form').addEventListener('submit', e => { e.preventDefault(); const t = T[L], digits = S.ph.replace(/\D/g, '');
+  S.err = !totals().n ? t.eEmpty : !S.nm.trim() ? t.eName : !(digits.length === 11 && /^[78]7/.test(digits)) ? t.ePhone : '';
+  if (!S.err) S.done = 100 + Math.floor(Math.random() * 900); drawer(); });
 render();
+// scroll reveal: only below-the-fold blocks start hidden
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+  document.documentElement.classList.add('rvon');
+  const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { threshold: .15 });
+  document.querySelectorAll('.rv').forEach(el => el.getBoundingClientRect().top < innerHeight ? el.classList.add('in') : io.observe(el));
+} else document.querySelectorAll('.rv').forEach(el => el.classList.add('in'));
+}
+</script>
+
+<script type="module">
+// Live 3D hero: a cappuccino on a saucer, standing on a dark podium with a few coffee beans; slow turn, drag to spin, steam rising.
+let THREE, RoomEnvironment;
+try { THREE = await import('three'); ({ RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js')); } catch (e) { document.documentElement.classList.add('no3d'); }
+const cv = document.getElementById('gl'), stage = document.getElementById('stage');
+let renderer; try { if (THREE) renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch (e) { document.documentElement.classList.add('no3d'); }
+if (renderer) {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const sc = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer); sc.environment = pm.fromScene(new RoomEnvironment(), .04).texture; sc.environmentIntensity = .75;
+  const hash = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+  const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+  const LATTE = tex(1024, 1024, (x, w, h) => { const gr = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, '#c8925a'); gr.addColorStop(.72, '#a46a38'); gr.addColorStop(.92, '#7a4520'); gr.addColorStop(1, '#5a2e12'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 70; i++) { x.fillStyle = `rgba(240,220,190,${.04 + hash(i) * .05})`; x.beginPath(); x.arc(w / 2 + (hash(i * 3) - .5) * w * .7, h / 2 + (hash(i * 5) - .5) * h * .7, 6 + hash(i * 7) * 26, 0, 7); x.fill(); }
+    x.save(); x.translate(w / 2, h * .54); x.scale(2, 2); x.shadowColor = 'rgba(250,240,225,.9)'; x.shadowBlur = 22; x.fillStyle = '#f6ead8'; x.beginPath(); x.moveTo(0, 150); x.bezierCurveTo(-260, -20, -170, -230, 0, -110); x.bezierCurveTo(170, -230, 260, -20, 0, 150); x.fill();
+    x.shadowBlur = 0; x.strokeStyle = 'rgba(200,150,100,.55)'; x.lineWidth = 6; x.beginPath(); x.moveTo(0, -150); x.lineTo(0, 170); x.stroke(); x.restore(); });
+  const SOFT = tex(128, 128, (x) => { const gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.5, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); });
+  const BEAN = tex(256, 128, (x, w, h) => { const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#3a1e10'); gr.addColorStop(.5, '#5a3018'); gr.addColorStop(1, '#2a140a'); x.fillStyle = gr; x.fillRect(0, 0, w, h); x.fillStyle = '#140804'; for (const u of [.25, .75]) x.fillRect(u * w - 3, 0, 6, h); });
+  const ceramic = new THREE.MeshPhysicalMaterial({ color: '#f6f2ea', roughness: .2, clearcoat: 1, clearcoatRoughness: .08, side: THREE.DoubleSide });
+  const V = (a) => a.map(([x, y]) => new THREE.Vector2(x, y));
+  // podium
+  const pod = new THREE.Group(); sc.add(pod);
+  const podM = new THREE.MeshPhysicalMaterial({ color: '#121010', roughness: .55, clearcoat: .25, clearcoatRoughness: .5 });
+  const p1 = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.3, .32, 128), podM); p1.position.y = -.16; p1.receiveShadow = p1.castShadow = true; pod.add(p1);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(1.25, .012, 8, 160), new THREE.MeshBasicMaterial({ color: '#ff5b23' })); rim.rotation.x = Math.PI / 2; pod.add(rim);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(6, 64), new THREE.ShadowMaterial({ opacity: .45 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -.32; ground.receiveShadow = true; sc.add(ground);
+  // cup on saucer
+  const cup = new THREE.Group(); pod.add(cup);
+  const body = new THREE.Mesh(new THREE.LatheGeometry(V([[0, 0], [.34, 0], [.38, .02], [.42, .08], [.5, .32], [.56, .6], [.585, .68], [.57, .69], [.535, .62], [.47, .32], [.39, .1], [.3, .07], [0, .07]]), 128), ceramic); body.position.y = .045; body.castShadow = body.receiveShadow = true; cup.add(body);
+  const hdl = new THREE.Mesh(new THREE.TorusGeometry(.16, .045, 24, 64, Math.PI * 1.25), ceramic); hdl.position.set(.55, .425, 0); hdl.rotation.z = -Math.PI * .62; hdl.castShadow = true; cup.add(hdl);
+  const cof = new THREE.Mesh(new THREE.CircleGeometry(.545, 128), new THREE.MeshPhysicalMaterial({ map: LATTE, roughness: .4, clearcoat: .35 })); cof.rotation.x = -Math.PI / 2; cof.position.y = .655; cup.add(cof);
+  const sau = new THREE.Mesh(new THREE.LatheGeometry(V([[0, 0], [.7, 0], [.86, .03], [.95, .08], [.93, .095], [.82, .06], [.45, .04], [0, .04]]), 128), ceramic); sau.position.y = .002; sau.castShadow = sau.receiveShadow = true; cup.add(sau);
+  const spoon = new THREE.Group(), steel = new THREE.MeshStandardMaterial({ color: '#d8d8d8', metalness: 1, roughness: .2 });
+  const bowl = new THREE.Mesh(new THREE.SphereGeometry(.08, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), steel); bowl.scale.set(1, .3, 1.45); bowl.rotation.x = Math.PI; spoon.add(bowl);
+  const stem = new THREE.Mesh(new THREE.BoxGeometry(.03, .012, .42), steel); stem.position.z = .3; spoon.add(stem);
+  spoon.position.set(-.62, .085, .28); spoon.rotation.y = -.5; spoon.traverse(o => o.castShadow = true); cup.add(spoon);
+  // beans resting on the podium top (y = 0)
+  const beanGeo = new THREE.SphereGeometry(1, 24, 16), beanMat = new THREE.MeshStandardMaterial({ map: BEAN, roughness: .4 });
+  [[1.05, .2, .3], [.92, -.4, 1.9], [-1, .45, 4.1], [-.35, 1.05, 2.2], [.45, -1, .9], [1.1, -.05, 5]].forEach(([x, z, r], i) => { const b = new THREE.Mesh(beanGeo, beanMat); const s = .9 + hash(i) * .25; b.scale.set(.075 * s, .05 * s, .1 * s); b.position.set(x, .05 * s, z); b.rotation.y = r; b.castShadow = true; pod.add(b); });
+  // steam
+  const steam = new THREE.Group(); sc.add(steam);
+  for (let i = 0; i < 9; i++) steam.add(new THREE.Sprite(new THREE.SpriteMaterial({ map: SOFT, transparent: true, depthWrite: false, opacity: 0 })));
+  // lights
+  sc.add(new THREE.HemisphereLight('#ffe8cc', '#2a1a10', .5));
+  const key = new THREE.DirectionalLight('#fff1dc', 2.6); key.position.set(3, 5, 3.5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.normalBias = .02; key.shadow.radius = 6; Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: .5, far: 20 }); sc.add(key);
+  const back = new THREE.DirectionalLight('#ff7a3a', 3.2); back.position.set(-3, 2.5, -4); sc.add(back);
+  const cam = new THREE.PerspectiveCamera(28, 1, .1, 50);
+  let w = 0, h = 0, k = 1;
+  const size = () => { w = stage.clientWidth; h = stage.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; k = w / h < 1 ? 1.08 / (w / h) ** .5 : 1; cam.updateProjectionMatrix(); };
+  new ResizeObserver(size).observe(stage); size();
+  // drag to spin, with inertia
+  let rot = -.6, vel = 0, drag = null, tilt = 0, tiltT = 0;
+  cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, r: rot, t: performance.now() }; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (drag) { const nr = drag.r + (e.clientX - drag.x) * .01, now = performance.now(); vel = (nr - rot) / Math.max(1, now - drag.t) * 16; drag.t = now; rot = nr; } else { const b = cv.getBoundingClientRect(); tiltT = ((e.clientY - b.top) / b.height - .5) * .25; } });
+  const up = () => { drag = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  let vis = true; new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(stage);
+  let last = performance.now(), T0 = last;
+  function frame(now) {
+    requestAnimationFrame(frame); if (!vis) { last = now; return; }
+    const dt = Math.min(.05, (now - last) / 1000), t = (now - T0) / 1000; last = now;
+    if (!drag) { rot += vel; vel *= .94; if (!reduce) rot += dt * .35; }
+    tilt += (tiltT - tilt) * .05;
+    pod.rotation.y = rot;
+    const intro = reduce ? 1 : 1 - Math.pow(1 - Math.min(1, t / 1.6), 3);
+    pod.position.y = 0; cup.scale.setScalar(.9 + .1 * intro);
+    steam.children.forEach((sp, i) => { const q = (t * .28 + i / 9) % 1; sp.position.set(Math.sin(t * 1.3 + i * 2) * .12 * q + (hash(i) - .5) * .2, .75 + q * 1.05, Math.cos(t + i) * .08 * q); const s = .16 + q * .55; sp.scale.set(s, s * 1.5, 1); sp.material.opacity = (reduce ? .12 : .28) * Math.sin(Math.PI * q) * intro; });
+    const dist = 6.3 * k * (1.12 - .12 * intro);
+    cam.position.set(0, dist * .5 + tilt * 3, dist); cam.lookAt(0, .38, 0);
+    renderer.render(sc, cam);
+  }
+  requestAnimationFrame(frame);
+  window.READY = true;
 }
 </script>
