@@ -121,7 +121,7 @@ section.sec{padding-block:clamp(56px,8vw,112px)}
 @keyframes bump{50%{transform:translate(-50%,0) scale(1.06)}}
 .cartbtn .n{display:grid;place-items:center;min-width:26px;height:26px;border-radius:99px;background:var(--acc);font-size:14px;padding:0 6px}
 .cartbtn .go{background:#f3efe8;color:#141210;border-radius:99px;padding:10px 16px}
-dialog{border:0;padding:0;margin:0 0 0 auto;height:100%;max-height:none;width:min(460px,100vw);background:var(--bg);color:var(--ink);box-shadow:-20px 0 60px rgba(0,0,0,.3)}
+dialog{border:0;padding:0;margin:0 0 0 auto;height:100%;max-height:none;max-width:none;width:min(460px,100vw);background:var(--bg);color:var(--ink);box-shadow:-20px 0 60px rgba(0,0,0,.3)}
 dialog[open]{animation:slide .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes slide{from{transform:translateX(100%)}}
 dialog::backdrop{background:rgba(10,9,8,.5);backdrop-filter:blur(4px)}
@@ -150,6 +150,9 @@ select,input{width:100%;min-height:50px;font:16px Inter,sans-serif;color:var(--i
 .done{text-align:center;padding:40px 0 20px}
 .done .ck{width:84px;height:84px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:40px;margin:0 auto 18px}
 .done p{color:var(--mute)}
+.wa{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border-radius:99px;background:#25d366;color:#0b2e1a;font-weight:700;font-size:17px;text-decoration:none;margin-bottom:10px}
+.wa:hover{filter:brightness(1.05)}
+.btn2{width:100%;min-height:50px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--ink);font-weight:600;cursor:pointer}
 .done .no{font:900 48px "Inter Tight",sans-serif;letter-spacing:-.04em;color:var(--ink);margin:10px 0}
 footer{background:#0e0d0c;color:#a8a097;padding-block:48px calc(96px + env(safe-area-inset-bottom,0px))}
 .fgrid{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:28px}
@@ -233,7 +236,7 @@ const T = {
     open: 'Сейчас открыто · до 22:00', closed: 'Сейчас закрыто · откроемся в 8:00',
     cats: { coffee: 'Кофе', other: 'Не кофе', bake: 'Выпечка', bfast: 'Завтраки' }, hit: 'хит', addL: 'Добавить', cart: 'Мой заказ', go: 'Оформить',
     dT: 'Твой заказ', close: 'Закрыть', empty: 'Пока пусто. Добавь что-нибудь из меню.', lTime: 'Когда заберёшь', lName: 'Имя', lPhone: 'Телефон', lFirst: 'Заказываю впервые (−20%)', sub: 'Сумма', disc: 'Скидка 20%', tot: 'Итого', send: 'Отправить заказ',
-    doneT: 'Заказ принят!', doneNo: 'Номер заказа', doneP: 'На настоящем сайте заказ сразу придёт бариста, а тебе — сообщение в WhatsApp.', again: 'Готово',
+    doneT: 'Заказ принят!', doneNo: 'Номер заказа', doneP: 'Последний шаг: нажми кнопку — откроется WhatsApp с готовым заказом. На настоящем сайте он уйдёт на номер кофейни, а в примере можно отправить его себе.', wa: 'Отправить в WhatsApp', mHi: n => `Здравствуйте! Заказ с собой в «Пенке» (№ ${n}):`, mPick: 'Заберу', mName: 'Имя', mPhone: 'Телефон', again: 'Готово',
     today: 'Сегодня', tomorrow: 'Завтра', asap: 'Как можно скорее (~10 мин)', eEmpty: 'Добавь хотя бы одну позицию.', eName: 'Напиши имя.', ePhone: 'Проверь телефон: нужно 11 цифр, начиная с +7.' },
   kk: { nAbout: 'Біз туралы', nMenu: 'Мәзір', nContacts: 'Байланыс', tag: 'Астанадағы кофехана · 8:00-ден 22:00-ге дейін', hint: '← кесені айналдыр →', h1a: 'Таң', h1b: 'көбіктен басталады.', lead: 'Кофе 3 минутта, круассандар пештен жаңа шыққан. Сайттан тапсырыс бер — кезексіз аласың.', offer: 'алғашқы тапсырысқа', bMenu: 'Кофе таңдау',
     mq: ['Кофе 3 минутта', 'Пештен жаңа круассандар', 'Балмен бауырсақ', 'Алғашқы тапсырысқа −20%', 'Алтыншы кофе — сыйлыққа'],
@@ -243,9 +246,10 @@ const T = {
     open: 'Қазір ашық · 22:00-ге дейін', closed: 'Қазір жабық · 8:00-де ашыламыз',
     cats: { coffee: 'Кофе', other: 'Кофесіз', bake: 'Тоқаштар', bfast: 'Таңғы ас' }, hit: 'хит', addL: 'Қосу', cart: 'Тапсырысым', go: 'Рәсімдеу',
     dT: 'Сенің тапсырысың', close: 'Жабу', empty: 'Әзірге бос. Мәзірден бірдеңе қос.', lTime: 'Қашан аласың', lName: 'Атың', lPhone: 'Телефон', lFirst: 'Алғаш рет тапсырыс беремін (−20%)', sub: 'Сома', disc: '20% жеңілдік', tot: 'Барлығы', send: 'Тапсырысты жіберу',
-    doneT: 'Тапсырыс қабылданды!', doneNo: 'Тапсырыс нөмірі', doneP: 'Нағыз сайтта тапсырыс бірден баристаға келеді, ал саған WhatsApp-қа хабарлама жіберіледі.', again: 'Дайын',
+    doneT: 'Тапсырыс қабылданды!', doneNo: 'Тапсырыс нөмірі', doneP: 'Соңғы қадам: батырманы бас — дайын тапсырысы бар WhatsApp ашылады. Нағыз сайтта ол кофехана нөміріне кетеді, ал үлгіде оны өзіңе жіберуге болады.', wa: 'WhatsApp-қа жіберу', mHi: n => `Сәлеметсіз бе! «Пенка»-дан өзіммен алу тапсырысы (№ ${n}):`, mPick: 'Алу уақыты', mName: 'Аты', mPhone: 'Телефон', again: 'Дайын',
     today: 'Бүгін', tomorrow: 'Ертең', asap: 'Мүмкіндігінше тез (~10 мин)', eEmpty: 'Кемінде бір позиция қос.', eName: 'Атыңды жаз.', ePhone: 'Телефонды тексер: +7-ден басталатын 11 сан керек.' }
 };
+const WA_PHONE = '';   // для настоящего клиента: номер кофейни без +, например '77005550245'. Пусто — WhatsApp сам предложит выбрать чат.
 const SZ = ['S', 'M', 'L'];
 const MENU = {
   coffee: [
@@ -309,7 +313,7 @@ function list() {
 function cart() { const t = T[L], { n, tot } = totals(); $('cartbtn').classList.toggle('show', n > 0 && !$('dlg').open); $('cartlbl').textContent = t.cart; $('cartn').textContent = n; $('cartsum').textContent = `${tg(tot)} →`; }
 function drawer() {
   const t = T[L], f = $('form');
-  if (S.done) { f.innerHTML = `<header><span></span><button type="button" class="x" data-close aria-label="${t.close}">✕</button></header><div class="done"><div class="ck">✓</div><h2 id="dlgT">${t.doneT}</h2><div class="no">№ ${S.done}</div><p>${esc(t.doneP)}</p></div><button type="button" class="btn acc" data-close>${t.again}</button>`; return; }
+  if (S.done) { f.innerHTML = `<header><span></span><button type="button" class="x" data-close aria-label="${t.close}">✕</button></header><div class="done"><div class="ck">✓</div><h2 id="dlgT">${t.doneT}</h2><div class="no">№ ${S.done}</div><p>${esc(t.doneP)}</p></div><a class="wa" href="${waLink()}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 9.5c.3 2 1.8 3.8 4 4.8l1.2-1.1 1.8.8-.4 1.7c-3.7.2-7.3-3.4-7.3-7.2L10 8l.8 1.8z" fill="currentColor"/></svg>${t.wa}</a><button type="button" class="btn2" data-close>${t.again}</button>`; return; }
   const { sum, disc, tot } = totals(), keys = Object.keys(S.cart), sl = slots(); if (!sl.some(s => s.v === S.time)) S.time = sl[0].v;
   f.innerHTML = `<header><h2 id="dlgT">${t.dT}</h2><button type="button" class="x" data-close aria-label="${t.close}">✕</button></header>
     ${keys.length ? keys.map(k => { const [id, si] = k.split('|'), m = byId(id); return `<div class="line"><div>${esc(m[L][0])}${m.p.length > 1 ? `<small>${SZ[+si]}</small>` : ''}</div><div class="q"><button type="button" data-dec="${k}" aria-label="−">−</button><span>${S.cart[k]}</span><button type="button" data-inc="${k}" aria-label="+">+</button></div><b>${tg(m.p[+si] * S.cart[k])}</b></div>`; }).join('') : `<div class="empty">${esc(t.empty)}</div>`}
@@ -318,6 +322,12 @@ function drawer() {
     <label class="chk"><input id="first" type="checkbox" ${S.first ? 'checked' : ''}>${esc(t.lFirst)}</label>
     <div class="sum"><div><span>${t.sub}</span><span>${tg(sum)}</span></div>${disc ? `<div class="disc"><span>${t.disc}</span><span>−${tg(disc)}</span></div>` : ''}<div class="tot"><span>${t.tot}</span><span>${tg(tot)}</span></div></div>
     <div class="err" role="alert">${esc(S.err)}</div><button type="submit" class="btn acc">${t.send}</button>`;
+}
+function waLink() {
+  const t = T[L], { disc, tot } = totals(), sl = slots().find(s => s.v === S.time), lines = [t.mHi(S.done)];
+  for (const [k, q] of Object.entries(S.cart)) { const [id, si] = k.split('|'), m = byId(id); lines.push(`• ${m[L][0]}${m.p.length > 1 ? ' ' + SZ[+si] : ''} × ${q} — ${tg(m.p[+si] * q)}`); }
+  if (disc) lines.push(`${t.disc}: −${tg(disc)}`); lines.push(`${t.tot}: ${tg(tot)}`, '', `${t.mPick}: ${sl ? sl.l : ''}`, `${t.mName}: ${S.nm.trim()}`, `${t.mPhone}: ${S.ph.trim()}`);
+  return `https://wa.me/${WA_PHONE}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
 function setLang(l) { L = l; try { localStorage.setItem('penka-lang', l); } catch (e) { } render(); }
 $('ru').onclick = () => setLang('ru'); $('kk').onclick = () => setLang('kk');

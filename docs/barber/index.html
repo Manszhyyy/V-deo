@@ -81,6 +81,9 @@ select,input{width:100%;min-height:48px;font:16px Rubik,sans-serif;color:var(--i
 .ticket .old{text-decoration:line-through;color:#7b847f;margin-right:8px;font-size:18px}
 .ticket .note{font-size:14px;color:#3f4c45;margin-top:12px}
 .ticket.done{outline:4px solid var(--brass)}
+.wa{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin-top:14px;border-radius:12px;background:#25d366;color:#0b2e1a;font:700 17px Rubik,sans-serif;text-decoration:none}
+.wa:hover{filter:brightness(1.05)}
+.wa:focus-visible{outline:3px solid #10261f;outline-offset:2px}
 .contacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .contacts div{border-top:2px solid var(--brass);padding-top:12px}
 .contacts h3{font:600 22px Oswald,sans-serif;margin-bottom:6px}
@@ -213,13 +216,14 @@ const T = {
     sTitle: 'Услуги и цены', sSub: 'Цены примерные: это пример сайта для портфолио.', mTitle: 'Мастера', mSub: 'Каждый знает свою работу. Выбери мастера или доверься любому.', bTitle: 'Запишись за минуту', bSub: 'Выбери услугу, мастера и время. Первая стрижка — со скидкой 15%.', lSvc: 'Услуга', lMst: 'Мастер', lDay: 'День', lTime: 'Время', lName: 'Имя', lPhone: 'Телефон', lFirst: 'Я у вас впервые (−15%)', bConfirm: 'Подтвердить запись',
     cTitle: 'Как нас найти', cAddrH: 'Адрес', cAddr: 'Астана, пр. Кабанбай батыра, 11', cAddr2: '1 этаж, вход со двора', cHoursH: 'Часы работы', cHours: 'Каждый день 10:00–22:00', cHours2: 'Последняя запись в 21:00', cPhoneH: 'Связь', foot: 'Пример сайта для портфолио. Барбершоп, адрес, телефон и цены вымышленные.',
     any: 'Любой свободный', today: 'Сегодня', tomorrow: 'Завтра', wd: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'], min: 'мин', exp: n => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'год' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'года' : 'лет'} опыта`,
-    tTitle: 'Ваша запись', tDraft: 'Черновик', tReady: 'Заявка готова', dSvc: 'Услуга', dMst: 'Мастер', dWhen: 'Когда', dName: 'Имя', tSum: 'К оплате', tNote: 'На настоящем сайте заявка уйдёт мастеру в WhatsApp, а клиенту придёт подтверждение.', tPick: 'Выбери время', eTime: 'Выбери время.', eName: 'Напиши имя.', ePhone: 'Проверь телефон: нужно 11 цифр, начиная с +7.' },
+    tTitle: 'Ваша запись', tDraft: 'Черновик', tReady: 'Заявка готова', dSvc: 'Услуга', dMst: 'Мастер', dWhen: 'Когда', dName: 'Имя', tSum: 'К оплате', tNote: 'Последний шаг: нажми кнопку — откроется WhatsApp с готовым сообщением. На настоящем сайте оно уйдёт на номер барбершопа, а в примере можно отправить его себе.', wa: 'Отправить в WhatsApp', mHi: 'Здравствуйте! Хочу записаться в барбершоп «Нақыш».', mFirst: 'Я у вас впервые (−15%)', dPhone: 'Телефон', tPick: 'Выбери время', eTime: 'Выбери время.', eName: 'Напиши имя.', ePhone: 'Проверь телефон: нужно 11 цифр, начиная с +7.' },
   kk: { nServices: 'Қызметтер', nMasters: 'Шеберлер', nBook: 'Жазылу', nContacts: 'Байланыс', h1a: 'Киіміне қарап қарсы алады.', h1b: 'Шаш үлгісіне қарап есте сақтайды.', lead: '«Нақыш» — Астанадағы барбершоп: фейд, сақал және корольдік қырыну. Кезексіз — жазылу арқылы.', bBook: 'Жазылу', bPrices: 'Қызметтер мен бағалар', offer: 'алғашқы шаш алуға', f1: 'орташа шаш алу', f2: 'шебер', f3: 'демалыссыз',
     sTitle: 'Қызметтер мен бағалар', sSub: 'Бағалар шамамен: бұл портфолиоға арналған сайт үлгісі.', mTitle: 'Шеберлер', mSub: 'Әрқайсысы өз ісін біледі. Шеберді таңда немесе кез келгеніне сен.', bTitle: 'Бір минутта жазыл', bSub: 'Қызметті, шеберді және уақытты таңда. Алғашқы шаш алу — 15% жеңілдікпен.', lSvc: 'Қызмет', lMst: 'Шебер', lDay: 'Күн', lTime: 'Уақыт', lName: 'Атың', lPhone: 'Телефон', lFirst: 'Мен сіздерге алғаш келемін (−15%)', bConfirm: 'Жазылуды растау',
     cTitle: 'Бізді қалай табуға болады', cAddrH: 'Мекенжай', cAddr: 'Астана, Қабанбай батыр даңғылы, 11', cAddr2: '1-қабат, кіреберіс аулада', cHoursH: 'Жұмыс уақыты', cHours: 'Күн сайын 10:00–22:00', cHours2: 'Соңғы жазылу 21:00-де', cPhoneH: 'Байланыс', foot: 'Портфолиоға арналған сайт үлгісі. Барбершоп, мекенжай, телефон және бағалар ойдан шығарылған.',
     any: 'Кез келген бос шебер', today: 'Бүгін', tomorrow: 'Ертең', wd: ['Жс', 'Дс', 'Сс', 'Ср', 'Бс', 'Жм', 'Сб'], min: 'мин', exp: n => `${n} жыл тәжірибе`,
-    tTitle: 'Сенің жазылуың', tDraft: 'Жоба', tReady: 'Өтінім дайын', dSvc: 'Қызмет', dMst: 'Шебер', dWhen: 'Қашан', dName: 'Аты', tSum: 'Төлеуге', tNote: 'Нағыз сайтта өтінім шеберге WhatsApp арқылы жіберіледі, ал клиентке растау келеді.', tPick: 'Уақытты таңда', eTime: 'Уақытты таңда.', eName: 'Атыңды жаз.', ePhone: 'Телефонды тексер: +7-ден басталатын 11 сан керек.' }
+    tTitle: 'Сенің жазылуың', tDraft: 'Жоба', tReady: 'Өтінім дайын', dSvc: 'Қызмет', dMst: 'Шебер', dWhen: 'Қашан', dName: 'Аты', tSum: 'Төлеуге', tNote: 'Соңғы қадам: батырманы бас — дайын хабарламасы бар WhatsApp ашылады. Нағыз сайтта ол барбершоп нөміріне кетеді, ал үлгіде оны өзіңе жіберуге болады.', wa: 'WhatsApp-қа жіберу', mHi: 'Сәлеметсіз бе! «Нақыш» барбершопына жазылғым келеді.', mFirst: 'Сіздерге алғаш келемін (−15%)', dPhone: 'Телефон', tPick: 'Уақытты таңда', eTime: 'Уақытты таңда.', eName: 'Атыңды жаз.', ePhone: 'Телефонды тексер: +7-ден басталатын 11 сан керек.' }
 };
+const WA_PHONE = '';   // для настоящего клиента: номер барбершопа без +, например '77005550123'. Пусто — WhatsApp сам предложит выбрать чат.
 const SVC = [
   { ru: ['Мужская стрижка', 'Классика или по фото, мытьё и укладка'], kk: ['Ерлер шаш үлгісі', 'Классика немесе сурет бойынша, жуу және сәндеу'], m: 45, p: 6000 },
   { ru: ['Фейд', 'Плавный переход машинкой, контур бритвой'], kk: ['Фейд', 'Машинкамен біркелкі ауысу, ұстарамен контур'], m: 45, p: 7000 },
@@ -273,7 +277,12 @@ function ticket() {
   const t = T[L], s = SVC[S.svc], first = $('first').checked, price = first ? Math.round(s.p * .85 / 100) * 100 : s.p, nm = $('nm').value.trim();
   $('ticket').className = 'ticket' + (S.done ? ' done' : '');
   $('ticket').innerHTML = `<h3>${esc(S.done ? t.tReady : t.tTitle)}</h3><dl><dt>${t.dSvc}</dt><dd>${esc(s[L][0])}</dd><dt>${t.dMst}</dt><dd>${esc(S.mst >= 0 ? MST[S.mst].n : t.any)}</dd><dt>${t.dWhen}</dt><dd>${esc(days()[S.day])}, ${esc(S.time || t.tPick)}</dd>${nm ? `<dt>${t.dName}</dt><dd>${esc(nm)}</dd>` : ''}</dl>
-    <div class="sum"><span>${t.tSum}</span><b>${first ? `<span class="old">${tg(s.p)}</span>` : ''}${tg(price)}</b></div>${S.done ? `<p class="note">${esc(t.tNote)}</p>` : ''}`;
+    <div class="sum"><span>${t.tSum}</span><b>${first ? `<span class="old">${tg(s.p)}</span>` : ''}${tg(price)}</b></div>${S.done ? `<p class="note">${esc(t.tNote)}</p><a class="wa" href="${waLink(price, nm)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 9.5c.3 2 1.8 3.8 4 4.8l1.2-1.1 1.8.8-.4 1.7c-3.7.2-7.3-3.4-7.3-7.2L10 8l.8 1.8z" fill="currentColor"/></svg>${t.wa}</a>` : ''}`;
+}
+function waLink(price, nm) {
+  const t = T[L], s = SVC[S.svc], lines = [t.mHi, '', `${t.dSvc}: ${s[L][0]}`, `${t.dMst}: ${S.mst >= 0 ? MST[S.mst].n : t.any}`, `${t.dWhen}: ${days()[S.day]}, ${S.time}`, `${t.dName}: ${nm}`, `${t.dPhone}: ${$('ph').value.trim()}`];
+  if ($('first').checked) lines.push(t.mFirst); lines.push(`${t.tSum}: ${tg(price)}`);
+  return `https://wa.me/${WA_PHONE}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
 function setLang(l) { L = l; try { localStorage.setItem('naqys-lang', l); } catch (e) { } render(); }
 $('ru').onclick = () => setLang('ru'); $('kk').onclick = () => setLang('kk');
