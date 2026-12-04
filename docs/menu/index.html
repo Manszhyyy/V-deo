@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Пенка — меню</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: the menu a guest opens by scanning the QR code on a café table; read one-handed on a phone
+   IDEA the same «Пенка» brand as the café site (orange dot, tight black type), but quiet: the menu is the hero
+   PICTURE greeting by time of day, big МЕНЮ, sticky category chips, clean rows with prices, Wi-Fi card at the end
+   COLOUR cream page #f3efe8, ink #141210, orange #ff5b23 for tags and the active chip; a dark twin for evening
+   TYPE Inter Tight 800–900 for headings and prices, Inter for text; both carry Kazakh letters
+   LAYOUT single column ≤ 640px centred; header, hello, sticky chips, sections, Wi-Fi + links; table number from ?t= */
+:root{color-scheme:light dark;--bg:light-dark(#f3efe8,#0e0d0c);--card:light-dark(#fff,#1b1917);--ink:light-dark(#141210,#f3efe8);--mute:light-dark(#6b645c,#a8a097);--line:light-dark(rgba(20,18,16,.1),rgba(243,239,232,.1));--acc:#ff5b23;--acct:light-dark(#d9430f,#ff7a4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.03em;margin:0;line-height:1.05}
+button{font:inherit;color:inherit}
+:is(a,button):focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.col{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:env(safe-area-inset-top,0px)}
+.bar{display:flex;align-items:center;gap:10px;height:56px}
+.logo{font:900 22px "Inter Tight",sans-serif;letter-spacing:-.05em;display:flex;align-items:center;gap:8px;margin-right:auto}
+.logo i{width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.table{font-size:13px;font-weight:600;padding:5px 10px;border-radius:99px;background:var(--ink);color:var(--bg);white-space:nowrap}
+.lang{display:flex;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:2px}
+.lang button{border:0;background:none;padding:5px 10px;border-radius:99px;font-size:13px;font-weight:600;color:var(--mute);cursor:pointer;min-height:32px}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:6px 0 12px;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.chips::-webkit-scrollbar{display:none}
+.chips a{flex:none;text-decoration:none;padding:9px 16px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:15px;color:var(--ink);white-space:nowrap}
+.chips a.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.hello{padding:22px 0 8px}
+.hello p{margin:0;color:var(--mute)}
+.hello h1{font-size:clamp(64px,22vw,120px);font-weight:900;letter-spacing:-.07em;line-height:.85;margin:8px 0 10px}
+.hello .how{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hello .how span{font-size:13px;padding:5px 10px;border-radius:99px;border:1px dashed var(--line);color:var(--mute)}
+section{padding-top:28px}
+section h2{font-size:30px;font-weight:800;margin-bottom:4px}
+section .cnote{color:var(--mute);font-size:14px;margin:0 0 6px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.it h3{font-size:19px;font-weight:700;letter-spacing:-.02em;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.it p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.tg{font:700 10px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;border-radius:99px;background:var(--acc);color:#fff}
+.tg.new{background:none;border:1.5px solid var(--acct);color:var(--acct)}
+.pr{text-align:right;font:800 19px "Inter Tight",sans-serif;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sz{display:grid;grid-template-columns:auto auto;gap:2px 10px;align-items:baseline}
+.sz small{font:600 12px Inter,sans-serif;color:var(--mute);letter-spacing:0}
+.wifi{margin-top:36px;padding:22px;border-radius:24px;background:#141210;color:#f3efe8}
+.wifi h2{font-size:22px;margin-bottom:12px}
+.wifi dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}
+.wifi dt{color:#a8a097}.wifi dd{margin:0;font-weight:600;font-family:ui-monospace,monospace;font-size:17px}
+.wifi button{margin-top:16px;width:100%;min-height:48px;border-radius:99px;border:0;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
+.links{display:grid;gap:10px;margin-top:12px}
+.links a{display:flex;justify-content:space-between;align-items:center;min-height:56px;padding:0 20px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:600}
+.links a span{color:var(--acct)}
+footer{color:var(--mute);font-size:13px;padding:28px 0 calc(28px + env(safe-area-inset-bottom,0px))}
+</style>
+
+<header><div class="col">
+  <div class="bar"><span class="logo"><i></i>пенка</span><span class="table" id="table" hidden></span>
+    <div class="lang" role="group" aria-label="Язык / Тіл"><button id="ru" aria-pressed="true">РУС</button><button id="kk" aria-pressed="false">ҚАЗ</button></div></div>
+  <nav class="chips" id="chips" aria-label="Разделы меню"></nav>
+</div></header>
+
+<main class="col">
+  <div class="hello"><p id="hi"></p><h1 data-t="title">меню</h1><p data-t="sub">Выбери и закажи у бариста на кассе.</p>
+    <div class="how"><span data-t="h1">S — 250 мл</span><span data-t="h2">M — 350 мл</span><span data-t="h3">L — 450 мл</span><span data-t="h4">Молоко на выбор: обычное, овсяное, безлактозное</span></div></div>
+  <div id="menu"></div>
+  <div class="wifi"><h2>Wi-Fi</h2><dl><dt data-t="net">Сеть</dt><dd>Penka_Guest</dd><dt data-t="pass">Пароль</dt><dd id="pw">kofe2026</dd></dl><button type="button" id="copy" data-t="copy">Скопировать пароль</button></div>
+  <div class="links">
+    <a href="https://claude.ai/artifact/SqjTy87x2fvpte6XTkK6Pc" target="_blank" rel="noopener"><b data-t="lOrder">Заказать с собой онлайн</b><span>→</span></a>
+    <a href="#" id="ig"><b>Instagram · @penka.coffee</b><span>→</span></a>
+  </div>
+  <footer data-t="foot">Пример QR-меню для портфолио. Кофейня, цены и Wi-Fi вымышленные.</footer>
+</main>
+
+<script>
+{
+const T = {
+  ru: { title: 'меню', sub: 'Выбери и закажи у бариста на кассе.', h1: 'S — 250 мл', h2: 'M — 350 мл', h3: 'L — 450 мл', h4: 'Молоко на выбор: обычное, овсяное, безлактозное', net: 'Сеть', pass: 'Пароль', copy: 'Скопировать пароль', copied: 'Скопировано ✓', lOrder: 'Заказать с собой онлайн', foot: 'Пример QR-меню для портфолио. Кофейня, цены и Wi-Fi вымышленные.',
+    hi: ['Доброе утро ☀', 'Добрый день', 'Добрый вечер'], table: n => `Стол ${n}`, hit: 'хит', nw: 'новинка',
+    cats: { season: ['Сезонное', 'Только этой зимой'], coffee: ['Кофе', 'Двойной эспрессо в каждом напитке'], other: ['Не кофе', ''], bake: ['Выпечка', 'Из печи в 8:00 и 15:00'], bfast: ['Завтраки', 'До 13:00'] } },
+  kk: { title: 'мәзір', sub: 'Таңда да, кассадағы баристаға тапсырыс бер.', h1: 'S — 250 мл', h2: 'M — 350 мл', h3: 'L — 450 мл', h4: 'Сүт таңдауыңша: кәдімгі, сұлы, лактозасыз', net: 'Желі', pass: 'Құпиясөз', copy: 'Құпиясөзді көшіру', copied: 'Көшірілді ✓', lOrder: 'Өзіммен алуға онлайн тапсырыс', foot: 'Портфолиоға арналған QR-мәзір үлгісі. Кофехана, бағалар және Wi-Fi ойдан шығарылған.',
+    hi: ['Қайырлы таң ☀', 'Қайырлы күн', 'Қайырлы кеш'], table: n => `${n}-үстел`, hit: 'хит', nw: 'жаңа',
+    cats: { season: ['Маусымдық', 'Тек осы қыста'], coffee: ['Кофе', 'Әр сусында қос эспрессо'], other: ['Кофесіз', ''], bake: ['Тоқаштар', 'Пештен 8:00 мен 15:00-де'], bfast: ['Таңғы ас', '13:00-ге дейін'] } }
+};
+const MENU = {
+  season: [
+    { ru: ['Облепиховый раф', 'Сливки, облепиха, капля мёда'], kk: ['Шырғанақ рафы', 'Кілегей, шырғанақ, бір тамшы бал'], p: [1900, 2200], nw: 1 },
+    { ru: ['Пряный латте', 'Корица, имбирь, кардамон'], kk: ['Дәмдеуішті латте', 'Даршын, зімбір, кардамон'], p: [1700, 2000], nw: 1 },
+    { ru: ['Глинтвейн безалкогольный', 'Вишнёвый сок, апельсин, специи'], kk: ['Алкогольсіз глинтвейн', 'Шие шырыны, апельсин, дәмдеуіштер'], p: [1600] }
+  ],
+  coffee: [
+    { ru: ['Эспрессо', 'Плотная крема'], kk: ['Эспрессо', 'Қою крема'], p: [900] },
+    { ru: ['Американо', 'Эспрессо и горячая вода'], kk: ['Американо', 'Эспрессо мен ыстық су'], p: [1100, 1300, 1500] },
+    { ru: ['Капучино', 'Та самая пенка с сердцем'], kk: ['Капучино', 'Жүрекшесі бар сол көбік'], p: [1300, 1500, 1800], hit: 1 },
+    { ru: ['Латте', 'Больше молока, мягкий вкус'], kk: ['Латте', 'Сүті көбірек, жұмсақ дәм'], p: [1400, 1600, 1900] },
+    { ru: ['Раф ванильный', 'Сливки, ваниль, взбитый эспрессо'], kk: ['Ванильді раф', 'Кілегей, ваниль, көпіршітілген эспрессо'], p: [1600, 1900, 2200] },
+    { ru: ['Флэт уайт', 'Тонкая пенка, яркий кофе'], kk: ['Флэт уайт', 'Жұқа көбік, ашық кофе дәмі'], p: [1600] },
+    { ru: ['Сироп', 'Ваниль, карамель, лесной орех'], kk: ['Шәрбат', 'Ваниль, карамель, орман жаңғағы'], p: [300] }
+  ],
+  other: [
+    { ru: ['Какао', 'С маршмеллоу'], kk: ['Какао', 'Маршмеллоумен'], p: [1300, 1500, 1800] },
+    { ru: ['Матча латте', 'Японский зелёный чай на молоке'], kk: ['Матча латте', 'Сүттегі жапон көк шайы'], p: [1800, 2100] },
+    { ru: ['Облепиховый чай', 'Чайник на двоих, с мёдом'], kk: ['Шырғанақ шайы', 'Екі адамға шәйнек, балмен'], p: [1700], hit: 1 },
+    { ru: ['Чай чёрный или зелёный', 'Чайник 500 мл'], kk: ['Қара немесе көк шай', 'Шәйнек 500 мл'], p: [900] },
+    { ru: ['Лимонад', 'Цитрус и мята'], kk: ['Лимонад', 'Цитрус пен жалбыз'], p: [1500] }
+  ],
+  bake: [
+    { ru: ['Круассан', 'Сливочное масло, 27 слоёв'], kk: ['Круассан', 'Сары май, 27 қабат'], p: [1200], hit: 1 },
+    { ru: ['Миндальный круассан', 'С кремом и лепестками миндаля'], kk: ['Бадамды круассан', 'Кремі және бадам жапырақшалары бар'], p: [1600] },
+    { ru: ['Булочка с корицей', 'Со сливочной глазурью'], kk: ['Даршынды тоқаш', 'Кілегейлі глазурьмен'], p: [1400] },
+    { ru: ['Чизкейк', 'Нью-Йорк, с ягодным соусом'], kk: ['Чизкейк', 'Нью-Йорк, жидек тұздығымен'], p: [2000] },
+    { ru: ['Бауырсаки с мёдом', 'Пять штук, горячие'], kk: ['Балмен бауырсақ', 'Бес дана, ыстық'], p: [900] }
+  ],
+  bfast: [
+    { ru: ['Сырники', 'Со сметаной и ягодами'], kk: ['Сырниктер', 'Қаймақ пен жидекпен'], p: [2400], hit: 1 },
+    { ru: ['Омлет в круассане', 'Сыр, зелень, салат'], kk: ['Круассандағы омлет', 'Ірімшік, көк шөп, салат'], p: [2800] },
+    { ru: ['Овсянка', 'С ягодами и орехами'], kk: ['Сұлы ботқасы', 'Жидек пен жаңғақпен'], p: [1900] },
+    { ru: ['Тост с авокадо', 'Яйцо пашот, кунжут'], kk: ['Авокадо тосты', 'Пашот жұмыртқа, күнжіт'], p: [2900], nw: 1 }
+  ]
+};
+const SZ = ['S', 'M', 'L'], $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const tg = n => n.toLocaleString('ru-RU').replace(/ /g, ' ') + ' ₸';
+const table = (new URLSearchParams(location.search).get('t') || '').replace(/\D/g, '').slice(0, 3);
+let L = 'ru'; try { L = localStorage.getItem('penka-lang') || 'ru'; } catch (e) { }
+function render() {
+  const t = T[L]; document.documentElement.lang = L;
+  document.querySelectorAll('[data-t]').forEach(el => { const v = t[el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
+  $('ru').setAttribute('aria-pressed', L === 'ru'); $('kk').setAttribute('aria-pressed', L === 'kk');
+  const d = new Date(), h = new Date(d.getTime() + (d.getTimezoneOffset() + 300) * 60000).getHours();   // Astana time
+  $('hi').textContent = t.hi[h < 12 ? 0 : h < 18 ? 1 : 2];
+  if (table) { $('table').hidden = false; $('table').textContent = t.table(table); }
+  $('chips').innerHTML = Object.keys(MENU).map(k => `<a href="#c-${k}" data-c="${k}">${esc(t.cats[k][0])}</a>`).join('');
+  $('menu').innerHTML = Object.entries(MENU).map(([k, items]) => `<section id="c-${k}"><h2>${esc(t.cats[k][0])}</h2>${t.cats[k][1] ? `<p class="cnote">${esc(t.cats[k][1])}</p>` : ''}
+    ${items.map(m => `<div class="it"><div><h3>${esc(m[L][0])}${m.hit ? `<span class="tg">${t.hit}</span>` : ''}${m.nw ? `<span class="tg new">${t.nw}</span>` : ''}</h3><p>${esc(m[L][1])}</p></div>
+      <div class="pr">${m.p.length > 1 ? `<div class="sz">${m.p.map((p, i) => `<small>${SZ[i]}</small><span>${tg(p)}</span>`).join('')}</div>` : tg(m.p[0])}</div></div>`).join('')}</section>`).join('');
+  spy();
+}
+let io;
+function spy() {   // highlight the chip of the section being read
+  if (io) io.disconnect(); if (!('IntersectionObserver' in window)) return;
+  io = new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) return; const k = en.target.id.slice(2);
+    document.querySelectorAll('#chips a').forEach(a => { const on = a.dataset.c === k; a.classList.toggle('on', on); if (on) { const c = $('chips'); c.scrollTo({ left: a.offsetLeft - (c.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' }); } }); }), { rootMargin: '-130px 0px -60% 0px' });
+  document.querySelectorAll('#menu section').forEach(s => io.observe(s));
+}
+function setLang(l) { L = l; try { localStorage.setItem('penka-lang', l); } catch (e) { } render(); }
+$('ru').onclick = () => setLang('ru'); $('kk').onclick = () => setLang('kk');
+$('ig').onclick = e => e.preventDefault();
+$('copy').onclick = async () => { let ok = false; try { await navigator.clipboard.writeText($('pw').textContent); ok = true; } catch (e) { const r = document.createRange(); r.selectNodeContents($('pw')); getSelection().removeAllRanges(); getSelection().addRange(r); }
+  if (ok) { $('copy').textContent = T[L].copied; setTimeout(() => $('copy').textContent = T[L].copy, 1500); } };
+render();
+}
+</script>
