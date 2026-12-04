@@ -7,11 +7,10 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <style>
 /* VOICE occasion: a specialty café that wants to look expensive; calm, editorial, unhurried
    IDEA candle-lit dark food photography: every dish sits on a dark slate table under one warm light, and the page is the room around it
-   PICTURE a live 3D cappuccino in a tall dark frame; studio shots of a croissant and cheesecake; a menu set like a printed card with dotted leaders
+   PICTURE real dark-table food photos (Unsplash): a tall cappuccino hero with a slow zoom, square shots of cappuccino, croissant, cheesecake; a menu set like a printed card with dotted leaders
    COLOUR espresso #120e0b, ivory #f3ede3, warm grey #a39686, brass #c8a27a used sparingly; an ivory-paper light twin
    TYPE Cormorant Garamond (display, italic accents) + Inter (text, small caps labels); both carry Kazakh letters
    LAYOUT numbered editorial sections: hero 2-col → about → signature (3 photo cards) → menu (2-col card) → guest card → visit; cart drawer → WhatsApp */
@@ -58,13 +57,13 @@ header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--b
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:8px;vertical-align:2px}
 .dot.off{background:#c0563c}
 .frame{position:relative;aspect-ratio:4/5;border-radius:4px;overflow:hidden;background:#120e0b radial-gradient(120% 80% at 30% 20%,#3a2c22,#120e0b 70%)}
-.frame canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
-.frame canvas:active{cursor:grabbing}
 .frame .cap{position:absolute;left:22px;right:22px;bottom:20px;display:flex;justify-content:space-between;align-items:end;color:#f3ede3;font-size:13px;pointer-events:none;z-index:2}
 .frame .cap .serif{font-size:28px;font-style:italic}
 .frame .cap span{opacity:.7}
-.frame .fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
-.no3d .frame .fallback{display:block}.no3d .frame canvas{display:none}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kb 18s ease-out both}
+.frame::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 60%,rgba(10,8,6,.65))}
+@keyframes kb{from{transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.frame img{animation:none}}
 /* sections */
 section.sec{padding-block:clamp(72px,10vw,150px);border-top:1px solid var(--line)}
 .sh{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:clamp(36px,5vw,64px)}
@@ -77,7 +76,7 @@ section.sec{padding-block:clamp(72px,10vw,150px);border-top:1px solid var(--line
 .stats b{display:block;font:500 clamp(48px,5vw,76px)/1 "Cormorant Garamond",serif;color:var(--ink);margin-bottom:8px}
 .sig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,28px)}
 .card{display:flex;flex-direction:column}
-.ph{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:4px;background:#120e0b}
+.ph{position:relative;aspect-ratio:1;overflow:hidden;border-radius:4px;background:#120e0b}
 .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
 .card:hover .ph img{transform:scale(1.05)}
 .ph .tag{position:absolute;top:16px;left:16px;font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#f3ede3;border:1px solid rgba(243,237,227,.4);padding:5px 10px;border-radius:99px;background:rgba(18,14,11,.35);backdrop-filter:blur(6px)}
@@ -196,9 +195,8 @@ select,input{width:100%;min-height:50px;font:16px Inter,sans-serif;color:var(--i
       <div class="meta"><div><b data-t="mAddrB">Сыганак, 18</b><span data-t="mAddr">Астана, левый берег</span></div><div><b>08:00 — 22:00</b><span data-t="mHours">каждый день</span></div><div><b id="openB"></b><span><i class="dot" id="dot"></i><span id="openS"></span></span></div></div>
     </div>
     <figure class="frame rv" style="margin:0">
-      <img class="fallback" src="img/cappuccino.webp" alt="">
-      <canvas id="gl" aria-label="Капучино с сердцем из пенки на тёмном столе"></canvas>
-      <figcaption class="cap"><span class="serif" data-t="capT">Капучино</span><span data-t="capS">покрути чашку</span></figcaption>
+      <img src="img/hero.webp" alt="Капучино с латте-артом на тёмном столе" width="1200" height="1500" fetchpriority="high">
+      <figcaption class="cap"><span class="serif" data-t="capT">Капучино</span><span data-t="capS">свежая обжарка</span></figcaption>
     </figure>
   </div></section>
 
@@ -237,7 +235,7 @@ select,input{width:100%;min-height:50px;font:16px Inter,sans-serif;color:var(--i
   </div></section>
 </main>
 
-<footer class="g"><div class="wrap"><div class="fw">Пенка</div><div class="fr"><span data-t="foot">Пример сайта для портфолио. Кофейня, адрес, телефон и цены вымышленные.</span><span>© 2026</span></div></div></footer>
+<footer class="g"><div class="wrap"><div class="fw">Пенка</div><div class="fr"><span data-t="foot">Пример сайта для портфолио. Кофейня, адрес, телефон и цены вымышленные. Фото: Unsplash.</span><span>© 2026</span></div></div></footer>
 
 <button class="mbag" id="mbag" type="button"><span id="mbagL"></span><span id="mbagS"></span></button>
 <dialog id="dlg" aria-labelledby="dlgT"><form class="dw" id="form" novalidate method="dialog"></form></dialog>
@@ -247,24 +245,24 @@ select,input{width:100%;min-height:50px;font:16px Inter,sans-serif;color:var(--i
 const WA_PHONE = '';   // для настоящего клиента: номер кофейни без +, например '77005550245'. Пусто — WhatsApp предложит выбрать чат.
 const T = {
   ru: { nAbout: 'О нас', nSig: 'Фирменное', nMenu: 'Меню', nVisit: 'Визит', bag: 'Заказ', kick: 'Specialty coffee · Астана', h1a: 'Утро начинается', h1b: 'с пенки', lead: 'Кофе за три минуты, круассаны прямо из печи и тихий стол у окна. Закажи заранее — заберёшь без очереди.', bMenu: 'Смотреть меню', bOrder: 'Заказать с собой',
-    mAddrB: 'Сыганак, 18', mAddr: 'Астана, левый берег', mHours: 'каждый день', capT: 'Капучино', capS: 'покрути чашку',
+    mAddrB: 'Сыганак, 18', mAddr: 'Астана, левый берег', mHours: 'каждый день', capT: 'Капучино', capS: 'свежая обжарка',
     aKick: 'О нас', aBig: 'Мы варим кофе так, как любим сами: свежая обжарка, плотная пенка и ни одной лишней минуты ожидания. Утром — круассаны из печи, днём — тишина и хороший свет, вечером — чай на двоих.', s1: 'минуты на твой капучино', s2: 'слоёв в каждом круассане', s3: 'выпечки в день: в 8:00 и 15:00',
     sKick: 'Фирменное', sTitle: 'То, за чем возвращаются', sSub: 'Три вещи, с которых стоит начать знакомство.', mKick: 'Меню', mTitle: 'Что сегодня в чашке', mSub: 'Нажми «+», выбери время — и забирай без очереди.', mNote: 'Цены примерные: это пример сайта для портфолио.',
     lKick: 'Карта гостя', lSub: 'За каждый кофе — отметка в телефоне. Собери пять, и шестой мы сварим для тебя бесплатно.', gcT: 'Карта гостя', gcS: 'Ещё два кофе до подарка',
-    vKick: 'Визит', vTitle: 'Заходи в гости', cAddrH: 'Адрес', cAddr: 'Астана, ул. Сыганак, 18', cAddr2: 'Угловой вход, у остановки', cHoursH: 'Часы', cHours: 'Каждый день 08:00 — 22:00', cHours2: 'Выпечка из печи в 8:00 и 15:00', cPhoneH: 'Связь', foot: 'Пример сайта для портфолио. Кофейня, адрес, телефон и цены вымышленные.',
-    openB: 'Открыто', closedB: 'Закрыто', openS: 'до 22:00', closedS: 'откроемся в 8:00', sig: { cap: ['Капучино', 'Двойной эспрессо и шёлковая пенка с сердцем'], cro: ['Круассан', 'Сливочное масло, 27 слоёв, из печи в 8:00'], che: ['Чизкейк', 'Нью-Йорк с малиновым соусом'] }, sigTag: 'Фирменное',
+    vKick: 'Визит', vTitle: 'Заходи в гости', cAddrH: 'Адрес', cAddr: 'Астана, ул. Сыганак, 18', cAddr2: 'Угловой вход, у остановки', cHoursH: 'Часы', cHours: 'Каждый день 08:00 — 22:00', cHours2: 'Выпечка из печи в 8:00 и 15:00', cPhoneH: 'Связь', foot: 'Пример сайта для портфолио. Кофейня, адрес, телефон и цены вымышленные. Фото: Unsplash.',
+    openB: 'Открыто', closedB: 'Закрыто', openS: 'до 22:00', closedS: 'откроемся в 8:00', sig: { cap: ['Капучино', 'Двойной эспрессо и шёлковая пенка с сердцем'], cro: ['Круассан', 'Сливочное масло, 27 слоёв, из печи в 8:00'], che: ['Чизкейк', 'Нью-Йорк с лесными ягодами и пломбиром'] }, sigTag: 'Фирменное',
     cats: { coffee: 'Кофе', other: 'Не кофе', bake: 'Выпечка', bfast: 'Завтраки' }, hit: 'хит', add: 'В заказ', added: 'Добавлено', addL: 'Добавить',
     dT: 'Твой заказ', close: 'Закрыть', empty: 'Пока пусто — добавь что-нибудь из меню', lTime: 'Когда заберёшь', lName: 'Имя', lPhone: 'Телефон', lFirst: 'Заказываю впервые (−20%)', sub: 'Сумма', disc: 'Скидка 20%', tot: 'Итого', send: 'Оформить заказ',
     doneT: 'Спасибо!', doneP: 'Последний шаг: нажми кнопку — откроется WhatsApp с готовым заказом. На настоящем сайте он уйдёт на номер кофейни, а в примере можно отправить его себе.', wa: 'Отправить в WhatsApp', again: 'Готово',
     mHi: n => `Здравствуйте! Заказ с собой в «Пенке» (№ ${n}):`, mPick: 'Заберу', mName: 'Имя', mPhone: 'Телефон', mb: n => `Заказ · ${n}`,
     today: 'Сегодня', tomorrow: 'Завтра', asap: 'Как можно скорее (~10 мин)', eEmpty: 'Добавь хотя бы одну позицию.', eName: 'Напиши имя.', ePhone: 'Проверь телефон: нужно 11 цифр, начиная с +7.' },
   kk: { nAbout: 'Біз туралы', nSig: 'Фирмалық', nMenu: 'Мәзір', nVisit: 'Келу', bag: 'Тапсырыс', kick: 'Specialty coffee · Астана', h1a: 'Таң', h1b: 'көбіктен басталады', lead: 'Кофе үш минутта, пештен жаңа шыққан круассандар және терезе жанындағы тыныш үстел. Алдын ала тапсырыс бер — кезексіз аласың.', bMenu: 'Мәзірді көру', bOrder: 'Өзіммен алу',
-    mAddrB: 'Сығанақ, 18', mAddr: 'Астана, сол жағалау', mHours: 'күн сайын', capT: 'Капучино', capS: 'кесені айналдыр',
+    mAddrB: 'Сығанақ, 18', mAddr: 'Астана, сол жағалау', mHours: 'күн сайын', capT: 'Капучино', capS: 'жаңа қуырылған дән',
     aKick: 'Біз туралы', aBig: 'Кофені өзіміз жақсы көретіндей дайындаймыз: жаңа қуырылған дән, қою көбік және бір минут артық күту жоқ. Таңертең — пештен круассан, күндіз — тыныштық пен жарық, кешке — екі адамға шай.', s1: 'минутта капучиноң дайын', s2: 'қабат әр круассанда', s3: 'рет күніне пісіреміз: 8:00 мен 15:00-де',
     sKick: 'Фирмалық', sTitle: 'Қайта келетін себеп', sSub: 'Танысуды бастауға тұрарлық үш дәм.', mKick: 'Мәзір', mTitle: 'Бүгін кеседе не бар', mSub: '«+» бас, уақытты таңда — кезексіз ал.', mNote: 'Бағалар шамамен: бұл портфолиоға арналған сайт үлгісі.',
     lKick: 'Қонақ картасы', lSub: 'Әр кофеге — телефоныңда белгі. Бесеуін жина, алтыншысын саған тегін дайындаймыз.', gcT: 'Қонақ картасы', gcS: 'Сыйлыққа дейін тағы екі кофе',
-    vKick: 'Келу', vTitle: 'Қонаққа кел', cAddrH: 'Мекенжай', cAddr: 'Астана, Сығанақ көшесі, 18', cAddr2: 'Бұрыштағы кіреберіс, аялдаманың қасында', cHoursH: 'Жұмыс уақыты', cHours: 'Күн сайын 08:00 — 22:00', cHours2: 'Пештен тоқаш 8:00 мен 15:00-де', cPhoneH: 'Байланыс', foot: 'Портфолиоға арналған сайт үлгісі. Кофехана, мекенжай, телефон және бағалар ойдан шығарылған.',
-    openB: 'Ашық', closedB: 'Жабық', openS: '22:00-ге дейін', closedS: '8:00-де ашыламыз', sig: { cap: ['Капучино', 'Қос эспрессо және жүрекшесі бар жібек көбік'], cro: ['Круассан', 'Сары май, 27 қабат, пештен 8:00-де'], che: ['Чизкейк', 'Таңқурай тұздығы бар Нью-Йорк'] }, sigTag: 'Фирмалық',
+    vKick: 'Келу', vTitle: 'Қонаққа кел', cAddrH: 'Мекенжай', cAddr: 'Астана, Сығанақ көшесі, 18', cAddr2: 'Бұрыштағы кіреберіс, аялдаманың қасында', cHoursH: 'Жұмыс уақыты', cHours: 'Күн сайын 08:00 — 22:00', cHours2: 'Пештен тоқаш 8:00 мен 15:00-де', cPhoneH: 'Байланыс', foot: 'Портфолиоға арналған сайт үлгісі. Кофехана, мекенжай, телефон және бағалар ойдан шығарылған. Фото: Unsplash.',
+    openB: 'Ашық', closedB: 'Жабық', openS: '22:00-ге дейін', closedS: '8:00-де ашыламыз', sig: { cap: ['Капучино', 'Қос эспрессо және жүрекшесі бар жібек көбік'], cro: ['Круассан', 'Сары май, 27 қабат, пештен 8:00-де'], che: ['Чизкейк', 'Орман жидектері мен балмұздақ қосылған Нью-Йорк'] }, sigTag: 'Фирмалық',
     cats: { coffee: 'Кофе', other: 'Кофесіз', bake: 'Тоқаштар', bfast: 'Таңғы ас' }, hit: 'хит', add: 'Тапсырысқа', added: 'Қосылды', addL: 'Қосу',
     dT: 'Сенің тапсырысың', close: 'Жабу', empty: 'Әзірге бос — мәзірден бірдеңе қос', lTime: 'Қашан аласың', lName: 'Атың', lPhone: 'Телефон', lFirst: 'Алғаш рет тапсырыс беремін (−20%)', sub: 'Сома', disc: '20% жеңілдік', tot: 'Барлығы', send: 'Тапсырысты рәсімдеу',
     doneT: 'Рақмет!', doneP: 'Соңғы қадам: батырманы бас — дайын тапсырысы бар WhatsApp ашылады. Нағыз сайтта ол кофехана нөміріне кетеді, ал үлгіде оны өзіңе жіберуге болады.', wa: 'WhatsApp-қа жіберу', again: 'Дайын',
@@ -291,7 +289,7 @@ const MENU = {
     { id: 'cro', ru: ['Круассан', 'Сливочное масло, 27 слоёв'], kk: ['Круассан', 'Сары май, 27 қабат'], p: [1200], hit: 1 },
     { id: 'alm', ru: ['Миндальный круассан', 'С кремом и лепестками миндаля'], kk: ['Бадамды круассан', 'Кремі және бадам жапырақшалары бар'], p: [1600] },
     { id: 'cin', ru: ['Булочка с корицей', 'Со сливочной глазурью'], kk: ['Даршынды тоқаш', 'Кілегейлі глазурьмен'], p: [1400] },
-    { id: 'che', ru: ['Чизкейк', 'Нью-Йорк, с малиновым соусом'], kk: ['Чизкейк', 'Нью-Йорк, таңқурай тұздығымен'], p: [2000] },
+    { id: 'che', ru: ['Чизкейк', 'Нью-Йорк, лесные ягоды и пломбир'], kk: ['Чизкейк', 'Нью-Йорк, орман жидектері мен балмұздақ'], p: [2000] },
     { id: 'bau', ru: ['Бауырсаки с мёдом', 'Пять штук, горячие'], kk: ['Балмен бауырсақ', 'Бес дана, ыстық'], p: [900] }
   ],
   bfast: [
@@ -300,7 +298,7 @@ const MENU = {
     { id: 'oat', ru: ['Овсянка', 'С ягодами и орехами'], kk: ['Сұлы ботқасы', 'Жидек пен жаңғақпен'], p: [1900] }
   ]
 };
-const SIG = [{ k: 'cap', img: 'img/cappuccino.webp', add: 'cap|1' }, { k: 'cro', img: 'img/croissant.webp', add: 'cro|0' }, { k: 'che', img: 'img/cheesecake.webp', add: 'che|0' }];
+const SIG = [{ k: 'cap', img: 'img/cap.webp', add: 'cap|1' }, { k: 'cro', img: 'img/cro.webp', add: 'cro|0' }, { k: 'che', img: 'img/che.webp', add: 'che|0' }];
 const ALL = Object.values(MENU).flat(), byId = id => ALL.find(x => x.id === id);
 let L = 'ru'; try { L = localStorage.getItem('penka-lang') || 'ru'; } catch (e) { }
 const S = { cat: 'coffee', size: {}, cart: {}, done: 0, flash: '', err: '', time: '', nm: '', ph: '', first: true };
@@ -323,7 +321,7 @@ function render() {
   const h = astana().getHours(), op = h >= 8 && h < 22; $('openB').textContent = op ? t.openB : t.closedB; $('openS').textContent = op ? t.openS : t.closedS; $('dot').className = 'dot' + (op ? '' : ' off');
   $('stamps').innerHTML = Array.from({ length: 6 }, (_, i) => `<span class="${i < 3 ? 'on' : i === 5 ? 'gift' : ''}"><svg viewBox="0 0 40 40"><use href="#${i === 5 ? 'heart' : 'cupi'}"/></svg></span>`).join('');
   $('sig').innerHTML = SIG.map(s => { const [id, si] = s.add.split('|'), m = byId(id), ok = S.flash === id;
-    return `<article class="card rv in"><div class="ph"><img src="${s.img}" alt="${esc(t.sig[s.k][0])}" loading="lazy" width="900" height="1125"><span class="tag">${t.sigTag}</span></div>
+    return `<article class="card rv in"><div class="ph"><img src="${s.img}" alt="${esc(t.sig[s.k][0])}" loading="lazy" width="1200" height="1200"><span class="tag">${t.sigTag}</span></div>
       <div class="row"><h3>${esc(t.sig[s.k][0])}</h3><span class="pr">${tg(m.p[+si])}</span></div><p>${esc(t.sig[s.k][1])}</p><button type="button" class="mini${ok ? ' ok' : ''}" data-add="${s.add}">${ok ? t.added + ' ✓' : '+ ' + t.add}</button></article>`; }).join('');
   $('tabs').innerHTML = Object.keys(MENU).map(k => `<button type="button" class="tab" data-cat="${k}" aria-pressed="${k === S.cat}">${esc(t.cats[k])}</button>`).join('');
   list(); cart(); if ($('dlg').open) drawer();
@@ -385,61 +383,3 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObse
 }
 </script>
 
-<script type="module">
-// Live hero: the same dark-table studio as the dish photos; a cappuccino on its saucer, warm side light, slow turn, drag to spin.
-let THREE, RoomEnvironment;
-try { THREE = await import('three'); ({ RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js')); } catch (e) { document.documentElement.classList.add('no3d'); }
-const cv = document.getElementById('gl'), box = cv.parentElement;
-let R; try { if (THREE) R = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); } catch (e) { document.documentElement.classList.add('no3d'); }
-if (R) {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.1; R.outputColorSpace = THREE.SRGBColorSpace; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
-  const hash = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
-  const tex = (w, h, draw, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); } return t; };
-  const STONE = tex(1024, 1024, (x, w, h) => { x.fillStyle = '#2b2622'; x.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { const a = .015 + hash(i) * .04; x.fillStyle = hash(i * 3) > .5 ? `rgba(10,8,6,${a * 2})` : `rgba(120,105,90,${a})`; x.beginPath(); x.ellipse(hash(i * 5) * w, hash(i * 7) * h, 4 + hash(i * 9) * 60, 2 + hash(i * 11) * 14, hash(i * 13) * 3, 0, 7); x.fill(); }
-    for (let i = 0; i < 2500; i++) { x.fillStyle = `rgba(160,140,120,${hash(i * 17) * .12})`; x.fillRect(hash(i * 19) * w, hash(i * 23) * h, 1.5, 1.5); } }, 2);
-  const LATTE = tex(1024, 1024, (x, w, h) => { const gr = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, '#c99560'); gr.addColorStop(.72, '#a36a39'); gr.addColorStop(.92, '#764320'); gr.addColorStop(1, '#55290f'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
-    for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(240,220,190,${.03 + hash(i) * .05})`; x.beginPath(); x.arc(w / 2 + (hash(i * 3) - .5) * w * .7, h / 2 + (hash(i * 5) - .5) * h * .7, 6 + hash(i * 7) * 26, 0, 7); x.fill(); }
-    x.save(); x.translate(w / 2, h * .56); x.scale(1.9, 1.9); x.shadowColor = 'rgba(250,240,225,.9)'; x.shadowBlur = 16;
-    for (let k = 0; k < 4; k++) { const s = 1 - k * .2; x.fillStyle = k % 2 ? '#c38f5c' : '#f7ecdc'; x.beginPath(); x.moveTo(0, 150 * s); x.bezierCurveTo(-260 * s, -20 * s, -170 * s, -230 * s, 0, -110 * s); x.bezierCurveTo(170 * s, -230 * s, 260 * s, -20 * s, 0, 150 * s); x.fill(); }
-    x.shadowBlur = 0; x.strokeStyle = 'rgba(190,140,95,.6)'; x.lineWidth = 5; x.beginPath(); x.moveTo(0, -170); x.lineTo(0, 165); x.stroke(); x.restore(); });
-  const SOFT = tex(128, 128, (x) => { const gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.5, 'rgba(255,255,255,.3)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); });
-  const BEAN = tex(256, 128, (x, w, h) => { const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#3a1e10'); gr.addColorStop(.5, '#5a3018'); gr.addColorStop(1, '#2a140a'); x.fillStyle = gr; x.fillRect(0, 0, w, h); x.fillStyle = '#140804'; for (const u of [.25, .75]) x.fillRect(u * w - 3, 0, 6, h); });
-  const BG = '#120e0b', sc = new THREE.Scene(); sc.background = new THREE.Color(BG); sc.fog = new THREE.Fog(BG, 4.5, 11);
-  sc.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture; sc.environmentIntensity = .22;
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ map: STONE, roughness: .6 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; sc.add(floor);
-  sc.add(new THREE.HemisphereLight('#ffe9d2', '#1a120c', .18));
-  const key = new THREE.DirectionalLight('#ffe4c2', 5.2); key.position.set(-3.5, 4.2, -1.2); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6; key.shadow.normalBias = .02; key.shadow.bias = -.0002; Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: .5, far: 20 }); sc.add(key);
-  const fill = new THREE.DirectionalLight('#ffd9b0', .55); fill.position.set(3, 2, 5); sc.add(fill);
-  const ceramic = new THREE.MeshPhysicalMaterial({ color: '#f7f3ec', roughness: .18, clearcoat: 1, clearcoatRoughness: .06, side: THREE.DoubleSide });
-  const V = a => a.map(([x, y]) => new THREE.Vector2(x, y));
-  const turn = new THREE.Group(); sc.add(turn);
-  const cup = new THREE.Group(); turn.add(cup);
-  const body = new THREE.Mesh(new THREE.LatheGeometry(V([[0, 0], [.34, 0], [.38, .02], [.42, .08], [.5, .32], [.56, .6], [.585, .68], [.57, .69], [.535, .62], [.47, .32], [.39, .1], [.3, .07], [0, .07]]), 128), ceramic); body.position.y = .045; cup.add(body);
-  const hdl = new THREE.Mesh(new THREE.TorusGeometry(.16, .045, 24, 64, Math.PI * 1.25), ceramic); hdl.position.set(.55, .425, 0); hdl.rotation.z = -Math.PI * .62; cup.add(hdl);
-  const cof = new THREE.Mesh(new THREE.CircleGeometry(.545, 128), new THREE.MeshPhysicalMaterial({ map: LATTE, roughness: .42, clearcoat: .3 })); cof.rotation.x = -Math.PI / 2; cof.position.y = .655; cup.add(cof);
-  cup.add(new THREE.Mesh(new THREE.LatheGeometry(V([[0, 0], [.7, 0], [.86, .03], [.95, .08], [.93, .095], [.82, .06], [.45, .04], [0, .04]]), 128), ceramic));
-  const steel = new THREE.MeshStandardMaterial({ color: '#d6d6d6', metalness: 1, roughness: .18 }), spoon = new THREE.Group();
-  const bw = new THREE.Mesh(new THREE.SphereGeometry(.08, 24, 12, 0, 7, 0, Math.PI / 2), steel); bw.scale.set(1, .3, 1.45); bw.rotation.x = Math.PI; spoon.add(bw); const sm = new THREE.Mesh(new THREE.BoxGeometry(.03, .012, .42), steel); sm.position.z = .3; spoon.add(sm);
-  spoon.position.set(-.55, .088, .32); spoon.rotation.y = -.6; cup.add(spoon);
-  const beanGeo = new THREE.SphereGeometry(1, 24, 16), beanMat = new THREE.MeshStandardMaterial({ map: BEAN, roughness: .38 });
-  [[1.15, .45, .3], [1.0, .8, 1.7], [-1.2, .8, 2.2], [1.35, -.35, 4], [-.9, -.9, 1]].forEach(([x, z, r]) => { const b = new THREE.Mesh(beanGeo, beanMat); b.scale.set(.075, .05, .1); b.position.set(x, .05, z); b.rotation.y = r; turn.add(b); });
-  turn.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  const steam = new THREE.Group(); sc.add(steam); for (let i = 0; i < 9; i++) steam.add(new THREE.Sprite(new THREE.SpriteMaterial({ map: SOFT, transparent: true, depthWrite: false, opacity: 0 })));
-  const cam = new THREE.PerspectiveCamera(30, 1, .05, 60);
-  const size = () => { const w = box.clientWidth, h = box.clientHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
-  new ResizeObserver(size).observe(box); size();
-  let rot = -.5, vel = 0, drag = null;
-  cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, r: rot, t: performance.now() }; cv.setPointerCapture(e.pointerId); });
-  cv.addEventListener('pointermove', e => { if (!drag) return; const nr = drag.r + (e.clientX - drag.x) * .01, now = performance.now(); vel = (nr - rot) / Math.max(1, now - drag.t) * 16; drag.t = now; rot = nr; });
-  const up = () => drag = null; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  let vis = true; new IntersectionObserver(es => vis = es[0].isIntersecting).observe(box);
-  let last = performance.now(); const T0 = last;
-  function frame(now) { requestAnimationFrame(frame); if (!vis) { last = now; return; }
-    const dt = Math.min(.05, (now - last) / 1000), t = (now - T0) / 1000; last = now;
-    if (!drag) { rot += vel; vel *= .94; if (!reduce) rot += dt * .18; } turn.rotation.y = rot;
-    steam.children.forEach((sp, i) => { const q = (t * .22 + i / 9) % 1; sp.position.set(Math.sin(t * 1.1 + i * 2) * .1 * q + (hash(i) - .5) * .18, .75 + q * 1.1, Math.cos(t + i) * .06 * q); const s = .16 + q * .5; sp.scale.set(s, s * 1.5, 1); sp.material.opacity = (reduce ? .08 : .14) * Math.sin(Math.PI * q); });
-    const k = cam.aspect < .7 ? 1.12 : 1; cam.position.set(1.55 * k, 3.25 * k, 4.6 * k); cam.lookAt(0, .3, 0); R.render(sc, cam); }
-  requestAnimationFrame(frame);
-}
-</script>
