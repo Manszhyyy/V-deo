@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Сайты для бизнеса</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Portfolio front page: two sample sites as big cards, dark stage with the orange accent of the café site */
+:root{color-scheme:dark;--acc:#ff5b23}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0e0d0c;color:#f3efe8;font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.g{padding:clamp(48px,8vw,104px) max(5vw,16px,env(safe-area-inset-right,0px)) 64px max(5vw,16px,env(safe-area-inset-left,0px));max-width:1280px;margin:0 auto}
+h1{font:900 clamp(44px,8vw,112px)/.92 "Inter Tight",sans-serif;letter-spacing:-.05em;margin:0;text-wrap:balance}
+h1 span{color:var(--acc)}
+.lead{color:#a8a097;font-size:clamp(17px,2vw,20px);max-width:34em;margin:22px 0 44px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+a.card{display:flex;flex-direction:column;justify-content:space-between;gap:40px;min-height:300px;padding:28px;border-radius:28px;text-decoration:none;color:inherit;transition:transform .25s}
+a.card:hover{transform:translateY(-4px)}
+a.card:focus-visible{outline:3px solid var(--acc);outline-offset:4px}
+.card small{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+.card h2{font:900 clamp(40px,5vw,64px)/.95 "Inter Tight",sans-serif;letter-spacing:-.045em;margin:8px 0 0}
+.card p{margin:10px 0 0;opacity:.85;max-width:26em}
+.card .go{align-self:flex-start;font-weight:600;padding:12px 20px;border-radius:99px;background:rgba(0,0,0,.25)}
+.cafe{background:var(--acc);color:#fff}
+.barber{background:#10261f;color:#f3e9d2;border:1px solid rgba(201,162,74,.4)}
+.barber h2{color:#e6c675}
+ul{list-style:none;padding:0;margin:48px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+li{border-top:2px solid var(--acc);padding-top:12px;color:#a8a097}
+li b{display:block;color:#f3efe8;font:700 20px "Inter Tight",sans-serif;letter-spacing:-.02em;margin-bottom:4px}
+footer{color:#6b645c;font-size:13px;margin-top:56px}
+@media(max-width:760px){.cards,ul{grid-template-columns:minmax(0,1fr)}a.card{min-height:240px}}
+</style>
+<main class="g">
+  <h1>Сайты для кафе и <span>барбершопов</span> Астаны</h1>
+  <p class="lead">Современный сайт на русском и казахском: меню или услуги с ценами, онлайн-запись или заказ с собой. Отлично работает на телефоне.</p>
+  <div class="cards">
+    <a class="card cafe" href="cafe/"><div><small>Пример · кофейня</small><h2>Пенка</h2><p>3D-чашка на главной, меню с размерами, заказ с собой без очереди, карта гостя.</p></div><span class="go">Открыть сайт →</span></a>
+    <a class="card barber" href="barber/"><div><small>Пример · барбершоп</small><h2>Нақыш</h2><p>Услуги и цены, мастера, запись на время со скидкой на первую стрижку.</p></div><span class="go">Открыть сайт →</span></a>
+  </div>
+  <ul>
+    <li><b>2 языка</b>русский и казахский одной кнопкой</li>
+    <li><b>Под телефон</b>клиенты смотрят с телефона</li>
+    <li><b>Ваши данные</b>название, цены, фото и адрес — под вас</li>
+  </ul>
+  <footer>Оба сайта — примеры для портфолио: названия, адреса, телефоны и цены вымышленные.</footer>
+</main>
