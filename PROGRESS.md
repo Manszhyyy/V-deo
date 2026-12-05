@@ -32,8 +32,9 @@
 ### Навыки (живут только в одном чате, в новом их надо подключить заново)
 - **rea-video** (github.com/JuneYaooo/rea-video): разбирает чужое видео на сцены, крючок, звук и даёт план, как сделать своё похожее.
 - **claude-shorts-skills** (github.com/fahniazz/claude-shorts-skills): 3D-мультшортсы (cartoon-3d-short) и субтитры по словам (captions). Minecraft-навыки не используем: это чужой бренд.
+- **claude-automation-recommender** (официальный от Anthropic, github.com/anthropics/claude-plugins-official, плагин claude-code-setup): смотрит проект и советует, какие автоматизации включить. Можно и включить кнопкой в каталоге плагинов claude.ai.
 - **free-llm-apis** (github.com/mnfst/awesome-free-llm-apis): справочник бесплатных нейросетей с API, их лимиты и как получить ключ. Только текст, без программ.
-- Код всех трёх проверен, ключи и файлы никуда не отправляют.
+- Код всех проверен, ключи и файлы никуда не отправляют.
 
 ## Дальше
 
