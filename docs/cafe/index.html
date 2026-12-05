@@ -1,295 +1,430 @@
 <!doctype html>
 <html lang="ru">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Пенка — кофейня</title>
 <meta name="description" content="Пенка — specialty-кофейня в Астане. Кофе за 3 минуты, круассаны из печи, заказ с собой через WhatsApp.">
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#140d09">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/hero.webp">
 <style>
-/* VOICE occasion: a specialty café that wants to look expensive; calm, editorial, unhurried
-   IDEA candle-lit dark food photography: every dish sits on a dark slate table under one warm light, and the page is the room around it
-   PICTURE real dark-table food photos (Unsplash): a tall cappuccino hero with a slow zoom, square shots of cappuccino, croissant, cheesecake; a menu set like a printed card with dotted leaders
-   COLOUR espresso #120e0b, ivory #f3ede3, warm grey #a39686, brass #c8a27a used sparingly; an ivory-paper light twin
-   TYPE Cormorant Garamond (display, italic accents) + Inter (text, small caps labels); both carry Kazakh letters
-   LAYOUT numbered editorial sections: hero 2-col → about → signature (3 photo cards) → menu (2-col card) → guest card → visit; cart drawer → WhatsApp */
-:root{color-scheme:light dark;--bg:light-dark(#f3ede3,#120e0b);--bg2:light-dark(#ebe3d6,#181310);--card:light-dark(#fbf8f2,#1d1814);--ink:light-dark(#1d1612,#f3ede3);--mute:light-dark(#76695c,#a39686);--line:light-dark(rgba(29,22,18,.14),rgba(243,237,227,.12));--brass:light-dark(#8a6236,#c8a27a);--btn:light-dark(#1d1612,#f3ede3);--onbtn:light-dark(#f3ede3,#120e0b);--ok:light-dark(#2f6b4a,#7cc6a0)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Пенка — a sample site for a specialty café (portfolio piece; the café, address, phone and prices are made up).
+   MOOD: candle-lit cocoa room, cream paper, caramel gold. Real food photos (Unsplash) that reveal and drift as you scroll.
+   MOTION: intro curtain → hero words rise; smooth scroll (Lenis); image wipes; words that light up; a pinned sideways gallery; tab morphs; dishes fly into the bag. */
+:root{
+  --cocoa:#140d09;--cocoa2:#1c130e;--cocoa3:#261a13;--cream:#f4eadc;--cream2:#e9dcc9;--mute:#a7958a;--mute2:#7d6c61;
+  --gold:#d9a66b;--gold2:#f0cf9c;--wine:#8a3b33;--line:rgba(244,234,220,.12);--lineD:rgba(20,13,9,.14);
+  --ease:cubic-bezier(.22,1,.36,1);--r:22px;
+}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-h1,h2,h3,.serif{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;letter-spacing:-.01em;line-height:1.02;margin:0;text-wrap:balance}
-em{font-style:italic;color:var(--brass)}
-a{color:inherit}
-button{font:inherit;color:inherit}
-:is(a,button,input,select):focus-visible{outline:2px solid var(--brass);outline-offset:3px}
-.g{padding-left:max(6vw,16px,env(safe-area-inset-left,0px));padding-right:max(6vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1320px;margin:0 auto}
-.label{font-size:12px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
-.num{font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--brass);font-size:20px;margin-right:12px;letter-spacing:0}
-/* header */
-header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
-.nav{display:flex;align-items:center;gap:28px;height:72px}
-.logo{font:italic 600 32px/1 "Cormorant Garamond",serif;text-decoration:none;letter-spacing:-.01em;margin-right:auto}
-.links{display:flex;gap:28px}
-.links a{text-decoration:none;font-size:13px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
-.links a:hover{color:var(--ink)}
-.lang{display:flex;gap:2px;font-size:12px;font-weight:600;letter-spacing:.1em}
-.lang button{background:none;border:0;padding:6px 8px;cursor:pointer;color:var(--mute);min-height:36px}
-.lang button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--brass)}
-.bag{display:inline-flex;align-items:center;gap:10px;min-height:42px;padding:0 18px;border:1px solid var(--line);border-radius:99px;background:none;cursor:pointer;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
-.bag b{display:grid;place-items:center;min-width:22px;height:22px;border-radius:99px;background:var(--btn);color:var(--onbtn);font-size:12px;letter-spacing:0}
-/* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:54px;padding:0 30px;border-radius:99px;text-decoration:none;font-size:14px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--btn);cursor:pointer;transition:background .3s,color .3s}
-.btn.fill{background:var(--btn);color:var(--onbtn)}
-.btn.fill:hover{background:var(--brass);border-color:var(--brass)}
-.btn.line{background:none;color:var(--ink)}
-.btn.line:hover{background:var(--btn);color:var(--onbtn)}
-/* hero */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(28px,5vw,80px);align-items:center;padding-block:clamp(40px,6vw,88px)}
-.hero h1{font-size:clamp(54px,7.4vw,124px);margin:22px 0 26px}
-.hero p.lead{font-size:18px;color:var(--mute);max-width:30em;margin:0 0 36px}
-.cta{display:flex;gap:12px;flex-wrap:wrap}
-.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:48px;padding-top:22px;border-top:1px solid var(--line)}
-.meta div{font-size:14px;color:var(--mute)}
-.meta b{display:block;font:500 22px "Cormorant Garamond",serif;color:var(--ink);margin-bottom:2px}
-.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:8px;vertical-align:2px}
-.dot.off{background:#c0563c}
-.frame{position:relative;aspect-ratio:4/5;border-radius:4px;overflow:hidden;background:#120e0b radial-gradient(120% 80% at 30% 20%,#3a2c22,#120e0b 70%)}
-.frame .cap{position:absolute;left:22px;right:22px;bottom:20px;display:flex;justify-content:space-between;align-items:end;color:#f3ede3;font-size:13px;pointer-events:none;z-index:2}
-.frame .cap .serif{font-size:28px;font-style:italic}
-.frame .cap span{opacity:.7}
-.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kb 18s ease-out both}
-.frame::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 60%,rgba(10,8,6,.65))}
-@keyframes kb{from{transform:scale(1.08)}}
-@media(prefers-reduced-motion:reduce){.frame img{animation:none}}
-/* sections */
-section.sec{padding-block:clamp(72px,10vw,150px);border-top:1px solid var(--line)}
-.sh{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:clamp(36px,5vw,64px)}
-.sh h2{font-size:clamp(44px,6vw,92px)}
-.sh p{color:var(--mute);max-width:24em;margin:0}
-.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(28px,5vw,80px)}
-.about .big{font:500 clamp(28px,3.4vw,50px)/1.18 "Cormorant Garamond",serif;margin:0}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:56px}
-.stats div{border-top:1px solid var(--line);padding-top:18px;color:var(--mute);font-size:14px}
-.stats b{display:block;font:500 clamp(48px,5vw,76px)/1 "Cormorant Garamond",serif;color:var(--ink);margin-bottom:8px}
-.sig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,28px)}
-.card{display:flex;flex-direction:column}
-.ph{position:relative;aspect-ratio:1;overflow:hidden;border-radius:4px;background:#120e0b}
-.ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
-.card:hover .ph img{transform:scale(1.05)}
-.ph .tag{position:absolute;top:16px;left:16px;font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#f3ede3;border:1px solid rgba(243,237,227,.4);padding:5px 10px;border-radius:99px;background:rgba(18,14,11,.35);backdrop-filter:blur(6px)}
-.card .row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:20px}
-.card h3{font-size:32px}
-.card .pr{font:500 24px "Cormorant Garamond",serif;white-space:nowrap}
-.card p{color:var(--mute);margin:6px 0 16px;font-size:15px}
-.mini{align-self:flex-start;background:none;border:0;border-bottom:1px solid var(--brass);padding:4px 0;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;color:var(--ink)}
-.mini.ok{color:var(--ok);border-color:var(--ok)}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}.lenis.lenis-stopped{overflow:hidden}
+body{margin:0;background:var(--cocoa);color:var(--cream);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+:is(a,button,input,select,textarea):focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:8px}
+h1,h2,h3,.serif{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:.98;letter-spacing:-.015em;margin:0}
+em,.ital{font-style:italic}
+.g{padding-left:max(5vw,18px,env(safe-area-inset-left));padding-right:max(5vw,18px,env(safe-area-inset-right))}
+.wrap{max-width:1360px;margin:0 auto}
+.kick{display:inline-flex;align-items:center;gap:12px;font-size:12px;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
+.kick::before{content:"";width:34px;height:1px;background:currentColor;opacity:.7}
+.gold{background:linear-gradient(100deg,#b9834a 0%,#f3d6a6 30%,#d9a66b 55%,#fbe7c4 72%,#b9834a 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
+@keyframes shine{to{background-position:-220% 0}}
+/* grain over everything: makes flat colour feel like paper and film */
+body::after{content:"";position:fixed;inset:-50%;z-index:90;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+
+/* ---------- intro curtain */
+#loader{position:fixed;inset:0;z-index:100;background:var(--cream);color:var(--cocoa);display:grid;place-items:center;clip-path:inset(0 0 0 0)}
+#loader .lw{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(84px,18vw,240px);line-height:1;display:flex;overflow:hidden;padding:0 .06em .08em}
+#loader .lw span{display:inline-block}
+#loader .lc{position:absolute;left:max(5vw,18px);bottom:max(5vh,24px);font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--mute2)}
+#loader .ln{position:absolute;right:max(5vw,18px);bottom:max(4vh,18px);font-family:"Cormorant Garamond",serif;font-size:clamp(48px,8vw,96px);line-height:1}
+html:not(.anim) #loader{display:none}
+
+/* ---------- header */
+header.top{position:fixed;inset:0 0 auto;z-index:40;transition:transform .5s var(--ease),background .4s,backdrop-filter .4s,border-color .4s;border-bottom:1px solid transparent}
+header.top.solid{background:rgba(20,13,9,.72);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border-color:var(--line)}
+header.top.hide{transform:translateY(-100%)}
+.hb{display:flex;align-items:center;gap:28px;height:76px}
+.logo{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:34px;line-height:1;letter-spacing:-.01em}
+.logo b{font-weight:500;color:var(--gold)}
+nav.nv{display:flex;gap:30px;margin-left:auto;font-size:14px;letter-spacing:.02em}
+nav.nv a{position:relative;padding:6px 0;color:rgba(244,234,220,.82)}
+nav.nv a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--gold);transform:scaleX(0);transform-origin:right;transition:transform .5s var(--ease)}
+nav.nv a:hover{color:var(--cream)}nav.nv a:hover::after{transform:scaleX(1);transform-origin:left}
+.lang{display:flex;gap:2px;padding:4px;border:1px solid var(--line);border-radius:99px;font-size:12px;font-weight:600;letter-spacing:.08em}
+.lang button{padding:6px 11px;border-radius:99px;color:var(--mute);transition:background .3s,color .3s}
+.lang button[aria-pressed=true]{background:var(--cream);color:var(--cocoa)}
+.bagbtn{position:relative;display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px;border-radius:99px;background:var(--gold);color:var(--cocoa);font-weight:600;font-size:14px}
+.bagbtn .cnt{min-width:22px;height:22px;border-radius:99px;background:var(--cocoa);color:var(--gold2);display:inline-grid;place-items:center;font-size:12px;padding:0 6px}
+@media (max-width:899px){nav.nv{display:none}.hb{gap:12px;height:66px}.lang{margin-left:auto}.bagbtn .bl{display:none}.bagbtn{padding:0 12px}}
+
+/* ---------- buttons */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;height:58px;padding:0 30px;border-radius:99px;font-weight:600;font-size:15px;letter-spacing:.02em;overflow:hidden;isolation:isolate;transition:color .5s var(--ease)}
+.btn::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;transform:translateY(101%);transition:transform .6s var(--ease)}
+.btn:hover::before{transform:translateY(0)}
+.btn.pri{background:var(--cream);color:var(--cocoa)}.btn.pri::before{background:var(--gold)}
+.btn.ghost{border:1px solid rgba(244,234,220,.4);color:var(--cream)}.btn.ghost::before{background:var(--cream)}.btn.ghost:hover{color:var(--cocoa)}
+.btn .ar{transition:transform .5s var(--ease)}.btn:hover .ar{transform:translateX(5px)}
+
+/* ---------- hero */
+.hero{position:relative;height:100svh;min-height:640px;overflow:hidden;display:flex;align-items:flex-end}
+.hero .hm{position:absolute;inset:0}
+.hero .hm img{width:100%;height:110%;object-fit:cover;object-position:62% 50%;will-change:transform}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(20,13,9,.55) 0%,rgba(20,13,9,.08) 30%,rgba(20,13,9,.35) 58%,rgba(20,13,9,.96) 100%),radial-gradient(120% 80% at 15% 85%,rgba(20,13,9,.7),transparent 60%)}
+.hero .hc{position:relative;z-index:2;width:100%;padding-bottom:clamp(36px,7vh,80px)}
+.hero h1{font-size:clamp(64px,min(10vw,14vh),176px);font-weight:400;line-height:.9;letter-spacing:-.03em}
+.hero h1 .row{display:block;overflow:hidden;padding-bottom:.06em}
+.hero h1 .row>span{display:inline-block}
+.hero .lead{max-width:470px;margin:26px 0 0;font-size:clamp(16px,1.3vw,19px);line-height:1.6;color:rgba(244,234,220,.84);font-weight:300}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+.hero .meta{display:flex;gap:34px;flex-wrap:wrap;margin-top:44px;padding-top:24px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.hero .meta b{display:block;font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:500;color:var(--cream);line-height:1.2}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7cc6a0;margin-right:8px;box-shadow:0 0 0 0 rgba(124,198,160,.6);animation:pulse 2s infinite}
+.dot.off{background:var(--wine);animation:none}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(124,198,160,0)}100%{box-shadow:0 0 0 0 rgba(124,198,160,0)}}
+.scue{position:absolute;right:max(5vw,18px);bottom:clamp(36px,7vh,80px);z-index:2;writing-mode:vertical-rl;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--mute);display:flex;align-items:center;gap:14px}
+.scue i{display:block;width:1px;height:70px;background:linear-gradient(var(--gold),transparent);animation:drip 2.2s var(--ease) infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media (max-width:899px){.hero::before{background:linear-gradient(180deg,rgba(20,13,9,.6) 0%,rgba(20,13,9,.45) 25%,rgba(20,13,9,.62) 50%,rgba(20,13,9,.96) 100%)}.scue{display:none}.hero h1{font-size:clamp(52px,15vw,72px)}.hero .lead{margin-top:18px;font-size:15px}.hero .cta{margin-top:24px}.hero .cta .btn{height:52px;padding:0 22px;font-size:14px}.hero .meta{gap:22px;margin-top:28px;padding-top:18px}.hero .meta b{font-size:21px}.hero .hm img{object-position:58% 50%}}
+
+/* ---------- marquee */
+.mq{border-block:1px solid var(--line);overflow:hidden;padding:22px 0;background:var(--cocoa2)}
+.mq .tr{display:flex;width:max-content;animation:mq 36s linear infinite}
+.mq.rev .tr{animation-direction:reverse;animation-duration:44s}
+.mq span{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(30px,4.2vw,58px);line-height:1;padding:0 26px;white-space:nowrap;display:inline-flex;align-items:center;gap:52px}
+.mq span::after{content:"✦";font-style:normal;font-size:.42em;color:var(--gold)}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* ---------- sections */
+section{position:relative}
+.sec{padding-block:clamp(90px,14vw,190px)}
+.h2{font-size:clamp(46px,6.6vw,104px);font-weight:400;letter-spacing:-.025em;margin-top:22px}
+.sub{max-width:520px;color:var(--mute);font-size:17px;margin:22px 0 0;font-weight:300}
+/* about */
+.about .big{font-family:"Cormorant Garamond",serif;font-size:clamp(32px,4.4vw,66px);line-height:1.12;letter-spacing:-.01em;margin:34px 0 0;max-width:1180px}
+.about .big .wd{opacity:.16;transition:opacity .2s}
+html:not(.anim) .about .big .wd{opacity:1}
+.ag{display:grid;grid-template-columns:1.05fr .8fr 1fr;gap:clamp(16px,2.4vw,36px);margin-top:clamp(70px,9vw,130px);align-items:end}
+.ph{position:relative;overflow:hidden;border-radius:var(--r);background:var(--cocoa3)}
+.ph img{width:100%;height:100%;object-fit:cover;transform-origin:50% 50%}
+.ag .p1{aspect-ratio:4/5}.ag .p2{aspect-ratio:3/4;margin-bottom:12vh}
+.stats{display:grid;gap:30px;padding-bottom:4vh}
+.st b{display:block;font-family:"Cormorant Garamond",serif;font-weight:400;font-size:clamp(64px,7vw,110px);line-height:.9;color:var(--gold)}
+.st>span{display:block;margin-top:8px;color:var(--mute);font-size:15px;max-width:240px}
+@media (max-width:899px){.ag{grid-template-columns:1fr 1fr}.ag .p2{margin-bottom:0}.stats{grid-column:1/-1;grid-template-columns:repeat(3,1fr);gap:14px}.st b{font-size:56px}.st>span{font-size:13px}}
+
+/* signature: pinned sideways gallery */
+.sig{background:var(--cream);color:var(--cocoa);overflow:hidden}
+.sig .kick{color:var(--wine)}
+.sig .sub{color:var(--mute2)}
+.sigin{display:flex;align-items:center;height:100svh;min-height:680px;padding-left:max(5vw,18px)}
+.sh-m{display:none}.sighead{flex:0 0 min(440px,34vw);margin-right:clamp(30px,4vw,70px);align-self:center}
+.track{display:flex;align-items:center;gap:clamp(18px,2vw,30px);padding-right:max(5vw,18px);will-change:transform}
+.card{flex:0 0 clamp(290px,27vw,420px);position:relative}
+.card .ph{aspect-ratio:3/4;border-radius:26px;background:#d8c8b4}
+.card .ph img{transition:transform 1.2s var(--ease)}
+.card:hover .ph img{transform:scale(1.07)}
+.card .pr{position:absolute;top:18px;left:18px;padding:8px 14px;border-radius:99px;background:rgba(244,234,220,.92);font-weight:600;font-size:14px;backdrop-filter:blur(6px)}
+.card .no{position:absolute;top:14px;right:20px;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:44px;color:rgba(244,234,220,.92);text-shadow:0 2px 20px rgba(0,0,0,.35)}
+.card h3{font-size:clamp(34px,2.8vw,44px);margin-top:20px}
+.card p{margin:8px 0 0;color:var(--mute2);font-size:15px}
+.card .add{position:absolute;right:16px;bottom:16px;width:58px;height:58px;border-radius:50%;background:var(--cocoa);color:var(--cream);display:grid;place-items:center;font-size:26px;transition:transform .5s var(--ease),background .3s}
+.card .add:hover{transform:rotate(90deg) scale(1.06);background:var(--wine)}
+.card .phw{position:relative}
+@media (max-width:899px){.sigin{display:block;height:auto;min-height:0;padding:100px 0 90px max(5vw,18px)}.sh-d{display:none}.sh-m{margin-bottom:36px;padding-right:18px}.track{overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:6px}.track::-webkit-scrollbar{display:none}.card{flex-basis:76vw;scroll-snap-align:start}}
+
 /* menu */
-.tabs{display:flex;gap:28px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:12px}
-.tab{background:none;border:0;padding:14px 0;margin-bottom:-1px;border-bottom:1px solid transparent;font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);cursor:pointer;min-height:44px}
-.tab[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
-.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(32px,5vw,80px)}
-.it{padding:22px 0;border-bottom:1px solid var(--line)}
-.it .l1{display:flex;align-items:baseline;gap:12px}
-.it h3{font-size:26px;flex:none;max-width:70%}
-.lead-dots{flex:1;border-bottom:1px dotted var(--mute);opacity:.6;transform:translateY(-6px);min-width:20px}
-.it .pr{font:500 22px "Cormorant Garamond",serif;white-space:nowrap}
-.it .l2{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:6px}
-.it p{margin:0;color:var(--mute);font-size:14px}
-.it .ctl{display:flex;align-items:center;gap:6px;flex:none}
-.sz{background:none;border:1px solid var(--line);border-radius:99px;min-width:36px;min-height:32px;font-size:12px;font-weight:600;cursor:pointer;color:var(--mute)}
-.sz[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
-.add{width:36px;height:36px;border-radius:50%;border:1px solid var(--ink);background:none;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:background .25s,color .25s}
-.add:hover{background:var(--btn);color:var(--onbtn)}
-.add.ok{background:var(--ok);border-color:var(--ok);color:#fff}
-.hit{font:600 10px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--brass);margin-left:8px;vertical-align:4px}
-.mnote{color:var(--mute);font-size:13px;margin-top:22px}
-/* guest card + visit */
-.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center}
-.gc{background:#120e0b radial-gradient(100% 120% at 0% 0%,#3a2c22,#120e0b 65%);color:#f3ede3;border-radius:6px;padding:clamp(24px,3vw,40px);aspect-ratio:1.6;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 30px 60px -30px rgba(0,0,0,.5)}
-.gc .top{display:flex;justify-content:space-between;align-items:center}
-.gc .serif{font-size:30px;font-style:italic}
-.gc small{letter-spacing:.2em;text-transform:uppercase;font-size:11px;color:#a39686}
-.stamps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
-.stamps span{aspect-ratio:1;border-radius:50%;border:1px dashed rgba(243,237,227,.35);display:grid;place-items:center}
-.stamps span.on{border:1px solid #c8a27a;background:rgba(200,162,122,.16)}
-.stamps span.gift{border:1px solid #c8a27a;background:#c8a27a;color:#120e0b}
-.stamps svg{width:52%;height:52%}
-.visit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
-.visit div{border-top:1px solid var(--line);padding-top:18px}
-.visit h3{font-size:28px;margin-bottom:10px}
-.visit p{margin:2px 0;color:var(--mute)}
+.menu .mh{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap}
+.tabs{position:relative;display:inline-flex;gap:4px;padding:5px;border-radius:99px;border:1px solid var(--line);background:var(--cocoa2);margin-top:44px;overflow-x:auto;max-width:100%;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;position:relative;z-index:1;padding:12px 22px;border-radius:99px;font-size:14px;font-weight:500;color:var(--mute);white-space:nowrap;transition:color .4s}
+.tabs button[aria-selected=true]{color:var(--cocoa)}
+.tabs .ind{position:absolute;z-index:0;top:5px;bottom:5px;border-radius:99px;background:var(--gold);transition:left .6s var(--ease),width .6s var(--ease)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 40px;margin-top:40px}
+.mi{display:grid;grid-template-columns:96px 1fr auto;gap:20px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.mi .th{width:96px;height:96px;border-radius:20px;overflow:hidden;background:var(--cocoa3)}
+.mi .th img{width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
+.mi:hover .th img{transform:scale(1.12)}
+.mi .mono{width:100%;height:100%;display:grid;place-items:center;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:44px;color:var(--gold);background:radial-gradient(circle at 30% 25%,#3a271c,#1c130e)}
+.mi h3{font-size:28px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mi .hit{font-family:Inter,sans-serif;font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--cocoa);background:var(--gold);padding:4px 8px;border-radius:99px}
+.mi p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.sz{display:flex;gap:6px;margin-top:10px}
+.sz button{min-width:38px;height:30px;padding:0 10px;border-radius:99px;border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--mute);transition:all .3s}
+.sz button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.mi .rt{text-align:right}
+.mi .pz{font-family:"Cormorant Garamond",serif;font-size:28px;white-space:nowrap}
+.mi .pl{margin-top:8px;width:46px;height:46px;border-radius:50%;border:1px solid rgba(244,234,220,.3);display:inline-grid;place-items:center;font-size:22px;transition:all .4s var(--ease)}
+.mi .pl:hover{background:var(--gold);border-color:var(--gold);color:var(--cocoa);transform:rotate(90deg)}
+.mnote{margin-top:34px;color:var(--mute2);font-size:13px}
+@media (max-width:899px){.grid{grid-template-columns:1fr;gap:0}.mi{grid-template-columns:76px 1fr auto;gap:14px}.mi .th{width:76px;height:76px;border-radius:16px}.mi h3{font-size:24px}.mi .pz{font-size:24px}}
+
+/* mood gallery */
+.mood{background:var(--cocoa2)}
+.mg{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(12px,1.6vw,24px);margin-top:60px}
+.mg .ph{cursor:none}
+.mg .m1{grid-column:1/8;aspect-ratio:16/11}.mg .m2{grid-column:8/13;aspect-ratio:4/5;margin-top:14vh}
+.mg .m3{grid-column:2/6;aspect-ratio:3/4;margin-top:-8vh}.mg .m4{grid-column:7/12;aspect-ratio:4/3}
+.mg .ph img{transition:transform 1.4s var(--ease)}.mg .ph:hover img{transform:scale(1.06)}
+@media (max-width:899px){.mg{grid-template-columns:1fr 1fr}.mg .m1{grid-column:1/-1}.mg .m2,.mg .m3,.mg .m4{grid-column:auto;margin-top:0}.mg .m4{grid-column:1/-1}}
+
+/* reviews */
+.rv{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:56px}
+.rc{padding:34px;border-radius:var(--r);border:1px solid var(--line);background:linear-gradient(160deg,rgba(244,234,220,.05),rgba(244,234,220,0));transition:transform .6s var(--ease),border-color .4s}
+.rc:hover{transform:translateY(-6px);border-color:rgba(217,166,107,.5)}
+.rc .stars{color:var(--gold);letter-spacing:4px}
+.rc q{display:block;margin-top:18px;font-family:"Cormorant Garamond",serif;font-size:27px;line-height:1.25;quotes:"«" "»"}
+.rc .who{margin-top:24px;color:var(--mute);font-size:14px}
+@media (max-width:899px){.rv{grid-template-columns:1fr}}
+
+/* visit */
+.visit .vg{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(30px,5vw,80px);margin-top:56px;align-items:start}
+.info{display:grid;gap:0}
+.row2{display:grid;grid-template-columns:150px 1fr;gap:20px;padding:24px 0;border-top:1px solid var(--line)}
+.row2 .lb{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);padding-top:6px}
+.row2 .vl{font-family:"Cormorant Garamond",serif;font-size:30px;line-height:1.2}
+.row2 .vl small{display:block;font-family:Inter,sans-serif;font-size:14px;color:var(--mute);margin-top:4px}
+.book{padding:clamp(26px,3vw,42px);border-radius:28px;background:var(--cream);color:var(--cocoa)}
+.book h3{font-size:44px}
+.book p{color:var(--mute2);margin:10px 0 24px;font-size:15px}
+.fl{display:grid;gap:14px}
+.fl label{display:grid;gap:6px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mute2)}
+.fl input,.fl select,.dr input,.dr select{font:inherit;font-size:16px;letter-spacing:0;text-transform:none;color:var(--cocoa);background:#fffaf2;border:1px solid var(--lineD);border-radius:14px;height:52px;padding:0 16px;width:100%}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.book .btn{width:100%;margin-top:6px;background:var(--cocoa);color:var(--cream)}.book .btn::before{background:var(--wine)}
+.err{color:var(--wine);font-size:14px;min-height:20px;margin:0}
+@media (max-width:899px){.visit .vg{grid-template-columns:1fr}.row2{grid-template-columns:1fr;gap:6px}}
+
 /* footer */
-footer{border-top:1px solid var(--line);padding-block:56px calc(40px + env(safe-area-inset-bottom,0px))}
-footer .fw{font:italic 600 clamp(80px,16vw,240px)/.8 "Cormorant Garamond",serif;letter-spacing:-.03em}
-footer .fr{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:36px;color:var(--mute);font-size:13px}
-/* drawer */
-dialog{border:0;padding:0;margin:0 0 0 auto;height:100%;max-height:none;max-width:none;width:min(480px,100vw);background:var(--bg);color:var(--ink)}
-dialog[open]{animation:slide .45s cubic-bezier(.2,.8,.2,1)}
-@keyframes slide{from{transform:translateX(100%)}}
-dialog::backdrop{background:rgba(10,8,6,.55);backdrop-filter:blur(3px)}
-.dw{display:flex;flex-direction:column;min-height:100%;padding:calc(24px + env(safe-area-inset-top,0px)) 26px calc(24px + env(safe-area-inset-bottom,0px))}
-.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.dh h2{font-size:40px}
-.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;font-size:18px;cursor:pointer}
-.ln{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
-.ln .n{font:500 22px "Cormorant Garamond",serif}
-.ln small{display:block;color:var(--mute);font-size:12px;letter-spacing:.1em}
-.q{display:flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:99px}
-.q button{width:34px;height:34px;border:0;background:none;font-size:16px;cursor:pointer}
-.q span{min-width:18px;text-align:center;font-weight:600;font-size:14px}
-.ln b{min-width:76px;text-align:right;font:500 20px "Cormorant Garamond",serif;white-space:nowrap}
-.empty{color:var(--mute);padding:28px 0;text-align:center;border-bottom:1px solid var(--line);font-style:italic;font-family:"Cormorant Garamond",serif;font-size:22px}
-.dw label{display:block;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:18px 0 8px}
-select,input{width:100%;min-height:50px;font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0 14px}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.chk{display:flex!important;gap:10px;align-items:center;text-transform:none!important;letter-spacing:0!important;font-size:14px!important;font-weight:500!important;color:var(--ink)!important}
-.chk input{width:20px;min-height:20px;flex:none;accent-color:var(--brass)}
-.sum{margin-top:auto;padding-top:22px}
-.sum div{display:flex;justify-content:space-between;color:var(--mute);padding:3px 0;font-size:15px}
-.sum .disc{color:var(--ok)}
-.sum .tot{color:var(--ink);font:500 34px "Cormorant Garamond",serif;padding-top:10px}
-.err{color:light-dark(#a3322a,#ff9a8a);font-size:14px;min-height:20px;margin:10px 0}
-.dw .btn{width:100%}
-.done{text-align:center;padding:48px 0 24px}
-.done .ck{width:76px;height:76px;border-radius:50%;border:1px solid var(--ok);color:var(--ok);display:grid;place-items:center;font-size:30px;margin:0 auto 22px}
-.done h2{font-size:44px}
-.done .no{font:italic 500 30px "Cormorant Garamond",serif;color:var(--brass);margin:8px 0 14px}
-.done p{color:var(--mute)}
-.wa{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border-radius:99px;background:#25d366;color:#0b2e1a;font-weight:600;font-size:15px;letter-spacing:.04em;text-decoration:none;margin:8px 0 10px}
-.btn2{width:100%;min-height:50px;border-radius:99px;border:1px solid var(--line);background:none;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
-/* mobile bag */
-.mbag{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:15;display:none;justify-content:space-between;align-items:center;min-height:56px;padding:0 22px;border-radius:99px;border:0;background:var(--btn);color:var(--onbtn);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 16px 40px rgba(0,0,0,.3);cursor:pointer}
-/* reveal */
-.rvon .rv{opacity:0;transform:translateY(30px);transition:opacity 1s,transform 1s cubic-bezier(.2,.7,.2,1)}
-.rvon .rv.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){.rvon .rv{opacity:1;transform:none}.ph img{transition:none}}
-@media(max-width:1000px){.links{display:none}.hero{grid-template-columns:minmax(0,1fr)}.hero .frame{max-width:560px;width:100%;justify-self:center}.about,.duo{grid-template-columns:minmax(0,1fr)}.menu{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px){.sig{grid-template-columns:minmax(0,1fr)}.visit{grid-template-columns:minmax(0,1fr)}.bag{display:none}.mbag.show{display:flex}footer{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
-  dialog{width:100vw;height:auto;max-height:92vh;margin:auto 0 0;border-radius:18px 18px 0 0}dialog[open]{animation-name:up}.dw{min-height:auto}}
-@keyframes up{from{transform:translateY(100%)}}
-@media(max-width:480px){.stats{grid-template-columns:minmax(0,1fr)}.meta{gap:12px;margin-top:36px}.meta div{font-size:12px}.meta b{font-size:18px}.cta .btn{flex:1;padding:0 12px;font-size:12px;letter-spacing:.08em;min-height:50px}.hero h1{margin:18px 0 20px}.hero p.lead{font-size:17px;margin-bottom:28px}.two{grid-template-columns:minmax(0,1fr)}.it h3{font-size:23px}.nav{gap:14px}}
+footer{padding-block:80px 40px;border-top:1px solid var(--line);overflow:hidden}
+.fw{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(120px,27vw,420px);line-height:.8;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1px rgba(244,234,220,.28);transition:color .8s var(--ease)}
+.fw:hover{color:var(--gold)}
+.fr{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:40px;color:var(--mute2);font-size:13px}
+
+/* bag drawer */
+.scrim{position:fixed;inset:0;z-index:60;background:rgba(10,6,4,.6);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .5s}
+.scrim.on{opacity:1;pointer-events:auto}
+.dr{position:fixed;top:0;right:0;bottom:0;z-index:61;width:min(460px,100vw);background:var(--cream);color:var(--cocoa);transform:translateX(102%);transition:transform .7s var(--ease);display:flex;flex-direction:column}
+.dr.on{transform:none}
+.dr .dh{display:flex;justify-content:space-between;align-items:center;padding:26px 28px;border-bottom:1px solid var(--lineD)}
+.dr .dh h3{font-size:40px}
+.dr .x{width:44px;height:44px;border-radius:50%;border:1px solid var(--lineD);font-size:20px}
+.dr .db{flex:1;overflow:auto;padding:10px 28px}
+.li{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--lineD)}
+.li .th{width:64px;height:64px;border-radius:14px;overflow:hidden;background:#e0d2bf}.li .th img{width:100%;height:100%;object-fit:cover}
+.li .th .mono{width:100%;height:100%;display:grid;place-items:center;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:30px;color:var(--wine)}
+.li b{font-family:"Cormorant Garamond",serif;font-size:23px;font-weight:500}
+.li small{display:block;color:var(--mute2)}
+.q{display:inline-flex;align-items:center;gap:8px}.q button{width:30px;height:30px;border-radius:50%;border:1px solid var(--lineD)}
+.emp{padding:40px 0;color:var(--mute2);text-align:center}
+.dr .df{padding:20px 28px 28px;border-top:1px solid var(--lineD);display:grid;gap:12px}
+.chk{display:flex;gap:10px;align-items:center;font-size:14px}
+.chk input{width:20px;height:20px;accent-color:var(--wine)}
+.sum{display:flex;justify-content:space-between;font-size:15px;color:var(--mute2)}
+.sum.tot{font-family:"Cormorant Garamond",serif;font-size:30px;color:var(--cocoa)}
+.dr .btn{background:var(--cocoa);color:var(--cream);width:100%}.dr .btn::before{background:var(--wine)}
+.fly{position:fixed;z-index:80;border-radius:50%;background-size:cover;background-position:center;pointer-events:none;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.toast{position:fixed;left:50%;bottom:28px;z-index:70;transform:translate(-50%,calc(100% + 60px));visibility:hidden;padding:14px 22px;border-radius:99px;background:var(--cream);color:var(--cocoa);font-weight:600;font-size:14px;transition:transform .6s var(--ease),visibility .6s;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+
+/* cursor (mouse only) */
+#cur{position:fixed;left:0;top:0;z-index:95;pointer-events:none;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--gold);mix-blend-mode:normal;display:none}
+#curL{position:fixed;left:0;top:0;z-index:94;pointer-events:none;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:var(--cream);color:var(--cocoa);display:none;place-items:center;font-size:13px;font-weight:600;letter-spacing:.06em;transform:scale(0)}
+@media (hover:hover) and (pointer:fine){html.anim #cur{display:block}html.anim #curL{display:grid}}
+
+/* reveal states (only when animations run) */
+html.anim .wipe{clip-path:inset(100% 0 0 0)}
+html.anim .rise{opacity:0;transform:translateY(40px)}
+html.anim .hero h1 .row>span{transform:translateY(110%)}
+html.anim .hero .fade{opacity:0;transform:translateY(24px)}
+@media (prefers-reduced-motion:reduce){body::after,.mq .tr,.gold,.dot,.scue i{animation:none}}
 </style>
+</head>
+<body>
+<div id="loader" aria-hidden="true"><div class="lw" id="lw"></div><div class="lc" data-t="loading">Варим кофе</div><div class="ln"><span id="lnum">0</span>%</div></div>
+<div id="cur"></div><div id="curL"></div>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <symbol id="cupi" viewBox="0 0 40 40"><path d="M7 14H29V24C29 30 25 34 18 34C11 34 7 30 7 24Z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M29 17H32C35 17 35 25 32 25H29" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M13 5C11 8 15 9 13 12M19 5C17 8 21 9 19 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
-  <symbol id="heart" viewBox="0 0 40 40"><path d="M20 34C10 26 4 20 4 13C4 8 8 5 12.5 5C16 5 18.5 7 20 10C21.5 7 24 5 27.5 5C32 5 36 8 36 13C36 20 30 26 20 34Z" fill="currentColor"/></symbol>
-</defs></svg>
+<header class="top g" id="top"><div class="wrap hb">
+  <a class="logo" href="#home" aria-label="Пенка">Пен<b>ка</b></a>
+  <nav class="nv" aria-label="Разделы"><a href="#about" data-t="nAbout">О нас</a><a href="#sig" data-t="nSig">Фирменное</a><a href="#menu" data-t="nMenu">Меню</a><a href="#mood" data-t="nMood">Атмосфера</a><a href="#visit" data-t="nVisit">Контакты</a></nav>
+  <div class="lang" role="group" aria-label="Язык"><button type="button" data-l="ru" aria-pressed="true">RU</button><button type="button" data-l="kk" aria-pressed="false">KZ</button></div>
+  <button class="bagbtn" id="bagbtn" type="button"><span class="bl" data-t="bag">Заказ</span><span class="cnt" id="cnt">0</span></button>
+</div></header>
 
-<header class="top g"><nav class="nav wrap">
-  <a class="logo" href="#top">Пенка</a>
-  <div class="links"><a href="#about" data-t="nAbout">О нас</a><a href="#signature" data-t="nSig">Фирменное</a><a href="#menu" data-t="nMenu">Меню</a><a href="#visit" data-t="nVisit">Визит</a></div>
-  <div class="lang" role="group" aria-label="Язык / Тіл"><button id="ru" aria-pressed="true">RU</button><button id="kk" aria-pressed="false">KZ</button></div>
-  <button class="bag" id="bag" type="button"><span data-t="bag">Заказ</span><b id="bagn">0</b></button>
-</nav></header>
+<main>
+<section class="hero" id="home">
+  <div class="hm"><picture><source media="(max-width:700px) and (orientation:portrait)" srcset="img/two.webp"><img id="heroImg" src="img/hero.webp" alt="" width="2200" height="1231" fetchpriority="high"></picture></div>
+  <div class="hc g"><div class="wrap">
+    <div class="kick fade" data-t="kick">Specialty coffee · Астана</div>
+    <h1 style="margin-top:22px"><span class="row"><span data-t="h1a">Утро</span></span><span class="row"><span data-t="h1b">начинается</span></span><span class="row"><span class="ital gold" data-t="h1c">с пенки</span></span></h1>
+    <p class="lead fade" data-t="lead">Кофе за три минуты, круассаны прямо из печи и тихий стол у окна. Закажи заранее — заберёшь без очереди.</p>
+    <div class="cta fade"><a class="btn pri" href="#menu" data-mag><span data-t="ctaMenu">Смотреть меню</span><span class="ar">→</span></a><a class="btn ghost" href="#visit" data-mag><span data-t="ctaBook">Забронировать стол</span></a></div>
+    <div class="meta fade"><div><b data-t="mAddrB">Сыганак, 18</b><span data-t="mAddr">Астана, левый берег</span></div><div><b>08:00 — 22:00</b><span data-t="mHours">каждый день</span></div><div><b id="openB">Открыто</b><span><i class="dot" id="openDot"></i><span id="openS">до 22:00</span></span></div></div>
+  </div></div>
+  <div class="scue fade"><span data-t="scroll">Листай</span><i></i></div>
+</section>
 
-<main id="top">
-  <section class="g"><div class="wrap hero">
-    <div class="rv">
-      <span class="label" data-t="kick">Specialty coffee · Астана</span>
-      <h1><span data-t="h1a">Утро начинается</span> <em data-t="h1b">с пенки</em></h1>
-      <p class="lead" data-t="lead">Кофе за три минуты, круассаны прямо из печи и тихий стол у окна. Закажи заранее — заберёшь без очереди.</p>
-      <div class="cta"><a class="btn fill" href="#menu" data-t="bMenu">Смотреть меню</a><button class="btn line" type="button" id="heroOrder" data-t="bOrder">Заказать с собой</button></div>
-      <div class="meta"><div><b data-t="mAddrB">Сыганак, 18</b><span data-t="mAddr">Астана, левый берег</span></div><div><b>08:00 — 22:00</b><span data-t="mHours">каждый день</span></div><div><b id="openB"></b><span><i class="dot" id="dot"></i><span id="openS"></span></span></div></div>
+<div class="mq" aria-hidden="true"><div class="tr" id="mq1"></div></div>
+
+<section class="sec about g" id="about"><div class="wrap">
+  <div class="kick" data-t="aKick">О нас</div>
+  <p class="big" id="aBig" data-t="aBig">Мы варим кофе так, как любим сами: свежая обжарка, плотная пенка и ни одной лишней минуты ожидания. Утром — круассаны из печи, днём — тишина и хороший свет, вечером — чай на двоих.</p>
+  <div class="ag">
+    <div class="ph p1 wipe" data-cursor="mmm"><img src="img/pour.webp" alt="" loading="lazy" width="1400" height="933" data-speed="8" style="height:118%"></div>
+    <div class="ph p2 wipe" data-cursor="mmm"><img src="img/crop.webp" alt="" loading="lazy" width="1200" height="1600" data-speed="12" style="height:118%"></div>
+    <div class="stats">
+      <div class="st rise"><b data-count="3">3</b><span data-t="s1">минуты на твой капучино</span></div>
+      <div class="st rise"><b data-count="27">27</b><span data-t="s2">слоёв в каждом круассане</span></div>
+      <div class="st rise"><b><span data-count="8">8</span>:00</b><span data-t="s3">первая выпечка из печи</span></div>
     </div>
-    <figure class="frame rv" style="margin:0">
-      <img src="img/hero.webp" alt="Капучино с латте-артом на тёмном столе" width="1200" height="1500" fetchpriority="high">
-      <figcaption class="cap"><span class="serif" data-t="capT">Капучино</span><span data-t="capS">свежая обжарка</span></figcaption>
-    </figure>
-  </div></section>
+  </div>
+</div></section>
 
-  <section class="sec g" id="about"><div class="wrap">
-    <div class="about">
-      <div class="rv"><span class="label"><span class="num">01</span><span data-t="aKick">О нас</span></span></div>
-      <div class="rv"><p class="big" data-t="aBig">Мы варим кофе так, как любим сами: свежая обжарка, плотная пенка и ни одной лишней минуты ожидания. Утром — круассаны из печи, днём — тишина и хороший свет, вечером — чай на двоих.</p>
-        <div class="stats"><div><b>3</b><span data-t="s1">минуты на твой капучино</span></div><div><b>27</b><span data-t="s2">слоёв в каждом круассане</span></div><div><b>2</b><span data-t="s3">выпечки в день: в 8:00 и 15:00</span></div></div></div>
+<section class="sig" id="sig"><div class="sigin" id="sigin"><div class="sighead sh-m"><div class="kick" data-t="sKick">Фирменное</div><h2 class="h2" data-t="sTitle">То, за чем возвращаются</h2><p class="sub" data-t="sSub">Шесть вещей, с которых стоит начать знакомство. Нажми «+» — и оно уже в заказе.</p></div><div class="track" id="track">
+  <div class="sighead sh-d"><div class="kick" data-t="sKick">Фирменное</div><h2 class="h2" data-t="sTitle">То, за чем возвращаются</h2><p class="sub" data-t="sSub">Шесть вещей, с которых стоит начать знакомство. Нажми «+» — и оно уже в заказе.</p></div>
+</div></div></section>
+
+<section class="sec menu g" id="menu"><div class="wrap">
+  <div class="mh"><div><div class="kick" data-t="mKick">Меню</div><h2 class="h2" data-t="mTitle">Что сегодня в чашке</h2></div><p class="sub" data-t="mSub">Выбери размер, нажми «+» и забирай без очереди.</p></div>
+  <div class="tabs" role="tablist" id="tabs"><span class="ind" id="ind"></span></div>
+  <div class="grid" id="grid" role="tabpanel"></div>
+  <p class="mnote" data-t="mNote">Цены примерные: это пример сайта.</p>
+</div></section>
+
+<section class="sec mood g" id="mood"><div class="wrap">
+  <div class="kick" data-t="gKick">Атмосфера</div><h2 class="h2" data-t="gTitle">Место, где хочется остаться</h2>
+  <div class="mg">
+    <div class="ph m1 wipe" data-cursor="look"><img src="img/room.webp" alt="" loading="lazy" width="1600" height="1097" data-speed="8" style="height:116%"></div>
+    <div class="ph m2 wipe" data-cursor="look"><img src="img/two.webp" alt="" loading="lazy" width="1200" height="1800" data-speed="10" style="height:116%"></div>
+    <div class="ph m3 wipe" data-cursor="look"><img src="img/ice.webp" alt="" loading="lazy" width="1200" height="1800" data-speed="10" style="height:116%"></div>
+    <div class="ph m4 wipe" data-cursor="look"><img src="img/hands.webp" alt="" loading="lazy" width="1400" height="933" data-speed="8" style="height:116%"></div>
+  </div>
+</div></section>
+
+<div class="mq rev" aria-hidden="true"><div class="tr" id="mq2"></div></div>
+
+<section class="sec g" id="reviews"><div class="wrap">
+  <div class="kick" data-t="rKick">Гости</div><h2 class="h2" data-t="rTitle">Говорят о нас</h2>
+  <div class="rv" id="rv"></div>
+</div></section>
+
+<section class="sec visit g" id="visit" style="padding-top:0"><div class="wrap">
+  <div class="kick" data-t="vKick">Контакты</div><h2 class="h2" data-t="vTitle">Заходи в гости</h2>
+  <div class="vg">
+    <div class="info">
+      <div class="row2 rise"><div class="lb" data-t="cAddrH">Адрес</div><div class="vl"><span data-t="cAddr">Астана, ул. Сыганак, 18</span><small data-t="cAddr2">Угловой вход, у остановки</small></div></div>
+      <div class="row2 rise"><div class="lb" data-t="cHoursH">Часы</div><div class="vl"><span data-t="cHours">Каждый день 08:00 — 22:00</span><small data-t="cHours2">Выпечка из печи в 8:00 и 15:00</small></div></div>
+      <div class="row2 rise"><div class="lb" data-t="cPhoneH">Связь</div><div class="vl">+7 700 000 00 00<small>WhatsApp · Instagram @penka.coffee</small></div></div>
     </div>
-  </div></section>
-
-  <section class="sec g" id="signature"><div class="wrap">
-    <div class="sh rv"><div><span class="label"><span class="num">02</span><span data-t="sKick">Фирменное</span></span><h2 style="margin-top:18px" data-t="sTitle">То, за чем возвращаются</h2></div><p data-t="sSub">Три вещи, с которых стоит начать знакомство.</p></div>
-    <div class="sig" id="sig"></div>
-  </div></section>
-
-  <section class="sec g" id="menu" style="background:var(--bg2)"><div class="wrap">
-    <div class="sh rv"><div><span class="label"><span class="num">03</span><span data-t="mKick">Меню</span></span><h2 style="margin-top:18px" data-t="mTitle">Что сегодня в чашке</h2></div><p data-t="mSub">Нажми «+», выбери время — и забирай без очереди.</p></div>
-    <div class="tabs rv" id="tabs" role="group"></div>
-    <div class="menu" id="list"></div>
-    <p class="mnote" data-t="mNote">Цены примерные: это пример сайта для портфолио.</p>
-  </div></section>
-
-  <section class="sec g" id="loyal"><div class="wrap duo">
-    <div class="rv"><span class="label"><span class="num">04</span><span data-t="lKick">Карта гостя</span></span><h2 style="font-size:clamp(44px,6vw,88px);margin:18px 0 22px" data-t="lTitle">Шестой кофе — <em>наш</em></h2><p style="color:var(--mute);max-width:28em;margin:0" data-t="lSub">За каждый кофе — отметка в телефоне. Собери пять, и шестой мы сварим для тебя бесплатно.</p></div>
-    <div class="gc rv"><div class="top"><span class="serif">Пенка</span><small data-t="gcT">Карта гостя</small></div><div class="stamps" id="stamps"></div><small data-t="gcS">Ещё два кофе до подарка</small></div>
-  </div></section>
-
-  <section class="sec g" id="visit"><div class="wrap">
-    <div class="sh rv"><div><span class="label"><span class="num">05</span><span data-t="vKick">Визит</span></span><h2 style="margin-top:18px" data-t="vTitle">Заходи в гости</h2></div><button class="btn fill" type="button" id="visitOrder" data-t="bOrder">Заказать с собой</button></div>
-    <div class="visit rv">
-      <div><h3 data-t="cAddrH">Адрес</h3><p data-t="cAddr">Астана, ул. Сыганак, 18</p><p data-t="cAddr2">Угловой вход, у остановки</p></div>
-      <div><h3 data-t="cHoursH">Часы</h3><p data-t="cHours">Каждый день 08:00 — 22:00</p><p data-t="cHours2">Выпечка из печи в 8:00 и 15:00</p></div>
-      <div><h3 data-t="cPhoneH">Связь</h3><p>+7 (700) 555-02-45</p><p>Instagram · @penka.coffee</p></div>
-    </div>
-  </div></section>
+    <form class="book rise" id="book" novalidate>
+      <h3 data-t="bTitle">Стол на двоих?</h3><p data-t="bSub">Оставь заявку — подтвердим в WhatsApp за пару минут.</p>
+      <div class="fl">
+        <label><span data-t="lName">Имя</span><input name="name" autocomplete="given-name" required></label>
+        <div class="f2"><label><span data-t="bDay">День</span><select name="day" id="bDay"></select></label><label><span data-t="bTime">Время</span><select name="time" id="bTime"></select></label></div>
+        <label><span data-t="bGuests">Гостей</span><select name="guests"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5+</option></select></label>
+        <p class="err" id="bErr" aria-live="polite"></p>
+        <button class="btn" type="submit"><span data-t="bSend">Забронировать в WhatsApp</span><span class="ar">→</span></button>
+      </div>
+    </form>
+  </div>
+</div></section>
 </main>
 
-<footer class="g"><div class="wrap"><div class="fw">Пенка</div><div class="fr"><span data-t="foot">Пример сайта для портфолио. Кофейня, адрес, телефон и цены вымышленные. Фото: Unsplash.</span><span>© 2026</span></div></div></footer>
+<footer class="g"><div class="wrap"><div class="fw">Пенка</div><div class="fr"><span data-t="foot">Пример сайта для портфолио. Кофейня, адрес, телефон, отзывы и цены вымышленные. Фото: Unsplash.</span><span>© 2026</span></div></div></footer>
 
-<button class="mbag" id="mbag" type="button"><span id="mbagL"></span><span id="mbagS"></span></button>
-<dialog id="dlg" aria-labelledby="dlgT"><form class="dw" id="form" novalidate method="dialog"></form></dialog>
+<div class="scrim" id="scrim"></div>
+<aside class="dr" id="dr" aria-labelledby="drT" aria-hidden="true">
+  <div class="dh"><h3 id="drT" data-t="dT">Твой заказ</h3><button class="x" id="drX" type="button" aria-label="Закрыть">✕</button></div>
+  <div class="db" id="db"></div>
+  <div class="df">
+    <label class="chk"><span data-t="lTime" style="min-width:110px">Когда заберёшь</span><select id="pick" style="height:44px"></select></label>
+    <div class="f2"><input id="oName" placeholder="Имя" autocomplete="given-name"><input id="oPhone" placeholder="+7 7__ ___ __ __" inputmode="tel" autocomplete="tel"></div>
+    <label class="chk"><input type="checkbox" id="first"><span data-t="lFirst">Заказываю впервые (−20%)</span></label>
+    <div class="sum"><span data-t="sub">Сумма</span><span id="sSub">0 ₸</span></div>
+    <div class="sum" id="discRow" hidden><span data-t="disc">Скидка 20%</span><span id="sDisc">0 ₸</span></div>
+    <div class="sum tot"><span data-t="tot">Итого</span><span id="sTot">0 ₸</span></div>
+    <p class="err" id="oErr" aria-live="polite"></p>
+    <button class="btn" id="send" type="button"><span data-t="send">Отправить заказ в WhatsApp</span><span class="ar">→</span></button>
+  </div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 <script>
 {
 const WA_PHONE = '';   // для настоящего клиента: номер кофейни без +, например '77005550245'. Пусто — WhatsApp предложит выбрать чат.
 const T = {
-  ru: { nAbout: 'О нас', nSig: 'Фирменное', nMenu: 'Меню', nVisit: 'Визит', bag: 'Заказ', kick: 'Specialty coffee · Астана', h1a: 'Утро начинается', h1b: 'с пенки', lead: 'Кофе за три минуты, круассаны прямо из печи и тихий стол у окна. Закажи заранее — заберёшь без очереди.', bMenu: 'Смотреть меню', bOrder: 'Заказать с собой',
-    mAddrB: 'Сыганак, 18', mAddr: 'Астана, левый берег', mHours: 'каждый день', capT: 'Капучино', capS: 'свежая обжарка',
-    aKick: 'О нас', aBig: 'Мы варим кофе так, как любим сами: свежая обжарка, плотная пенка и ни одной лишней минуты ожидания. Утром — круассаны из печи, днём — тишина и хороший свет, вечером — чай на двоих.', s1: 'минуты на твой капучино', s2: 'слоёв в каждом круассане', s3: 'выпечки в день: в 8:00 и 15:00',
-    sKick: 'Фирменное', sTitle: 'То, за чем возвращаются', sSub: 'Три вещи, с которых стоит начать знакомство.', mKick: 'Меню', mTitle: 'Что сегодня в чашке', mSub: 'Нажми «+», выбери время — и забирай без очереди.', mNote: 'Цены примерные: это пример сайта для портфолио.',
-    lKick: 'Карта гостя', lSub: 'За каждый кофе — отметка в телефоне. Собери пять, и шестой мы сварим для тебя бесплатно.', gcT: 'Карта гостя', gcS: 'Ещё два кофе до подарка',
-    vKick: 'Визит', vTitle: 'Заходи в гости', cAddrH: 'Адрес', cAddr: 'Астана, ул. Сыганак, 18', cAddr2: 'Угловой вход, у остановки', cHoursH: 'Часы', cHours: 'Каждый день 08:00 — 22:00', cHours2: 'Выпечка из печи в 8:00 и 15:00', cPhoneH: 'Связь', foot: 'Пример сайта для портфолио. Кофейня, адрес, телефон и цены вымышленные. Фото: Unsplash.',
-    openB: 'Открыто', closedB: 'Закрыто', openS: 'до 22:00', closedS: 'откроемся в 8:00', sig: { cap: ['Капучино', 'Двойной эспрессо и шёлковая пенка с сердцем'], cro: ['Круассан', 'Сливочное масло, 27 слоёв, из печи в 8:00'], che: ['Чизкейк', 'Нью-Йорк с лесными ягодами и пломбиром'] }, sigTag: 'Фирменное',
-    cats: { coffee: 'Кофе', other: 'Не кофе', bake: 'Выпечка', bfast: 'Завтраки' }, hit: 'хит', add: 'В заказ', added: 'Добавлено', addL: 'Добавить',
-    dT: 'Твой заказ', close: 'Закрыть', empty: 'Пока пусто — добавь что-нибудь из меню', lTime: 'Когда заберёшь', lName: 'Имя', lPhone: 'Телефон', lFirst: 'Заказываю впервые (−20%)', sub: 'Сумма', disc: 'Скидка 20%', tot: 'Итого', send: 'Оформить заказ',
-    doneT: 'Спасибо!', doneP: 'Последний шаг: нажми кнопку — откроется WhatsApp с готовым заказом. На настоящем сайте он уйдёт на номер кофейни, а в примере можно отправить его себе.', wa: 'Отправить в WhatsApp', again: 'Готово',
-    mHi: n => `Здравствуйте! Заказ с собой в «Пенке» (№ ${n}):`, mPick: 'Заберу', mName: 'Имя', mPhone: 'Телефон', mb: n => `Заказ · ${n}`,
-    today: 'Сегодня', tomorrow: 'Завтра', asap: 'Как можно скорее (~10 мин)', eEmpty: 'Добавь хотя бы одну позицию.', eName: 'Напиши имя.', ePhone: 'Проверь телефон: нужно 11 цифр, начиная с +7.' },
-  kk: { nAbout: 'Біз туралы', nSig: 'Фирмалық', nMenu: 'Мәзір', nVisit: 'Келу', bag: 'Тапсырыс', kick: 'Specialty coffee · Астана', h1a: 'Таң', h1b: 'көбіктен басталады', lead: 'Кофе үш минутта, пештен жаңа шыққан круассандар және терезе жанындағы тыныш үстел. Алдын ала тапсырыс бер — кезексіз аласың.', bMenu: 'Мәзірді көру', bOrder: 'Өзіммен алу',
-    mAddrB: 'Сығанақ, 18', mAddr: 'Астана, сол жағалау', mHours: 'күн сайын', capT: 'Капучино', capS: 'жаңа қуырылған дән',
-    aKick: 'Біз туралы', aBig: 'Кофені өзіміз жақсы көретіндей дайындаймыз: жаңа қуырылған дән, қою көбік және бір минут артық күту жоқ. Таңертең — пештен круассан, күндіз — тыныштық пен жарық, кешке — екі адамға шай.', s1: 'минутта капучиноң дайын', s2: 'қабат әр круассанда', s3: 'рет күніне пісіреміз: 8:00 мен 15:00-де',
-    sKick: 'Фирмалық', sTitle: 'Қайта келетін себеп', sSub: 'Танысуды бастауға тұрарлық үш дәм.', mKick: 'Мәзір', mTitle: 'Бүгін кеседе не бар', mSub: '«+» бас, уақытты таңда — кезексіз ал.', mNote: 'Бағалар шамамен: бұл портфолиоға арналған сайт үлгісі.',
-    lKick: 'Қонақ картасы', lSub: 'Әр кофеге — телефоныңда белгі. Бесеуін жина, алтыншысын саған тегін дайындаймыз.', gcT: 'Қонақ картасы', gcS: 'Сыйлыққа дейін тағы екі кофе',
-    vKick: 'Келу', vTitle: 'Қонаққа кел', cAddrH: 'Мекенжай', cAddr: 'Астана, Сығанақ көшесі, 18', cAddr2: 'Бұрыштағы кіреберіс, аялдаманың қасында', cHoursH: 'Жұмыс уақыты', cHours: 'Күн сайын 08:00 — 22:00', cHours2: 'Пештен тоқаш 8:00 мен 15:00-де', cPhoneH: 'Байланыс', foot: 'Портфолиоға арналған сайт үлгісі. Кофехана, мекенжай, телефон және бағалар ойдан шығарылған. Фото: Unsplash.',
-    openB: 'Ашық', closedB: 'Жабық', openS: '22:00-ге дейін', closedS: '8:00-де ашыламыз', sig: { cap: ['Капучино', 'Қос эспрессо және жүрекшесі бар жібек көбік'], cro: ['Круассан', 'Сары май, 27 қабат, пештен 8:00-де'], che: ['Чизкейк', 'Орман жидектері мен балмұздақ қосылған Нью-Йорк'] }, sigTag: 'Фирмалық',
-    cats: { coffee: 'Кофе', other: 'Кофесіз', bake: 'Тоқаштар', bfast: 'Таңғы ас' }, hit: 'хит', add: 'Тапсырысқа', added: 'Қосылды', addL: 'Қосу',
-    dT: 'Сенің тапсырысың', close: 'Жабу', empty: 'Әзірге бос — мәзірден бірдеңе қос', lTime: 'Қашан аласың', lName: 'Атың', lPhone: 'Телефон', lFirst: 'Алғаш рет тапсырыс беремін (−20%)', sub: 'Сома', disc: '20% жеңілдік', tot: 'Барлығы', send: 'Тапсырысты рәсімдеу',
-    doneT: 'Рақмет!', doneP: 'Соңғы қадам: батырманы бас — дайын тапсырысы бар WhatsApp ашылады. Нағыз сайтта ол кофехана нөміріне кетеді, ал үлгіде оны өзіңе жіберуге болады.', wa: 'WhatsApp-қа жіберу', again: 'Дайын',
-    mHi: n => `Сәлеметсіз бе! «Пенка»-дан өзіммен алу тапсырысы (№ ${n}):`, mPick: 'Алу уақыты', mName: 'Аты', mPhone: 'Телефон', mb: n => `Тапсырыс · ${n}`,
-    today: 'Бүгін', tomorrow: 'Ертең', asap: 'Мүмкіндігінше тез (~10 мин)', eEmpty: 'Кемінде бір позиция қос.', eName: 'Атыңды жаз.', ePhone: 'Телефонды тексер: +7-ден басталатын 11 сан керек.' }
+  ru: { nAbout: 'О нас', nSig: 'Фирменное', nMenu: 'Меню', nMood: 'Атмосфера', nVisit: 'Контакты', bag: 'Заказ', loading: 'Варим кофе', kick: 'Specialty coffee · Астана',
+    h1a: 'Утро', h1b: 'начинается', h1c: 'с пенки', lead: 'Кофе за три минуты, круассаны прямо из печи и тихий стол у окна. Закажи заранее — заберёшь без очереди.', ctaMenu: 'Смотреть меню', ctaBook: 'Забронировать стол',
+    mAddrB: 'Сыганак, 18', mAddr: 'Астана, левый берег', mHours: 'каждый день', scroll: 'Листай', openB: 'Открыто', closedB: 'Закрыто', openS: 'до 22:00', closedS: 'откроемся в 8:00',
+    mq1: ['свежая обжарка', 'круассаны из печи', 'латте-арт', 'без очереди', 'чай на двоих'], mq2: ['приходи за пенкой', 'оставайся за атмосферой', 'каждый день с 8:00'],
+    aKick: 'О нас', aBig: 'Мы варим кофе так, как любим сами: свежая обжарка, плотная пенка и ни одной лишней минуты ожидания. Утром — круассаны из печи, днём — тишина и хороший свет, вечером — чай на двоих.',
+    s1: 'минуты на твой капучино', s2: 'слоёв в каждом круассане', s3: 'первая выпечка из печи',
+    sKick: 'Фирменное', sTitle: 'То, за чем возвращаются', sSub: 'Шесть вещей, с которых стоит начать знакомство. Нажми «+» — и оно уже в заказе.',
+    mKick: 'Меню', mTitle: 'Что сегодня в чашке', mSub: 'Выбери размер, нажми «+» и забирай без очереди.', mNote: 'Цены примерные: это пример сайта.',
+    gKick: 'Атмосфера', gTitle: 'Место, где хочется остаться', rKick: 'Гости', rTitle: 'Говорят о нас',
+    vKick: 'Контакты', vTitle: 'Заходи в гости', cAddrH: 'Адрес', cAddr: 'Астана, ул. Сыганак, 18', cAddr2: 'Угловой вход, у остановки', cHoursH: 'Часы', cHours: 'Каждый день 08:00 — 22:00', cHours2: 'Выпечка из печи в 8:00 и 15:00', cPhoneH: 'Связь',
+    bTitle: 'Стол на двоих?', bSub: 'Оставь заявку — подтвердим в WhatsApp за пару минут.', lName: 'Имя', bDay: 'День', bTime: 'Время', bGuests: 'Гостей', bSend: 'Забронировать в WhatsApp',
+    foot: 'Пример сайта для портфолио. Кофейня, адрес, телефон, отзывы и цены вымышленные. Фото: Unsplash.',
+    cats: { coffee: 'Кофе', other: 'Не кофе', bake: 'Выпечка и десерты', bfast: 'Завтраки' }, hit: 'хит', addL: 'Добавить', added: 'в заказе', look: 'смотреть', mmm: 'м-м-м', taste: 'попробовать',
+    dT: 'Твой заказ', empty: 'Пока пусто — добавь что-нибудь из меню ☕', lTime: 'Когда заберёшь', lFirst: 'Заказываю впервые (−20%)', sub: 'Сумма', disc: 'Скидка 20%', tot: 'Итого', send: 'Отправить заказ в WhatsApp',
+    phName: 'Имя', today: 'Сегодня', tomorrow: 'Завтра', asap: 'Сразу (~10 мин)', eEmpty: 'Добавь хотя бы одну позицию.', eName: 'Напиши имя.', ePhone: 'Проверь телефон: нужно 11 цифр, начиная с +7.',
+    mHi: n => `Здравствуйте! Заказ с собой в «Пенке» (№ ${n}):`, mPick: 'Заберу', mName: 'Имя', mPhone: 'Телефон', mTot: 'Итого',
+    bHi: 'Здравствуйте! Хочу забронировать стол в «Пенке».', bG: 'Гостей',
+    rev: [['Капучино правда с сердечком каждый раз, а круассан хрустит так, что слышно на весь зал.', 'Айгерим'], ['Заказываю по дороге на работу — захожу, а стакан уже ждёт. Три минуты, как обещали.', 'Данияр'], ['Самое уютное место на левом берегу. Чизкейк с ягодами — моя слабость.', 'Мария']] },
+  kk: { nAbout: 'Біз туралы', nSig: 'Фирмалық', nMenu: 'Мәзір', nMood: 'Атмосфера', nVisit: 'Байланыс', bag: 'Тапсырыс', loading: 'Кофе қайнатып жатырмыз', kick: 'Specialty coffee · Астана',
+    h1a: 'Таң', h1b: 'көбіктен', h1c: 'басталады', lead: 'Кофе үш минутта, пештен жаңа шыққан круассандар және терезе жанындағы тыныш үстел. Алдын ала тапсырыс бер — кезексіз ал.', ctaMenu: 'Мәзірді көру', ctaBook: 'Үстел брондау',
+    mAddrB: 'Сығанақ, 18', mAddr: 'Астана, сол жағалау', mHours: 'күн сайын', scroll: 'Төмен', openB: 'Ашық', closedB: 'Жабық', openS: '22:00-ге дейін', closedS: '8:00-де ашыламыз',
+    mq1: ['жаңа қуырылған дән', 'пештен круассан', 'латте-арт', 'кезексіз', 'екі адамға шай'], mq2: ['көбік үшін кел', 'атмосфера үшін қал', 'күн сайын 8:00-ден'],
+    aKick: 'Біз туралы', aBig: 'Кофені өзіміз жақсы көретіндей дайындаймыз: жаңа қуырылған дән, қою көбік және бір минут артық күту жоқ. Таңертең — пештен круассан, күндіз — тыныштық пен жарық, кешке — екі адамға шай.',
+    s1: 'минутта капучиноң дайын', s2: 'қабат әр круассанда', s3: 'пештен алғашқы тоқаш',
+    sKick: 'Фирмалық', sTitle: 'Қайта келетін себеп', sSub: 'Танысуды бастауға тұрарлық алты дәм. «+» бас — ол тапсырыста.',
+    mKick: 'Мәзір', mTitle: 'Бүгін кеседе не бар', mSub: 'Өлшемді таңда, «+» бас және кезексіз ал.', mNote: 'Бағалар шамамен: бұл сайт үлгісі.',
+    gKick: 'Атмосфера', gTitle: 'Қалғың келетін орын', rKick: 'Қонақтар', rTitle: 'Біз туралы пікірлер',
+    vKick: 'Байланыс', vTitle: 'Қонаққа кел', cAddrH: 'Мекенжай', cAddr: 'Астана, Сығанақ көшесі, 18', cAddr2: 'Бұрыштағы кіреберіс, аялдаманың қасында', cHoursH: 'Жұмыс уақыты', cHours: 'Күн сайын 08:00 — 22:00', cHours2: 'Пештен тоқаш 8:00 мен 15:00-де', cPhoneH: 'Байланыс',
+    bTitle: 'Екі адамға үстел?', bSub: 'Өтінім қалдыр — WhatsApp-та бірнеше минутта растаймыз.', lName: 'Атың', bDay: 'Күн', bTime: 'Уақыт', bGuests: 'Қонақ саны', bSend: 'WhatsApp арқылы брондау',
+    foot: 'Портфолиоға арналған сайт үлгісі. Кофехана, мекенжай, телефон, пікірлер мен бағалар ойдан шығарылған. Фото: Unsplash.',
+    cats: { coffee: 'Кофе', other: 'Кофесіз', bake: 'Тоқаш пен десерт', bfast: 'Таңғы ас' }, hit: 'хит', addL: 'Қосу', added: 'тапсырыста', look: 'көру', mmm: 'м-м-м', taste: 'дәмін көр',
+    dT: 'Сенің тапсырысың', empty: 'Әзірге бос — мәзірден бірдеңе қос ☕', lTime: 'Қашан аласың', lFirst: 'Алғаш рет тапсырыс беремін (−20%)', sub: 'Сома', disc: '20% жеңілдік', tot: 'Барлығы', send: 'WhatsApp-қа жіберу',
+    phName: 'Атың', today: 'Бүгін', tomorrow: 'Ертең', asap: 'Бірден (~10 мин)', eEmpty: 'Кемінде бір позиция қос.', eName: 'Атыңды жаз.', ePhone: 'Телефонды тексер: +7-ден басталатын 11 сан керек.',
+    mHi: n => `Сәлеметсіз бе! «Пенка»-дан өзіммен алу тапсырысы (№ ${n}):`, mPick: 'Алу уақыты', mName: 'Аты', mPhone: 'Телефон', mTot: 'Барлығы',
+    bHi: 'Сәлеметсіз бе! «Пенка»-да үстел брондағым келеді.', bG: 'Қонақ саны',
+    rev: [['Капучинода әр жолы жүрекше бар, ал круассанның қытырлағы бүкіл залға естіледі.', 'Айгерім'], ['Жұмысқа бара жатып тапсырыс беремін — кірсем, стақан дайын тұр. Уәде еткендей үш минут.', 'Данияр'], ['Сол жағалаудағы ең жайлы орын. Жидекті чизкейк — менің әлсіз тұсым.', 'Мария']] }
 };
-const SZ = ['S', 'M', 'L'];
 const MENU = {
   coffee: [
     { id: 'esp', ru: ['Эспрессо', 'Двойной шот, плотная крема'], kk: ['Эспрессо', 'Қос шот, қою крема'], p: [900] },
     { id: 'ame', ru: ['Американо', 'Эспрессо и горячая вода'], kk: ['Американо', 'Эспрессо мен ыстық су'], p: [1100, 1300, 1500] },
-    { id: 'cap', ru: ['Капучино', 'Та самая пенка с сердцем'], kk: ['Капучино', 'Жүрекшесі бар сол көбік'], p: [1300, 1500, 1800], hit: 1 },
-    { id: 'lat', ru: ['Латте', 'Больше молока, мягкий вкус'], kk: ['Латте', 'Сүті көбірек, жұмсақ дәм'], p: [1400, 1600, 1900] },
+    { id: 'cap', img: 'cap', ru: ['Капучино', 'Та самая пенка с сердцем'], kk: ['Капучино', 'Жүрекшесі бар сол көбік'], p: [1300, 1500, 1800], hit: 1 },
+    { id: 'lat', img: 'two', ru: ['Латте', 'Больше молока, мягкий вкус'], kk: ['Латте', 'Сүті көбірек, жұмсақ дәм'], p: [1400, 1600, 1900] },
+    { id: 'flw', img: 'flat', ru: ['Флэт уайт', 'Двойной эспрессо, тонкая пенка'], kk: ['Флэт уайт', 'Қос эспрессо, жұқа көбік'], p: [1600] },
     { id: 'raf', ru: ['Раф ванильный', 'Сливки, ваниль, взбитый эспрессо'], kk: ['Ванильді раф', 'Кілегей, ваниль, көпіршітілген эспрессо'], p: [1600, 1900, 2200] },
-    { id: 'flw', ru: ['Флэт уайт', 'Двойной эспрессо, тонкая пенка'], kk: ['Флэт уайт', 'Қос эспрессо, жұқа көбік'], p: [1600] }
+    { id: 'ice', img: 'ice', ru: ['Айс-латте', 'Эспрессо, холодное молоко и лёд'], kk: ['Айс-латте', 'Эспрессо, суық сүт және мұз'], p: [1600, 1900] }
   ],
   other: [
+    { id: 'mat', img: 'mat', ru: ['Матча латте', 'Японский зелёный чай на молоке'], kk: ['Матча латте', 'Сүттегі жапон көк шайы'], p: [1800, 2100], hit: 1 },
     { id: 'coc', ru: ['Какао', 'С маршмеллоу'], kk: ['Какао', 'Маршмеллоумен'], p: [1300, 1500, 1800] },
-    { id: 'mat', ru: ['Матча латте', 'Японский зелёный чай на молоке'], kk: ['Матча латте', 'Сүттегі жапон көк шайы'], p: [1800, 2100] },
-    { id: 'obl', ru: ['Облепиховый чай', 'Чайник на двоих, с мёдом'], kk: ['Шырғанақ шайы', 'Екі адамға шәйнек, балмен'], p: [1700], hit: 1 },
+    { id: 'obl', ru: ['Облепиховый чай', 'Чайник на двоих, с мёдом'], kk: ['Шырғанақ шайы', 'Екі адамға шәйнек, балмен'], p: [1700] },
     { id: 'lim', ru: ['Лимонад', 'Цитрус и мята'], kk: ['Лимонад', 'Цитрус пен жалбыз'], p: [1500] }
   ],
   bake: [
-    { id: 'cro', ru: ['Круассан', 'Сливочное масло, 27 слоёв'], kk: ['Круассан', 'Сары май, 27 қабат'], p: [1200], hit: 1 },
-    { id: 'alm', ru: ['Миндальный круассан', 'С кремом и лепестками миндаля'], kk: ['Бадамды круассан', 'Кремі және бадам жапырақшалары бар'], p: [1600] },
-    { id: 'cin', ru: ['Булочка с корицей', 'Со сливочной глазурью'], kk: ['Даршынды тоқаш', 'Кілегейлі глазурьмен'], p: [1400] },
-    { id: 'che', ru: ['Чизкейк', 'Нью-Йорк, лесные ягоды и пломбир'], kk: ['Чизкейк', 'Нью-Йорк, орман жидектері мен балмұздақ'], p: [2000] },
+    { id: 'cro', img: 'cro', ru: ['Круассан', 'Сливочное масло, 27 слоёв'], kk: ['Круассан', 'Сары май, 27 қабат'], p: [1200], hit: 1 },
+    { id: 'alm', img: 'crop', ru: ['Миндальный круассан', 'С кремом и лепестками миндаля'], kk: ['Бадамды круассан', 'Кремі және бадам жапырақшалары бар'], p: [1600] },
+    { id: 'brw', img: 'brow', ru: ['Брауни', 'Тёплый, с шоколадным соусом'], kk: ['Брауни', 'Жылы, шоколад соусымен'], p: [1500], hit: 1 },
+    { id: 'che', img: 'che', ru: ['Чизкейк', 'Нью-Йорк, лесные ягоды'], kk: ['Чизкейк', 'Нью-Йорк, орман жидектері'], p: [2000] },
+    { id: 'rsp', img: 'rasp', ru: ['Малиновый торт', 'Бисквит, сливочный крем, свежая малина'], kk: ['Таңқурай торты', 'Бисквит, кілегей крем, жаңа таңқурай'], p: [2200] },
+    { id: 'trt', img: 'tart', ru: ['Черничный тарт', 'Песочное тесто, сливочный сыр, черника'], kk: ['Қаракөк тарты', 'Құмды қамыр, кілегей ірімшік, қаракөк'], p: [1900] },
+    { id: 'coo', img: 'cook', ru: ['Печенье с шоколадом', 'Три штуки, хрустящие края'], kk: ['Шоколадты печенье', 'Үш дана, қытырлақ шеттері'], p: [900] },
     { id: 'bau', ru: ['Бауырсаки с мёдом', 'Пять штук, горячие'], kk: ['Балмен бауырсақ', 'Бес дана, ыстық'], p: [900] }
   ],
   bfast: [
@@ -298,88 +433,168 @@ const MENU = {
     { id: 'oat', ru: ['Овсянка', 'С ягодами и орехами'], kk: ['Сұлы ботқасы', 'Жидек пен жаңғақпен'], p: [1900] }
   ]
 };
-const SIG = [{ k: 'cap', img: 'img/cap.webp', add: 'cap|1' }, { k: 'cro', img: 'img/cro.webp', add: 'cro|0' }, { k: 'che', img: 'img/che.webp', add: 'che|0' }];
-const ALL = Object.values(MENU).flat(), byId = id => ALL.find(x => x.id === id);
-let L = 'ru'; try { L = localStorage.getItem('penka-lang') || 'ru'; } catch (e) { }
-const S = { cat: 'coffee', size: {}, cart: {}, done: 0, flash: '', err: '', time: '', nm: '', ph: '', first: true };
-const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const tg = n => n.toLocaleString('ru-RU').replace(/ /g, ' ') + ' ₸', pad = n => String(n).padStart(2, '0');
-const astana = () => { const d = new Date(); return new Date(d.getTime() + (d.getTimezoneOffset() + 300) * 60000); };   // Astana is UTC+5
-function slots() {
-  const t = T[L], now = astana(), out = []; let d = new Date(now); d.setSeconds(0, 0); d.setMinutes(Math.ceil((d.getMinutes() + 15) / 15) * 15);
-  if (now.getHours() >= 8 && now.getHours() < 22) out.push({ v: 'asap', l: t.asap });
-  while (out.length < 14) { const h = d.getHours(); if (h < 8 || h > 21 || (h === 21 && d.getMinutes() > 45)) { if (h >= 8) d.setDate(d.getDate() + 1); d.setHours(8, 0); }
-    out.push({ v: d.getTime() + '', l: `${d.getDate() === now.getDate() ? t.today : t.tomorrow}, ${pad(d.getHours())}:${pad(d.getMinutes())}` }); d = new Date(d.getTime() + 15 * 60000); }
-  return out;
+const SIG = ['cap', 'mat', 'cro', 'brw', 'rsp', 'ice'];
+const ALL = Object.values(MENU).flat(), byId = id => ALL.find(x => x.id === id), SZ = ['S', 'M', 'L'];
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const fmt = n => n.toLocaleString('ru-RU').replace(/ /g, ' ') + ' ₸';
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
+let L = store.get('penka-lang', 'ru'); if (!T[L]) L = 'ru';
+let CAT = 'coffee', BAG = store.get('penka-bag', []);   // [{id, s, q}]
+const pick = {};   // chosen size per item id
+const t = k => T[L][k];
+
+// ---------- motion setup
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const G = window.gsap, ST = window.ScrollTrigger, ANIM = !!(G && ST) && !reduce;
+if (ANIM) { document.documentElement.classList.add('anim'); G.registerPlugin(ST); }
+let lenis = null;
+if (ANIM && window.Lenis) { lenis = new Lenis({ lerp: .085, smoothWheel: true }); lenis.on('scroll', ST.update); G.ticker.add(x => lenis.raf(x * 1000)); G.ticker.lagSmoothing(0); }
+const scrollTo = el => { if (lenis) lenis.scrollTo(el, { offset: -60, duration: 1.4 }); else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); };
+$$('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const el = document.querySelector(a.getAttribute('href')); if (el) { e.preventDefault(); scrollTo(el); } }));
+
+// ---------- text + language
+function splitWords(el) { el.innerHTML = el.textContent.split(/\s+/).filter(Boolean).map(w => `<span class="wd">${w}</span>`).join(' '); }
+function applyLang() {
+  document.documentElement.lang = L === 'kk' ? 'kk' : 'ru';
+  $$('[data-t]').forEach(el => { const v = t(el.dataset.t); if (typeof v === 'string') el.textContent = v; });
+  $$('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === L)));
+  $('#oName').placeholder = t('phName');
+  splitWords($('#aBig'));
+  const mq = (id, arr) => { $(id).innerHTML = [...arr, ...arr, ...arr, ...arr].map(s => `<span>${s}</span>`).join(''); }; mq('#mq1', t('mq1')); mq('#mq2', t('mq2'));
+  $('#lw').innerHTML = 'Пенка'.split('').map(c => `<span>${c}</span>`).join('');
+  renderSig(); renderTabs(); renderGrid(false); renderReviews(); renderBag(); fillTimes(); openState();
+  if (ANIM) { aboutWords(); ST.refresh(); }
 }
-function totals() { let n = 0, sum = 0; for (const [k, q] of Object.entries(S.cart)) { const [id, si] = k.split('|'); n += q; sum += byId(id).p[+si] * q; } const disc = S.first ? Math.round(sum * .2 / 10) * 10 : 0; return { n, sum, disc, tot: sum - disc }; }
-function render() {
-  const t = T[L]; document.documentElement.lang = L;
-  document.querySelectorAll('[data-t]').forEach(el => { const v = t[el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
-  $('ru').setAttribute('aria-pressed', L === 'ru'); $('kk').setAttribute('aria-pressed', L === 'kk');
-  const lt = document.querySelector('#loyal h2'); lt.innerHTML = L === 'ru' ? 'Шестой кофе — <em>наш</em>' : 'Алтыншы кофе — <em>бізден</em>';
-  const h = astana().getHours(), op = h >= 8 && h < 22; $('openB').textContent = op ? t.openB : t.closedB; $('openS').textContent = op ? t.openS : t.closedS; $('dot').className = 'dot' + (op ? '' : ' off');
-  $('stamps').innerHTML = Array.from({ length: 6 }, (_, i) => `<span class="${i < 3 ? 'on' : i === 5 ? 'gift' : ''}"><svg viewBox="0 0 40 40"><use href="#${i === 5 ? 'heart' : 'cupi'}"/></svg></span>`).join('');
-  $('sig').innerHTML = SIG.map(s => { const [id, si] = s.add.split('|'), m = byId(id), ok = S.flash === id;
-    return `<article class="card rv in"><div class="ph"><img src="${s.img}" alt="${esc(t.sig[s.k][0])}" loading="lazy" width="1200" height="1200"><span class="tag">${t.sigTag}</span></div>
-      <div class="row"><h3>${esc(t.sig[s.k][0])}</h3><span class="pr">${tg(m.p[+si])}</span></div><p>${esc(t.sig[s.k][1])}</p><button type="button" class="mini${ok ? ' ok' : ''}" data-add="${s.add}">${ok ? t.added + ' ✓' : '+ ' + t.add}</button></article>`; }).join('');
-  $('tabs').innerHTML = Object.keys(MENU).map(k => `<button type="button" class="tab" data-cat="${k}" aria-pressed="${k === S.cat}">${esc(t.cats[k])}</button>`).join('');
-  list(); cart(); if ($('dlg').open) drawer();
+$$('.lang button').forEach(b => b.addEventListener('click', () => { if (b.dataset.l === L) return; L = b.dataset.l; store.set('penka-lang', L); applyLang(); }));
+
+// ---------- open / closed (Astana time, UTC+5)
+function openState() { const now = new Date(), h = (now.getUTCHours() + 5) % 24, on = h >= 8 && h < 22; $('#openB').textContent = on ? t('openB') : t('closedB'); $('#openS').textContent = on ? t('openS') : t('closedS'); $('#openDot').classList.toggle('off', !on); }
+
+// ---------- signature cards
+const thumb = (it, cls = '') => it.img ? `<img src="img/${it.img}.webp" alt="" loading="lazy" class="${cls}">` : `<div class="mono">${it[L][0][0]}</div>`;
+function renderSig() {
+  $$('#track .card').forEach(c => c.remove()); $('#track').insertAdjacentHTML('beforeend', SIG.map((id, i) => { const it = byId(id); return `<article class="card"><div class="phw"><div class="ph" data-cursor="taste"><img src="img/${it.img}.webp" alt="${it[L][0]}" loading="lazy"></div>
+    <span class="pr">${fmt(it.p[0])}</span><span class="no">0${i + 1}</span><button class="add" type="button" data-add="${id}" aria-label="${t('addL')}: ${it[L][0]}">+</button></div><h3>${it[L][0]}</h3><p>${it[L][1]}</p></article>`; }).join(''));
 }
-function list() {
-  const t = T[L];
-  $('list').innerHTML = MENU[S.cat].map(m => { const si = S.size[m.id] ?? (m.p.length > 1 ? 1 : 0), ok = S.flash === m.id;
-    return `<div class="it"><div class="l1"><h3>${esc(m[L][0])}${m.hit ? `<span class="hit">${t.hit}</span>` : ''}</h3><span class="lead-dots"></span><span class="pr">${tg(m.p[si])}</span></div>
-      <div class="l2"><p>${esc(m[L][1])}</p><div class="ctl">${m.p.length > 1 ? m.p.map((_, i) => `<button type="button" class="sz" data-size="${m.id}|${i}" aria-pressed="${i === si}">${SZ[i]}</button>`).join('') : ''}
-      <button type="button" class="add${ok ? ' ok' : ''}" data-add="${m.id}|${si}" aria-label="${esc(t.addL + ': ' + m[L][0])}">${ok ? '✓' : '+'}</button></div></div></div>`; }).join('');
+// ---------- menu
+function renderTabs() {
+  const tabs = $('#tabs'); tabs.querySelectorAll('button').forEach(b => b.remove());
+  Object.keys(MENU).forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.role = 'tab'; b.dataset.c = k; b.textContent = t('cats')[k]; b.setAttribute('aria-selected', String(k === CAT)); b.onclick = () => { if (k === CAT) return; CAT = k; $$('#tabs button').forEach(x => x.setAttribute('aria-selected', String(x.dataset.c === CAT))); moveInd(); renderGrid(true); }; tabs.appendChild(b); });
+  requestAnimationFrame(moveInd);
 }
-function cart() { const t = T[L], { n, tot } = totals(); $('bagn').textContent = n; $('mbag').classList.toggle('show', n > 0 && !$('dlg').open); $('mbagL').textContent = t.mb(n); $('mbagS').textContent = tg(tot) + ' →'; }
-function drawer() {
-  const t = T[L], f = $('form');
-  if (S.done) { f.innerHTML = `<div class="dh"><span></span><button type="button" class="x" data-close aria-label="${t.close}">✕</button></div><div class="done"><div class="ck">✓</div><h2 id="dlgT">${t.doneT}</h2><div class="no">№ ${S.done}</div><p>${esc(t.doneP)}</p></div>
-    <a class="wa" href="${waLink()}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 9.5c.3 2 1.8 3.8 4 4.8l1.2-1.1 1.8.8-.4 1.7c-3.7.2-7.3-3.4-7.3-7.2L10 8l.8 1.8z" fill="currentColor"/></svg>${t.wa}</a><button type="button" class="btn2" data-close>${t.again}</button>`; return; }
-  const { sum, disc, tot } = totals(), keys = Object.keys(S.cart), sl = slots(); if (!sl.some(s => s.v === S.time)) S.time = sl[0].v;
-  f.innerHTML = `<div class="dh"><h2 id="dlgT">${t.dT}</h2><button type="button" class="x" data-close aria-label="${t.close}">✕</button></div>
-    ${keys.length ? keys.map(k => { const [id, si] = k.split('|'), m = byId(id); return `<div class="ln"><div><span class="n">${esc(m[L][0])}</span>${m.p.length > 1 ? `<small>${SZ[+si]}</small>` : ''}</div><div class="q"><button type="button" data-dec="${k}" aria-label="−">−</button><span>${S.cart[k]}</span><button type="button" data-inc="${k}" aria-label="+">+</button></div><b>${tg(m.p[+si] * S.cart[k])}</b></div>`; }).join('') : `<div class="empty">${esc(t.empty)}</div>`}
-    <label for="time">${t.lTime}</label><select id="time">${sl.map(s => `<option value="${s.v}" ${s.v === S.time ? 'selected' : ''}>${esc(s.l)}</option>`).join('')}</select>
-    <div class="two"><div><label for="nm">${t.lName}</label><input id="nm" autocomplete="given-name" value="${esc(S.nm)}"></div><div><label for="ph">${t.lPhone}</label><input id="ph" type="tel" inputmode="tel" placeholder="+7 7__ ___ __ __" autocomplete="tel" value="${esc(S.ph)}"></div></div>
-    <label class="chk"><input id="first" type="checkbox" ${S.first ? 'checked' : ''}>${esc(t.lFirst)}</label>
-    <div class="sum"><div><span>${t.sub}</span><span>${tg(sum)}</span></div>${disc ? `<div class="disc"><span>${t.disc}</span><span>−${tg(disc)}</span></div>` : ''}<div class="tot"><span>${t.tot}</span><span>${tg(tot)}</span></div></div>
-    <div class="err" role="alert">${esc(S.err)}</div><button type="submit" class="btn fill">${t.send}</button>`;
+function moveInd() { const b = $(`#tabs button[data-c="${CAT}"]`); if (!b) return; const ind = $('#ind'); ind.style.left = b.offsetLeft + 'px'; ind.style.width = b.offsetWidth + 'px'; }
+addEventListener('resize', moveInd);
+function renderGrid(anim) {
+  const grid = $('#grid');
+  const draw = () => {
+    grid.innerHTML = MENU[CAT].map(it => { const s = pick[it.id] ?? (it.p.length > 1 ? 1 : 0), many = it.p.length > 1;
+      return `<div class="mi"><div class="th" ${it.img ? 'data-cursor="taste"' : ''}>${thumb(it)}</div><div><h3>${it[L][0]}${it.hit ? `<span class="hit">${t('hit')}</span>` : ''}</h3><p>${it[L][1]}</p>
+        ${many ? `<div class="sz">${it.p.map((_, i) => `<button type="button" data-sz="${it.id}|${i}" aria-pressed="${i === s}">${SZ[i]}</button>`).join('')}</div>` : ''}</div>
+        <div class="rt"><div class="pz">${fmt(it.p[s])}</div><button class="pl" type="button" data-add="${it.id}" aria-label="${t('addL')}: ${it[L][0]}">+</button></div></div>`; }).join('');
+    if (ANIM && anim) G.fromTo(grid.children, { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'expo.out', stagger: .05 });
+  };
+  if (ANIM && anim && grid.children.length) G.to(grid.children, { y: -14, opacity: 0, duration: .25, ease: 'power2.in', stagger: .02, onComplete: draw }); else draw();
 }
-function waLink() {
-  const t = T[L], { disc, tot } = totals(), sl = slots().find(s => s.v === S.time), lines = [t.mHi(S.done)];
-  for (const [k, q] of Object.entries(S.cart)) { const [id, si] = k.split('|'), m = byId(id); lines.push(`• ${m[L][0]}${m.p.length > 1 ? ' ' + SZ[+si] : ''} × ${q} — ${tg(m.p[+si] * q)}`); }
-  if (disc) lines.push(`${t.disc}: −${tg(disc)}`); lines.push(`${t.tot}: ${tg(tot)}`, '', `${t.mPick}: ${sl ? sl.l : ''}`, `${t.mName}: ${S.nm.trim()}`, `${t.mPhone}: ${S.ph.trim()}`);
-  return `https://wa.me/${WA_PHONE}?text=${encodeURIComponent(lines.join('\n'))}`;
+document.addEventListener('click', e => {
+  const sz = e.target.closest('[data-sz]'); if (sz) { const [id, i] = sz.dataset.sz.split('|'); pick[id] = +i; renderGrid(false); return; }
+  const add = e.target.closest('[data-add]'); if (add) { const id = add.dataset.add, it = byId(id), s = pick[id] ?? (it.p.length > 1 ? 1 : 0); addToBag(id, s, add); }
+});
+// ---------- reviews
+function renderReviews() { $('#rv').innerHTML = t('rev').map(([q, w]) => `<div class="rc rise"><div class="stars">★★★★★</div><q>${q}</q><div class="who">— ${w}</div></div>`).join(''); if (ANIM) G.set('#rv .rc', { opacity: 1, y: 0 }); }
+
+// ---------- bag
+const save = () => store.set('penka-bag', BAG);
+function addToBag(id, s, from) {
+  const f = BAG.find(x => x.id === id && x.s === s); if (f) f.q++; else BAG.push({ id, s, q: 1 }); save(); renderBag();
+  const it = byId(id); toast(`${it[L][0]} — ${t('added')}`);
+  if (ANIM && from) { const card = from.closest('.card,.mi'), img = card && card.querySelector('img'), r = (img || from).getBoundingClientRect(), b = $('#bagbtn').getBoundingClientRect();
+    const d = document.createElement('div'); d.className = 'fly'; const sz = Math.min(120, r.width); Object.assign(d.style, { width: sz + 'px', height: sz + 'px', left: (r.left + r.width / 2 - sz / 2) + 'px', top: (r.top + r.height / 2 - sz / 2) + 'px', backgroundImage: img ? `url(${img.src})` : 'none', background: img ? undefined : 'var(--gold)' }); if (img) d.style.backgroundImage = `url(${img.src})`;
+    document.body.appendChild(d); const dx = b.left + b.width / 2 - (r.left + r.width / 2), dy = b.top + b.height / 2 - (r.top + r.height / 2);
+    G.timeline({ onComplete: () => { d.remove(); G.fromTo('#bagbtn', { scale: 1.18 }, { scale: 1, duration: .7, ease: 'elastic.out(1,.4)' }); } })
+      .to(d, { x: dx * .35, y: dy * .35 - 120, scale: .8, duration: .45, ease: 'power2.out' }).to(d, { x: dx, y: dy, scale: .15, opacity: .6, duration: .5, ease: 'power2.in' }); }
 }
-function setLang(l) { L = l; try { localStorage.setItem('penka-lang', l); } catch (e) { } render(); }
-function openDrawer() { S.err = ''; drawer(); $('dlg').showModal(); cart(); }
-$('ru').onclick = () => setLang('ru'); $('kk').onclick = () => setLang('kk');
-['bag', 'mbag', 'heroOrder', 'visitOrder'].forEach(id => $(id).onclick = openDrawer);
-$('tabs').onclick = e => { const b = e.target.closest('[data-cat]'); if (b) { S.cat = b.dataset.cat; render(); } };
-let flashT;
-function onAdd(e) {
-  const s = e.target.closest('[data-size]'); if (s) { const [id, i] = s.dataset.size.split('|'); S.size[id] = +i; list(); return; }
-  const a = e.target.closest('[data-add]'); if (!a) return; S.cart[a.dataset.add] = (S.cart[a.dataset.add] || 0) + 1; S.done = 0; S.flash = a.dataset.add.split('|')[0];
-  render(); clearTimeout(flashT); flashT = setTimeout(() => { S.flash = ''; render(); }, 1000);
+function renderBag() {
+  const n = BAG.reduce((a, x) => a + x.q, 0); $('#cnt').textContent = n;
+  const db = $('#db'); if (!BAG.length) { db.innerHTML = `<div class="emp">${t('empty')}</div>`; }
+  else db.innerHTML = BAG.map((x, i) => { const it = byId(x.id); return `<div class="li"><div class="th">${thumb(it)}</div><div><b>${it[L][0]}</b><small>${it.p.length > 1 ? SZ[x.s] + ' · ' : ''}${fmt(it.p[x.s])}</small></div><div class="q"><button type="button" data-q="${i}|-1" aria-label="−">−</button><span>${x.q}</span><button type="button" data-q="${i}|1" aria-label="+">+</button></div></div>`; }).join('');
+  const sub = BAG.reduce((a, x) => a + byId(x.id).p[x.s] * x.q, 0), first = $('#first').checked, disc = first ? Math.round(sub * .2 / 10) * 10 : 0;
+  $('#sSub').textContent = fmt(sub); $('#discRow').hidden = !first; $('#sDisc').textContent = '−' + fmt(disc); $('#sTot').textContent = fmt(sub - disc);
 }
-$('list').onclick = onAdd; $('sig').onclick = onAdd;
-$('dlg').addEventListener('close', () => { if (S.done) { S.cart = {}; S.done = 0; } cart(); });
-$('dlg').addEventListener('click', e => { if (e.target === $('dlg') || e.target.closest('[data-close]')) $('dlg').close(); });
-$('form').addEventListener('click', e => { const i = e.target.closest('[data-inc]'), d = e.target.closest('[data-dec]'); if (!i && !d) return; const k = (i || d).dataset[i ? 'inc' : 'dec'];
-  S.cart[k] += i ? 1 : -1; if (S.cart[k] <= 0) delete S.cart[k]; drawer(); cart(); });
-$('form').addEventListener('input', e => { const id = e.target.id; if (id === 'nm' || id === 'ph') S[id] = e.target.value; });
-$('form').addEventListener('change', e => { const id = e.target.id; if (id === 'time') S.time = e.target.value; if (id === 'first') { S.first = e.target.checked; drawer(); } });
-$('form').addEventListener('submit', e => { e.preventDefault(); const t = T[L], digits = S.ph.replace(/\D/g, '');
-  S.err = !totals().n ? t.eEmpty : !S.nm.trim() ? t.eName : !(digits.length === 11 && /^[78]7/.test(digits)) ? t.ePhone : '';
-  if (!S.err) S.done = 100 + Math.floor(Math.random() * 900); drawer(); });
-render();
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-  document.documentElement.classList.add('rvon');
-  const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { threshold: .12 });
-  document.querySelectorAll('.rv:not(.in)').forEach(el => el.getBoundingClientRect().top < innerHeight ? el.classList.add('in') : io.observe(el));
+$('#db').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; const [i, d] = b.dataset.q.split('|').map(Number); BAG[i].q += d; if (BAG[i].q <= 0) BAG.splice(i, 1); save(); renderBag(); });
+$('#first').addEventListener('change', renderBag);
+const openBag = on => { $('#dr').classList.toggle('on', on); $('#scrim').classList.toggle('on', on); $('#dr').setAttribute('aria-hidden', String(!on)); if (lenis) on ? lenis.stop() : lenis.start(); if (on) setTimeout(() => $('#drX').focus(), 300); };
+$('#bagbtn').onclick = () => openBag(true); $('#drX').onclick = () => openBag(false); $('#scrim').onclick = () => openBag(false);
+addEventListener('keydown', e => { if (e.key === 'Escape') openBag(false); });
+function fillTimes() {
+  const now = new Date(), h = (now.getUTCHours() + 5) % 24, m = now.getUTCMinutes(), opts = [];
+  if (h >= 8 && h < 22) opts.push([t('asap'), t('asap')]);
+  const slot = (day, hh, mm) => `${day} ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+  for (let k = (h * 60 + m + 30); k < 22 * 60; k += 30) { const hh = Math.floor(k / 60), mm = k % 60 < 30 ? 0 : 30; if (hh >= 8) opts.push([slot(t('today'), hh, mm), slot(t('today'), hh, mm)]); }
+  for (let k = 8 * 60; k < 12 * 60; k += 30) opts.push([slot(t('tomorrow'), Math.floor(k / 60), k % 60), slot(t('tomorrow'), Math.floor(k / 60), k % 60)]);
+  $('#pick').innerHTML = opts.map(([v, l]) => `<option>${l}</option>`).join('');
+  $('#bDay').innerHTML = [t('today'), t('tomorrow')].map(d => `<option>${d}</option>`).join('');
+  const times = []; for (let k = 8 * 60; k <= 21 * 60; k += 30) times.push(`${String(Math.floor(k / 60)).padStart(2, '0')}:${k % 60 ? '30' : '00'}`); $('#bTime').innerHTML = times.map(x => `<option${x === '19:00' ? ' selected' : ''}>${x}</option>`).join('');
 }
+const phoneOk = v => { const d = v.replace(/\D/g, ''); return (d.length === 11 && (d[0] === '7' || d[0] === '8')); };
+$('#send').onclick = () => {
+  const err = $('#oErr'), name = $('#oName').value.trim(), ph = $('#oPhone').value.trim();
+  if (!BAG.length) return err.textContent = t('eEmpty'); if (!name) return err.textContent = t('eName'); if (!phoneOk(ph)) return err.textContent = t('ePhone'); err.textContent = '';
+  const n = Math.floor(100 + Math.random() * 900), lines = [t('mHi')(n), ...BAG.map(x => { const it = byId(x.id); return `• ${it[L][0]}${it.p.length > 1 ? ' ' + SZ[x.s] : ''} × ${x.q} — ${fmt(it.p[x.s] * x.q)}`; }), '', `${t('mTot')}: ${$('#sTot').textContent}${$('#first').checked ? ' (−20%)' : ''}`, `${t('mPick')}: ${$('#pick').value}`, `${t('mName')}: ${name}`, `${t('mPhone')}: ${ph}`];
+  window.open(`https://wa.me/${WA_PHONE}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+};
+$('#book').addEventListener('submit', e => { e.preventDefault(); const f = e.target, name = f.name.value.trim(); if (!name) { $('#bErr').textContent = t('eName'); return; } $('#bErr').textContent = '';
+  const msg = [t('bHi'), `${t('bDay')}: ${f.day.value}, ${f.time.value}`, `${t('bG')}: ${f.guests.value}`, `${t('mName')}: ${name}`].join('\n'); window.open(`https://wa.me/${WA_PHONE}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener'); });
+let tt; function toast(s) { const el = $('#toast'); el.textContent = s; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 1800); }
+
+// ---------- header: solid after the hero starts, hides on the way down
+let lastY = 0; const onScroll = y => { const h = $('#top'); h.classList.toggle('solid', y > 60); h.classList.toggle('hide', y > 400 && y > lastY + 4 && !$('#dr').classList.contains('on')); if (y < lastY - 4) h.classList.remove('hide'); lastY = y; };
+if (lenis) lenis.on('scroll', e => onScroll(e.scroll)); else addEventListener('scroll', () => onScroll(scrollY), { passive: true });
+
+// ---------- animations
+function aboutWords() { ST.getById('aboutW')?.kill(); G.to('#aBig .wd', { opacity: 1, ease: 'none', stagger: .1, scrollTrigger: { id: 'aboutW', trigger: '#aBig', start: 'top 80%', end: 'bottom 45%', scrub: true } }); }
+function intro() {
+  const tl = G.timeline();
+  const num = { v: 0 }; tl.fromTo('#lw span', { yPercent: 110 }, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: .06, immediateRender: true }, 0)
+    .to(num, { v: 100, duration: 1.5, ease: 'power2.inOut', onUpdate: () => $('#lnum').textContent = Math.round(num.v) }, 0)
+    .to('#lw span', { yPercent: -110, duration: .7, ease: 'expo.in', stagger: .04 }, 1.55)
+    .to('#loader', { clipPath: 'inset(0 0 100% 0)', duration: 1.1, ease: 'expo.inOut' }, 1.95)
+    .fromTo('#heroImg', { scale: 1.3 }, { scale: 1.06, duration: 2.4, ease: 'expo.out' }, 2.0)
+    .to('.hero h1 .row>span', { y: 0, duration: 1.3, ease: 'expo.out', stagger: .1 }, 2.35)
+    .to('.hero .fade', { opacity: 1, y: 0, duration: 1, ease: 'expo.out', stagger: .08 }, 2.6)
+    .from('#top .hb', { y: -30, opacity: 0, duration: 1, ease: 'expo.out' }, 2.5)
+    .set('#loader', { display: 'none' });
+}
+function scrollFx() {
+  G.to('#heroImg', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  G.to('.hero .hc', { yPercent: -18, opacity: .2, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  $$('.wipe').forEach(el => { const img = el.querySelector('img'); G.timeline({ scrollTrigger: { trigger: el, start: 'top 88%' } }).fromTo(el, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut' }).fromTo(img, { scale: 1.35 }, { scale: 1, duration: 1.8, ease: 'expo.out' }, 0); });
+  $$('[data-speed]').forEach(img => G.fromTo(img, { yPercent: -(+img.dataset.speed) }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
+  $$('.rise').forEach(el => G.to(el, { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%' } }));
+  $$('[data-count]').forEach(el => { const n = +el.dataset.count, o = { v: 0 }; G.to(o, { v: n, duration: 1.8, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%' }, onUpdate: () => el.textContent = Math.round(o.v) }); });
+  $$('.h2').forEach(el => G.from(el, { yPercent: 40, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%' } }));
+  G.from('#rv .rc', { y: 60, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: .12, scrollTrigger: { trigger: '#rv', start: 'top 85%' } });
+  G.from('.fw', { yPercent: 40, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: 'footer', start: 'top 90%' } });
+  aboutWords();
+  const mm = G.matchMedia();
+  mm.add('(min-width: 900px)', () => {   // the signature row slides sideways while the section stays pinned
+    const tr = $('#track'), dist = () => Math.max(0, tr.scrollWidth - innerWidth + 40);
+    const tw = G.to(tr, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: '#sig', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1 } });
+    G.utils.toArray('#track .card').forEach((c, i) => G.from(c, { yPercent: 12 + i * 4, rotate: 3, ease: 'none', scrollTrigger: { trigger: '#sig', start: 'top 60%', end: 'top top', scrub: true } }));
+    return () => tw.kill();
+  });
+}
+function cursor() {
+  if (!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  const c = $('#cur'), l = $('#curL'), xd = G.quickTo(c, 'x', { duration: .15 }), yd = G.quickTo(c, 'y', { duration: .15 }), xl = G.quickTo(l, 'x', { duration: .5, ease: 'power3' }), yl = G.quickTo(l, 'y', { duration: .5, ease: 'power3' });
+  addEventListener('mousemove', e => { xd(e.clientX); yd(e.clientY); xl(e.clientX); yl(e.clientY); });
+  document.addEventListener('mouseover', e => { const el = e.target.closest('[data-cursor]'); if (el) { l.textContent = t(el.dataset.cursor) || ''; G.to(l, { scale: 1, duration: .5, ease: 'expo.out' }); G.to(c, { scale: 0, duration: .3 }); } });
+  document.addEventListener('mouseout', e => { const el = e.target.closest('[data-cursor]'); if (el && !el.contains(e.relatedTarget)) { G.to(l, { scale: 0, duration: .4, ease: 'expo.out' }); G.to(c, { scale: 1, duration: .3 }); } });
+  $$('[data-mag]').forEach(b => { b.addEventListener('mousemove', e => { const r = b.getBoundingClientRect(); G.to(b, { x: (e.clientX - r.left - r.width / 2) * .25, y: (e.clientY - r.top - r.height / 2) * .35, duration: .5, ease: 'power3.out' }); }); b.addEventListener('mouseleave', () => G.to(b, { x: 0, y: 0, duration: .8, ease: 'elastic.out(1,.4)' })); });
+}
+
+applyLang();
+if (ANIM) { intro(); scrollFx(); cursor(); addEventListener('load', () => ST.refresh()); }
 }
 </script>
-
+</body>
+</html>
