@@ -12,6 +12,9 @@ export const LOOKS = {
   man1: { skin: '#e0b090', hair: '#2a2420', hairStyle: 'cap', capCol: '#2a2e3a', top: '#3a4048', topStyle: 'hoodie', pants: '#22242a', shoe: '#1a1a1e', eye: '#2a1a10', brow: '#2a2420' },
   man2: { skin: '#d8a888', hair: '#4a4038', hairStyle: 'short', top: '#5a4a3a', pants: '#2a2a30', shoe: '#2a2220', eye: '#2a1a10', brow: '#4a4038', age: 1 },
   cop: { skin: '#e4b896', hair: '#2a2420', hairStyle: 'cap', capCol: '#1e2a48', top: '#22305a', pants: '#1a2240', shoe: '#101014', eye: '#2a1a10', brow: '#2a2420' },
+  wom1: { skin: '#eec6a6', hair: '#5a3424', hairStyle: 'long', top: '#8a3a44', pants: '#2a2a34', shoe: '#2a2024', fem: true, eye: '#3a2618', brow: '#5a3424' },
+  wom2: { skin: '#e6bc9c', hair: '#8a8490', hairStyle: 'bun', top: '#4a5a7a', topStyle: 'cardigan', under: '#d8d0c0', pants: '#2a2a34', shoe: '#2a2024', fem: true, eye: '#3a2618', brow: '#6a6470', age: 1 },
+  man3: { skin: '#c89474', hair: '#141014', hairStyle: 'short', top: '#2e5a4a', topStyle: 'hoodie', pants: '#22242c', shoe: '#e8e8e8', eye: '#2a1a10', brow: '#141014' },
   arman: { skin: '#eec3a0', hair: '#1c1a22', hairStyle: 'swept', top: '#2c2e36', topStyle: 'hoodie', pants: '#3e5578', shoe: '#f2f0ea', tape: true, eye: '#3a2618', brow: '#1c1a22' },
   mum: { skin: '#ecc19c', hair: '#3a2620', hairStyle: 'bun', top: '#8a5a7a', topStyle: 'cardigan', under: '#e8dcc8', pants: '#3a3646', shoe: '#5a4a44', fem: true, eye: '#3a2618', brow: '#3a2620', age: 1 },
 };
@@ -28,7 +31,7 @@ export function person(q, x, y, s, o = {}) {
   const legA = p.legs || (sit ? [[-1.45, 1.5], [-1.4, 1.45]] : [[.02, 0], [-.02, 0]]);
   const armA = p.arms || [[-.12, -.06], [.12, .06]];
   const chain = (o0, a1, l1, a2, l2) => { const [d1x, d1y] = dirv(a1), m = [o0[0] + d1x * l1, o0[1] + d1y * l1], [d2x, d2y] = dirv(a1 + a2), e = [m[0] + d2x * l2, m[1] + d2y * l2]; return [o0, m, e]; };
-  const legs = [-1, 1].map((sd, i) => chain(hp(sd), legA[i][0], 215 * (p.thighK ?? 1), legA[i][1], 205));
+  const legs = [-1, 1].map((sd, i) => chain(hp(sd), legA[i][0], 215 * (p.thighKs?.[i] ?? p.thighK ?? 1), legA[i][1], 205 * (p.shinKs?.[i] ?? 1)));
   if (p.lift) legs.forEach((k, i) => { const l = p.lift[i] || 0, sd = i ? 1 : -1; k[1] = [k[1][0] + sd * l * 16, k[1][1] - l * 34]; k[2] = [k[2][0] + sd * l * 4, k[2][1] - l * 78]; });   // frontal walk: the stepping foot rises
   const arms = [-1, 1].map((sd, i) => chain(sh(sd), armA[i][0], 172, armA[i][1], 158));
   const limbPath = (pts, ws) => { q.beginPath(); for (let i = 0; i < pts.length; i++) { q.moveTo(pts[i][0] + ws[i] / 2, pts[i][1]); q.arc(pts[i][0], pts[i][1], ws[i] / 2, 0, Math.PI * 2); }
@@ -65,7 +68,7 @@ export function person(q, x, y, s, o = {}) {
   // ---- legs (back to front)
   const pantsS = shadeOf(L.pants, -.28);
   const legOrder = p.frontLeg === 0 ? [1, 0] : [0, 1];
-  for (const i of legOrder) { limb(legs[i], L.fem ? [80, 62, 54] : [86, 68, 60], L.pants, pantsS); (p.feetSide ? shoe : shoeFront)(legs[i], i ? 1 : -1); }
+  for (const i of legOrder) { limb(legs[i], L.fem ? [80, 62, 54] : [86, 68, 60], L.pants, pantsS); if (!p.noShoe?.[i]) (p.feetSide ? shoe : shoeFront)(legs[i], i ? 1 : -1); }
   // ---- torso / clothes
   const [n0, n1] = neck, [sl, sr] = [sh(-1), sh(1)], hw = L.fem ? 72 : 70;
   const torso = () => { q.beginPath(); q.moveTo(sl[0] - 10, sl[1] - 24); q.bezierCurveTo(sl[0] + 20, n1 - 4, sr[0] - 20, n1 - 4, sr[0] + 10, sr[1] - 24); q.quadraticCurveTo(sr[0] + 40, sr[1] - 6, sr[0] + 30, sr[1] + 40); q.quadraticCurveTo(sr[0] + 14, (sr[1] + hip[1]) / 2 + 20, hip[0] + hw + 10, hip[1] + 30); q.quadraticCurveTo(hip[0], hip[1] + 44, hip[0] - hw - 10, hip[1] + 30); q.quadraticCurveTo(sl[0] - 14, (sl[1] + hip[1]) / 2 + 20, sl[0] - 30, sl[1] + 40); q.quadraticCurveTo(sl[0] - 40, sl[1] - 6, sl[0] - 10, sl[1] - 24); q.closePath(); };

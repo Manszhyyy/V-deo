@@ -150,7 +150,7 @@ function shot(t) {
       cam(K(u, 420, 384), K(u, 640, 600), K(u, 1.22, 1.4), t, .3); PL.bedroom(g, { lamp: .5 });
       person(g, 330, 1430, 1, { pose: { sit: true, thighK: .22, legs: [[-.06, .06], [.06, -.06]], arms: [[-.25, 3.0], [.25, -3.0]], armsFront: [1, 1], headTilt: .05 + Math.sin(t * 1.2) * .03, lean: .02 }, face: { e: 'worry', lookY: .8, look: -.2 } });
       grade('rgba(30,50,120,.4)', .6);
-      O.push(() => { bigCard('50 000 ₸', 'в день', 560, '#3aff8a', ss(seg(dt, .3, .7))); stamp('ЗАКЛАДКИ', 470, 860, '#ff3b3b', ss(seg(dt, 1.3, 1.6)), 80); });
+      O.push(() => { bigCard('50 000 ₸', 'в день', 560, '#3aff8a', ss(seg(dt, .3, .7)));  });
       break; }
     case 'passport': {
       if (dt < 1.7 || dt >= 4.2) { room(t, { e: 'worry', lookY: 1, look: .4 }, [620, 900, 1.28], [590, 870, 1.4], u, { lamp: .6 });
@@ -178,31 +178,38 @@ function shot(t) {
       const tr = Math.sin(t * 41) * .05 + Math.sin(t * 27) * .035, jx = Math.sin(t * 23) * 8, jy = Math.cos(t * 31) * 8; g.save(); g.translate(jx, jy);
       person(g, 540, 2350, 2.0, { pose: { arms: [[-.08, -.1], [.4 + tr, -2.2 + tr * 1.5]], armsFront: [0, 1], headTilt: .14 + tr * .3 }, face: { e: 'scared', lookY: 1.3, look: -.2, sweat: 1 },
         holdItem: { hand: 1, draw: (c, pt) => PL.bundle(c, pt[0] - 10, pt[1] - 8, 1.25, .35 + tr) } }); g.restore();
-      grade('rgba(255,140,110,.16)', .6); O.push(() => tint('rgba(0,0,0,A)', .12));
+      grade('rgba(255,140,110,.16)', .6); O.push(() => { tint('rgba(0,0,0,A)', .12); tint('rgba(150,0,0,A)', .35 * (1 - ss(seg(dt, .2, .9)))); stamp('ЗАКЛАДКИ', 470, 330, '#ff3b3b', ss(seg(dt, .1, .4)), 90); });
       break; }
     case 'paranoia': {
       if (dt < 3.1) {   // the street: every passer-by looks like a policeman, every car follows me
-        const P = { cx: -3.9 + Math.sin(dt) * .1, cz: -dt * 1.25, F: 900, hy: 760, vx: 540, camH: 1.6 }, Za = P.cz + 3.3, Xa = -4.6; screen(); PL.street(g, P, t);
-        const on = Math.floor(t * 6) % 2 ? 1 : -1, items = [
-          [24, () => { const p = PL.pj(P, 1.6, 0, 24); PL.car(g, p[0], p[1], 1.45 * P.F / (24 - P.cz) / 250, { col: '#e8ecf4', police: on, lights: 1 }); }],
-          [22.5, () => { const p = PL.pj(P, 3.9, .12, 22.5); person(g, p[0], p[1], PL.personScale(P, 22.5), { look: LOOKS.cop, face: { e: 'neutral', look: -1 }, pose: { turn: -.4 } }); }],
-          [15, () => { const p = PL.pj(P, 4.6, .12, 15); person(g, p[0], p[1], PL.personScale(P, 15), { look: LOOKS.man2, face: { e: 'angry', look: -1.2 }, pose: { turn: -.5, arms: [[-.1, -.1], [.15, .2]] } }); }],
-          [Za + 9 - dt * .4, () => { const z = Za + 9 - dt * .4, p = PL.pj(P, -1.5, 0, z); PL.car(g, p[0], p[1], 1.45 * P.F / (z - P.cz) / 250, { lights: 1 }); }],
-          [8.5, () => { const p = PL.pj(P, -6.0, .12, 8.5); person(g, p[0], p[1], PL.personScale(P, 8.5), { look: LOOKS.man1, holdPhone: 1, screen: { lit: 1 }, face: { e: 'neutral', look: 1.2, lookY: .3 }, pose: { turn: .5, arms: [[-.1, -.1], [-.3, -2.3]], armsFront: [0, 1] } }); }],
+        const P = { cx: -3.0 + Math.sin(dt) * .1, cz: -dt * 1.25, F: 900, hy: 760, vx: 540, camH: 1.6 }, Za = P.cz + 3.3, Xa = -4.4; screen(); PL.street(g, P, t);
+        const on = Math.floor(t * 6) % 2 ? 1 : -1, cs = z => 1.5 * P.F / (z - P.cz) / 270, look = X => clamp((Xa - X) * .5, -1.4, 1.4);
+        const man = (X, Z, lk, o = {}) => [Z, () => { const p = PL.pj(P, X, .12, Z); if (p) person(g, p[0], p[1], PL.personScale(P, Z), { look: LOOKS[lk], ...o, face: { e: o.e || 'neutral', look: look(X), lookY: o.lookY || 0 }, pose: { turn: look(X) * .35, ...(o.pose || {}) } }); }];
+        const zw = 27 - dt * 1.3, zm = Za + 6.5, zc = Za + 9.5 - dt * .5;
+        const items = [
+          [21, () => { const p = PL.pj(P, 1.8, 0, 21); PL.carFront(g, p[0], p[1], cs(21), { col: '#e8ecf4', police: on, lights: 1 }); }],
+          man(3.7, 19, 'cop', { pose: { arms: [[-.1, -.1], [.3, 1.2]], armsFront: [0, 1] } }),
+          [11, () => { const p = PL.pj(P, 2.3, 0, 11); PL.carFront(g, p[0], p[1], cs(11), { col: '#7a2a2a', lights: 0 }); }],
+          man(4.3, 18, 'man2', { e: 'angry', pose: { arms: [[-.1, -.1], [.15, .2]] } }), man(5.0, 19.5, 'wom2', { e: 'worry' }),
+          man(5.4, 23, 'kid1', { e: 'neutral', holdPhone: 1, screen: { lit: 1 }, pose: { arms: [[-.1, -.1], [-.3, -2.3]], armsFront: [0, 1] } }),
+          man(4.6, zw, 'wom1', { pose: walk(dt * 7, .8) }), man(5.4, zw + 6, 'kid5', { pose: walk(dt * 7 + 2, .8) }),
+          man(-5.7, zm, 'man3', { e: 'neutral', pose: walk(dt * 7.4 + 1.5, .9) }), man(-3.7, Za + 11, 'kid4', { e: 'neutral', pose: walk(dt * 7.4 + .7, .8) }),
+          man(-6.1, 8.5, 'man1', { holdPhone: 1, screen: { lit: 1 }, lookY: .3, pose: { arms: [[-.1, -.1], [-.3, -2.3]], armsFront: [0, 1] } }),
+          man(-6.0, 15, 'man2', { e: 'neutral' }),
+          [zc, () => { const p = PL.pj(P, -1.5, 0, zc); PL.carFront(g, p[0], p[1], cs(zc), { lights: 1, beam: 1 }); }],
           [Za, () => { const p = PL.pj(P, Xa, .12, Za); person(g, p[0], p[1], PL.personScale(P, Za), { pose: { ...walk(dt * 7.4, .9), turn: Math.sin(dt * 2.4) * .7 }, face: { e: 'scared', look: Math.sin(dt * 2.4) * 1.4 } }); }]];
         items.sort((a, b) => b[0] - a[0]).forEach(([, f]) => f());
         grade('rgba(40,30,110,.35)', .55); O.push(() => tint('rgba(150,0,0,A)', .07 + .07 * (.5 + .5 * Math.sin(t * 8)))); }
-      else if (dt < 4.4) {   // into our yard, to the birch
-        const d = dt - 3.1, k = Math.min(1, d / 1.2); cam(K(k, 860, 900), 1220, 1.2, t, .3); PL.yard(g, {});
-        person(g, lerp(560, 960, k), lerp(1300, 1460, k), lerp(.5, .66, k), { pose: walk(d * 7, .9 * (1 - ss(seg(d, 1.0, 1.3)))), face: { e: 'worry', look: -.6 } });
-        grade('rgba(20,30,90,.4)', .55); }
-      else if (dt < 5.0) {   // I squat by the birch and leave it in the snow
-        const d = dt - 4.4, sq = ss(seg(d, 0, .25)); cam(900, 1300, 1.7, t, .4); PL.yard(g, {}); if (d > .35) PL.bundle(g, 868, 1432, .5, .4);
-        person(g, 960, 1460, .66, { pose: { hipY: lerp(-470, -250, sq), legs: [[lerp(0, -1.15, sq), lerp(0, 2.0, sq)], [lerp(0, 1.15, sq), lerp(0, -2.0, sq)]], arms: [[lerp(-.1, -.75, sq), lerp(-.1, -.5, sq)], [.15, .2]], armsFront: [1, 0] }, face: { e: 'scared', look: -1, lookY: 1 },
-          holdItem: d <= .35 ? { hand: 0, draw: (c, pt) => PL.bundle(c, pt[0], pt[1], .8, .3) } : undefined });
+      else if (dt < 5.0) {   // into our yard: I walk to the birch, squat down and leave it in the snow (one continuous shot)
+        const d = dt - 3.1, k = Math.min(1, d / 1.1), u2 = d / 1.9; cam(K(u2, 860, 930), K(u2, 1220, 1335), K(u2, 1.2, 1.7), t, .3); PL.yard(g, {});
+        const sq = ss(seg(d, 1.15, 1.45)), r = ss(seg(d, 1.4, 1.6)), rel = d > 1.62, hipY = lerp(-470, -290, sq), tk = clamp((-255 - hipY) / 215, .16, 1);
+        if (rel) { const f = eo(seg(d, 1.62, 1.72)); PL.bundle(g, 860, lerp(1360, 1440, f), .5, .4 + f * .3); }
+        const wp = walk(d * 7, .9 * (1 - ss(seg(d, .95, 1.15))));
+        person(g, lerp(560, 1010, k), lerp(1300, 1460, k), lerp(.5, .66, k), { pose: sq > 0 ? { hipY: lerp(-470, -262, sq), thighKs: [1, lerp(1, .3, sq)], shinKs: [lerp(1, .06, sq), 1], noShoe: [sq > .7, 0], legs: [[lerp(.02, -.08, sq), 0], [lerp(-.02, .14, sq), lerp(0, -.14, sq)]], arms: [[lerp(-.1, -.5, r), lerp(-.1, -.05, r)], [.15, .25]], armsFront: [1, 0], headTilt: .1 * sq, lean: -.06 * sq } : wp,
+          face: { e: sq > 0 ? 'scared' : 'worry', look: -.6 - .4 * sq, lookY: 1.2 * sq }, holdItem: !rel ? { hand: 0, draw: (c, pt) => PL.bundle(c, pt[0], pt[1], .8, .3) } : undefined });
         grade('rgba(20,30,90,.4)', .55); }
       else {   // … and take a photo of it
-        const d = dt - 5.0, shut = ss(seg(d, .9, 1.0)) * (1 - ss(seg(d, 1.0, 1.3))); cam(866, K(d / 1.5, 1405, 1415), 3.6, t, .7); PL.yard(g, {}); PL.bundle(g, 868, 1432, .5, .4);
+        const d = dt - 5.0, shut = ss(seg(d, .9, 1.0)) * (1 - ss(seg(d, 1.0, 1.3))); cam(860, K(d / 1.5, 1412, 1422), 3.6, t, .7); PL.yard(g, {}); PL.bundle(g, 860, 1440, .5, .7);
         grade('rgba(20,30,90,.35)', .5);
         O.push(() => { focusBox(546, 1020, lerp(150, 100, ss(seg(d, .2, .5))), seg(d, .15, .3)); cameraUI(t, shut, 'ФОТО', null); flash(shut * .9); }); }
       break; }
@@ -282,13 +289,13 @@ function render(t) {
   for (const c of CUTS()) { const d = t - c; if (d > -.06 && d < .1) { g.fillStyle = `rgba(255,255,255,${.22 * (1 - Math.abs(d - .02) / .08)})`; g.fillRect(0, 0, W, H); } }   // a white flick on each cut, like a whip-pan
   if (t >= T.choice) choice2(t); else captions(t);
 }
-const CUTS = (() => { let c = null; return () => c || (c = [...BEATS.slice(1).map(([, n]) => b0(n)), b0('shoes') + 1.8, b0('mom') + 1.5, b0('passport') + 1.7, b0('passport') + 4.2, b0('paranoia') + 3.1, b0('paranoia') + 4.4, b0('paranoia') + 5.0, b0('window') + 1.5]); })();
+const CUTS = (() => { let c = null; return () => c || (c = [...BEATS.slice(1).map(([, n]) => b0(n)), b0('shoes') + 1.8, b0('mom') + 1.5, b0('passport') + 1.7, b0('passport') + 4.2, b0('paranoia') + 3.1, b0('paranoia') + 5.0, b0('window') + 1.5]); })();
 function epEvents() {
   const ev = [], at = (s, o = 0) => b0(s) + o;
   ev.push({ t: at('hook', .35), type: 'pop' }, { t: at('hook', .4), type: 'sting' }, { t: at('hook', 1.6), type: 'hit' });
-  ev.push({ t: at('intro', 3.0), type: 'sting' }); for (const o of [.3, 2.1, 3.6]) ev.push({ t: at('offer', o), type: 'pop' }); ev.push({ t: at('think', 1.3), type: 'hit' });
+  ev.push({ t: at('intro', 3.0), type: 'sting' }); for (const o of [.3, 2.1, 3.6]) ev.push({ t: at('offer', o), type: 'pop' }); 
   for (const o of [.2, 1.3, 2.4]) ev.push({ t: at('curator', o), type: 'pop' }); ev.push({ t: at('curator', 2.9), type: 'sting' }); ev.push({ t: at('passport', .2), type: 'pop' }); ev.push({ t: at('passport', .9), type: 'pop' }); ev.push({ t: at('passport', 3.2), type: 'click' }); ev.push({ t: at('passport', 4.3), type: 'pop' });
-  ev.push({ t: at('mistake', .6), type: 'hit' }); ev.push({ t: at('garages', .3), type: 'pop' }); ev.push({ t: at('garages', 0), type: 'steps', d: 3.0, slow: 1 }); ev.push({ t: at('bundle', 0), type: 'heart', d: b1('paranoia') - b0('bundle') });
+  ev.push({ t: at('mistake', .6), type: 'hit' }); ev.push({ t: at('garages', .3), type: 'pop' }); ev.push({ t: at('garages', 0), type: 'steps', d: 3.0, slow: 1 }); ev.push({ t: at('bundle', .12), type: 'hit' }); ev.push({ t: at('bundle', 0), type: 'heart', d: b1('paranoia') - b0('bundle') });
   ev.push({ t: at('paranoia', 0), type: 'steps', d: 3.0 }); ev.push({ t: at('paranoia', 3.1), type: 'steps', d: 1.2, slow: 1 }); ev.push({ t: at('paranoia', 5.9), type: 'click' }); ev.push({ t: at('paid', .3), type: 'pop' }); for (const o of [.2, .8, 2.2]) ev.push({ t: at('easy', o), type: 'pop' });
   for (let x = at('threat', .3); x < at('threat', 2.0); x += .11) ev.push({ t: x, type: 'click' }); ev.push({ t: at('threat', 2.4), type: 'sting' }); ev.push({ t: at('threat', 2.5), type: 'heart', d: b1('noway') - at('threat', 2.5) }); ev.push({ t: at('threat', 4.2), type: 'pop' });
   ev.push({ t: at('noway', .8), type: 'hit' }); ev.push({ t: at('window', 1.5), type: 'creak', d: .8 }); ev.push({ t: at('window', 2.0), type: 'sting' });

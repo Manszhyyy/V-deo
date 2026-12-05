@@ -171,7 +171,8 @@ export function street(q, P, t = 0) {
         quad3(q, P, [[X, f * 3 + .8, za], [X, f * 3 + .8, zb], [X, f * 3 + 2.2, zb], [X, f * 3 + 2.2, za]], on ? '#ffcf7a' : '#1a2048', 0); }
       const za = Math.max(z0 + 1, a), zb = z1 - 1; if (zb > za) { quad3(q, P, [[X, .1, za], [X, .1, zb], [X, 2.4, zb], [X, 2.4, za]], '#ffe8b8', 4);
         quad3(q, P, [[X, 2.5, za], [X, 2.5, zb], [X, 3.1, zb], [X, 3.1, za]], ['#c83a4a', '#2a9a6a', '#d87a2a'][md(i + (sd > 0), 3)], 3);
-        const pm = pj(P, X, 2.8, (za + zb) / 2); if (pm && pm[2] > 18) { q.save(); q.translate(pm[0], pm[1]); q.transform(1, sd * -.35, 0, 1, 0, 0); q.fillStyle = '#fff'; q.font = `900 ${Math.min(80, pm[2] * .42)}px Rubik`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(SH[md(i * 2 + (sd > 0), 6)], 0, 0); q.restore(); }
+        const zm = (za + zb) / 2, hw = Math.min(2.2, (zb - za) / 2 - .2), a0 = pj(P, X, 3.05, zm - hw), a1 = pj(P, X, 3.05, zm + hw), a2 = pj(P, X, 2.55, zm - hw);
+        if (a0 && a1 && a2 && a0[2] > 12) { q.save(); q.transform((a1[0] - a0[0]) / 500, (a1[1] - a0[1]) / 500, (a2[0] - a0[0]) / 100, (a2[1] - a0[1]) / 100, a0[0], a0[1]); q.fillStyle = '#fff'; q.font = '900 74px Rubik'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(SH[md(i * 2 + (sd > 0), 6)], 250, 54, 470); q.restore(); }
         const pg = pj(P, X - sd * .2, 1.2, (za + zb) / 2); if (pg) glow(q, pg[0], pg[1], pg[2] * 3, 'rgba(255,210,140,.22)'); } } }
   for (let z = -22; z < 110; z += 14) for (const sd of [-1, 1]) { if (z < P.cz + .5) continue; const b = pj(P, sd * 3.3, 0, z), tp = pj(P, sd * 3.3, 5.2, z), hd = pj(P, sd * 2.6, 5.2, z); if (!b) continue;
     q.strokeStyle = OLc; q.lineWidth = Math.max(2, b[2] * .14); q.beginPath(); q.moveTo(b[0], b[1]); q.lineTo(tp[0], tp[1]); q.lineTo(hd[0], hd[1]); q.stroke();
@@ -185,3 +186,20 @@ export function facadeWindow(q, x, y, w, h, inside, night = true) {
   box(q, x - 20, y - 20, w + 40, h + 40, 'rgba(0,0,0,0)', 0, 40); q.lineWidth = 30; q.strokeStyle = '#eceae4'; q.strokeRect(x - 6, y - 6, w + 12, h + 12); q.fillStyle = '#eceae4'; q.fillRect(x + w / 2 - 14, y, 28, h);
   box(q, x - 60, y + h + 10, w + 120, 40, '#d8d4cc', 6, 6); q.fillStyle = '#f6f8fc'; q.beginPath(); q.moveTo(x - 60, y + h + 12); q.quadraticCurveTo(x + w / 2, y + h - 30, x + w + 60, y + h + 12); q.closePath(); q.fill();
 }
+
+// a car seen straight from the front (driving towards the camera); (x, y) = the middle of the ground line
+export function carFront(q, x, y, s = 1, o = {}) {
+  q.save(); q.translate(x, y); q.scale(s, s); const col = o.col || '#14161c';
+  q.fillStyle = 'rgba(0,0,0,.35)'; q.beginPath(); q.ellipse(0, 4, 250, 26, 0, 0, 7); q.fill();
+  for (const sx of [-1, 1]) box(q, sx * 200 - 30, -70, 60, 74, '#0a0a0c', 14, 6);
+  q.beginPath(); q.moveTo(-230, -40); q.lineTo(-236, -130); q.quadraticCurveTo(-230, -160, -190, -166); q.lineTo(-150, -250); q.quadraticCurveTo(0, -270, 150, -250); q.lineTo(190, -166); q.quadraticCurveTo(230, -160, 236, -130); q.lineTo(230, -40); q.closePath();
+  q.fillStyle = col; q.fill(); q.lineWidth = 7; q.strokeStyle = OLc; q.stroke();
+  q.beginPath(); q.moveTo(-170, -172); q.lineTo(-136, -238); q.quadraticCurveTo(0, -254, 136, -238); q.lineTo(170, -172); q.closePath(); q.fillStyle = o.police ? '#1a2238' : '#06080e'; q.fill(); q.lineWidth = 5; q.stroke();
+  q.strokeStyle = 'rgba(140,160,220,.25)'; q.lineWidth = 10; q.beginPath(); q.moveTo(-90, -232); q.lineTo(-120, -184); q.stroke();
+  box(q, -90, -120, 180, 46, '#1a1a20', 8, 5); q.strokeStyle = 'rgba(255,255,255,.18)'; q.lineWidth = 3; for (let i = 1; i < 4; i++) { q.beginPath(); q.moveTo(-90, -120 + i * 11.5); q.lineTo(90, -120 + i * 11.5); q.stroke(); }
+  box(q, -240, -62, 480, 30, o.police ? '#e8ecf4' : '#22242c', 10, 6); box(q, -50, -58, 100, 22, '#f0f0e8', 3, 3);
+  const hl = o.lights ?? 1; for (const sx of [-1, 1]) { box(q, sx * 165 - 42, -128, 84, 38, hl ? '#fff6dc' : '#888', 14, 5); if (hl) glow(q, sx * 165, -110, 260, 'rgba(255,244,210,.55)'); }
+  if (o.police) { q.fillStyle = '#1e3a8a'; q.fillRect(-236, -160, 472, 24); q.fillStyle = '#fff'; q.font = '900 22px Rubik'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('ПОЛИЦИЯ', 0, -148);
+    const on = o.police > 0; box(q, -70, -290, 66, 30, on ? '#ff3030' : '#601010', 8, 5); box(q, 4, -290, 66, 30, on ? '#300a40' : '#2a6aff', 8, 5); glow(q, on ? -36 : 36, -275, 380, on ? 'rgba(255,40,40,.55)' : 'rgba(40,100,255,.6)'); }
+  if (hl && o.beam) { q.save(); q.globalCompositeOperation = 'lighter'; q.fillStyle = 'rgba(255,240,200,.10)'; q.beginPath(); q.moveTo(-200, -100); q.lineTo(200, -100); q.lineTo(700, 300); q.lineTo(-700, 300); q.closePath(); q.fill(); q.restore(); }
+  q.restore(); }
