@@ -96,6 +96,10 @@ for e in EV:
         place(amb, lp(x, 700) * env * .07, t, 1.0, .25)
     elif ty == 'wood':   # the deck plank cracking: a low hollow knock
         u = U(.5); place(fol, (np.sin(2 * np.pi * 140 * u) + .6 * np.sin(2 * np.pi * 230 * u)) * np.exp(-u / .08) * .45, t, 1.0, 0)
+    elif ty == 'whoosh':   # a soft air swish on each cut (band-passed noise sweeping up then down, no hiss tail)
+        d = .42; u = U(d); x = nz(d); env = np.sin(np.pi * np.clip(u / d, 0, 1)) ** 2
+        lo = bp(x, 300, 1400); hi = bp(x, 1400, 4200); k = np.clip(u / d, 0, 1)
+        place(fol, (lo * (1 - k) + hi * k * .6) * env * .22, t, 1.0, rng.uniform(-.3, .3))
     elif ty == 'pop': u = U(.25); place(fol, np.sin(2 * np.pi * (520 + 900 * np.exp(-u / .03)) * u) * np.exp(-u / .06) * .35, t, .7, 0)
 def drone(t0, t1, notes, amp, cut=900):
     i0, i1 = int(t0 * SR), min(N, int(t1 * SR)); u = np.arange(i1 - i0) / SR

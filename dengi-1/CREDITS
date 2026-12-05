@@ -1,18 +1,5 @@
-«Лёгкие деньги» · серия 1 — a first-person cautionary short (vertical 1080×1920) about a fictional teenager pulled into drug-courier work; fictional people only (the passport and its data are made up, the face is censored), no real brands, no how-to details.
-Photos: Unsplash (Unsplash License, free to use) — graded, cropped and animated; phone screens, the passport and the red packet are drawn in code.
-  bed        https://unsplash.com/photos/F2SrBdv9swk
-  students   https://unsplash.com/photos/YyLyRdRb4JM
-  sneaker    https://unsplash.com/photos/a-person-wearing-white-sneakers-standing-on-a-dirt-ground-aU_Mbpl2jQ8
-  block      https://unsplash.com/photos/a-tall-building-with-windows-lit-up-at-night-8C7y3xKHWdY
-  kitchen    https://unsplash.com/photos/a-small-lamp-and-kitchen-items-on-a-counter-QzsZAtrj-LY
-  garages    https://unsplash.com/photos/row-of-green-garages-covered-in-snow-lT48kw4uepc
-  palm       https://unsplash.com/photos/7iyHlUYFNR4
-  street     https://unsplash.com/photos/people-walking-on-a-snowy-street-_Bhz7gTiAqI
-  yard       https://unsplash.com/photos/birch-tree-in-snowy-apartment-courtyard-R8upuXQn578
-  car        https://unsplash.com/photos/snowy-courtyard-at-night-with-streetlamp-gLpS2Wo0AVc
-  tower      https://unsplash.com/photos/tall-apartment-building-with-power-lines-x582RCUKgHo
-  road       https://unsplash.com/search/photos/snowy-night-street (photo-1610396046155-c1e5f82445d9)
-  police     https://unsplash.com/photos/ffH_GkINfyY
-  window     https://unsplash.com/search/photos/window-snow-night (photo-1760428804723-e7e5f80a933c)
+«Лёгкие деньги» · серия 1 — a cautionary short (vertical 1080×1920) about a fictional teenager pulled into drug-courier work; fictional people only (the passport and its data are made up), no real brands, no how-to details.
+Picture: a real-time 3D toy world built in code with three.js (MIT) — snowy panel blocks, garages, a street, a bedroom, a kitchen, a class; round white-headed characters; phone screens, the passport and the red bundle are drawn in code. No downloaded models or photos.
+Depth of field / grade: src3d/post.js, adapted from Lemo-Opuscar's tilt-shift style (MIT).
 Narration: Gemini TTS, voice «Charon» (shifted ×1.2). Fonts: Rubik (SIL OFL 1.1, via @fontsource/rubik), Inter (SIL OFL 1.1).
 Render pipeline: Lemo-Opuscar (MIT) — events.mjs / video.mjs / mux.sh / srt.py.

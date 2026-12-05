@@ -1,5 +1,5 @@
 #!/bin/sh
-# One command: «Лёгкие деньги» · серия 1 (vertical 1080×1920, 2D canvas)
+# One command: «Лёгкие деньги» · серия 1 (vertical 1080×1920, 3D toy world in three.js; rebuild main.js first with: sh src3d/asm.sh)
 #   LIB=/path/to/lemo-opuscar sh build.sh   → dengi-1.mp4, subtitles_ru.srt, poster.jpg
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
