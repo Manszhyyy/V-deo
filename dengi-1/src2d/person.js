@@ -4,6 +4,14 @@ const OL = '#2a1c22';
 function shadeOf(hex, k) { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g2 = (n >> 8) & 255, b = n & 255; const f = v => Math.max(0, Math.min(255, Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)))); return `rgb(${f(r)},${f(g2)},${f(b)})`; }
 const dirv = a => [Math.sin(a), Math.cos(a)];
 export const LOOKS = {
+  kid1: { skin: '#f2d0b0', hair: '#6a3a22', hairStyle: 'long', top: '#d86a8a', pants: '#3a3a5a', shoe: '#ffffff', fem: true, eye: '#4a2a18', brow: '#6a3a22' },
+  kid2: { skin: '#c08a62', hair: '#1a1414', hairStyle: 'short', top: '#3a8a6a', topStyle: 'hoodie', pants: '#2a2a34', shoe: '#e8e8e8', eye: '#2a1a10', brow: '#1a1414' },
+  kid3: { skin: '#f0c8a8', hair: '#2a2020', hairStyle: 'cap', capCol: '#e04a3a', top: '#e0a030', pants: '#3a4a6a', shoe: '#ffffff', eye: '#2a1a10', brow: '#2a2020' },
+  kid4: { skin: '#e8b890', hair: '#141018', hairStyle: 'long', top: '#5a7ad8', pants: '#2a2a3a', shoe: '#f0f0f0', fem: true, eye: '#2a1a10', brow: '#141018' },
+  kid5: { skin: '#f6d6c0', hair: '#b85a2a', hairStyle: 'short', top: '#8a4ab8', pants: '#3a3a44', shoe: '#ffffff', eye: '#3a5a2a', brow: '#a04a22' },
+  man1: { skin: '#e0b090', hair: '#2a2420', hairStyle: 'cap', capCol: '#2a2e3a', top: '#3a4048', topStyle: 'hoodie', pants: '#22242a', shoe: '#1a1a1e', eye: '#2a1a10', brow: '#2a2420' },
+  man2: { skin: '#d8a888', hair: '#4a4038', hairStyle: 'short', top: '#5a4a3a', pants: '#2a2a30', shoe: '#2a2220', eye: '#2a1a10', brow: '#4a4038', age: 1 },
+  cop: { skin: '#e4b896', hair: '#2a2420', hairStyle: 'cap', capCol: '#1e2a48', top: '#22305a', pants: '#1a2240', shoe: '#101014', eye: '#2a1a10', brow: '#2a2420' },
   arman: { skin: '#eec3a0', hair: '#1c1a22', hairStyle: 'swept', top: '#2c2e36', topStyle: 'hoodie', pants: '#3e5578', shoe: '#f2f0ea', tape: true, eye: '#3a2618', brow: '#1c1a22' },
   mum: { skin: '#ecc19c', hair: '#3a2620', hairStyle: 'bun', top: '#8a5a7a', topStyle: 'cardigan', under: '#e8dcc8', pants: '#3a3646', shoe: '#5a4a44', fem: true, eye: '#3a2618', brow: '#3a2620', age: 1 },
 };
@@ -12,7 +20,7 @@ export function person(q, x, y, s, o = {}) {
   q.save(); q.translate(x, y); q.scale(s * F, s); q.lineJoin = 'round'; q.lineCap = 'round';
   const bob = p.bob || 0, lean = p.lean || 0, sit = p.sit ? 1 : 0;
   // skeleton
-  const hip = [0, (sit ? -300 : -470) + bob];
+  const hip = [0, (p.hipY ?? (sit ? -300 : -470)) + bob];
   const tor = 250, chestA = lean;
   const neck = [hip[0] + Math.sin(chestA) * -tor, hip[1] - Math.cos(chestA) * tor];
   const SW = L.fem ? 78 : 92; const sh = side => [neck[0] + side * SW * Math.cos(chestA), neck[1] + 30 + side * SW * Math.sin(chestA)];
@@ -20,7 +28,8 @@ export function person(q, x, y, s, o = {}) {
   const legA = p.legs || (sit ? [[-1.45, 1.5], [-1.4, 1.45]] : [[.02, 0], [-.02, 0]]);
   const armA = p.arms || [[-.12, -.06], [.12, .06]];
   const chain = (o0, a1, l1, a2, l2) => { const [d1x, d1y] = dirv(a1), m = [o0[0] + d1x * l1, o0[1] + d1y * l1], [d2x, d2y] = dirv(a1 + a2), e = [m[0] + d2x * l2, m[1] + d2y * l2]; return [o0, m, e]; };
-  const legs = [-1, 1].map((sd, i) => chain(hp(sd), legA[i][0] * (sd < 0 ? 1 : 1), 215, legA[i][1], 205));
+  const legs = [-1, 1].map((sd, i) => chain(hp(sd), legA[i][0], 215, legA[i][1], 205));
+  if (p.lift) legs.forEach((k, i) => { const l = p.lift[i] || 0, sd = i ? 1 : -1; k[1] = [k[1][0] + sd * l * 16, k[1][1] - l * 34]; k[2] = [k[2][0] + sd * l * 4, k[2][1] - l * 78]; });   // frontal walk: the stepping foot rises
   const arms = [-1, 1].map((sd, i) => chain(sh(sd), armA[i][0], 172, armA[i][1], 158));
   const limbPath = (pts, ws) => { q.beginPath(); for (let i = 0; i < pts.length; i++) { q.moveTo(pts[i][0] + ws[i] / 2, pts[i][1]); q.arc(pts[i][0], pts[i][1], ws[i] / 2, 0, Math.PI * 2); }
     for (let i = 0; i < pts.length - 1; i++) { const [ax, ay] = pts[i], [bx, by] = pts[i + 1], d = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / d, ny = (bx - ax) / d;
@@ -34,7 +43,7 @@ export function person(q, x, y, s, o = {}) {
   const tube = (pts, w, col, ol = 7) => { q.beginPath(); q.moveTo(...pts[0]); for (const pp of pts.slice(1)) q.lineTo(...pp); q.lineWidth = w + ol * 2; q.strokeStyle = OL; q.stroke(); q.lineWidth = w; q.strokeStyle = col; q.stroke(); };
   const tubeShade = (pts, w, col) => { q.save(); q.beginPath(); q.moveTo(pts[0][0] + w * .22, pts[0][1]); for (const pp of pts.slice(1)) q.lineTo(pp[0] + w * .22, pp[1]); q.lineWidth = w * .45; q.strokeStyle = col; q.globalAlpha = .9; q.stroke(); q.restore(); };
   // shadow on the ground
-  if (!o.noShadow && !sit) { q.save(); q.fillStyle = 'rgba(0,0,0,.22)'; q.beginPath(); q.ellipse(0, 0, 150, 26, 0, 0, Math.PI * 2); q.fill(); q.restore(); }
+  if (!o.noShadow && !sit && !p.hipY) { q.save(); q.fillStyle = 'rgba(0,0,0,.22)'; q.beginPath(); q.ellipse(0, 0, 150, 26, 0, 0, Math.PI * 2); q.fill(); q.restore(); }
   const shoe = (k, sd) => { const [ , m, e] = k, a = Math.atan2(e[1] - m[1], e[0] - m[0]), dx = Math.cos(a - Math.PI / 2) * (p.footDir ?? 1) * F;
     q.save(); q.translate(e[0], e[1]); const fwd = (p.feetSide ? (p.feetSide * 1) : (sd * .35)); q.scale(1, 1);
     const len = 92, toe = fwd >= 0 ? 1 : -1; q.beginPath(); q.moveTo(-36 * toe, -18); q.quadraticCurveTo(-46 * toe, 22, -30 * toe, 30); q.lineTo(len * toe * .9, 30); q.quadraticCurveTo(len * toe * 1.08, 28, len * toe, 6); q.quadraticCurveTo(len * toe * .7, -16, 18 * toe, -22); q.closePath();
@@ -55,7 +64,7 @@ export function person(q, x, y, s, o = {}) {
   // back arm first when it is behind the body
   const front = p.armsFront || [0, 0];
   const topS = shadeOf(L.top, -.3);
-  const drawArm = i => { limb(arms[i], L.fem ? [56, 50, 44] : [70, 60, 54], L.top, topS, true); const hp2 = hand(arms[i]); if (o.holdPhone === i) phoneInHand(q, arms[i], o.screen); if (o.holdItem && o.holdItem.hand === i) o.holdItem.draw(q, arms[i][2], Math.atan2(arms[i][2][1] - arms[i][1][1], arms[i][2][0] - arms[i][1][0])); };
+  const drawArm = i => { if (o.holdItem && o.holdItem.hand === i && o.holdItem.under) o.holdItem.draw(q, arms[i][2], 0); limb(arms[i], L.fem ? [56, 50, 44] : [70, 60, 54], L.top, topS, true); const hp2 = hand(arms[i]); if (o.holdPhone === i) phoneInHand(q, arms[i], o.screen); if (o.holdItem && o.holdItem.hand === i && !o.holdItem.under) o.holdItem.draw(q, arms[i][2], Math.atan2(arms[i][2][1] - arms[i][1][1], arms[i][2][0] - arms[i][1][0])); };
   for (const i of [0, 1]) if (!front[i]) drawArm(i);
   // neck
   q.beginPath(); q.rect(n0 - 24, n1 - 40, 48, 60); q.fillStyle = L.skin; q.fill(); q.lineWidth = 6; q.strokeStyle = OL; q.stroke(); q.fillStyle = shadeOf(L.skin, -.2); q.fillRect(n0 - 24, n1 - 4, 48, 20);
