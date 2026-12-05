@@ -8,7 +8,7 @@ import { clamp, seg, ss, eio, eo, lerp, hash, TAU } from '/core/lib.js';
 const EP = { title: 'ЛЁГКИЕ ДЕНЬГИ · СЕРИЯ 1', next: 'Серия 2 — по вашему выбору' };
 const BEATS = [['', 'hook', 2.4], ['v1', 'intro', 4.9], ['v2', 'shoes', 3.7], ['v3', 'mom', 3.8], ['v4', 'offer', 5.3], ['v5', 'think', 4.7], ['v6', 'curator', 4.4], ['v7', 'passport', 5.5], ['v8', 'mistake', 2.6],
   ['v9', 'garages', 4.5], ['v11', 'bundle', 2.9], ['v12', 'paranoia', 6.8], ['v13', 'paid', 3.2], ['v14', 'easy', 3.9], ['v15', 'threat', 6.2], ['v16', 'noway', 2.4], ['v17', 'window', 3.4], ['v10', 'choice']];
-const CH = [['А', 'Рассказать маме и в полицию', '#ff4a4a'], ['Б', 'Выйти на смену', '#4ad0ff']];
+const CH = [['А', 'Заблокировать Куратора и сменить номер', '#ff4a4a'], ['Б', 'Выйти на смену', '#4ad0ff']];
 const RED = { v1: ['деньги.'], v2: ['скотчем.'], v3: ['двух', 'работах.'], v4: ['пятьдесят', 'тысяч'], v5: ['закладки.'], v6: ['куратор.'], v7: ['селфи', 'паспортом'], v8: ['первая', 'ошибка.'],
   v9: ['свёрток.'], v11: ['тряслись'], v12: ['полицейским.'], v13: ['деньги.'], v14: ['десять', 'адресов».'], v15: ['селфи', 'паспортом.', 'адрес.'], v16: ['уйти', 'нельзя».'], v17: ['тёмными', 'стёклами.'] };
 const W = 1080, H = 1920, QS = new URLSearchParams(location.search);
@@ -18,7 +18,8 @@ const TEXT = Object.fromEntries(LINES.map(l => [l.id, l.text]));
 const BT = {}, VO = []; { let tc = 0;
   for (const [id, shot, minD] of BEATS) { const d = id ? (DURS[id] ?? 3) : 0, t0 = tc, t1 = t0 + Math.max(id ? d + .35 : 0, minD || 0); BT[shot] = { t0, t1 }; if (id) VO.push({ id, t: t0 + .1, text: TEXT[id] }); tc = t1; } }
 const T = { choice: BT.choice.t0 };
-const DUR = +(BT.choice.t0 + (DURS.v10 ?? 4.5) + 3.4).toFixed(2);
+const V10D = 2.6;   // the last line is only «Что мне делать?»; the two options are read from the cards
+const DUR = +(BT.choice.t0 + V10D + 3.4).toFixed(2);
 const b0 = n => BT[n].t0, b1 = n => BT[n].t1;
 const shotAt = t => { let s = BEATS[0][1]; for (const [, n] of BEATS) if (t >= BT[n].t0) s = n; return s; };
 const cv = document.getElementById('ov'); let g = cv.getContext('2d');
@@ -146,7 +147,7 @@ function winFrame() { g.save(); const fc = '#e8e4dc'; g.fillStyle = fc; g.fillRe
 
 // ---------------------------------------------------------------- the hero in his room (the same spot for all phone shots)
 function armanBed(q, face, o = {}) {
-  person(q, 330, 1420, 1, { pose: { sit: true, legs: [[-1.4, 1.45], [-1.5, 1.5]], arms: o.arms || [[-.08, -.85], [-.55, -2.1]], armsFront: [1, 1], headTilt: o.tilt ?? .12, turn: o.turn ?? -.3 }, face, holdPhone: o.noPhone ? undefined : 1, screen: { lit: 1, rot: -.4, col: o.scr } });
+  person(q, 330, 1430, 1, { pose: { sit: true, thighK: .22, legs: [[-.06, .06], [.06, -.06]], arms: o.arms || [[-.08, -.85], [-.55, -2.1]], armsFront: [1, 1], headTilt: o.tilt ?? .12, turn: o.turn ?? -.3 }, face, holdPhone: o.noPhone ? undefined : 1, screen: { lit: 1, rot: -.4, col: o.scr } });
   if (!o.noPhone) PL.glow(q, 330, 760, 280, o.glow || 'rgba(140,200,255,.38)');
 }
 function room(t, face, c0, c1, u, o = {}) {   // c0/c1 = [x, y, k] camera start/end
@@ -175,17 +176,17 @@ function selfie(q, x0, y0, w, h, t = 0) {
 // ---------------------------------------------------------------- classmates
 const KIDS_BACK = [[260, 'kid4', 'happy', .3], [640, 'kid5', 'smirk', -.2], [1030, 'kid1', 'happy', .2], [1400, 'kid2', 'neutral', -.3]];
 const KIDS_FRONT = [[250, 'kid3', 'happy', .4], [1180, 'kid1', 'smirk', -.4], [1500, 'kid2', 'happy', -.2]];
-const SIT_LEGS = [[-.7, .85], [.7, -.85]];
+const SIT_LEGS = [[-.06, .06], [.06, -.06]], TK = .22;
 function pupil(q, x, gy, s, look, e, turn, phone, t) {
   PL.chairBack(q, x, gy, s); const sway = Math.sin(t * 1.3 + x) * .04;
-  person(q, x, gy, s, { look: LOOKS[look], pose: { sit: true, legs: SIT_LEGS, arms: phone ? [[-.25, 2.45], [.3, -2.6]] : [[-.25, 2.45], [.25, -2.45]], armsFront: [1, 1], turn, headTilt: sway }, face: { e, look: turn * 2 }, holdPhone: phone ? 1 : undefined, screen: { lit: 1, rot: .2, col: '#ffe2f0' } });
+  person(q, x, gy, s, { look: LOOKS[look], pose: { sit: true, thighK: TK, legs: SIT_LEGS, arms: phone ? [[-.25, 2.45], [.3, -2.6]] : [[-.25, 2.45], [.25, -2.45]], armsFront: [1, 1], turn, headTilt: sway }, face: { e, look: turn * 2 }, holdPhone: phone ? 1 : undefined, screen: { lit: 1, rot: .2, col: '#ffe2f0' } });
   PL.schoolDesk(q, x, gy, s);
 }
 function classScene(q, t, armanFace = 'sad') {
   PL.classroom(q);
   for (const [x, lk, e, tn] of KIDS_BACK) pupil(q, x, 1300, .74, lk, e, tn, true, t);
   pupil(q, KIDS_FRONT[0][0], 1640, .95, KIDS_FRONT[0][1], KIDS_FRONT[0][2], KIDS_FRONT[0][3], true, t);
-  PL.chairBack(q, 720, 1640, .95); person(q, 720, 1640, .95, { pose: { sit: true, legs: SIT_LEGS, arms: [[-.25, 2.45], [.25, -2.45]], armsFront: [1, 1], headTilt: -.06 }, face: { e: armanFace, lookY: 1, look: -.3 } }); PL.schoolDesk(q, 720, 1640, .95);
+  PL.chairBack(q, 720, 1640, .95); person(q, 720, 1640, .95, { pose: { sit: true, thighK: TK, legs: SIT_LEGS, arms: [[-.25, 2.45], [.25, -2.45]], armsFront: [1, 1], headTilt: -.06 }, face: { e: armanFace, lookY: 1, look: -.3 } }); PL.schoolDesk(q, 720, 1640, .95);
   for (const [x, lk, e, tn] of KIDS_FRONT.slice(1)) pupil(q, x, 1640, .95, lk, e, tn, true, t);
 }
 
@@ -229,7 +230,8 @@ function shot(t) {
         g.fillStyle = '#16121c'; g.fillRect(1140, 700, 300, 960); g.lineWidth = 8; g.strokeStyle = '#2a1c22'; g.strokeRect(1140, 700, 300, 960);
         person(g, 1290, 1680, .95, { pose: { arms: [[-.06, -.1], [.3, .9]], armsFront: [0, 1], headTilt: .05, turn: -.5 }, face: { e: 'sad', look: -1.2, lookY: .6 } });
         g.fillStyle = '#7a5a40'; g.fillRect(1400, 680, 60, 1000); g.lineWidth = 7; g.strokeStyle = '#2a1c22'; g.strokeRect(1400, 680, 60, 1000);
-        person(g, 800, 1560, 1.0, { look: LOOKS.mum, pose: { sit: true, legs: [[-.7, .85], [.7, -.85]], arms: [[-.25, 2.45], [.25, -2.45]], armsFront: [1, 1], headTilt: .08 + Math.sin(t * 2) * .02 }, face: { e: 'tired', lookY: 1 } }); PL.kitchenTable(g);
+        const MP = { look: LOOKS.mum, pose: { sit: true, thighK: TK, legs: SIT_LEGS, arms: [[-.22, 1.5 + Math.sin(t * 1.6) * .05], [.22, -1.5]], armsFront: [1, 1], headTilt: .1 + Math.sin(t * 2) * .02 }, face: { e: 'tired', lookY: 1.3 } };
+        person(g, 800, 1560, 1.0, MP); PL.kitchenTable(g); person(g, 800, 1560, 1.0, { ...MP, armsOnly: true });
         grade('rgba(255,170,90,.18)', .55); O.push(() => tag('МАМА', '2 РАБОТЫ', 70, 250, ss(seg(dt, 1.8, 2.1)))); }
       break; }
     case 'offer': case 'curator': case 'easy': case 'paid': {   // on the bed at night, the phone lights up — its screen floats up as a card
@@ -247,7 +249,7 @@ function shot(t) {
       break; }
     case 'think': {   // I know what «courier» means. But fifty thousand…
       cam(K(u, 420, 384), K(u, 640, 600), K(u, 1.22, 1.4), t, .3); PL.bedroom(g, { lamp: .5 });
-      person(g, 330, 1420, 1, { pose: { sit: true, legs: [[-1.4, 1.45], [-1.5, 1.5]], arms: [[-.25, 3.0], [.25, -3.0]], armsFront: [1, 1], headTilt: .05 + Math.sin(t * 1.2) * .03, lean: .02 }, face: { e: 'worry', lookY: .8, look: -.2 } });
+      person(g, 330, 1430, 1, { pose: { sit: true, thighK: .22, legs: [[-.06, .06], [.06, -.06]], arms: [[-.25, 3.0], [.25, -3.0]], armsFront: [1, 1], headTilt: .05 + Math.sin(t * 1.2) * .03, lean: .02 }, face: { e: 'worry', lookY: .8, look: -.2 } });
       grade('rgba(30,50,120,.4)', .6);
       O.push(() => { bigCard('50 000 ₸', 'в день', 560, '#3aff8a', ss(seg(dt, .3, .7))); stamp('ЗАКЛАДКИ', 470, 860, '#ff3b3b', ss(seg(dt, 1.3, 1.6)), 80); });
       break; }
@@ -323,10 +325,13 @@ let ZOOM = null;
 // the choice cards and the selfie, drawn once
 function makeSnaps() {
   snapCanvas('selfie', 540, 720, (q) => selfie(q, 0, 0, 540, 720, 0));
-  snapCanvas('cardA', 920, 440, (q, w, h) => {   // А: tell mum — the kitchen, mum next to me, blue lights outside
-    setCam(q, 780, 1080, .78, w, h); PL.kitchen(q); PL.glow(q, 300, 520, 400, 'rgba(60,110,255,.5)');
-    person(q, 640, 1560, 1, { pose: { sit: true, legs: SIT_LEGS, arms: [[-.25, 2.45], [.25, -2.45]], armsFront: [1, 1], headTilt: .1 }, face: { e: 'cry', lookY: 1 } });
-    person(q, 960, 1560, 1, { look: LOOKS.mum, pose: { sit: true, legs: SIT_LEGS, arms: [[-1.35, -.35], [.25, -2.45]], armsFront: [1, 1], headTilt: -.1, turn: -.4 }, face: { e: 'worry', look: -1.2 } }); PL.kitchenTable(q); });
+  snapCanvas('cardA', 920, 440, (q, w, h) => {   // А: block the Куратор and change the number — me on the bed, determined, a new SIM card
+    setCam(q, 560, 980, .62, w, h); PL.bedroom(q, { lamp: 1 }); armanBed(q, { e: 'determined', lookY: 1, look: .4 });
+    q.setTransform(1, 0, 0, 1, 0, 0); const g0 = g; g = q; avatar(640, 190, 92, 'cat'); g = g0;
+    q.lineWidth = 18; q.strokeStyle = '#ff3a3a'; q.beginPath(); q.arc(640, 190, 104, 0, TAU); q.stroke(); q.beginPath(); q.moveTo(640 - 74, 190 + 74); q.lineTo(640 + 74, 190 - 74); q.stroke();
+    q.save(); q.translate(835, 230); q.rotate(.18); q.beginPath(); q.moveTo(-50, -66); q.lineTo(26, -66); q.lineTo(50, -42); q.lineTo(50, 66); q.lineTo(-50, 66); q.closePath(); q.fillStyle = '#f2f2f6'; q.fill(); q.lineWidth = 6; q.strokeStyle = '#2a1c22'; q.stroke();
+    q.beginPath(); q.roundRect(-30, -20, 60, 56, 8); q.fillStyle = '#e8c04a'; q.fill(); q.lineWidth = 4; q.stroke(); q.beginPath(); q.moveTo(-30, 8); q.lineTo(30, 8); q.moveTo(0, -20); q.lineTo(0, 36); q.stroke(); q.restore();
+    q.font = '900 34px Rubik'; q.textAlign = 'center'; q.fillStyle = '#fff'; q.lineWidth = 8; q.strokeStyle = '#000'; q.strokeText('ЗАБЛОКИРОВАН', 620, 345, 260); q.fillText('ЗАБЛОКИРОВАН', 620, 345, 260); });
   snapCanvas('cardB', 920, 440, (q, w, h) => {   // Б: go out on the «shift» — alone on the night street, the black car behind
     const P = { cx: -4.3, cz: 0, F: 520, hy: 150, vx: 460, camH: 1.6 }; PL.street(q, P, 0);
     const pc = PL.pj(P, -1.6, 0, 12); PL.car(q, pc[0], pc[1], 1.45 * P.F / 12 / 250, { lights: 1 });
@@ -337,13 +342,13 @@ function cardB(t, x, y, w, h) { if (SNAP.cardB) g.drawImage(SNAP.cardB, x, y, w,
 function choice2(t) {
   const k = ss(seg(t, T.choice, T.choice + .4)); g.save(); g.globalAlpha = k; g.fillStyle = '#0a0a12'; g.fillRect(0, 0, W, H);
   g.font = '900 70px Rubik'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 14; g.strokeStyle = '#000'; g.strokeText('ЧТО МНЕ ДЕЛАТЬ?', W / 2 - 70, 250); g.fillStyle = '#fff'; g.fillText('ЧТО МНЕ ДЕЛАТЬ?', W / 2 - 70, 250); g.restore();
-  const C = [['А', 'РАССКАЗАТЬ МАМЕ И В ПОЛИЦИЮ', '#e8443c', cardA], ['Б', 'ВЫЙТИ НА СМЕНУ', '#2a7ae8', cardB]];
+  const C = [['А', 'ЗАБЛОКИРОВАТЬ И СМЕНИТЬ НОМЕР', '#e8443c', cardA], ['Б', 'ВЫЙТИ НА СМЕНУ', '#2a7ae8', cardB]];
   C.forEach(([Lt, txt, col, draw], i) => { const t0 = VO10().t + [0, OPTB()][i], uu = eo(seg(t, t0, t0 + .4)); if (uu <= 0) return; const x = 80, y = 320 + i * 600, w = W - 220, h = 570;
     g.save(); g.globalAlpha = uu; g.translate(0, 40 * (1 - uu)); rr(x, y, w, h, 34); g.save(); g.clip(); draw(t, x, y, w, h); g.restore();
     rr(x, y, w, h, 34); g.lineWidth = 9; g.strokeStyle = '#000'; g.stroke(); rr(x, y + h - 130, w, 130, 0); g.save(); g.clip(); g.fillStyle = 'rgba(8,8,14,.85)'; g.fillRect(x, y + h - 130, w, 130); g.restore();
     g.beginPath(); g.arc(x + 80, y + h - 65, 46, 0, TAU); g.fillStyle = col; g.fill(); g.lineWidth = 6; g.strokeStyle = '#000'; g.stroke(); g.font = '900 60px Rubik'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; const mL = g.measureText(Lt); g.fillText(Lt, x + 80, y + h - 65 + (mL.actualBoundingBoxAscent - mL.actualBoundingBoxDescent) / 2);
     g.font = `900 ${txt.length > 22 ? 32 : 38}px Rubik`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(txt, x + 150, y + h - 65); g.textAlign = 'center'; g.restore(); });
-  const fk = ss(seg(t, VO10().t + (DURS.v10 ?? 4.5) + .2, VO10().t + (DURS.v10 ?? 4.5) + .7)); g.save(); g.globalAlpha = fk; g.font = '900 46px Rubik'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 12; g.strokeStyle = '#000';
+  const fk = ss(seg(t, VO10().t + V10D + .2, VO10().t + V10D + .7)); g.save(); g.globalAlpha = fk; g.font = '900 46px Rubik'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 12; g.strokeStyle = '#000';
   g.strokeText('ПИШИ А ИЛИ Б 👇', W / 2 - 70, 1560); g.fillStyle = '#ffd23a'; g.fillText('ПИШИ А ИЛИ Б 👇', W / 2 - 70, 1560); g.restore();
 }
 
@@ -364,7 +369,7 @@ function captions(t) {
   g.restore();
 }
 const VO10 = () => VO.find(v => v.id === 'v10');
-const OPTB = () => { const w = WORDS.v10 || []; const i = w.findIndex((x, j) => j > 0 && /^Вариант/.test(x[0])); return i > 0 ? w[i][1] : 2.3; };
+const OPTB = () => { const w = WORDS.v10 || []; const i = w.findIndex((x, j) => j > 0 && /^Вариант/.test(x[0])); return i > 0 ? w[i][1] : 1.2; };
 
 // ---------------------------------------------------------------- frame
 const FR = document.createElement('canvas'); FR.width = W; FR.height = H; const FRG = FR.getContext('2d');

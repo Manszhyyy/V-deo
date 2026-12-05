@@ -28,7 +28,7 @@ export function person(q, x, y, s, o = {}) {
   const legA = p.legs || (sit ? [[-1.45, 1.5], [-1.4, 1.45]] : [[.02, 0], [-.02, 0]]);
   const armA = p.arms || [[-.12, -.06], [.12, .06]];
   const chain = (o0, a1, l1, a2, l2) => { const [d1x, d1y] = dirv(a1), m = [o0[0] + d1x * l1, o0[1] + d1y * l1], [d2x, d2y] = dirv(a1 + a2), e = [m[0] + d2x * l2, m[1] + d2y * l2]; return [o0, m, e]; };
-  const legs = [-1, 1].map((sd, i) => chain(hp(sd), legA[i][0], 215, legA[i][1], 205));
+  const legs = [-1, 1].map((sd, i) => chain(hp(sd), legA[i][0], 215 * (p.thighK ?? 1), legA[i][1], 205));
   if (p.lift) legs.forEach((k, i) => { const l = p.lift[i] || 0, sd = i ? 1 : -1; k[1] = [k[1][0] + sd * l * 16, k[1][1] - l * 34]; k[2] = [k[2][0] + sd * l * 4, k[2][1] - l * 78]; });   // frontal walk: the stepping foot rises
   const arms = [-1, 1].map((sd, i) => chain(sh(sd), armA[i][0], 172, armA[i][1], 158));
   const limbPath = (pts, ws) => { q.beginPath(); for (let i = 0; i < pts.length; i++) { q.moveTo(pts[i][0] + ws[i] / 2, pts[i][1]); q.arc(pts[i][0], pts[i][1], ws[i] / 2, 0, Math.PI * 2); }
@@ -44,6 +44,13 @@ export function person(q, x, y, s, o = {}) {
   const tubeShade = (pts, w, col) => { q.save(); q.beginPath(); q.moveTo(pts[0][0] + w * .22, pts[0][1]); for (const pp of pts.slice(1)) q.lineTo(pp[0] + w * .22, pp[1]); q.lineWidth = w * .45; q.strokeStyle = col; q.globalAlpha = .9; q.stroke(); q.restore(); };
   // shadow on the ground
   if (!o.noShadow && !sit && !p.hipY) { q.save(); q.fillStyle = 'rgba(0,0,0,.22)'; q.beginPath(); q.ellipse(0, 0, 150, 26, 0, 0, Math.PI * 2); q.fill(); q.restore(); }
+  const shoeFront = (k, sd) => { const e = k[2]; q.save(); q.translate(e[0] + sd * 4, e[1] + 4);
+    q.beginPath(); q.moveTo(-30, -24); q.quadraticCurveTo(-46, 0, -44, 22); q.quadraticCurveTo(0, 38, 44, 22); q.quadraticCurveTo(46, 0, 30, -24); q.quadraticCurveTo(0, -34, -30, -24); q.closePath();
+    q.fillStyle = L.shoe; q.fill(); q.lineWidth = 7; q.strokeStyle = OL; q.stroke();
+    q.beginPath(); q.moveTo(-44, 20); q.quadraticCurveTo(0, 36, 44, 20); q.lineTo(44, 28); q.quadraticCurveTo(0, 46, -44, 28); q.closePath(); q.fillStyle = shadeOf(L.shoe, -.3); q.fill(); q.lineWidth = 5; q.stroke();
+    q.lineWidth = 4; q.strokeStyle = shadeOf(L.shoe, -.45); for (const yy of [-16, -6]) { q.beginPath(); q.moveTo(-12, yy); q.lineTo(12, yy); q.stroke(); }
+    if (L.tape && sd > 0) { q.beginPath(); q.moveTo(8, 2); q.lineTo(38, -4); q.lineTo(42, 20); q.lineTo(12, 26); q.closePath(); q.fillStyle = '#a9aeb6'; q.fill(); q.lineWidth = 5; q.strokeStyle = OL; q.stroke(); q.strokeStyle = 'rgba(255,255,255,.55)'; q.lineWidth = 3; q.beginPath(); q.moveTo(14, 8); q.lineTo(34, 4); q.stroke(); }
+    q.restore(); };
   const shoe = (k, sd) => { const [ , m, e] = k, a = Math.atan2(e[1] - m[1], e[0] - m[0]), dx = Math.cos(a - Math.PI / 2) * (p.footDir ?? 1) * F;
     q.save(); q.translate(e[0], e[1]); const fwd = (p.feetSide ? (p.feetSide * 1) : (sd * .35)); q.scale(1, 1);
     const len = 92, toe = fwd >= 0 ? 1 : -1; q.beginPath(); q.moveTo(-36 * toe, -18); q.quadraticCurveTo(-46 * toe, 22, -30 * toe, 30); q.lineTo(len * toe * .9, 30); q.quadraticCurveTo(len * toe * 1.08, 28, len * toe, 6); q.quadraticCurveTo(len * toe * .7, -16, 18 * toe, -22); q.closePath();
@@ -54,10 +61,11 @@ export function person(q, x, y, s, o = {}) {
   const hand = (k, open) => { const [, m, e] = k, a = Math.atan2(e[1] - m[1], e[0] - m[0]); q.save(); q.translate(e[0], e[1]); q.rotate(a - Math.PI / 2);
     q.beginPath(); q.ellipse(0, 22, 27, 32, 0, 0, Math.PI * 2); q.fillStyle = L.skin; q.fill(); q.lineWidth = 6; q.strokeStyle = OL; q.stroke();
     q.beginPath(); q.ellipse(-22, 12, 10, 18, -.6, 0, Math.PI * 2); q.fill(); q.stroke(); q.restore(); return [e[0] + Math.cos(a) * 26, e[1] + Math.sin(a) * 26]; };
+  if (o.armsOnly) { const front0 = p.armsFront || [0, 0]; const topS0 = shadeOf(L.top, -.3); for (const i of [0, 1]) if (front0[i]) { limb(arms[i], L.fem ? [56, 50, 44] : [70, 60, 54], L.top, topS0, true); hand(arms[i]); } q.restore(); return; }
   // ---- legs (back to front)
   const pantsS = shadeOf(L.pants, -.28);
   const legOrder = p.frontLeg === 0 ? [1, 0] : [0, 1];
-  for (const i of legOrder) { limb(legs[i], L.fem ? [80, 62, 54] : [86, 68, 60], L.pants, pantsS); shoe(legs[i], i ? 1 : -1); }
+  for (const i of legOrder) { limb(legs[i], L.fem ? [80, 62, 54] : [86, 68, 60], L.pants, pantsS); (p.feetSide ? shoe : shoeFront)(legs[i], i ? 1 : -1); }
   // ---- torso / clothes
   const [n0, n1] = neck, [sl, sr] = [sh(-1), sh(1)], hw = L.fem ? 72 : 70;
   const torso = () => { q.beginPath(); q.moveTo(sl[0] - 10, sl[1] - 24); q.bezierCurveTo(sl[0] + 20, n1 - 4, sr[0] - 20, n1 - 4, sr[0] + 10, sr[1] - 24); q.quadraticCurveTo(sr[0] + 40, sr[1] - 6, sr[0] + 30, sr[1] + 40); q.quadraticCurveTo(sr[0] + 14, (sr[1] + hip[1]) / 2 + 20, hip[0] + hw + 10, hip[1] + 30); q.quadraticCurveTo(hip[0], hip[1] + 44, hip[0] - hw - 10, hip[1] + 30); q.quadraticCurveTo(sl[0] - 14, (sl[1] + hip[1]) / 2 + 20, sl[0] - 30, sl[1] + 40); q.quadraticCurveTo(sl[0] - 40, sl[1] - 6, sl[0] - 10, sl[1] - 24); q.closePath(); };

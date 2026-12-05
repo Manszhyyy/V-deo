@@ -61,13 +61,16 @@ export function kitchen(q, o = {}) {
   q.beginPath(); q.moveTo(700, 640); q.quadraticCurveTo(800, 500, 900, 640); q.closePath(); q.fillStyle = '#c8602a'; q.fill(); q.lineWidth = 7; q.stroke(); q.fillStyle = '#ffe2a8'; q.beginPath(); q.ellipse(800, 640, 60, 16, 0, 0, 7); q.fill();
   glow(q, 800, 760, 700, 'rgba(255,190,110,.4)'); q.fillStyle = 'rgba(255,210,140,.14)'; q.beginPath(); q.moveTo(740, 640); q.lineTo(420, 1500); q.lineTo(1180, 1500); q.lineTo(860, 640); q.closePath(); q.fill();
 }
+function PL_cupSteam(q) { q.strokeStyle = 'rgba(255,255,255,.4)'; q.lineWidth = 5; q.beginPath(); q.moveTo(1030, 1176); q.quadraticCurveTo(1018, 1150, 1036, 1130); q.stroke(); }
 export function kitchenTable(q) {   // drawn in front of the people sitting at it
   box(q, 470, 1300, 26, 300, '#8a6a4a', 4, 6); box(q, 1104, 1300, 26, 300, '#8a6a4a', 4, 6);
   q.beginPath(); q.moveTo(430, 1280); q.lineTo(1170, 1280); q.lineTo(1180, 1500); for (let i = 0; i <= 8; i++) q.lineTo(1180 - i * 94.4, 1500 + (i % 2 ? 14 : 0)); q.closePath(); q.fillStyle = '#c86a5a'; q.fill(); q.lineWidth = 7; q.strokeStyle = OLc; q.stroke();
   q.strokeStyle = 'rgba(255,255,255,.35)'; q.lineWidth = 6; for (let x = 470; x < 1170; x += 70) { q.beginPath(); q.moveTo(x, 1286); q.lineTo(x + (x - 800) * .02, 1496); q.stroke(); } for (let y = 1330; y < 1500; y += 60) { q.beginPath(); q.moveTo(434, y); q.lineTo(1174, y); q.stroke(); }
+  q.beginPath(); q.moveTo(470, 1185); q.lineTo(1130, 1185); q.lineTo(1160, 1262); q.lineTo(440, 1262); q.closePath(); q.fillStyle = '#d8786a'; q.fill(); q.lineWidth = 6; q.strokeStyle = OLc; q.stroke();   // the table top seen from above
+  q.strokeStyle = 'rgba(255,255,255,.3)'; q.lineWidth = 5; for (let x = 500; x < 1120; x += 70) { q.beginPath(); q.moveTo(x, 1188); q.lineTo(x + (x - 800) * .1, 1258); q.stroke(); }
   box(q, 440, 1260, 720, 40, '#e8e0d0', 8, 7);
-  for (let i = 0; i < 7; i++) { q.save(); q.translate(620 + hh(i) * 260, 1250 + hh(i + 3) * 8); q.rotate((hh(i + 5) - .5) * .8); box(q, -44, -14, 88, 28, i % 2 ? '#7ac08a' : '#e89aa8', 3, 4); q.restore(); }
-  box(q, 960, 1220, 50, 44, '#f4f4f4', 8, 5); box(q, 860, 1244, 70, 14, '#ffffff', 2, 3);
+  for (let i = 0; i < 7; i++) { q.save(); q.translate(640 + hh(i) * 240, 1222 + hh(i + 3) * 22); q.rotate((hh(i + 5) - .5) * .8); box(q, -44, -14, 88, 28, i % 2 ? '#7ac08a' : '#e89aa8', 3, 4); q.restore(); }
+  box(q, 1010, 1186, 54, 50, '#f4f4f4', 10, 5); PL_cupSteam(q);
 }
 // ---------------------------------------------------------------- panel block facade (flat front), used by the yard, the street and the garages
 export function block(q, x, y, w, floors, seed = 1, lit = .35, night = true) {
