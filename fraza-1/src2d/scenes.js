@@ -51,36 +51,8 @@ function room(t, face, c0, c1, u, o = {}) {   // c0/c1 = [x, y, k] camera start/
 // ---------------------------------------------------------------- the Claude Code mascot: an orange block with two little arms, four legs and two eyes
 const talkOf = (t, who) => { for (const v of VO) if (v.who === who && t >= v.t && t < v.t + (DURS[v.id] ?? 2)) return .5 + .5 * Math.abs(Math.sin((t - v.t) * 13)) * (.6 + .4 * Math.sin((t - v.t) * 5.3)); return 0; };
 const OL = '#2a1c22', ORG = '#d97757', ORGL = '#e8916f', ORGD = '#b85e42';
-function mascot(q, x, y, s, t, e = 'open', o = {}) {   // (x, y) = where its feet stand; s = size (1 ≈ 220 px wide)
-  const talk = talkOf(t, 'b'), blink = e !== 'happy' && e !== 'wink' && ((t + .4) % 3.2) < .12, hop = o.hop ? Math.abs(Math.sin(t * 8)) * 22 * s : 0;
-  const bw = 220 * s, bh = 150 * s, lh = 40 * s, sq = 1 - .05 * talk;   // body squashes a little while it speaks
-  q.save(); q.translate(x, y); q.lineJoin = 'miter';
-  q.save(); q.globalAlpha = .3; q.fillStyle = '#000'; q.beginPath(); q.ellipse(0, 4 * s, bw * .58, 14 * s, 0, 0, TAU); q.fill(); q.restore();   // shadow
-  q.translate(0, -hop);
-  const box = (bx, by, w, h, col) => { q.beginPath(); q.rect(bx, by, w, h); q.fillStyle = col; q.fill(); q.lineWidth = 6 * s; q.strokeStyle = OL; q.stroke(); };
-  for (const lx of [-.36, -.14, .14, .36]) box(lx * bw - 13 * s, -lh, 26 * s, lh, ORGD);   // 4 legs
-  const top = -lh - bh * sq;
-  const wave = talk > 0 ? Math.sin(t * 9) * 10 * s : o.waveArm ? Math.sin(t * 7) * 14 * s : 0;
-  box(-bw / 2 - 30 * s, top + bh * sq * .38 + wave, 32 * s, 30 * s, ORGD); box(bw / 2 - 2 * s, top + bh * sq * .38 - wave, 32 * s, 30 * s, ORGD);   // 2 arms
-  box(-bw / 2, top, bw, bh * sq, ORG);   // body
-  q.fillStyle = ORGL; q.fillRect(-bw / 2 + 6 * s, top + 6 * s, bw - 12 * s, 14 * s); q.fillStyle = 'rgba(0,0,0,.12)'; q.fillRect(-bw / 2 + 6 * s, top + bh * sq - 22 * s, bw - 12 * s, 16 * s);
-  const ey = top + bh * sq * .42, ex = 46 * s, ew = 22 * s, eh = 40 * s; q.fillStyle = OL; q.strokeStyle = OL; q.lineWidth = 10 * s; q.lineCap = 'square';
-  for (const sd of [-1, 1]) { const shut = blink || (e === 'wink' && sd > 0), cx = sd * ex + (o.look || 0) * 6 * s;
-    if (shut) { q.fillRect(cx - ew / 2 - 3 * s, ey + eh * .3, ew + 6 * s, 9 * s); continue; }
-    if (e === 'happy') { q.beginPath(); q.moveTo(cx - ew * .7, ey + eh * .25); q.lineTo(cx, ey - eh * .15); q.lineTo(cx + ew * .7, ey + eh * .25); q.stroke(); continue; }
-    if (e === 'smug') { q.fillRect(cx - ew / 2, ey, ew, eh * .5); continue; }
-    if (e === 'angry') { q.fillRect(cx - ew / 2, ey - eh * .3, ew, eh * .8); q.save(); q.fillStyle = ORG; q.beginPath(); q.moveTo(cx - ew, ey - eh * .6); q.lineTo(cx + ew, ey - eh * .6); q.lineTo(cx + ew * sd, ey - eh * .05); q.closePath(); q.fill(); q.restore(); continue; }
-    const k = e === 'wide' ? 1.25 : 1; q.fillRect(cx - ew * k / 2, ey - eh * k / 2, ew * k, eh * k); }
-  if (talk > 0) { const mh = (6 + 16 * talk) * s; q.fillStyle = '#5a1e22'; q.fillRect(-16 * s, ey + 32 * s, 32 * s, mh); q.lineWidth = 5 * s; q.strokeRect(-16 * s, ey + 32 * s, 32 * s, mh); }
-  else if (e === 'wide') { q.fillStyle = '#5a1e22'; q.fillRect(-9 * s, ey + 34 * s, 18 * s, 18 * s); }
-  q.restore();
-}
-
 // ---------------------------------------------------------------- the desk, the laptop (seen from the back, no logo), the guy behind it
 const DX = 540, DTOP = 1400, PGY = 1650, PS = 1.08;
-function desk(q) { q.save(); q.fillStyle = '#7a4e34'; q.fillRect(-300, DTOP + 30, 2200, 1000); q.fillStyle = 'rgba(0,0,0,.18)'; q.fillRect(-300, DTOP + 30, 2200, 26);
-  q.beginPath(); q.rect(-300, DTOP - 6, 2200, 40); q.fillStyle = '#a06a46'; q.fill(); q.lineWidth = 7; q.strokeStyle = OL; q.stroke();
-  q.strokeStyle = 'rgba(0,0,0,.12)'; q.lineWidth = 4; for (let yy = DTOP + 90; yy < DTOP + 700; yy += 70) { q.beginPath(); q.moveTo(-300, yy); q.lineTo(2200, yy); q.stroke(); } q.restore(); }
 function laptopBack(q, x, y, s, glow = 'rgba(140,200,255,.35)') {   // y = desk top
   q.save(); q.translate(x, y); q.scale(s, s);
   q.beginPath(); q.roundRect(-250, -20, 500, 26, 8); q.fillStyle = '#aab2bd'; q.fill(); q.lineWidth = 8; q.strokeStyle = OL; q.stroke();
@@ -89,15 +61,6 @@ function laptopBack(q, x, y, s, glow = 'rgba(140,200,255,.35)') {   // y = desk 
   q.fillStyle = 'rgba(255,255,255,.35)'; q.beginPath(); q.moveTo(-200, -310); q.lineTo(-120, -310); q.lineTo(-200, -200); q.closePath(); q.fill();
   q.restore(); PL.glow(q, x, y - 520, 300, glow);
 }
-function deskScene(q, t, face, o = {}) {
-  PL.bedroom(q, { lamp: o.lamp ?? .7 });
-  PL.chairBack(q, DX, PGY, PS);
-  const ty = o.type ? Math.sin(t * 16) * .05 : 0;
-  person(q, DX, PGY, PS, { pose: { sit: true, thighK: .22, legs: [[-.06, .06], [.06, -.06]], arms: [[-.25 + ty, 2.45], [.25 - ty, -2.45]], armsFront: [1, 1], headTilt: o.tilt ?? .04, turn: o.turn ?? .15 }, face: { e: face, look: o.look ?? .6, lookY: o.lookY ?? .5 } });
-  desk(q); laptopBack(q, DX - 40, DTOP, .62, o.glow);
-  if (!o.noM) mascot(q, DX + 330, DTOP + 22, .62, t, o.me || 'open', { look: -1 });
-}
-
 // ---------------------------------------------------------------- the laptop screen, close: a terminal; lines are typed
 const GREEN = '#3ae08a', RD = '#ff4a4a', AMB = '#ffb454';
 function laptopScreen(t, dt, L, o = {}) {
@@ -120,7 +83,7 @@ function closeBack(face, cx = 540) { soft(c => deskScene(c, 0, face, { noM: true
 function deskBand(y) { screen(); g.fillStyle = '#7a4e34'; g.fillRect(0, y, W, H - y); g.fillStyle = '#a06a46'; g.fillRect(0, y - 30, W, 34); g.strokeStyle = OL; g.lineWidth = 7; g.strokeRect(-10, y - 30, W + 20, 34);
   g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 4; for (let yy = y + 60; yy < H; yy += 70) { g.beginPath(); g.moveTo(0, yy); g.lineTo(W, yy); g.stroke(); } }
 function topText(l1, l2, a, c2 = '#ffd23a') { if (a <= 0) return; g.save(); g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-  for (const [s, y, sz, col] of [[l1, 250, 80, '#fff'], [l2, 350, 92, c2]]) { g.font = `900 ${sz}px Rubik`; g.lineWidth = 16; g.strokeStyle = '#000'; g.strokeText(s, W / 2 - 60, y); g.fillStyle = col; g.fillText(s, W / 2 - 60, y); } g.restore(); }
+  for (const [s, y, sz, col] of [[l1, 250, 70, '#fff'], [l2, 345, 96, c2]]) { g.font = `900 ${sz}px Rubik`; g.lineWidth = 16; g.strokeStyle = '#000'; g.strokeText(s, W / 2 - 60, y); g.fillStyle = col; g.fillText(s, W / 2 - 60, y); } g.restore(); }
 
 // ---------------------------------------------------------------- the shots
 function shot(t) {
@@ -146,6 +109,99 @@ function shot(t) {
     default: { screen(); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); }
   }
   return O;
+}
+
+// ---------------------------------------------------------------- a nicer look: the toy-like mascot and a cosy creator room (replaces mascot / desk / deskScene above)
+const BRN = '#3a1f18';
+function mascot(q, x, y, s, t, e = 'open', o = {}) {   // (x, y) = where its feet stand; s = size (1 ≈ 220 px wide)
+  const talk = talkOf(t, 'b'), blink = e !== 'happy' && e !== 'wink' && ((t + .4) % 3.2) < .12, hop = o.hop ? Math.abs(Math.sin(t * 8)) * 22 * s : 0;
+  const bw = 220 * s, bh = 150 * s, lh = 38 * s, sq = 1 - .05 * talk, br = 20 * s, ex3 = 12 * s;
+  q.save(); q.translate(x, y); q.lineJoin = 'round'; q.lineCap = 'round';
+  const sh = q.createRadialGradient(0, 4 * s, 0, 0, 4 * s, bw * .7); sh.addColorStop(0, 'rgba(0,0,0,.45)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = sh; q.beginPath(); q.ellipse(0, 4 * s, bw * .7, 20 * s, 0, 0, TAU); q.fill();
+  q.translate(0, -hop);
+  const blk = (bx, by, w, h, r, c1, c2, lw = 5) => { const gr = q.createLinearGradient(0, by, 0, by + h); gr.addColorStop(0, c1); gr.addColorStop(1, c2); q.beginPath(); q.roundRect(bx, by, w, h, r); q.fillStyle = gr; q.fill(); q.lineWidth = lw * s; q.strokeStyle = BRN; q.stroke(); };
+  for (const lx of [-.36, -.13, .13, .36]) blk(lx * bw - 13 * s, -lh - 6 * s, 26 * s, lh + 6 * s, 8 * s, '#c96a4c', '#9a4a34');   // 4 legs
+  const top = -lh - bh * sq;
+  const wave = talk > 0 ? Math.sin(t * 9) * 10 * s : o.waveArm ? Math.sin(t * 7) * 16 * s : 0;
+  blk(-bw / 2 - 30 * s, top + bh * sq * .4 + wave, 36 * s, 30 * s, 10 * s, '#d97757', '#a8533a'); blk(bw / 2 - 6 * s, top + bh * sq * .4 - wave, 36 * s, 30 * s, 10 * s, '#d97757', '#a8533a');   // 2 arms
+  q.beginPath(); q.roundRect(-bw / 2 + ex3, top + ex3, bw, bh * sq, br); q.fillStyle = '#8f4330'; q.fill(); q.lineWidth = 5 * s; q.strokeStyle = BRN; q.stroke();   // toy depth (back side)
+  const gr = q.createLinearGradient(0, top, 0, top + bh * sq); gr.addColorStop(0, '#f0a07c'); gr.addColorStop(.45, '#df7d5a'); gr.addColorStop(1, '#bf5f41');
+  q.beginPath(); q.roundRect(-bw / 2, top, bw, bh * sq, br); q.fillStyle = gr; q.fill(); q.lineWidth = 5.5 * s; q.strokeStyle = BRN; q.stroke();   // body
+  q.save(); q.beginPath(); q.roundRect(-bw / 2, top, bw, bh * sq, br); q.clip();
+  q.fillStyle = 'rgba(255,255,255,.28)'; q.beginPath(); q.ellipse(-bw * .22, top + bh * .16, bw * .26, bh * .1, -.15, 0, TAU); q.fill();   // gloss
+  q.fillStyle = 'rgba(255,255,255,.5)'; q.beginPath(); q.ellipse(-bw * .36, top + bh * .14, bw * .04, bh * .035, 0, 0, TAU); q.fill();
+  q.strokeStyle = 'rgba(150,200,255,.55)'; q.lineWidth = 7 * s; q.beginPath(); q.moveTo(-bw / 2 + 5 * s, top + br); q.lineTo(-bw / 2 + 5 * s, top + bh * sq - br); q.stroke();   // cool rim light from the screen
+  q.restore();
+  const ey = top + bh * sq * .44, ex = 44 * s, ew = 24 * s, eh = 42 * s; q.fillStyle = '#1a0f12'; q.strokeStyle = '#1a0f12'; q.lineWidth = 9 * s;
+  for (const sd of [-1, 1]) { const shut = blink || (e === 'wink' && sd > 0), cx = sd * ex + (o.look || 0) * 6 * s;
+    if (shut) { q.beginPath(); q.moveTo(cx - ew * .6, ey + eh * .25); q.quadraticCurveTo(cx, ey + eh * .45, cx + ew * .6, ey + eh * .25); q.stroke(); continue; }
+    if (e === 'happy') { q.beginPath(); q.moveTo(cx - ew * .7, ey + eh * .2); q.quadraticCurveTo(cx, ey - eh * .35, cx + ew * .7, ey + eh * .2); q.stroke(); continue; }
+    const k = e === 'wide' ? 1.22 : 1, hh = e === 'smug' ? eh * .55 : eh * k, yy = e === 'smug' ? ey : ey - hh / 2;
+    q.beginPath(); q.roundRect(cx - ew * k / 2, yy, ew * k, hh, 9 * s); q.fill();
+    q.fillStyle = '#fff'; q.beginPath(); q.arc(cx + ew * .14, yy + hh * .26, 5.5 * s, 0, TAU); q.fill(); q.beginPath(); q.arc(cx - ew * .18, yy + hh * .62, 2.6 * s, 0, TAU); q.fill(); q.fillStyle = '#1a0f12';
+    if (e === 'smug') { q.fillStyle = '#e48a66'; q.fillRect(cx - ew * .7, yy - 12 * s, ew * 1.4, 12 * s); q.strokeStyle = '#1a0f12'; q.lineWidth = 5 * s; q.beginPath(); q.moveTo(cx - ew * .65, yy); q.lineTo(cx + ew * .65, yy); q.stroke(); q.lineWidth = 9 * s; q.fillStyle = '#1a0f12'; } }
+  q.fillStyle = 'rgba(255,110,130,.45)'; for (const sd of [-1, 1]) { q.beginPath(); q.ellipse(sd * 74 * s, ey + 30 * s, 15 * s, 8 * s, 0, 0, TAU); q.fill(); }   // cheeks
+  const my = ey + 34 * s;
+  if (talk > 0) { const mh = (8 + 16 * talk) * s; q.beginPath(); q.roundRect(-15 * s, my, 30 * s, mh, 10 * s); q.fillStyle = '#4a141a'; q.fill(); q.save(); q.clip(); q.fillStyle = '#e8687a'; q.beginPath(); q.ellipse(0, my + mh, 12 * s, 7 * s, 0, 0, TAU); q.fill(); q.restore(); }
+  else if (e === 'wide') { q.beginPath(); q.ellipse(0, my + 6 * s, 9 * s, 11 * s, 0, 0, TAU); q.fillStyle = '#4a141a'; q.fill(); }
+  else if (e === 'happy' || e === 'wink' || e === 'smug') { q.strokeStyle = '#1a0f12'; q.lineWidth = 5 * s; q.beginPath(); if (e === 'smug' || e === 'wink') { q.moveTo(-10 * s, my + 4 * s); q.quadraticCurveTo(4 * s, my + 10 * s, 14 * s, my); } else q.arc(0, my - 4 * s, 12 * s, Math.PI * .15, Math.PI * .85); q.stroke(); }
+  q.restore();
+}
+
+// the room: deep purple wall, a night window, an LED strip, a neon </> sign, fairy lights, a shelf with books and a plant
+function studio(q, t = 0) {
+  q.fillStyle = (() => { const gr = q.createLinearGradient(0, 200, 0, 1500); gr.addColorStop(0, '#1b1838'); gr.addColorStop(1, '#2c2554'); return gr; })(); q.fillRect(-300, 0, 1800, 1600);
+  q.fillStyle = 'rgba(255,255,255,.025)'; for (let x = -300; x < 1500; x += 120) q.fillRect(x, 0, 4, 1600);   // wall panels
+  // window with the night city
+  q.save(); q.beginPath(); q.roundRect(40, 380, 330, 640, 14); q.clip(); const sky = q.createLinearGradient(0, 380, 0, 1020); sky.addColorStop(0, '#0d1030'); sky.addColorStop(1, '#3a2a5e'); q.fillStyle = sky; q.fillRect(40, 380, 330, 640);
+  q.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 0; i < 22; i++) { q.globalAlpha = .3 + .5 * hash(i * 7); q.fillRect(40 + hash(i) * 330, 390 + hash(i + 50) * 250, 3, 3); } q.globalAlpha = 1;
+  q.fillStyle = '#f4e9c8'; q.beginPath(); q.arc(300, 470, 34, 0, TAU); q.fill(); q.fillStyle = '#0d1030'; q.beginPath(); q.arc(286, 460, 30, 0, TAU); q.fill();   // moon
+  for (let i = 0; i < 9; i++) { const bx = 30 + i * 40, bh = 160 + hash(i + 3) * 280; q.fillStyle = i % 2 ? '#141634' : '#1b1d42'; q.fillRect(bx, 1020 - bh, 44, bh);
+    for (let wy = 1020 - bh + 16; wy < 1010; wy += 26) for (let wx = bx + 7; wx < bx + 38; wx += 13) if (hash(wx * 3 + wy) > .55) { q.fillStyle = hash(wx + wy) > .5 ? '#ffd27a' : '#8fd8ff'; q.fillRect(wx, wy, 6, 9); } }
+  q.restore(); q.lineWidth = 16; q.strokeStyle = '#3d3566'; q.strokeRect(40, 380, 330, 640); q.lineWidth = 10; q.beginPath(); q.moveTo(205, 380); q.lineTo(205, 1020); q.moveTo(40, 700); q.lineTo(370, 700); q.stroke(); q.lineWidth = 6; q.strokeStyle = OL; q.strokeRect(32, 372, 346, 656);
+  // fairy lights across the top
+  q.strokeStyle = 'rgba(30,20,30,.8)'; q.lineWidth = 3; q.beginPath(); q.moveTo(-100, 330); q.quadraticCurveTo(550, 470, 1200, 320); q.stroke();
+  for (let i = 0; i <= 18; i++) { const u = i / 18, xx = -100 + u * 1300, yy = (1 - u) * (1 - u) * 330 + 2 * u * (1 - u) * 470 + u * u * 320 + 10, tw = .7 + .3 * Math.sin(t * 3 + i * 1.7);
+    const c = ['255,200,120', '255,140,190', '140,220,255'][i % 3]; const gl = q.createRadialGradient(xx, yy, 0, xx, yy, 36); gl.addColorStop(0, `rgba(${c},${.55 * tw})`); gl.addColorStop(1, `rgba(${c},0)`); q.fillStyle = gl; q.fillRect(xx - 36, yy - 36, 72, 72);
+    q.fillStyle = `rgb(${c})`; q.beginPath(); q.arc(xx, yy, 7, 0, TAU); q.fill(); }
+  // neon </> sign
+  q.save(); q.font = '900 120px Rubik'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.shadowColor = '#4ae0ff'; q.shadowBlur = 40; q.fillStyle = '#bff4ff'; q.fillText('</>', 860, 620); q.shadowBlur = 15; q.fillText('</>', 860, 620); q.restore();
+  // shelf with books, a plant and a small cube
+  q.fillStyle = '#5a3a2c'; q.fillRect(660, 860, 420, 24); q.lineWidth = 5; q.strokeStyle = OL; q.strokeRect(660, 860, 420, 24);
+  [['#e8574a', 40, 130], ['#f2c14e', 34, 112], ['#4aa8e8', 44, 140], ['#7ad07a', 30, 104], ['#b07ae8', 38, 124]].forEach(([c, w, h], i) => { const bx = 690 + i * 46; q.fillStyle = c; q.fillRect(bx, 860 - h, w, h); q.strokeRect(bx, 860 - h, w, h); q.fillStyle = 'rgba(255,255,255,.25)'; q.fillRect(bx + 6, 860 - h + 14, w - 12, 6); });
+  q.fillStyle = '#c96a4c'; q.beginPath(); q.moveTo(950, 860); q.lineTo(1040, 860); q.lineTo(1030, 790); q.lineTo(960, 790); q.closePath(); q.fill(); q.stroke();
+  for (let i = 0; i < 7; i++) { const an = -Math.PI / 2 + (i - 3) * .38; q.save(); q.translate(995, 790); q.rotate(an + Math.PI / 2); q.fillStyle = i % 2 ? '#3fae6a' : '#56c97f'; q.beginPath(); q.ellipse(0, -60, 18, 60, 0, 0, TAU); q.fill(); q.lineWidth = 4; q.stroke(); q.restore(); }
+  // LED strip glow behind the desk
+  const led = q.createLinearGradient(0, 1240, 0, 1400); led.addColorStop(0, 'rgba(155,107,255,0)'); led.addColorStop(1, 'rgba(155,107,255,.55)'); q.fillStyle = led; q.fillRect(-300, 1240, 1800, 160);
+  q.fillStyle = '#d6c4ff'; q.fillRect(-300, 1392, 1800, 6);
+  // a soft warm pool of light from the desk lamp
+  const wl = q.createRadialGradient(170, 1250, 0, 170, 1250, 520); wl.addColorStop(0, 'rgba(255,190,110,.35)'); wl.addColorStop(1, 'rgba(255,190,110,0)'); q.fillStyle = wl; q.fillRect(-400, 700, 1100, 1100);
+}
+function gamerChair(q, x, gy, s) { q.save(); q.translate(x, gy); q.scale(s, s);
+  q.beginPath(); q.roundRect(-150, -760, 300, 470, 70); q.fillStyle = '#1e1e2a'; q.fill(); q.lineWidth = 8; q.strokeStyle = OL; q.stroke();
+  q.beginPath(); q.roundRect(-40, -740, 80, 430, 30); q.fillStyle = '#d97757'; q.fill(); q.lineWidth = 5; q.stroke();
+  q.beginPath(); q.roundRect(-110, -720, 220, 80, 30); q.fillStyle = '#2c2c3a'; q.fill(); q.stroke(); q.restore(); }
+function desk(q) { q.save(); const gr = q.createLinearGradient(0, DTOP, 0, DTOP + 600); gr.addColorStop(0, '#6e4630'); gr.addColorStop(1, '#3e2618'); q.fillStyle = gr; q.fillRect(-300, DTOP + 30, 2200, 1000);
+  q.beginPath(); q.rect(-300, DTOP - 8, 2200, 42); const tg = q.createLinearGradient(0, DTOP - 8, 0, DTOP + 34); tg.addColorStop(0, '#c08458'); tg.addColorStop(1, '#94603e'); q.fillStyle = tg; q.fill(); q.lineWidth = 7; q.strokeStyle = OL; q.stroke();
+  q.strokeStyle = 'rgba(0,0,0,.14)'; q.lineWidth = 3; for (let yy = DTOP + 80; yy < DTOP + 700; yy += 64) { q.beginPath(); q.moveTo(-300, yy); q.bezierCurveTo(300, yy + 10, 700, yy - 10, 2200, yy); q.stroke(); } q.restore(); }
+function deskProps(q, t) {
+  // lamp
+  q.save(); q.lineWidth = 7; q.strokeStyle = OL; q.fillStyle = '#2a2a36'; q.beginPath(); q.ellipse(170, DTOP - 6, 70, 16, 0, 0, TAU); q.fill(); q.stroke();
+  q.strokeStyle = '#2a2a36'; q.lineWidth = 16; q.beginPath(); q.moveTo(170, DTOP - 14); q.lineTo(140, DTOP - 190); q.lineTo(230, DTOP - 300); q.stroke();
+  q.fillStyle = '#2a2a36'; q.beginPath(); q.moveTo(200, DTOP - 330); q.lineTo(300, DTOP - 300); q.lineTo(270, DTOP - 240); q.closePath(); q.fill(); q.lineWidth = 6; q.strokeStyle = OL; q.stroke();
+  q.globalCompositeOperation = 'lighter'; const cone = q.createLinearGradient(270, DTOP - 260, 330, DTOP); cone.addColorStop(0, 'rgba(255,200,120,.35)'); cone.addColorStop(1, 'rgba(255,200,120,0)'); q.fillStyle = cone; q.beginPath(); q.moveTo(255, DTOP - 255); q.lineTo(300, DTOP - 280); q.lineTo(470, DTOP); q.lineTo(200, DTOP); q.closePath(); q.fill(); q.restore();
+  // mug with steam
+  q.save(); q.lineWidth = 6; q.strokeStyle = OL; q.fillStyle = '#f4f0ea'; q.beginPath(); q.roundRect(690, DTOP - 92, 66, 86, 10); q.fill(); q.stroke(); q.beginPath(); q.arc(762, DTOP - 52, 18, -1.2, 1.2); q.stroke();
+  q.fillStyle = '#d97757'; q.fillRect(694, DTOP - 66, 58, 14);
+  q.strokeStyle = 'rgba(255,255,255,.35)'; q.lineWidth = 5; for (let i = 0; i < 2; i++) { const ph = t * 2 + i * 2; q.beginPath(); q.moveTo(712 + i * 20, DTOP - 100); q.bezierCurveTo(700 + i * 20 + Math.sin(ph) * 12, DTOP - 130, 724 + i * 20 - Math.sin(ph) * 12, DTOP - 160, 712 + i * 20, DTOP - 190); q.stroke(); } q.restore();
+}
+function deskScene(q, t, face, o = {}) {
+  studio(q, t);
+  gamerChair(q, DX, PGY, PS);
+  const ty = o.type ? Math.sin(t * 16) * .05 : 0;
+  person(q, DX, PGY, PS, { pose: { sit: true, thighK: .22, legs: [[-.06, .06], [.06, -.06]], arms: [[-.25 + ty, 2.45], [.25 - ty, -2.45]], armsFront: [1, 1], headTilt: o.tilt ?? .04, turn: o.turn ?? .15 }, face: { e: face, look: o.look ?? .6, lookY: o.lookY ?? .5 } });
+  desk(q); deskProps(q, t); laptopBack(q, DX - 40, DTOP, .62, o.glow);
+  if (!o.noM) mascot(q, DX + 340, DTOP + 22, .62, t, o.me || 'open', { look: -1 });
 }
 // ---------------------------------------------------------------- captions: 2 words, heavy; the guy white, Claude Code amber, key words yellow
 const CAPY = .735;
