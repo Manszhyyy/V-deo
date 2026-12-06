@@ -106,7 +106,7 @@ function shot(t) {
     case 'hook': {   // night, my room: the only light is the tablet; the title comes up
       room(t, { e: 'determined', lookY: 1, look: .4 }, [430, 860, 1.5], [460, 900, 1.25], u, { lamp: .25, glow: 'rgba(150,120,255,.45)' });
       O.push(() => { const ta = ss(seg(dt, .3, .6)); if (ta > 0) { g.fillStyle = `rgba(6,8,20,${.4 * ta})`; g.fillRect(0, 0, W, H); }
-        bigText('СВОИ', 380, 150, '#fff', ta); bigText('ДЕНЬГИ', 530, 150, '#ffd23a', ss(seg(dt, .5, .8))); ui('РЕАЛЬНАЯ ИСТОРИЯ · СЕРИЯ 1', W / 2 - 40, 640, 34, 'rgba(255,255,255,.8)', 700, 'center', 4 * ss(seg(dt, .9, 1.2))); });
+        bigText('СВОИ', 300, 150, '#fff', ta); bigText('ДЕНЬГИ', 450, 150, '#ffd23a', ss(seg(dt, .5, .8))); ui('РЕАЛЬНАЯ ИСТОРИЯ · СЕРИЯ 1', W / 2 - 40, 545, 34, 'rgba(255,255,255,.8)', 700, 'center', 4 * ss(seg(dt, .9, 1.2))); });
       break; }
     case 'school': {   // the class: everyone writes; the camera finds me
       cam(K(u, 1150, 760), K(u, 1170, 1250), K(u, 1.1, 1.45), t, .3); classScene(g, t, 'neutral'); grade('rgba(255,230,190,.2)', .35);

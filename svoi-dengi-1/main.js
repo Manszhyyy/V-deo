@@ -6,11 +6,11 @@ import * as PL from './src2d/places.js';
 import { clamp, seg, ss, eio, eo, lerp, hash, TAU } from '/core/lib.js';
 
 const EP = { title: 'СВОИ ДЕНЬГИ · СЕРИЯ 1', next: 'Серия 2 — по вашему выбору' };
-const BEATS = [['', 'hook', 2.6], ['v1', 'school', 3.6], ['v2', 'gift', 3.6], ['v3', 'decide', 4.2], ['v4', 'day', 3.6], ['v5', 'night', 5.0], ['v6', 'cafe', 5.6], ['v7', 'sites', 7.0],
+const BEATS = [['v0', 'hook', 2.6], ['v1', 'school', 3.6], ['v2', 'gift', 3.6], ['v3', 'decide', 4.2], ['v4', 'day', 3.6], ['v5', 'night', 5.0], ['v6', 'cafe', 5.6], ['v7', 'sites', 7.0],
   ['v8', 'problem', 3.2], ['v9', 'zero', 3.6], ['v11', 'wrote', 3.8], ['v12', 'step', 4.4], ['v10', 'choice']];
 const CH = [['А', 'Пойти в кафе лично', '#ff4a4a'], ['Б', 'Снять видео про сайт', '#4ad0ff']];
-const RED = { v1: ['четырнадцать.', 'восьмом'], v2: ['планшет.', 'дорогой.'], v3: ['вернуть', 'сам.'], v4: ['школа', 'тренировка.'], v5: ['нейросетью', 'сайты.'], v6: ['кофейня.', 'тап.'],
-  v7: ['барбершоп', 'меню,'], v8: ['проблема.'], v9: ['ноль.', 'ноль', 'тенге.'], v11: ['трём', 'кафе.'], v12: ['не', 'сдаюсь.', 'шаг.'] };
+const RED = { v0: ['папе', 'планшет.', 'ноль.'], v1: ['четырнадцать,', 'денег'], v2: ['дорогой', 'планшет.'], v3: ['верну', 'тенге.'], v4: ['школа,', 'тренировка.'], v5: ['нейросетью', 'сайты.'],
+  v6: ['кофейня.', 'тап.'], v7: ['барбершоп', 'меню,'], v8: ['проблема.'], v9: ['ноль.', 'ноль', 'тенге.'], v11: ['трём', 'молчат.'], v12: ['не', 'сдаюсь.', 'настоящие'] };
 const W = 1080, H = 1920, QS = new URLSearchParams(location.search);
 const J = async (u, d) => { try { return await (await fetch(u)).json(); } catch (e) { return d; } };
 const DURS = await J('vo/dur.json', {}), WORDS = await J('vo/words.json', {}), LINES = await J('vo/lines.json', []);
@@ -212,7 +212,7 @@ function shot(t) {
     case 'hook': {   // night, my room: the only light is the tablet; the title comes up
       room(t, { e: 'determined', lookY: 1, look: .4 }, [430, 860, 1.5], [460, 900, 1.25], u, { lamp: .25, glow: 'rgba(150,120,255,.45)' });
       O.push(() => { const ta = ss(seg(dt, .3, .6)); if (ta > 0) { g.fillStyle = `rgba(6,8,20,${.4 * ta})`; g.fillRect(0, 0, W, H); }
-        bigText('СВОИ', 1150, 160, '#fff', ta); bigText('ДЕНЬГИ', 1310, 160, '#ffd23a', ss(seg(dt, .5, .8))); ui('РЕАЛЬНАЯ ИСТОРИЯ · СЕРИЯ 1', W / 2 - 40, 1440, 34, 'rgba(255,255,255,.8)', 700, 'center', 4 * ss(seg(dt, .9, 1.2))); });
+        bigText('СВОИ', 300, 150, '#fff', ta); bigText('ДЕНЬГИ', 450, 150, '#ffd23a', ss(seg(dt, .5, .8))); ui('РЕАЛЬНАЯ ИСТОРИЯ · СЕРИЯ 1', W / 2 - 40, 545, 34, 'rgba(255,255,255,.8)', 700, 'center', 4 * ss(seg(dt, .9, 1.2))); });
       break; }
     case 'school': {   // the class: everyone writes; the camera finds me
       cam(K(u, 1150, 760), K(u, 1170, 1250), K(u, 1.1, 1.45), t, .3); classScene(g, t, 'neutral'); grade('rgba(255,230,190,.2)', .35);
