@@ -38,6 +38,7 @@
 - **claude-shorts-skills** (github.com/fahniazz/claude-shorts-skills): 3D-мультшортсы (cartoon-3d-short) и субтитры по словам (captions). Minecraft-навыки не используем: это чужой бренд.
 - **claude-automation-recommender** (официальный от Anthropic, github.com/anthropics/claude-plugins-official, плагин claude-code-setup): смотрит проект и советует, какие автоматизации включить. Можно и включить кнопкой в каталоге плагинов claude.ai.
 - **free-llm-apis** (github.com/mnfst/awesome-free-llm-apis): справочник бесплатных нейросетей с API, их лимиты и как получить ключ. Только текст, без программ.
+- **find-skills** (github.com/vercel-labs/skills): ищет готовые скиллы по запросу («найди скилл для …») на skills.sh. Только текст. Найденные скиллы ставить только после проверки кода (не через `-g -y` вслепую).
 - Код всех проверен, ключи и файлы никуда не отправляют.
 - Программу для rea-video (нужна для разбора видео) в новом чате надо один раз поставить заново: это делается само при первом разборе, займёт пару минут.
 
