@@ -1,0 +1,4 @@
+«Лёгкие деньги» · серия 2 — a cautionary short (vertical 1080×1920) about a fictional teenager pulled into drug-courier work; fictional people only (the passport and its data are made up), no real brands, no how-to details.
+Picture: flat 2D story animation drawn in code on canvas (src2d/) — original characters with natural proportions and big expressive eyes, illustrated rooms, a classroom, the garages, a night street and the yard; a moving camera with parallax; phone screens, the passport and the bundle are drawn in code. No downloaded models, drawings or photos.
+Narration (temporary): MAI-Voice via Pollinations, voice ru-RU-Grant (shifted ×1.17); to be replaced with Gemini TTS «Charon». Fonts: Rubik (SIL OFL 1.1, via @fontsource/rubik), Inter (SIL OFL 1.1).
+Render pipeline: Lemo-Opuscar (MIT) — events.mjs / video.mjs / mux.sh / srt.py.

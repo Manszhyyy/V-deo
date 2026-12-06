@@ -18,7 +18,7 @@
 - Цены: сайт 25–40 тыс. ₸, QR-меню 10–15 тыс. ₸, вместе 35–45 тыс. ₸. Деньги — вместе с родителями.
 
 ## Пути
-- Рендер-библиотека: `/home/user/lemomo-ai/lemo-opuscar` ($LIB), Python: `$LIB/.venv/bin/python`.
+- Рендер-библиотека: `/home/user/lemomo-ai/lemo-opuscar` ($LIB), Python: `$LIB/.venv/bin/python`. Если её нет — это ссылка на `render-lib/` из проекта (как поставить — в `PROGRESS.md`).
 - Проверка кадров: `cd $LIB && node core/render/still.mjs <серия> t1 t2 --size 1080x1920 --out <tmp>`.
 - Рендер серии: `cd <серия> && WORKERS=4 SSAA=1 sh build.sh` (нужен ffmpeg в PATH).
 
