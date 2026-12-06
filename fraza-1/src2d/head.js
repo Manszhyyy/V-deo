@@ -1,12 +1,12 @@
-// «Одна фраза» №1 — a morning short (vertical 1080×1920, ~30 s): the guy talks to Claude Code, drawn as a talking terminal window with a pixel face.
-// One phrase per episode. This one: "first write a test that catches the bug, then fix it". No call-to-action at the end: it ends on a joke.
+// «Одна фраза» №1 — a morning short (vertical 1080×1920, ~30 s): the guy talks to Claude Code, drawn as a small orange blocky mascot on the desk.
+// One tip per episode. №1: why the limits run out so fast (/clear, /model). No call-to-action at the end: it ends on a joke.
 import { person, head, LOOKS } from './src2d/person.js';
 import * as PL from './src2d/places.js';
 import { clamp, seg, ss, eio, eo, lerp, hash, TAU } from '/core/lib.js';
 
 // [line, shot, min length] — each shot carries one line
-const BEATS = [['v1', 'hook', 2.3], ['v2', 'cc', 2], ['v3', 'ask', 1.0], ['v4', 'phrase', 4.6], ['v5', 'red', 2], ['v6', 'green', 2], ['v7', 'doubt', 1.6], ['v8', 'back', 2], ['v9', 'where', 1.4], ['v10', 'wait', 2.4]];
-const RED = { v1: ['третий', 'раз!'], v2: ['вслепую.', 'фразу.'], v4: ['тест,', 'баг.', 'исправь».'], v5: ['красный', 'пойман.'], v6: ['зелёный.'], v7: ['не', 'вернётся?'], v8: ['раньше,'], v9: ['два', 'дня'], v10: ['спросишь.'] };
+const BEATS = [['v1', 'hook', 2.6], ['v2', 'cc', 2], ['v3', 'ask', 1.0], ['v4', 'ctx', 5], ['v5', 'clear', 2.4], ['v6', 'model', 2.6], ['v7', 'doubt', 1.5], ['v8', 'back', 2], ['v9', 'where', 1.3], ['v10', 'wait', 3.2]];
+const RED = { v1: ['лимит', 'кончился!'], v2: ['весь', 'вчерашний'], v4: ['весь', 'разговор', 'быстрее', 'лимит.'], v5: ['/clear.'], v6: ['/model', 'полегче.'], v7: ['просто?'], v8: ['дольше.'], v9: ['молчал?'], v10: ['давай', 'ещё».'] };
 const W = 1080, H = 1920, QS = new URLSearchParams(location.search);
 const J = async (u, d) => { try { return await (await fetch(u)).json(); } catch (e) { return d; } };
 const DURS = await J('vo/dur.json', {}), WORDS = await J('vo/words.json', {}), LINES = await J('vo/lines.json', []);
