@@ -6,6 +6,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); VO = os.path
 MODEL = sys.argv[1] if len(sys.argv) > 1 else 'gemini-2.5-flash-preview-tts'; VOICE = sys.argv[2] if len(sys.argv) > 2 else 'Charon'
 L = json.load(open(os.path.join(VO, 'lines.json'), encoding='utf-8'))
 text = '\n\n...\n\n'.join(l.get('say', l['text']) for l in L)
+if os.environ.get('STYLE'): text = os.environ['STYLE'] + '\n\n' + text   # a spoken-style direction (not read aloud)
 body = {'contents': [{'parts': [{'text': text}]}], 'generationConfig': {'responseModalities': ['AUDIO'],
         'speechConfig': {'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': VOICE}}}}}
 req = urllib.request.Request(f'https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent', data=json.dumps(body).encode(),
