@@ -1,5 +1,3 @@
 out/
 *.part.mp4
 out-build.log
-# silent preview (no voice yet): not committed until the final render
-svoi-dengi-1.mp4
