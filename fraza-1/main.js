@@ -333,8 +333,8 @@ function epEvents() {
   ev.push({ t: 0, type: 'sting' }); ev.push({ t: at('hook', .4), type: 'hit' });
   ev.push({ t: at('cc', .02), type: 'pop' });
   for (let i = 0; i < 6; i++) ev.push({ t: at('ctx', .3 + i * .4), type: 'pop' }); ev.push({ t: at('ctx', 4.0), type: 'hit' });
-  for (let x = at('clear', .1); x < at('clear', .5); x += .065) ev.push({ t: x, type: 'click' }); ev.push({ t: at('clear', .8), type: 'pop' });
-  for (let x = at('model', .1); x < at('model', .5); x += .065) ev.push({ t: x, type: 'click' }); ev.push({ t: at('model', 1.4), type: 'pop' });
+  for (let x = at('clear', .1); x < at('clear', .5); x += .065) ev.push({ t: x, type: 'click' }); ev.push({ t: at('clear', .8), type: 'ding' });
+  for (let x = at('model', .1); x < at('model', .5); x += .065) ev.push({ t: x, type: 'click' }); ev.push({ t: at('model', 1.4), type: 'ding' });
   ev.push({ t: at('wait', (DURS.v10 ?? 2) + .1), type: 'pop' });
   for (const c of CUTS()) ev.push({ t: c - .1, type: 'whoosh' });
   return ev;

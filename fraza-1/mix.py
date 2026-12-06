@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""«Одна фраза» №1 — sound: a low room hum, pops, typing clicks, hits; warm drones; two voices (Gemini TTS Puck + Charon).
+"""«Одна фраза» №1 — sound: a low room hum, pops, typing clicks, hits; an own lo-fi beat; two voices (Gemini TTS Puck + Charon).
 Run: LIB=<library> $LIB/.venv/bin/python mix.py   (reads out/events.json)"""
 import os, sys, json
 import numpy as np, soundfile as sf, soxr
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIB = os.environ['LIB']; sys.path.insert(0, LIB)
-from core.audio.sfx import SR, bp, lp, hp, add, compress, limit
+from core.audio.sfx import SR, bp, lp, hp, add, compress, limit, ding
 
 E = json.load(open(os.path.join(HERE, 'out', 'events.json'))); EV = E['ev']
 DUR = float(E['dur']); N = int(round(DUR * SR)); tt = np.arange(N) / SR
@@ -106,8 +106,31 @@ def drone(t0, t1, notes, amp, cut=900):
     x = sum(np.sin(2 * np.pi * 440 * 2 ** ((m - 69) / 12) * (1 + dd) * u) for m in notes for dd in (-.004, .004))
     x = lp(x, cut) * np.clip(u / 1.5, 0, 1) * np.clip((t1 - t0 - u) / .3, 0, 1) * amp
     mus[i0:i1, 0] += x; mus[i0:i1, 1] += np.roll(x, 300)
-drone(0, cue['ctx'], [45, 52, 57, 61], .035, 1200); drone(cue['ctx'], cue['clear'], [43, 50, 55, 59], .04, 1100)
-drone(cue['clear'], cue['where'], [45, 52, 57, 60], .04, 1100); drone(cue['where'], DUR, [41, 48, 53, 57], .04, 900)
+# our own soft lo-fi beat (88 bpm): kick, rim, soft hats, warm electric-piano chords (Am7 Fmaj7 Cmaj7 G7), a round bass;
+# the drums take a short breath right before the key command (/clear)
+BPM = 88; bt = 60 / BPM; bar = 4 * bt
+m2 = lambda m: 440 * 2 ** ((m - 69) / 12)
+def ep(f, d, a):
+    u = U(d); x = (np.sin(2 * np.pi * f * u) + .35 * np.sin(4 * np.pi * f * u) * np.exp(-u / .3) + .12 * np.sin(6 * np.pi * f * u) * np.exp(-u / .15)) * np.exp(-u / 1.6) * (1 + .08 * np.sin(2 * np.pi * 5 * u))
+    return lp(x, 2400) * a * np.clip(u / .01, 0, 1) * np.clip((d - u) / .2, 0, 1)
+def kick(): u = U(.35); return np.sin(2 * np.pi * (48 + 90 * np.exp(-u / .03)) * u) * np.exp(-u / .12) * .9
+def rim(): u = U(.12); return bp(nz(.12), 1500, 4500) * np.exp(-u / .025) * .3 + np.sin(2 * np.pi * 820 * u) * np.exp(-u / .02) * .12
+def hat(v): u = U(.06); return hp(nz(.06), 7000) * np.exp(-u / .012) * .1 * v
+CH = [[57, 60, 64, 67], [53, 57, 60, 64], [48, 52, 55, 59], [55, 59, 62, 65]]; BASS = [45, 41, 48, 43]
+drop = [(cue['clear'] - bt, cue['clear'] + bt * .2)]
+for b in range(int(DUR / bar) + 1):
+    tb = b * bar; ci = b % 4
+    for j, n in enumerate(CH[ci]): place(mus, ep(m2(n), bar * 1.02, .075), tb + .012 * j, 1.0, (j - 1.5) * .15)
+    u = U(bar * .95); place(mus, lp(np.sin(2 * np.pi * m2(BASS[ci]) * u) * np.exp(-u / 1.4), 300) * .24, tb, 1.0, 0)
+    for k in range(4):
+        tk = tb + k * bt
+        if any(a <= tk < c for a, c in drop): continue
+        if k in (0, 2): place(mus, kick(), tk, 1.0, 0)
+        if k == 2 and b % 2: place(mus, kick(), tk + bt * .5, .55, 0)
+        if k in (1, 3): place(mus, rim(), tk, 1.0, .12)
+        for h in (0, .5): place(mus, hat(.65 if h else 1), tk + h * bt + (.025 if h else 0), 1.0, -.2)
+for e in EV:
+    if e['type'] == 'ding': place(fol, ding(.6), e['t'], 1.0, 0)
 # narration, compressed; levels set from the speech
 vo = np.zeros((N, 2), np.float32); vm = np.zeros(N)
 for e in EV:
@@ -125,7 +148,7 @@ HASVO = m_.any()
 if not HASVO: m_ = np.ones(N, bool)
 if HASVO: vo *= 10 ** ((-16.0 - 20 * np.log10(rms(vo[m_]))) / 20)
 bed = amb + mus * .9 + fol * .9
-bed *= 10 ** ((-28.0 - 20 * np.log10(rms(bed[m_]))) / 20)
+bed *= 10 ** ((-25.5 - 20 * np.log10(rms(bed[m_]))) / 20)
 K = int(.25 * SR); cs_ = np.cumsum(np.r_[np.zeros(K // 2 + 1), vm, np.zeros(K)])
 duck = 1 - .4 * np.clip((cs_[K:K + N] - cs_[:N]) / K * 1.5, 0, 1)
 mix = vo + bed * duck[:, None]
