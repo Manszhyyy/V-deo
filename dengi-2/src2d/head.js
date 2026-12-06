@@ -1,16 +1,15 @@
-// «Лёгкие деньги» · Серия 2 (viewers chose А) — Арман blocks the «Куратор», snaps the SIM card and throws it away. Two quiet days… then the Куратор finds the new number,
-// knows his school and his mum, demands a made-up «debt» — and calls his mum. Cautionary story; no how-to details; fictional people only; no real brands.
-// Picture: flat illustrated 2D (natural proportions, big expressive eyes, clean outline), a moving camera with parallax; phone screens float over the scene as cards.
+// «Лёгкие деньги» · Серия 2 (viewers chose А) — Арман blocks the «Куратор» and snaps the SIM, but the car is back at his door: «work, or mum learns everything».
+// Back on the «shift», three local guys beat him up and take the backpack; now he «owes» and works for free. Cautionary story; no how-to details; fictional people only.
 import { person, head, LOOKS } from './src2d/person.js';
 import * as PL from './src2d/places.js';
 import { clamp, seg, ss, eio, eo, lerp, hash, TAU } from '/core/lib.js';
 
 const EP = { title: 'ЛЁГКИЕ ДЕНЬГИ · СЕРИЯ 2', next: 'Серия 3 — по вашему выбору' };
-const BEATS = [['v1', 'block', 5.0], ['v2', 'sim', 4.4], ['v3', 'newnum', 3.3], ['v4', 'calm', 3.6], ['v5', 'school', 4.3], ['v6', 'msg', 5.4], ['v7', 'smart', 3.9], ['v8', 'knows', 4.5],
-  ['v9', 'debt', 4.2], ['v11', 'none', 3.6], ['v12', 'call', 4.8], ['v13', 'look', 4.1], ['v14', 'who', 3.0], ['v15', 'hide', 4.2], ['v10', 'choice']];
-const CH = [['А', 'Рассказать маме и пойти в полицию', '#ff4a4a'], ['Б', 'Соврать маме и найти деньги самому', '#4ad0ff']];
-const RED = { v1: ['заблокировал', 'куратора.'], v2: ['сломал', 'выкинул'], v3: ['новая', 'жизнь.'], v4: ['исчезла.', 'тихо.'], v5: ['смеялся'], v6: ['чёрный', 'кот.'], v8: ['школу.', 'маму.'],
-  v11: ['двух.'], v12: ['незнакомый', 'номер.'], v13: ['посмотрела'], v15: ['мало.', 'спрячешься.'] };
+const BEATS = [['v1', 'block', 5.0], ['v2', 'quiet', 4.2], ['v3', 'car', 3.4], ['v4', 'window', 4.6], ['v5', 'threat', 4.4], ['v6', 'mum', 3.6], ['v7', 'work', 4.7], ['v8', 'three', 3.0],
+  ['v9', 'beat', 3.6], ['v11', 'district', 3.5], ['v12', 'took', 2.8], ['v13', 'call', 5.8], ['v14', 'free', 4.4], ['v15', 'now', 3.7], ['v10', 'choice']];
+const CH = [['А', 'Найти тех, кто избил', '#ff4a4a'], ['Б', 'Молча отрабатывать долг', '#4ad0ff']];
+const RED = { v1: ['заблокировал', 'сломал'], v2: ['кончилось.'], v3: ['машина.'], v4: ['куратор.'], v5: ['живёшь».'], v6: ['мама'], v7: ['десять', 'адресов'], v8: ['трое.'], v9: ['сбили'],
+  v11: ['наш', 'район.'], v12: ['всё.', 'рюкзак.'], v13: ['двести', 'тысяч».'], v14: ['бесплатно.'], v15: ['даром.'] };
 const W = 1080, H = 1920, QS = new URLSearchParams(location.search);
 const J = async (u, d) => { try { return await (await fetch(u)).json(); } catch (e) { return d; } };
 const DURS = await J('vo/dur.json', {}), WORDS = await J('vo/words.json', {}), LINES = await J('vo/lines.json', []);

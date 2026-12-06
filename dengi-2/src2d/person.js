@@ -15,6 +15,10 @@ export const LOOKS = {
   wom1: { skin: '#eec6a6', hair: '#5a3424', hairStyle: 'long', top: '#8a3a44', pants: '#2a2a34', shoe: '#2a2024', fem: true, eye: '#3a2618', brow: '#5a3424' },
   wom2: { skin: '#e6bc9c', hair: '#8a8490', hairStyle: 'bun', top: '#4a5a7a', topStyle: 'cardigan', under: '#d8d0c0', pants: '#2a2a34', shoe: '#2a2024', fem: true, eye: '#3a2618', brow: '#6a6470', age: 1 },
   man3: { skin: '#c89474', hair: '#141014', hairStyle: 'short', top: '#2e5a4a', topStyle: 'hoodie', pants: '#22242c', shoe: '#e8e8e8', eye: '#2a1a10', brow: '#141014' },
+  curator: { skin: '#d8a888', hair: '#141014', hairStyle: 'short', top: '#16161c', topStyle: 'hoodie', hood: true, pants: '#16161c', shoe: '#101014', eye: '#2a1a10', brow: '#141014' },
+  thug1: { skin: '#d8a888', hair: '#141014', hairStyle: 'cap', capCol: '#1a1a20', top: '#2a2a30', topStyle: 'hoodie', pants: '#1a1a22', shoe: '#101014', eye: '#2a1a10', brow: '#141014' },
+  thug2: { skin: '#c08a62', hair: '#1a1414', hairStyle: 'short', top: '#3a2a2a', topStyle: 'hoodie', hood: true, pants: '#1a1a22', shoe: '#e8e8e8', eye: '#2a1a10', brow: '#1a1414' },
+  thug3: { skin: '#e8b890', hair: '#3a2a20', hairStyle: 'short', top: '#2a3a2a', pants: '#22242a', shoe: '#2a2220', eye: '#2a1a10', brow: '#3a2a20' },
   arman: { skin: '#eec3a0', hair: '#1c1a22', hairStyle: 'swept', top: '#2c2e36', topStyle: 'hoodie', pants: '#3e5578', shoe: '#f2f0ea', tape: true, eye: '#3a2618', brow: '#1c1a22' },
   mum: { skin: '#ecc19c', hair: '#3a2620', hairStyle: 'bun', top: '#8a5a7a', topStyle: 'cardigan', under: '#e8dcc8', pants: '#3a3646', shoe: '#5a4a44', fem: true, eye: '#3a2618', brow: '#3a2620', age: 1 },
 };
@@ -134,6 +138,10 @@ export function head(q, x, y, L, f, tilt = 0, turn = 0) {
   q.beginPath(); q.moveTo(T * 1.1 - 4, 22); q.quadraticCurveTo(T * 1.1 + 10, 42, T * 1.1 - 6, 46); q.lineWidth = 5; q.strokeStyle = shadeOf(L.skin, -.45); q.stroke();
   // blush
   q.fillStyle = 'rgba(240,120,120,.25)'; for (const sd of [-1, 1]) { q.beginPath(); q.ellipse(sd * 56 + T, 40, 18, 10, 0, 0, 7); q.fill(); }
+  // bruises after a fight: a purple eye, a scratch on the cheek, a plaster on the forehead
+  if (f.hurt) { q.save(); q.fillStyle = 'rgba(110,60,140,.45)'; q.beginPath(); q.ellipse(-EX + T, EY + 4, 34, 32, 0, 0, 7); q.fill();
+    q.strokeStyle = 'rgba(190,40,50,.8)'; q.lineWidth = 4; q.beginPath(); q.moveTo(48 + T, 30); q.lineTo(70 + T, 50); q.moveTo(56 + T, 28); q.lineTo(74 + T, 44); q.stroke();
+    q.translate(30 + T, -78); q.rotate(-.35); q.fillStyle = '#f0d8b0'; q.beginPath(); q.roundRect(-30, -10, 60, 20, 6); q.fill(); q.lineWidth = 4; q.strokeStyle = OL; q.stroke(); q.fillStyle = '#e8c090'; q.fillRect(-9, -7, 18, 14); q.restore(); }
   // mouth
   const my = 70, mx = T * .9; q.lineWidth = 6; q.strokeStyle = OL;
   if (e === 'happy' || e === 'smirk') { q.beginPath(); if (e === 'smirk') { q.moveTo(mx - 16, my); q.quadraticCurveTo(mx + 6, my + 8, mx + 22, my - 8); q.stroke(); } else { q.moveTo(mx - 24, my - 4); q.quadraticCurveTo(mx, my + 22, mx + 24, my - 4); q.closePath(); q.fillStyle = '#7a2a30'; q.fill(); q.stroke(); } }
@@ -150,6 +158,10 @@ export function head(q, x, y, L, f, tilt = 0, turn = 0) {
   else if (L.hairStyle === 'bun' || L.hairStyle === 'long') { q.beginPath(); q.moveTo(-94, 4); q.bezierCurveTo(-110, -120, 110, -120, 94, 4); q.quadraticCurveTo(70, -70, 10, -72); q.quadraticCurveTo(-60, -70, -94, 4); q.closePath(); q.fill(); q.stroke(); }
   else if (L.hairStyle === 'short') { q.beginPath(); q.moveTo(-92, -10); q.bezierCurveTo(-104, -128, 104, -128, 92, -10); q.quadraticCurveTo(70, -64, 0, -70); q.quadraticCurveTo(-70, -64, -92, -10); q.closePath(); q.fill(); q.stroke(); }
   else if (L.hairStyle === 'cap') { q.beginPath(); q.moveTo(-96, -20); q.bezierCurveTo(-100, -136, 100, -136, 96, -20); q.closePath(); q.fillStyle = L.capCol || '#2a5a9a'; q.fill(); q.stroke(); q.beginPath(); q.moveTo(-60, -26); q.quadraticCurveTo(40, -40, 130, -18); q.quadraticCurveTo(40, -10, -60, -14); q.closePath(); q.fill(); q.stroke(); }
+  if (f.shades) { q.save(); q.fillStyle = '#0a0a10'; q.strokeStyle = OL; q.lineWidth = 6; for (const sd of [-1, 1]) { q.beginPath(); q.roundRect(sd * EX + T - 32, EY - 22, 64, 40, 14); q.fill(); q.stroke(); }
+    q.beginPath(); q.moveTo(-6 + T, EY - 6); q.lineTo(6 + T, EY - 6); q.stroke(); q.fillStyle = 'rgba(160,190,255,.5)'; for (const sd of [-1, 1]) { q.beginPath(); q.ellipse(sd * EX + T - 12, EY - 10, 10, 5, -.4, 0, 7); q.fill(); } q.restore(); }
+  if (L.hood) { q.save(); q.beginPath(); q.moveTo(-110, 120); q.bezierCurveTo(-150, -60, -110, -175, 0, -178); q.bezierCurveTo(110, -175, 150, -60, 110, 120); q.lineTo(86, 110); q.bezierCurveTo(112, -40, 80, -138, 0, -140); q.bezierCurveTo(-80, -138, -112, -40, -86, 110); q.closePath();
+    q.fillStyle = L.top; q.fill(); q.lineWidth = 7; q.strokeStyle = OL; q.stroke(); q.restore(); }
   if (f.sweat) { q.fillStyle = 'rgba(160,210,255,.9)'; q.beginPath(); q.moveTo(80, -40); q.quadraticCurveTo(94, -14, 82, -6); q.quadraticCurveTo(70, -14, 80, -40); q.fill(); q.lineWidth = 3; q.strokeStyle = OL; q.stroke(); }
   q.restore();
 }

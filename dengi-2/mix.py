@@ -108,14 +108,18 @@ for e in EV:
             for o, f in ((0, 784), (.16, 988), (.32, 784), (.48, 988)):
                 u = U(.3); place(fol, (np.sin(2 * np.pi * f * u) + .3 * np.sin(4 * np.pi * f * u)) * np.exp(-u / .09) * .16, t + k * 1.6 + o, 1.0, -.15)
             k += 1
+    elif ty == 'whir':   # the car window motor: a low smooth hum
+        u = U(d); x = (np.sin(2 * np.pi * 120 * u) + .4 * np.sin(2 * np.pi * 240 * u)) * np.sin(np.pi * u / d) ** .5; place(fol, lp(x, 500) * .08, t, 1.0, .1)
+    elif ty == 'punch':   # a muffled body hit (low thump + a short cloth slap), no crack
+        u = U(.35); place(fol, (np.sin(2 * np.pi * 60 * u) * np.exp(-u / .06) + lp(nz(.35), 900) * np.exp(-u / .03) * .8) * .7, t, 1.0, rng.uniform(-.2, .2))
     elif ty == 'pop': u = U(.25); place(fol, np.sin(2 * np.pi * (520 + 900 * np.exp(-u / .03)) * u) * np.exp(-u / .06) * .35, t, .7, 0)
 def drone(t0, t1, notes, amp, cut=900):
     i0, i1 = int(t0 * SR), min(N, int(t1 * SR)); u = np.arange(i1 - i0) / SR
     x = sum(np.sin(2 * np.pi * 440 * 2 ** ((m - 69) / 12) * (1 + dd) * u) for m in notes for dd in (-.004, .004))
     x = lp(x, cut) * np.clip(u / 1.5, 0, 1) * np.clip((t1 - t0 - u) / .3, 0, 1) * amp
     mus[i0:i1, 0] += x; mus[i0:i1, 1] += np.roll(x, 300)
-drone(0, cue['newnum'], [38, 45, 50], .04, 1000); drone(cue['newnum'], cue['msg'], [41, 48, 53], .035, 1100); drone(cue['msg'], cue['debt'], [35, 42, 47], .055, 800)
-drone(cue['debt'], cue['call'], [34, 41, 46], .06, 800); drone(cue['call'], cue['hide'], [36, 43, 48, 51], .05, 900); drone(cue['hide'], cue['choice'], [34, 41, 46], .06, 800); drone(cue['choice'] + .2, DUR, [36, 43, 48], .045)
+drone(0, cue['car'], [38, 45, 50], .04, 1000); drone(cue['car'], cue['work'], [35, 42, 47], .055, 800); drone(cue['work'], cue['beat'], [36, 43, 48, 51], .05, 900)
+drone(cue['beat'], cue['call'], [34, 41, 46], .065, 700); drone(cue['call'], cue['choice'], [33, 40, 45], .06, 800); drone(cue['choice'] + .2, DUR, [36, 43, 48], .045)
 # narration, compressed; levels set from the speech
 vo = np.zeros((N, 2), np.float32); vm = np.zeros(N)
 for e in EV:
