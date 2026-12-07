@@ -97,10 +97,10 @@ function shot(t) {
       O.push(() => chatBubble('Сделай красиво.', 610, 760, ss(seg(dt, .15, .4)), false)); cap(); break;
     case 'reply': onScreen([{ at: 0, s: '> сделай красиво', c: '#aab4c0' }, { at: .25, s: '● А что именно', c: AMB, sz: 60 }, { at: .45, s: '  изменить?', c: AMB, sz: 60 }], { me: 'open' }); cap(); break;
     case 'card1': { wide('neutral', [540, 1080, 1.75], [540, 1075, 1.8], { look: 0, lookY: .1, me: 'wide' });
-      const k = eo(seg(dt, .15, .6)); O.push(() => { screen(); g.fillStyle = `rgba(0,0,0,${.35 * k})`; g.fillRect(0, 0, W, H); memeCard(470, lerp(1500, 900, k), 1, lerp(.5, -.06, k) + Math.sin(t * 2) * .015, 'guy', k); }); cap(); break; }
+      const k = eo(seg(dt, .15, .6)); O.push(() => { screen(); g.fillStyle = `rgba(0,0,0,${.35 * k})`; g.fillRect(0, 0, W, H); memeCard(470, lerp(1500, 900, k), 1.2, lerp(.5, -.06, k) + Math.sin(t * 2) * .015, 'guy', k); }); cap(); break; }
     case 'counter': mClose('smug'); cap(); break;
     case 'card2': { mClose('smug'); const k = eo(seg(dt, .15, .6));
-      O.push(() => { screen(); g.fillStyle = `rgba(0,0,0,${.4 * k})`; g.fillRect(0, 0, W, H); memeCard(470, lerp(1500, 880, k), 1, lerp(-.5, .06, k) + Math.sin(t * 2) * .015, 'bot', k); }); cap(); break; }
+      O.push(() => { screen(); g.fillStyle = `rgba(0,0,0,${.4 * k})`; g.fillRect(0, 0, W, H); memeCard(470, lerp(1500, 880, k), 1.2, lerp(-.5, .06, k) + Math.sin(t * 2) * .015, 'bot', k); }); cap(); break; }
     case 'give': wide('worry', [540, 1180, 1.3], [540, 1170, 1.38], { type: 1, me: 'smug' });
       O.push(() => chatBubble('Шапку синей, кнопку больше.', 560, 760, ss(seg(t, VO.find(v => v.id === 'v4').t + .9, VO.find(v => v.id === 'v4').t + 1.2)), false)); cap(); break;
     case 'done': { onScreen([], { me: dt > 1 ? 'happy' : 'open' }); const k = ss(seg(dt, .3, 1.4));
@@ -210,6 +210,7 @@ function memeTop(a) { if (a <= 0) return; screen(); g.save(); g.globalAlpha = a;
 function chatBubble(txt, x, y, a, bot) { if (a <= 0) return; screen(); g.save(); g.globalAlpha = a; g.translate(x, y + 30 * (1 - a)); g.font = '800 50px Rubik'; const w = g.measureText(txt).width + 70;
   g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = 24; rr(-w / 2, -50, w, 100, 34); g.fillStyle = bot ? '#2a2f3a' : '#3a7af0'; g.fill(); g.shadowColor = 'transparent';
   g.beginPath(); g.moveTo(w / 2 - 70, 44); g.lineTo(w / 2 - 20, 44); g.lineTo(w / 2 - 30, 80); g.closePath(); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 3); g.restore(); }
+const MEME1 = new Image(), MEME2 = new Image(); MEME1.src = 'img/meme1.jpg'; MEME2.src = 'img/meme2.jpg'; await Promise.all([MEME1.decode(), MEME2.decode()]);
 // our own wolf: a grey geometric head, narrow yellow eyes; glasses = the mascot's version
 function wolf(q, s, glasses) { q.save(); q.scale(s, s); q.lineJoin = 'round'; q.lineWidth = 6; q.strokeStyle = '#120a10';
   for (const sd of [-1, 1]) { q.beginPath(); q.moveTo(sd * 60, -70); q.lineTo(sd * 105, -170); q.lineTo(sd * 125, -40); q.closePath(); q.fillStyle = '#8a8e9a'; q.fill(); q.stroke(); q.beginPath(); q.moveTo(sd * 80, -80); q.lineTo(sd * 103, -140); q.lineTo(sd * 112, -60); q.closePath(); q.fillStyle = '#d8a0a8'; q.fill(); }
@@ -224,10 +225,11 @@ function memeCard(x, y, s, rot, who, a) { if (a <= 0) return; screen(); g.save()
   const bot = who === 'bot', cw = 560, ch = 800, frame = bot ? '#d97757' : '#f6f2ea';
   g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 50; g.shadowOffsetY = 24; rr(-cw / 2, -ch / 2, cw, ch, 34); g.fillStyle = frame; g.fill(); g.shadowColor = 'transparent'; g.lineWidth = 8; g.strokeStyle = '#1a1014'; g.stroke();
   g.font = '900 54px Rubik'; g.fillStyle = bot ? '#fff' : '#d8232a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('♥', -cw / 2 + 46, -ch / 2 + 50); g.save(); g.rotate(Math.PI); g.fillText('♥', -cw / 2 + 46, -ch / 2 + 50); g.restore();
-  const pw = cw - 110, ph = ch - 150; rr(-pw / 2, -ph / 2, pw, ph, 18); const gr = g.createLinearGradient(0, -ph / 2, 0, ph / 2); gr.addColorStop(0, bot ? '#1a2a4a' : '#3a1030'); gr.addColorStop(1, bot ? '#3a5a8a' : '#8a2a52'); g.fillStyle = gr; g.fill(); g.lineWidth = 5; g.stroke();
-  g.save(); rr(-pw / 2, -ph / 2, pw, ph, 18); g.clip(); g.fillStyle = 'rgba(255,240,200,.85)'; g.beginPath(); g.arc(120, -120, 70, 0, TAU); g.fill(); g.translate(0, 70); wolf(g, 1.25, bot); g.restore();
-  const T = bot ? [['СКАЖЕШЬ «КРАСИВО» —', 44], ['ПОЛУЧИШЬ «КАК-НИБУДЬ»', 44]] : [['ДЕЛАЙ КАК НАДО.', 54], ['КАК НЕ НАДО — НЕ ДЕЛАЙ', 42]];
-  g.lineJoin = 'round'; [[T[0], -ph / 2 + 60], [T[1], ph / 2 - 56]].forEach(([[txt, sz0], yy]) => { g.font = `900 ${sz0}px Rubik`; const sz = Math.floor(Math.min(sz0, sz0 * (pw - 50) / g.measureText(txt).width)); g.font = `900 ${sz}px Rubik`; g.lineWidth = 10; g.strokeStyle = '#000'; g.strokeText(txt, 0, yy); g.fillStyle = '#fff'; g.fillText(txt, 0, yy); });
+  const pw = cw - 80, ph = Math.round(pw * 600 / 660), im = bot ? MEME2 : MEME1;   // the meme picture, then the meme text on top (white, black outline)
+  g.save(); g.translate(0, -20); rr(-pw / 2, -ph / 2, pw, ph, 10); g.save(); g.clip(); g.drawImage(im, -pw / 2, -ph / 2, pw, ph); g.restore(); g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.6)'; g.stroke();
+  const T = bot ? ['скажешь «красиво»', 'получишь «как-нибудь»'] : ['делай как надо', 'как не надо, не делай'];
+  g.lineJoin = 'round'; g.textAlign = 'center'; g.textBaseline = 'middle'; [[T[0], -ph / 2 + 50], [T[1], ph / 2 - 50]].forEach(([txt, yy]) => { g.font = '700 56px Rubik'; const sz = Math.floor(Math.min(56, 56 * (pw - 30) / g.measureText(txt).width)); g.font = `700 ${sz}px Rubik`;
+    g.lineWidth = 9; g.strokeStyle = '#000'; g.strokeText(txt, 0, yy); g.fillStyle = '#fff'; g.fillText(txt, 0, yy); }); g.restore();
   // the hand that holds it: the guy's fingers, or the mascot's orange block
   if (bot) { rr(-60, ch / 2 - 60, 120, 110, 26); g.fillStyle = '#d97757'; g.fill(); g.lineWidth = 7; g.strokeStyle = BRN; g.stroke(); }
   else { g.fillStyle = '#f2c4a0'; g.lineWidth = 7; g.strokeStyle = OL; rr(-90, ch / 2 - 40, 180, 150, 50); g.fill(); g.stroke(); rr(-40, ch / 2 - 80, 60, 100, 28); g.fill(); g.stroke(); }
