@@ -202,7 +202,7 @@ function memeTop(a) { if (a <= 0) return; screen(); g.save(); g.globalAlpha = a;
 function chatBubble(txt, x, y, a, bot) { if (a <= 0) return; screen(); g.save(); g.globalAlpha = a; g.translate(x, y + 30 * (1 - a)); g.font = '800 50px Rubik'; const w = g.measureText(txt).width + 70;
   g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = 24; rr(-w / 2, -50, w, 100, 34); g.fillStyle = bot ? '#2a2f3a' : '#3a7af0'; g.fill(); g.shadowColor = 'transparent';
   g.beginPath(); g.moveTo(w / 2 - 70, 44); g.lineTo(w / 2 - 20, 44); g.lineTo(w / 2 - 30, 80); g.closePath(); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 3); g.restore(); }
-const MEME1 = new Image(), MEME2 = new Image(); MEME1.src = 'img/meme1.jpg'; MEME2.src = 'img/meme2.jpg'; await Promise.all([MEME1.decode(), MEME2.decode()]);
+const MEME1 = new Image(), MEME2 = new Image(), MEME3 = new Image(); MEME1.src = 'img/meme1.jpg'; MEME2.src = 'img/meme2.jpg'; MEME3.src = 'img/meme3.jpg'; await Promise.all([MEME1.decode(), MEME2.decode(), MEME3.decode()]);
 // our own wolf: a grey geometric head, narrow yellow eyes; glasses = the mascot's version
 function wolf(q, s, glasses) { q.save(); q.scale(s, s); q.lineJoin = 'round'; q.lineWidth = 6; q.strokeStyle = '#120a10';
   for (const sd of [-1, 1]) { q.beginPath(); q.moveTo(sd * 60, -70); q.lineTo(sd * 105, -170); q.lineTo(sd * 125, -40); q.closePath(); q.fillStyle = '#8a8e9a'; q.fill(); q.stroke(); q.beginPath(); q.moveTo(sd * 80, -80); q.lineTo(sd * 103, -140); q.lineTo(sd * 112, -60); q.closePath(); q.fillStyle = '#d8a0a8'; q.fill(); }
@@ -217,9 +217,9 @@ function memeCard(x, y, s, rot, who, a, hand = true) { if (a <= 0) return; scree
   const bot = who === 'bot', cw = 560, ch = 800, frame = bot ? '#d97757' : '#f6f2ea';
   g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 50; g.shadowOffsetY = 24; rr(-cw / 2, -ch / 2, cw, ch, 34); g.fillStyle = frame; g.fill(); g.shadowColor = 'transparent'; g.lineWidth = 8; g.strokeStyle = '#1a1014'; g.stroke();
   g.font = '900 54px Rubik'; g.fillStyle = bot ? '#fff' : '#d8232a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('♥', -cw / 2 + 46, -ch / 2 + 50); g.save(); g.rotate(Math.PI); g.fillText('♥', -cw / 2 + 46, -ch / 2 + 50); g.restore();
-  const pw = cw - 80, ph = Math.round(pw * 600 / 660), im = bot ? MEME2 : MEME1, EM = EMOS[who], LP = LAND[who];   // the meme picture, then the meme text on top (white, black outline)
-  g.save(); g.translate(0, -20); rr(-pw / 2, -ph / 2, pw, ph, 10); g.save(); g.clip(); if (LP) { landPic(g, pw, ph, LP); } else if (EM) { const gr2 = g.createLinearGradient(0, -ph / 2, 0, ph / 2); gr2.addColorStop(0, EM[1]); gr2.addColorStop(1, EM[2]); g.fillStyle = gr2; g.fillRect(-pw / 2, -ph / 2, pw, ph); g.font = '220px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(EM[0], 0, 10); } else g.drawImage(im, -pw / 2, -ph / 2, pw, ph); g.restore(); g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.6)'; g.stroke();
-  const T = LP ? null : EM ? [EM[3], EM[4]] : bot ? ['скажешь «красиво»', 'получишь «как-нибудь»'] : ['делай как надо', 'как не надо, не делай'];
+  const pw = cw - 80, ph = Math.round(pw * 600 / 660), im = who === 'm2' ? MEME3 : bot ? MEME2 : MEME1, EM = EMOS[who], LP = LAND[who];   // the meme picture, then the meme text on top (white, black outline)
+  g.save(); g.translate(0, -20); rr(-pw / 2, -ph / 2, pw, ph, 10); g.save(); g.clip(); if (who === 'm1') { listMeme(pw, ph); } else if (LP) { landPic(g, pw, ph, LP); } else if (EM) { const gr2 = g.createLinearGradient(0, -ph / 2, 0, ph / 2); gr2.addColorStop(0, EM[1]); gr2.addColorStop(1, EM[2]); g.fillStyle = gr2; g.fillRect(-pw / 2, -ph / 2, pw, ph); g.font = '220px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(EM[0], 0, 10); } else g.drawImage(im, -pw / 2, -ph / 2, pw, ph); g.restore(); g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.6)'; g.stroke();
+  const T = (LP || who === 'm1') ? null : who === 'm2' ? ['кто сломал сайт?', 'мы с Claude:'] : EM ? [EM[3], EM[4]] : bot ? ['скажешь «красиво»', 'получишь «как-нибудь»'] : ['делай как надо', 'как не надо, не делай'];
   if (T) g.lineJoin = 'round', g.textAlign = 'center', g.textBaseline = 'middle', [[T[0], -ph / 2 + 50], [T[1], ph / 2 - 50]].forEach(([txt, yy]) => { g.font = '700 56px Rubik'; const sz = Math.floor(Math.min(56, 56 * (pw - 30) / g.measureText(txt).width)); g.font = `700 ${sz}px Rubik`;
     g.lineWidth = 9; g.strokeStyle = '#000'; g.strokeText(txt, 0, yy); g.fillStyle = '#fff'; g.fillText(txt, 0, yy); }); g.restore();
   // the hand that holds it: the guy's fingers, or the mascot's orange block
@@ -249,17 +249,19 @@ function overShoulder(t, dt) { screen();
   rr(-150, 80, 300, 150, 18); g.fillStyle = '#a8afba'; g.fill(); g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.25)'; g.stroke(); g.restore();
   mascot(g, 960, 560, .5, t, 'wide', { look: -1 });
   // his arms (blue hoodie sleeves) and the back of his head
-  const up = eo(seg(dt, 0, .4)), grab = ss(seg(dt, 1.7, 2.1)), lift = ss(seg(dt, 2.1, 3.0));
+  const up = eo(seg(dt, 0, .4)), grab = ss(seg(dt, 2.75, 3.1)), lift = ss(seg(dt, 3.1, 3.9));
   const LH = [360, lerp(1300, 1060, up)];   // left hand: holds the fan
-  const order = ['l1', 'guy', 'l2', 'l3'], angs = [-.5, -.17, .17, .5], hov = dt < 1.7 ? [3, 2, 0, 1][Math.floor(clamp((dt - .45) / .3, 0, 3.99))] : 1;
-  const cardPos = i => { const a = angs[i] - .15, r = 270 + (hov === i && dt < 1.7 ? 36 : 0); return [LH[0] + Math.sin(a) * r, LH[1] - Math.cos(a) * r, a]; };
+  const order = ['m1', 'guy', 'm2', 'e1'], angs = [-.5, -.17, .17, .5], hov = dt < 2.75 ? [0, 2, 3, 1][Math.floor(clamp((dt - .4) / .58, 0, 3.99))] : 1;
+  const isH = i => hov === i && dt < 2.75, cardPos = i => { const a = angs[i] - .15, r = 270 + (isH(i) ? 200 : 0); return [LH[0] + Math.sin(a) * r * (isH(i) ? .55 : 1) + (isH(i) ? 120 : 0), LH[1] - Math.cos(a) * r, isH(i) ? a * .3 : a]; };
   // right hand: hovers over the cards one by one, then takes the wolf card and lifts it toward us
-  const [wx, wy] = cardPos(1); const hp = cardPos(hov); let RH = [lerp(820, hp[0] + 40, up), lerp(1400, hp[1] - 40, up)];
-  if (dt >= 1.7) RH = [lerp(hp[0] + 40, wx + 20, grab), lerp(hp[1] - 40, wy - 60, grab)];
+  const [wx, wy] = cardPos(1); const hp = cardPos(hov); let RH = [lerp(820, hp[0] + 150, up), lerp(1400, hp[1] + 230, up)];
+  if (dt >= 2.75) RH = [lerp(hp[0] + 150, wx + 20, grab), lerp(hp[1] + 230, wy - 60, grab)];
   const sleeve = (x0, y0, x1, y1) => { g.lineCap = 'round'; g.lineWidth = 150; g.strokeStyle = OL; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.lineWidth = 136; g.strokeStyle = '#2f4f9a'; g.stroke(); };
   sleeve(120, 1900, LH[0] - 40, LH[1] + 120);
-  order.forEach((who, i) => { if (who === 'guy' && grab >= 1) return; const [x, y, a] = cardPos(i); memeCard(x, y, .44, a, who, up, false); });
+  const drawC = i => { const who = order[i]; if (who === 'guy' && grab >= 1) return; const [x, y, a] = cardPos(i); memeCard(x, y, isH(i) ? .66 : .44, a, who, up, false); };
+  [0, 1, 2, 3].filter(i => !isH(i)).forEach(drawC);
   P(E(LH[0], LH[1] + 40, 70, 60), '#f2c4a0', 7);   // left fist under the fan
+  [0, 1, 2, 3].filter(isH).forEach(drawC);
   if (grab >= 1) { const k = lift; memeCard(lerp(wx, 600, k), lerp(wy - 40, 820, k), lerp(.44, 1.05, k), lerp(-.32, .02, k), 'guy', 1, false); RH = [lerp(wx + 20, 600, k), lerp(wy + 300, 820 + 380 * 1.05, k)]; }
   sleeve(960, 1950, RH[0] + 30, RH[1] + 110); P(E(RH[0], RH[1], 62, 74), '#f2c4a0', 7); P(R(RH[0] - 16, RH[1] - 120, 32, 90, 16), '#f2c4a0', 6);   // right hand with a pointing finger
   // the back of his head and his shoulders at the bottom
@@ -281,6 +283,11 @@ function chatUI(dt) { screen(); const x = 96, y = 400, w = 788, h = 700; g.save(
   B('Сделай красиво.', 0, y + 250, true, eo(seg(dt, .45, .7)));
   B('А что именно изменить?', x + 40, y + 380, false, eo(seg(dt, 1.0, 1.25)), 54);
   g.restore(); }
+// a text meme: «что все пишут своему Claude» and a list of the usual requests, each with a coloured last word
+function listMeme(pw, ph) { g.fillStyle = '#0a0a0c'; g.fillRect(-pw / 2, -ph / 2, pw, ph); g.textAlign = 'left'; g.textBaseline = 'middle'; const x0 = -pw / 2 + 26;
+  g.font = '900 40px Rubik'; g.fillStyle = '#fff'; g.fillText('ЧТО ВСЕ ПИШУТ', x0, -ph / 2 + 44); g.fillText('СВОЕМУ', x0, -ph / 2 + 92); g.fillStyle = '#ff2a2a'; g.fillText('CLAUDE', x0 + g.measureText('СВОЕМУ ').width, -ph / 2 + 92);
+  const R = [['СДЕЛАЙ', 'КРАСИВО', '#ffe23a'], ['НЕ ДЕЛАЙ', 'ОШИБОК', '#8aff3a'], ['ПРОСТО ИСПРАВЬ', 'ВСЁ', '#ff4ad8'], ['СДЕЛАЙ КАК', 'В ТИКТОКЕ', '#3ad0ff'], ['НУ ДАВАЙ', 'ЕЩЁ', '#c08aff']];
+  R.forEach(([a, b, c], i) => { const y = -ph / 2 + 158 + i * 56; g.fillStyle = '#fff'; g.beginPath(); g.arc(x0 + 8, y, 6, 0, TAU); g.fill(); g.font = '900 30px Rubik'; g.fillText(a + ' ', x0 + 26, y); g.fillStyle = c; g.fillText(b, x0 + 26 + g.measureText(a + ' ').width, y); }); }
 // a landscape picture for the other cards: sky, sun, mountains, a lake
 const LAND = { l1: ['#7ab8ff', '#dff0ff', '#4a6a8a', '#2a4a6a', '#3a7aa8'], l2: ['#ff9a6a', '#ffe0b0', '#7a4a5a', '#4a2a3a', '#c86a5a'], l3: ['#5ad0c0', '#e0fff8', '#3a7a6a', '#1a4a40', '#2a8a9a'] };
 function landPic(q, w, h, P5) { const gr = q.createLinearGradient(0, -h / 2, 0, 0); gr.addColorStop(0, P5[0]); gr.addColorStop(1, P5[1]); q.fillStyle = gr; q.fillRect(-w / 2, -h / 2, w, h);
@@ -337,7 +344,7 @@ function epEvents() {
   const ev = [], at = (s, o = 0) => b0(s) + o;
   for (let x = at('wide', .2); x < at('wide', 1.3); x += .09) ev.push({ t: x, type: 'click' });
   ev.push({ t: at('chat', .05), type: 'pop' }); ev.push({ t: at('chat', .45), type: 'pop' }); ev.push({ t: at('chat', 1.0), type: 'pop' });
-  ev.push({ t: at('pick', .05), type: 'whoosh' }); for (let i = 0; i < 4; i++) ev.push({ t: at('pick', .45 + i * .3), type: 'click' }); ev.push({ t: at('pick', 1.9), type: 'whoosh' });
+  ev.push({ t: at('pick', .05), type: 'whoosh' }); for (let i = 0; i < 4; i++) ev.push({ t: at('pick', .4 + i * .58), type: 'click' }); ev.push({ t: at('pick', 2.9), type: 'whoosh' });
   ev.push({ t: at('card', .05), type: 'hit' });
   return ev;
 }

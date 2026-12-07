@@ -6,7 +6,7 @@ import * as PL from './src2d/places.js';
 import { clamp, seg, ss, eio, eo, lerp, hash, TAU } from '/core/lib.js';
 
 // [line, shot, min length] — each shot carries one line
-const BEATS = [[null, 'wide', 1.5], [null, 'chat', 2.0], [null, 'pick', 2.6], [null, 'card', 3.6]];   // all silent: a music-only meme
+const BEATS = [[null, 'wide', 1.5], [null, 'chat', 2.0], [null, 'pick', 4.0], [null, 'card', 3.6]];   // all silent: a music-only meme
 const RED = { v1: ['красиво.'], v2: ['именно'] };
 const W = 1080, H = 1920, QS = new URLSearchParams(location.search);
 const J = async (u, d) => { try { return await (await fetch(u)).json(); } catch (e) { return d; } };
