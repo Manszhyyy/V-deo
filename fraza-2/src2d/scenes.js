@@ -99,8 +99,9 @@ function shot(t) {
     case 'card1': { wide('neutral', [540, 1080, 1.75], [540, 1075, 1.8], { look: 0, lookY: .1, me: 'wide' });
       const k = eo(seg(dt, .15, .6)); O.push(() => { screen(); g.fillStyle = `rgba(0,0,0,${.35 * k})`; g.fillRect(0, 0, W, H); memeCard(470, lerp(1500, 900, k), 1.2, lerp(.5, -.06, k) + Math.sin(t * 2) * .015, 'guy', k); }); cap(); break; }
     case 'counter': mClose('smug'); cap(); break;
-    case 'card2': { mClose('smug'); const k = eo(seg(dt, .15, .6));
-      O.push(() => { screen(); g.fillStyle = `rgba(0,0,0,${.4 * k})`; g.fillRect(0, 0, W, H); memeCard(470, lerp(1500, 880, k), 1.2, lerp(-.5, .06, k) + Math.sin(t * 2) * .015, 'bot', k); }); cap(); break; }
+    case 'ugly': { if (dt < 1.9) { onScreen([], { me: 'happy' }); O.push(() => uglySite(t, dt)); }
+      else { wide('shock', [540, 1080, 1.75], [540, 1070, 1.85], { look: 0, lookY: .1, me: 'happy' }); O.push(() => { const k = ss(seg(dt, 1.9, 2.1)); screen(); g.save(); g.globalAlpha = k; g.translate(830, 560); g.rotate(.12); g.scale(.6 + .4 * k, .6 + .4 * k); g.font = '900 130px Rubik'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 18; g.strokeStyle = '#000'; g.strokeText('?!', 0, 0); g.fillStyle = '#ff4a4a'; g.fillText('?!', 0, 0); g.restore(); }); }
+      cap(); break; }
     case 'give': wide('worry', [540, 1180, 1.3], [540, 1170, 1.38], { type: 1, me: 'smug' });
       O.push(() => chatBubble('Шапку синей, кнопку больше.', 560, 760, ss(seg(t, VO.find(v => v.id === 'v4').t + .9, VO.find(v => v.id === 'v4').t + 1.2)), false)); cap(); break;
     case 'done': { onScreen([], { me: dt > 1 ? 'happy' : 'open' }); const k = ss(seg(dt, .3, 1.4));
@@ -234,6 +235,15 @@ function memeCard(x, y, s, rot, who, a) { if (a <= 0) return; screen(); g.save()
   if (bot) { rr(-60, ch / 2 - 60, 120, 110, 26); g.fillStyle = '#d97757'; g.fill(); g.lineWidth = 7; g.strokeStyle = BRN; g.stroke(); }
   else { g.fillStyle = '#f2c4a0'; g.lineWidth = 7; g.strokeStyle = OL; rr(-90, ch / 2 - 40, 180, 150, 50); g.fill(); g.stroke(); rr(-40, ch / 2 - 80, 60, 100, 28); g.fill(); g.stroke(); }
   g.restore(); }
+// the «beautiful» page the mascot makes from a vague request: a rainbow, glitter, a blinking wobbling title, emoji everywhere
+function uglySite(t, dt) { screen(); const x = 96, y = 400, w = 788, h = 700, k = ss(seg(dt, .1, .5)); g.save(); rr(x, y, w, h, 18); g.clip();
+  for (let i = 0; i < 7; i++) { g.fillStyle = `hsl(${(i * 52 + t * 160) % 360}, 95%, 60%)`; g.fillRect(x, y + i * h / 7, w, h / 7 + 1); } g.globalAlpha = k;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.save(); g.translate(x + w / 2, y + 170); g.rotate(Math.sin(t * 9) * .08); const bl = Math.floor(t * 6) % 2;
+  g.font = '900 96px Rubik'; g.lineWidth = 14; g.strokeStyle = bl ? '#ff00c8' : '#00e5ff'; g.strokeText('КРАСИВО!!!', 0, 0); g.fillStyle = bl ? '#ffff00' : '#ffffff'; g.fillText('КРАСИВО!!!', 0, 0); g.restore();
+  g.font = '64px sans-serif'; ['🌈', '✨', '💖', '🦄', '⭐', '🔥', '✨', '💎'].forEach((e, i) => { const a = i * .8 + t * 2; g.fillText(e, x + w / 2 + Math.cos(a) * 300, y + 420 + Math.sin(a * 1.3) * 170); });
+  const bw = 300 + 40 * Math.sin(t * 12); rr(x + w / 2 - bw / 2, y + 380, bw, 90, 45); g.fillStyle = '#39ff14'; g.fill(); g.lineWidth = 6; g.strokeStyle = '#ff00c8'; g.stroke(); g.font = '900 40px Rubik'; g.fillStyle = '#ff00c8'; g.fillText('ЖМИ!!!', x + w / 2, y + 427);
+  for (let i = 0; i < 40; i++) { const sx = x + hash(i) * w, sy = y + ((hash(i * 3) * h + t * 200 * (.5 + hash(i * 7))) % h), r = 4 + 6 * Math.abs(Math.sin(t * 8 + i)); g.fillStyle = '#fff'; g.beginPath(); g.arc(sx, sy, r, 0, TAU); g.fill(); }
+  g.restore(); }
 // the finished page on the laptop: the header turns blue, the button grows, two ticks
 function siteMock(k, dt) { screen(); const x = 96, y = 400, w = 788, h = 700; g.save(); rr(x, y, w, h, 18); g.fillStyle = '#f4f2ee'; g.fill(); g.clip();
   const hc = `rgb(${Math.round(lerp(150, 42, k))},${Math.round(lerp(150, 110, k))},${Math.round(lerp(158, 240, k))})`; g.fillStyle = hc; g.fillRect(x, y, w, 130); g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(x + 40, y + 50, 180, 30);
@@ -272,7 +282,7 @@ function epEvents() {
   for (let x = at('type', .1); x < at('type', .9); x += .07) ev.push({ t: x, type: 'click' });
   ev.push({ t: at('reply', .25), type: 'pop' });
   ev.push({ t: at('card1', .15), type: 'whoosh' }); ev.push({ t: at('card1', .6), type: 'hit' });
-  ev.push({ t: at('card2', .15), type: 'whoosh' }); ev.push({ t: at('card2', .6), type: 'hit' });
+  ev.push({ t: at('ugly', .1), type: 'ding' }); ev.push({ t: at('ugly', .3), type: 'ding' }); ev.push({ t: at('ugly', 1.9), type: 'hit' });
   for (let x = at('give', .1); x < at('give', 1.0); x += .07) ev.push({ t: x, type: 'click' });
   ev.push({ t: at('done', .9), type: 'ding' }); ev.push({ t: at('done', 1.4), type: 'ding' }); ev.push({ t: at('done', 1.6), type: 'pop' });
   for (const c of CUTS()) ev.push({ t: c - .1, type: 'whoosh' });
