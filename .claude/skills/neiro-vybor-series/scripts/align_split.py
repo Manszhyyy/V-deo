@@ -26,7 +26,7 @@ for li in range(1, len(L)):
 cuts.append(len(x)); dur = {}
 for l, a, b in zip(L, cuts, cuts[1:]):
     y = x[a:b]; h = int(.01 * sr); e = np.array([np.sqrt((y[k:k + h] ** 2).mean()) for k in range(0, max(1, len(y) - h), h)]) if len(y) > h else np.array([0])
-    on = np.nonzero(e > .02 * (e.max() + 1e-9))[0]
-    if len(on): y = y[max(0, on[0] * h - int(.03 * sr)): min(len(y), on[-1] * h + int(.12 * sr))]
+    on = np.nonzero(e > .012 * (e.max() + 1e-9))[0]
+    if len(on): y = y[max(0, on[0] * h - int(.07 * sr)): min(len(y), on[-1] * h + int(.12 * sr))]
     sf.write(f"{D}/vo/{l['id']}.wav", y, sr); dur[l['id']] = round(len(y) / sr, 2)
 print(dur)
