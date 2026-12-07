@@ -29,7 +29,7 @@ function SizeSheet({ p, onClose }: { p: Product; onClose: () => void }) {
 }
 
 export function Catalog() {
-  const { t, lang } = useStore();
+  const { t, lang, openView } = useStore();
   const [cat, setCat] = useState<'all' | Cat>('all');
   const [sheet, setSheet] = useState<Product | null>(null);
   const list = useMemo(() => PRODUCTS.filter(p => cat === 'all' || p.cat === cat), [cat]);
@@ -50,7 +50,8 @@ export function Catalog() {
           <AnimatePresence mode="popLayout" initial={false}>
             {list.map((p, i) => (
               <motion.article key={p.id} layout initial={{ opacity: 0, y: 30, scale: .96 }} animate={{ opacity: 1, y: 0, scale: 1, transition: { delay: Math.min(i, 8) * .04, duration: .5, ease } }} exit={{ opacity: 0, scale: .95, transition: { duration: .2 } }}
-                className="group flex flex-col overflow-hidden rounded-[22px] bg-white ring-1 ring-black/5 transition-shadow duration-500 hover:shadow-soft sm:rounded-[26px]">
+                onClick={() => openView(p.id)} onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), openView(p.id))} tabIndex={0} role="link" aria-label={`${t.product.open}: ${p.name}`}
+                className="group flex cursor-pointer flex-col overflow-hidden rounded-[22px] bg-white ring-1 ring-black/5 transition-all duration-500 hover:-translate-y-1 hover:shadow-soft sm:rounded-[26px]">
                 <div className="relative aspect-square overflow-hidden" style={{ background: p.bg }}>
                   <img src={CUT(p.img)} alt={p.name} loading="lazy" className={`absolute inset-0 m-auto object-contain drop-shadow-[0_18px_18px_rgba(0,0,0,.22)] transition-transform duration-700 ease-out group-hover:scale-110 ${p.tall ? 'h-[78%] w-[78%]' : 'h-[86%] w-[86%] -rotate-6 group-hover:-rotate-12'}`} />
                 </div>
@@ -58,7 +59,7 @@ export function Catalog() {
                   <h3 className="font-display text-sm font-black sm:text-lg">{p.name}</h3>
                   <p className="mt-0.5 line-clamp-2 text-xs text-smoke sm:text-sm">{p[lang]}</p>
                   <div className="mt-auto flex items-center justify-between gap-2 pt-3"><span className="text-sm font-bold sm:text-base">{fmt(p.price)}</span>
-                    <button type="button" onClick={() => setSheet(p)} aria-label={`${t.catalog.add}: ${p.name}`} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink text-paper transition-transform duration-300 hover:scale-110 active:scale-95"><Icon.plus /></button></div>
+                    <button type="button" onClick={e => { e.stopPropagation(); setSheet(p); }} onKeyDown={e => e.stopPropagation()} aria-label={`${t.catalog.add}: ${p.name}`} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink text-paper transition-transform duration-300 hover:scale-110 active:scale-95"><Icon.plus /></button></div>
                 </div>
               </motion.article>
             ))}
@@ -109,15 +110,21 @@ function Barcode({ className = '' }: { className?: string }) {
 
 // ---------------------------------------------------------------- the receipt: prints itself when it scrolls into view and lists the order
 export function Receipt() {
-  const { t, lang, cart, total, waLink, count } = useStore();
-  const ref = useRef<HTMLDivElement>(null); const seen = useInView(ref, { once: true, margin: '0px 0px -20% 0px' });
+  const { t, lang, cart, total, waLink, count, print } = useStore();
+  const ref = useRef<HTMLDivElement>(null); const inView = useInView(ref, { once: true, amount: .15 });
+  const [late, setLate] = useState(false);   // safety net: if the observer never fires (some embedded viewers), print anyway once it is near the screen
+  useEffect(() => { const h = () => { const r = ref.current?.getBoundingClientRect(); if (r && r.top < innerHeight * .9) setLate(true); }; h(); addEventListener('scroll', h, { passive: true }); const id = setInterval(h, 800); return () => { removeEventListener('scroll', h); clearInterval(id); }; }, []);
+  const seen = inView || late;
   const today = new Date().toLocaleDateString(lang === 'kk' ? 'kk-KZ' : 'ru-RU');
   const no = useMemo(() => 1000 + Math.floor(Math.random() * 9000), []);
-  const rows = cart.map(l => { const p = byId(l.id)!; return { k: l.id + l.size, name: p.name, sz: sizeLabel(p, l.size), q: l.q, sum: p.price * l.q }; });
+  const sample = !cart.length;
+  const lines = sample ? [{ id: 'retro', size: 41 as number | string, q: 1 }, { id: 'c-hoodie', size: 'M' as number | string, q: 1 }] : cart;
+  const rows = lines.map(l => { const p = byId(l.id)!; return { k: l.id + l.size, name: p.name, sz: sizeLabel(p, l.size), q: l.q, sum: p.price * l.q }; });
+  const sum = sample ? rows.reduce((a, r) => a + r.sum, 0) : total;
   return (
-    <div ref={ref} className="relative mx-auto w-[300px] sm:w-[330px]">
+    <div ref={ref} id="receipt" className="relative mx-auto w-[300px] scroll-mt-28 sm:w-[340px]">
       <div className="mx-auto h-4 w-[110%] -translate-x-[4.5%] rounded-full bg-ink shadow-soft" aria-hidden />{/* the printer slot */}
-      <motion.div className="-mt-2 overflow-hidden" initial={{ clipPath: 'inset(0 0 100% 0)' }} animate={seen ? { clipPath: 'inset(0 0 0% 0)' } : {}} transition={{ duration: 2.2, ease: [0.45, 0, 0.2, 1] }}>
+      <motion.div key={print} className="-mt-2 overflow-hidden" initial={{ clipPath: 'inset(0 0 100% 0)' }} animate={seen ? { clipPath: 'inset(0 0 0% 0)' } : {}} transition={{ duration: 2.2, ease: [0.45, 0, 0.2, 1] }}>
         <motion.div initial={{ y: -40 }} animate={seen ? { y: 0 } : {}} transition={{ duration: 2.2, ease: [0.45, 0, 0.2, 1] }}
           className="bg-[#fbfaf6] px-6 pb-10 pt-6 font-mono text-[13px] text-ink shadow-[0_25px_50px_-20px_rgba(0,0,0,.45)]"
           style={{ WebkitMaskImage: 'linear-gradient(-45deg, transparent 8px, #000 0), linear-gradient(45deg, transparent 8px, #000 0)', WebkitMaskPosition: 'left bottom', WebkitMaskSize: '16px 100%', WebkitMaskRepeat: 'repeat-x', maskImage: 'linear-gradient(-45deg, transparent 8px, #000 0), linear-gradient(45deg, transparent 8px, #000 0)', maskPosition: 'left bottom', maskSize: '16px 100%', maskRepeat: 'repeat-x' } as unknown as MotionStyle}>
@@ -125,19 +132,20 @@ export function Receipt() {
           <p className="mt-1 text-center text-[11px] uppercase tracking-[.25em] text-smoke">{t.receipt.title}</p>
           <div className="mt-4 flex justify-between text-[11px] text-smoke"><span>{t.receipt.order} №{no}</span><span>{t.receipt.date}: {today}</span></div>
           <div className="my-3 border-t border-dashed border-black/30" />
-          {!rows.length && <p className="py-4 text-center text-smoke">{t.receipt.empty}</p>}
-          <ul className="space-y-2">{rows.map((r, i) => (
+          <ul className={`space-y-2 ${sample ? 'opacity-45' : ''}`}>{rows.map((r, i) => (
             <motion.li key={r.k} initial={{ opacity: 0 }} animate={seen ? { opacity: 1 } : {}} transition={{ delay: .6 + i * .25 }}>
               <div className="flex justify-between gap-3"><span className="truncate">{r.name}</span><span className="shrink-0">{r.sum.toLocaleString('ru-RU')}</span></div>
               <p className="text-[11px] text-smoke">{r.sz} · {r.q} {t.receipt.pcs}</p>
             </motion.li>))}</ul>
           <div className="my-3 border-t border-dashed border-black/30" />
-          <div className="flex justify-between text-base font-bold"><span>{t.receipt.total}</span><span>{fmt(total)}</span></div>
+          <div className={`flex justify-between text-base font-bold ${sample ? 'opacity-45' : ''}`}><span>{t.receipt.total}</span><span>{fmt(sum)}</span></div>
+          {sample && <p className="mt-3 rounded-lg bg-[#ff4d2e]/10 px-3 py-2 text-center text-[11px] font-semibold text-[#c2361d]">{t.receipt.sample}</p>}
           <Barcode className="mx-auto mt-5 h-10 w-[85%]" />
           <p className="mt-3 text-center text-[11px] uppercase tracking-[.2em]">{t.receipt.thanks}</p>
         </motion.div>
       </motion.div>
-      {count > 0 && <Button variant="wa" href={waLink()} external className="mt-6 w-full"><Icon.wa />{t.receipt.send}</Button>}
+      {count > 0 ? <Button variant="wa" href={waLink()} external className="mt-6 w-full"><Icon.wa />{t.receipt.send}</Button>
+        : <Button className="mt-6 w-full" onClick={() => document.getElementById('lineup')?.scrollIntoView({ behavior: 'smooth' })}>{t.receipt.go}<Icon.arrow /></Button>}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { CHART, COLORS, CUT, MODEL, PRODUCTS, SHOP, byId, fmt, sizeLabel, type Color, type Lang } from './data';
 import { Catalog, HangTag, Receipt } from './Extras';
+import { ProductPage } from './Product';
 import { STAGE_ID, Stage, showColor } from './Stage';
 import { useStore } from './store';
 import { Button, Icon } from './components/ui';
@@ -172,7 +173,7 @@ function Bag() {
 
 // ---------------------------------------------------------------- cart drawer, floating button, toast
 function Cart() {
-  const { t, cart, inc, clear, total, count, cartOpen, setCartOpen, waLink } = useStore();
+  const { t, cart, inc, clear, total, count, cartOpen, setCartOpen, waLink, showReceipt } = useStore();
   useEffect(() => { if (!cartOpen) return; document.body.style.overflow = 'hidden'; const k = (e: KeyboardEvent) => e.key === 'Escape' && setCartOpen(false); window.addEventListener('keydown', k); return () => { document.body.style.overflow = ''; window.removeEventListener('keydown', k); }; }, [cartOpen, setCartOpen]);
   return (
     <AnimatePresence>
@@ -197,6 +198,7 @@ function Cart() {
             {count > 0 && (
               <div className="space-y-4 border-t border-black/10 px-6 py-5">
                 <div className="flex items-baseline justify-between"><span className="text-smoke">{t.cartUI.total}</span><span className="font-display text-2xl font-black">{fmt(total)}</span></div>
+                <Button className="w-full" onClick={showReceipt}>{t.receipt.show}<Icon.arrow /></Button>
                 <Button variant="wa" href={waLink()} external className="w-full"><Icon.wa />{t.cartUI.send}</Button>
                 <button type="button" onClick={clear} className="w-full py-1 text-sm text-smoke underline-offset-4 hover:underline">{t.cartUI.clear}</button>
               </div>
@@ -236,7 +238,7 @@ export default function App() {
         <Catalog /><Sizes /><Bag />
       </main>
       <footer className="border-t border-black/10 py-12"><Wrap className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><span className="font-display text-2xl font-black">QADAM</span><p className="max-w-md text-sm text-smoke">{t.footer}</p></Wrap></footer>
-      <Cart /><Fab />
+      <Cart /><Fab /><ProductPage />
     </MotionConfig>
   );
 }

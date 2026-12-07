@@ -1,85 +1,42 @@
-import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue, type MotionStyle } from 'framer-motion';
-import { useRef, useState, type PointerEvent as RPE } from 'react';
-import { COLORS, CUT, MODEL, OBJ, SIZES, fmt, type Color } from './data';
+import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useTransform, type MotionValue, type MotionStyle, type PanInfo } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { COLORS, CUT, MODEL, SIZES, fmt, type Color } from './data';
 import { useStore } from './store';
 import { Button, Icon } from './components/ui';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const N = COLORS.length;
 export const STAGE_ID = 'colors';
-/** scroll the page so that model i is centred on stage */
+/** scroll to the stage and put model i on it */
 export function showColor(i: number) {
-  const el = document.getElementById(STAGE_ID); if (!el) return;
-  const top = el.getBoundingClientRect().top + scrollY, run = el.offsetHeight - innerHeight;
-  window.scrollTo({ top: top + run * ((i + .5) / N), behavior: 'smooth' });
+  document.getElementById(STAGE_ID)?.scrollIntoView({ behavior: 'smooth' });
+  window.dispatchEvent(new CustomEvent('stage-go', { detail: i }));
 }
-// q = where model i is relative to the centre of its scroll segment: -1 entering … 0 on stage … +1 leaving.
-// The middle part is a "hold" so each model rests on the podium for a while before the next one slides in.
-const HOLD = .3;
-const qOf = (p: number, i: number) => { const q = p * N - i - .5, a = Math.max(0, Math.abs(q) - HOLD) / (1 - HOLD); return Math.sign(q) * Math.min(a, 1.6); };
-function useQ(p: MotionValue<number>, i: number) { return useTransform(p, v => qOf(v, i)); }
+const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
-/** Drag to turn the shoe; let go and it springs back. The glare is masked by the shoe itself, so no box shows around it */
-function Spin({ src, alt, active }: { src: string; alt: string; active: MotionValue<number> }) {
-  const ry = useMotionValue(0), rx = useMotionValue(0);
-  const sy = useSpring(ry, { stiffness: 140, damping: 11 }), sx = useSpring(rx, { stiffness: 140, damping: 11 });
-  const glare = useTransform(sy, [-55, 0, 55], ['120%', '0%', '-120%']);
-  const pe = useTransform(active, v => (Math.abs(v) < .2 ? 'auto' : 'none'));
-  const start = useRef<{ x: number; y: number } | null>(null);
-  const move = (e: RPE) => { if (!start.current) return; ry.set(Math.max(-55, Math.min(55, (e.clientX - start.current.x) * .6))); rx.set(Math.max(-18, Math.min(18, -(e.clientY - start.current.y) * .15))); };
-  const end = () => { start.current = null; ry.set(0); rx.set(0); };
-  const mask = { WebkitMaskImage: `url(${src})`, maskImage: `url(${src})`, WebkitMaskSize: '100% 100%', maskSize: '100% 100%' } as React.CSSProperties;
+/** One model. d = its distance from the centre (0 = on the podium, ±1 = next/previous); it follows the finger continuously */
+function Shoe({ c, i, pos }: { c: Color; i: number; pos: MotionValue<number> }) {
+  const d = useTransform(pos, p => i - p);
+  const x = useTransform(d, v => `${v * 78}%`), y = useTransform(d, v => `${Math.min(1, Math.abs(v)) * -10}%`);
+  const rotate = useTransform(d, v => -8 + v * 22), scale = useTransform(d, v => 1 - Math.min(1, Math.abs(v)) * .4);
+  const opacity = useTransform(d, v => 1 - Math.min(1, Math.abs(v) * .95));
   return (
-    <motion.div style={{ pointerEvents: pe }} className="relative cursor-grab touch-pan-y select-none active:cursor-grabbing [perspective:1100px]"
-      onPointerDown={e => { start.current = { x: e.clientX, y: e.clientY }; (e.target as HTMLElement).setPointerCapture?.(e.pointerId); }} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onPointerLeave={end}>
-      <motion.div animate={{ rotateY: [-12, 12] }} transition={{ duration: 3.2, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' }} style={{ transformStyle: 'preserve-3d' }}>{/* gentle idle sway: it looks alive even untouched */}
-      <motion.div style={{ rotateY: sy, rotateX: sx, transformStyle: 'preserve-3d' }} whileTap={{ scale: 1.04 }} className="relative">
-        <img src={src} alt={alt} draggable={false} className="pointer-events-none w-full drop-shadow-[0_35px_30px_rgba(0,0,0,.3)]" />
-        <div className="pointer-events-none absolute inset-0 overflow-hidden" style={mask} aria-hidden>
-          <motion.div className="absolute inset-y-0 -left-1/2 w-[200%]" style={{ x: glare, background: 'linear-gradient(105deg, transparent 42%, rgba(255,255,255,.55) 50%, transparent 58%)' }} />
+    <motion.div className="absolute inset-0 flex items-end justify-center" style={{ x, y, rotate, scale, opacity }}>
+      <div className="motion-safe:animate-[float_5s_ease-in-out_infinite]" style={{ width: `${(c.fit ?? 1) * 100}%` }}>
+        <div className="[perspective:1100px]">
+          <motion.img src={CUT(c.img)} alt={`${MODEL} ${c.name}`} draggable={false} className="pointer-events-none w-full select-none drop-shadow-[0_35px_30px_rgba(0,0,0,.3)]"
+            animate={{ rotateY: [-10, 10] }} transition={{ duration: 3.4, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' }} />
         </div>
-      </motion.div>
-      </motion.div>
-    </motion.div>
-  );
-}
-
-/** One model on the podium: it slides in from the right, rests, and leaves to the left — all tied to the scroll */
-function Shoe({ c, i, p }: { c: Color; i: number; p: MotionValue<number> }) {
-  const q = useQ(p, i);
-  const x = useTransform(q, v => `${-v * 95}%`), y = useTransform(q, v => `${Math.abs(v) * -18}%`);
-  const rotate = useTransform(q, v => -8 - v * 32), scale = useTransform(q, v => 1 - Math.min(1, Math.abs(v)) * .35);
-  const opacity = useTransform(q, v => 1 - Math.min(1, Math.abs(v) * 1.15)), blur = useTransform(q, v => `blur(${Math.min(10, Math.abs(v) * 14)}px)`);
-  return (
-    <motion.div className="absolute inset-0 flex items-end justify-center" style={{ x, y, rotate, scale, opacity, filter: blur }}>
-      <div className="motion-safe:animate-[float_5s_ease-in-out_infinite]" style={{ width: `${(c.fit ?? 1) * 100}%` }}><Spin src={CUT(c.img)} alt={`${MODEL} ${c.name}`} active={q} /></div>
-    </motion.div>
-  );
-}
-
-/** The giant name behind: rises from below while the model arrives, leaves upwards */
-function Giant({ c, i, p }: { c: Color; i: number; p: MotionValue<number> }) {
-  const q = useQ(p, i);
-  const y = useTransform(q, v => `${v * -120}%`), opacity = useTransform(q, v => 1 - Math.min(1, Math.abs(v) * 1.3)), x = useTransform(q, v => `${v * -10}%`);
-  return <motion.div className="absolute inset-x-0 whitespace-nowrap text-center font-display font-black leading-none tracking-[-.05em]" style={{ y, x, opacity, color: c.giant, fontSize: 'clamp(4.5rem, 19vw, 18rem)' }}>{c.name}</motion.div>;
-}
-
-// 3D shapes around the shoe: position (% of the stage box), size, depth blur, how fast it drifts with the scroll
-const SLOTS = [
-  { l: 4, t: 8, w: 10, b: 0, img: 0, sp: 1.6 }, { l: 82, t: 4, w: 8, b: 0, img: 1, sp: 2.4 },
-  { l: 88, t: 58, w: 6, b: 1.5, img: 0, sp: 3.2 }, { l: 2, t: 64, w: 7, b: 1, img: 1, sp: 2 },
-];
-function Shape({ c, i, p, s, k }: { c: Color; i: number; p: MotionValue<number>; s: (typeof SLOTS)[number]; k: number }) {
-  const q = useQ(p, i);
-  const y = useTransform(q, v => `${v * -s.sp * 60}%`), x = useTransform(q, v => `${v * -s.sp * 25}%`);
-  const rotate = useTransform(q, v => v * 140 * (k % 2 ? 1 : -1)), opacity = useTransform(q, v => 1 - Math.min(1, Math.abs(v) * 1.4));
-  return (
-    <motion.div className="pointer-events-none absolute" style={{ left: `${s.l}%`, top: `${s.t}%`, width: `${s.w}%`, y, x, rotate, opacity, filter: s.b ? `blur(${s.b}px)` : undefined, zIndex: 5 }} aria-hidden>
-      <div className="motion-safe:animate-[float_6s_ease-in-out_infinite]" style={{ animationDelay: `${-k * 1.3}s` }}>
-        <img src={OBJ(c.decor[s.img])} alt="" draggable={false} className="w-full drop-shadow-[0_25px_25px_rgba(0,0,0,.25)]" />
       </div>
     </motion.div>
   );
+}
+
+/** The giant name behind slides the other way, a little slower: depth */
+function Giant({ c, i, pos }: { c: Color; i: number; pos: MotionValue<number> }) {
+  const d = useTransform(pos, p => i - p);
+  const x = useTransform(d, v => `${v * 45}%`), opacity = useTransform(d, v => 1 - Math.min(1, Math.abs(v) * 1.4));
+  return <motion.div className="absolute inset-x-0 whitespace-nowrap text-center font-display font-black leading-none tracking-[-.05em]" style={{ x, opacity, color: c.giant, fontSize: 'clamp(4.5rem, 19vw, 18rem)' }}>{c.name}</motion.div>;
 }
 
 /** A gallery podium; its colours follow the stage colour (CSS color-mix on --bg) */
@@ -101,7 +58,7 @@ function Card({ c, i }: { c: Color; i: number }) {
   const inCart = cart.some(l => l.id === c.id);
   return (
     <motion.div className={`rounded-[26px] p-5 ring-1 backdrop-blur-xl sm:p-7 ${c.dark ? 'bg-white/[.08] ring-white/15' : 'bg-white/45 ring-black/10'}`}
-      initial={{ opacity: 0, y: 24, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -16, filter: 'blur(6px)', transition: { duration: .25 } }} transition={{ duration: .55, ease }}>
+      initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .45, ease }}>
       <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[.24em] opacity-70"><span>{MODEL}</span><span>0{i + 1} / 0{N}</span></div>
       <div className="mt-2 flex items-end justify-between gap-3 sm:block"><h3 className="font-display text-3xl font-black tracking-tight sm:text-4xl">{c.name}</h3><p className="font-display text-xl font-bold sm:mt-4 sm:text-2xl">{fmt(c.price)}</p></div>
       <p className="mt-2 hidden text-sm leading-relaxed opacity-80 sm:block">{c[lang]}</p>
@@ -118,42 +75,54 @@ function Card({ c, i }: { c: Color; i: number }) {
   );
 }
 
-/** One sticky stage for all models. Everything is driven by the scroll position, so the change is as smooth as your finger */
+/** The stage: swipe left / right (or arrows, thumbnails, keyboard) to change the model. The shoe, the name and the colour follow the finger */
 export function Stage() {
   const { t } = useStore();
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
-  const p = useSpring(scrollYProgress, { stiffness: 120, damping: 26, mass: .4 });   // a touch of inertia: glides instead of stepping
+  const box = useRef<HTMLDivElement>(null);
+  const pos = useMotionValue(0);           // float index of the model on the podium
   const [idx, setIdx] = useState(0);
-  useMotionValueEvent(scrollYProgress, 'change', v => setIdx(Math.max(0, Math.min(N - 1, Math.floor(v * N)))));
-  const stops = COLORS.flatMap((_, i) => [(i + .5 - HOLD / 2) / N, (i + .5 + HOLD / 2) / N]);
-  const bg = useTransform(p, stops, COLORS.flatMap(c => [c.bg, c.bg]));
+  useMotionValueEvent(pos, 'change', v => setIdx(clamp(Math.round(v), 0, N - 1)));
+  const go = (i: number) => { const to = (i + N) % N; animate(pos, to, { type: 'spring', stiffness: 170, damping: 24 }); };
+  useEffect(() => { const h = (e: Event) => go((e as CustomEvent<number>).detail); window.addEventListener('stage-go', h); return () => window.removeEventListener('stage-go', h); });
+  const start = useRef(0);
+  const onPan = (_: unknown, info: PanInfo) => { const w = box.current?.offsetWidth || 600; pos.set(clamp(start.current - info.offset.x / (w * .7), -.35, N - .65)); };
+  const onPanEnd = (_: unknown, info: PanInfo) => {
+    const w = box.current?.offsetWidth || 600, v = -info.velocity.x / w;
+    let to = Math.round(pos.get() + clamp(v * .25, -.6, .6));
+    if (to === start.current && Math.abs(info.offset.x) > w * .12) to += info.offset.x < 0 ? 1 : -1;   // a short swipe is enough
+    animate(pos, clamp(to, 0, N - 1), { type: 'spring', stiffness: 170, damping: 24, velocity: v });
+  };
+  const bg = useTransform(pos, COLORS.map((_, i) => i), COLORS.map(c => c.bg));
   const c = COLORS[idx];
   return (
-    <section ref={ref} id={STAGE_ID} className="relative scroll-mt-0" style={{ height: `${N * 130}vh` }} aria-label={MODEL}>
-      <motion.div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden" style={{ transition: 'color .6s', backgroundColor: bg, color: c.ink, '--bg': bg, '--ink': c.ink, '--line': c.dark ? 'rgba(255,255,255,.28)' : 'rgba(0,0,0,.22)' } as unknown as MotionStyle}>
+    <section id={STAGE_ID} className="relative scroll-mt-0" aria-label={MODEL} aria-roledescription="carousel">
+      <motion.div className="relative flex min-h-[100svh] flex-col overflow-hidden" style={{ transition: 'color .5s', backgroundColor: bg, color: c.ink, '--bg': bg, '--ink': c.ink, '--line': c.dark ? 'rgba(255,255,255,.28)' : 'rgba(0,0,0,.22)' } as unknown as MotionStyle}
+        tabIndex={-1} onKeyDown={e => { if (e.key === 'ArrowRight') go(idx + 1); if (e.key === 'ArrowLeft') go(idx - 1); }}>
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(55%_45%_at_42%_48%,rgba(255,255,255,.22),transparent_70%)]" aria-hidden />
-        <div className="pointer-events-none absolute inset-x-0 top-[15%] h-[24vw] max-h-[19rem] lg:top-[24%]" aria-hidden>{COLORS.map((x, i) => <Giant key={x.id} c={x} i={i} p={p} />)}</div>
+        <div className="pointer-events-none absolute inset-x-0 top-[15%] h-[24vw] max-h-[19rem] lg:top-[24%]" aria-hidden>{COLORS.map((x, i) => <Giant key={x.id} c={x} i={i} pos={pos} />)}</div>
 
-        <div className="relative mx-auto grid h-full w-full max-w-7xl grid-rows-[1fr_auto] items-center gap-3 px-5 pb-5 pt-24 sm:px-10 lg:grid-cols-[1.4fr_.6fr] lg:grid-rows-1 lg:gap-10 lg:pb-0">
+        <div className="relative mx-auto grid w-full max-w-7xl flex-1 items-center gap-6 px-5 pb-8 pt-24 sm:px-10 lg:grid-cols-[1.4fr_.6fr] lg:gap-10">
           <div className="relative mx-auto w-full max-w-[680px]">
-            <div className="absolute inset-0">{COLORS.map((x, i) => SLOTS.map((s, k) => <Shape key={x.id + k} c={x} i={i} p={p} s={s} k={k} />))}</div>
-            <div className="pointer-events-none relative z-20 mx-auto w-[84%]">
-              <div className="relative aspect-[2/1.05]">{COLORS.map((x, i) => <Shoe key={x.id} c={x} i={i} p={p} />)}</div>
+            <motion.div ref={box} className="relative z-20 mx-auto w-[88%] cursor-grab touch-pan-y select-none active:cursor-grabbing" onPanStart={() => { pos.stop(); start.current = Math.round(pos.get()); }} onPan={onPan} onPanEnd={onPanEnd}>
+              <div className="relative aspect-[2/1.05]">{COLORS.map((x, i) => <Shoe key={x.id} c={x} i={i} pos={pos} />)}</div>
               <div className="mx-auto mt-5 h-5 w-[60%] rounded-[50%] bg-black/30 blur-md motion-safe:animate-[shadow_5s_ease-in-out_infinite]" aria-hidden />
               <Podium />
+            </motion.div>
+            <div className="relative z-30 mt-5 flex items-center justify-center gap-3">
+              <button type="button" onClick={() => go(idx - 1)} aria-label={t.card.prev} className="grid h-12 w-12 place-items-center rounded-full bg-[var(--ink)] text-[var(--bg)] transition-transform hover:scale-110 active:scale-95"><Icon.back /></button>
+              <div className="flex gap-2" role="tablist" aria-label={t.card.goto}>
+                {COLORS.map((x, i) => <button key={x.id} type="button" role="tab" aria-selected={i === idx} aria-label={`${t.card.goto}: ${x.name}`} onClick={() => go(i)}
+                  className={`grid h-12 w-14 place-items-center rounded-2xl ring-2 transition-all duration-300 sm:w-16 ${i === idx ? 'scale-110 ring-[var(--ink)]' : 'opacity-60 ring-transparent hover:opacity-100'}`} style={{ background: x.bg }}>
+                  <img src={CUT(x.img)} alt="" className="w-[80%] -rotate-6" draggable={false} /></button>)}
+              </div>
+              <button type="button" onClick={() => go(idx + 1)} aria-label={t.card.next} className="grid h-12 w-12 place-items-center rounded-full bg-[var(--ink)] text-[var(--bg)] transition-transform hover:scale-110 active:scale-95"><Icon.arrow /></button>
             </div>
-            <p className="relative z-20 mt-4 text-center text-[11px] font-semibold uppercase tracking-[.2em] opacity-60">{t.card.hint}</p>
+            <p className="relative z-20 mt-3 text-center text-[11px] font-semibold uppercase tracking-[.2em] opacity-60">{t.card.hint}</p>
           </div>
           <div className="relative z-30 w-full lg:max-w-sm lg:justify-self-end">
             <Card key={c.id} c={c} i={idx} />
           </div>
         </div>
-
-        <nav aria-label={t.card.goto} className="absolute right-3 top-1/2 z-40 hidden -translate-y-1/2 flex-col gap-3 sm:flex">
-          {COLORS.map((x, i) => <button key={x.id} type="button" onClick={() => showColor(i)} aria-label={`${t.card.goto}: ${x.name}`} aria-current={i === idx}
-            className={`h-3 w-3 rounded-full ring-2 ring-current transition-all duration-300 ${i === idx ? 'scale-125 bg-current' : 'bg-transparent opacity-50 hover:opacity-100'}`} />)}
-        </nav>
       </motion.div>
     </section>
   );
