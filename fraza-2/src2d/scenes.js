@@ -96,7 +96,9 @@ function shot(t) {
     case 'type': wide('neutral', [540, 1180, 1.3], [540, 1165, 1.4], { type: 1, me: 'open' });
       O.push(() => chatBubble('Сделай красиво.', 610, 760, ss(seg(dt, .15, .4)), false)); cap(); break;
     case 'reply': onScreen([{ at: 0, s: '> сделай красиво', c: '#aab4c0' }, { at: .25, s: '● А что именно', c: AMB, sz: 60 }, { at: .45, s: '  изменить?', c: AMB, sz: 60 }], { me: 'open' }); cap(); break;
-    case 'card1': { wide('neutral', [540, 1080, 1.75], [540, 1075, 1.8], { look: 0, lookY: .1, me: 'wide' }); O.push(() => fanCards(t, dt)); cap(); break; }
+    case 'pick': { overShoulder(t, dt); O.push(() => memeTop(1)); break; }
+    case 'card1': { wide('neutral', [540, 1080, 1.75], [540, 1075, 1.8], { look: 0, lookY: .1, me: 'wide' }); const k = eo(seg(dt, 0, .35));
+      O.push(() => { screen(); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 0, W, H); memeCard(470, lerp(1100, 900, k), lerp(1.5, 1.2, k), -.05 + Math.sin(t * 2) * .015, 'guy', 1, true); }); cap(); break; }
     default: { screen(); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); }
   }
   return O;
@@ -238,6 +240,35 @@ function fanCards(t, dt) { const up = eo(seg(dt, .1, .6)), pick = ss(seg(dt, 2.2
   [0, 1, 2, 3].filter(i => i !== hover).forEach(draw); if (hover >= 0) draw(hover);
   if (pick < 1) { g.save(); g.fillStyle = '#f2c4a0'; g.lineWidth = 8; g.strokeStyle = OL; rr(hx - 120, hy - 120, 240, 260, 80); g.fill(); g.stroke(); rr(hx - 160, hy - 150, 90, 70, 34); g.fill(); g.stroke(); g.restore(); }
   if (pick > 0) { const a = angs[1], x0 = hx + Math.sin(a) * 470, y0 = hy - Math.cos(a) * 470; memeCard(lerp(x0, 470, pick), lerp(y0, 900, pick) - Math.sin(pick * Math.PI) * 120, lerp(.7, 1.2, pick), lerp(a, -.05, pick) + Math.sin(t * 2) * .015 * pick, 'guy', 1, pick > .6); } }
+// over the shoulder, from above and behind: the laptop keyboard at the top, the desk, the back of his head at the bottom;
+// the left hand holds a fan of meme cards facing him (and us), the right hand looks through them and pulls the wolf one out
+function overShoulder(t, dt) { screen();
+  g.fillStyle = '#9a6844'; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 4; for (let i = -6; i < 14; i++) { g.beginPath(); g.moveTo(i * 120, 0); g.lineTo(i * 120 - 500, H); g.stroke(); }
+  const lg = g.createRadialGradient(300, 500, 0, 300, 500, 900); lg.addColorStop(0, 'rgba(255,200,140,.25)'); lg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = lg; g.fillRect(0, 0, W, H);
+  // laptop keyboard deck (we look down on it), rotated a little
+  g.save(); g.translate(560, 170); g.rotate(-.08); rr(-470, -260, 940, 520, 34); g.fillStyle = '#b8bfc9'; g.fill(); g.lineWidth = 8; g.strokeStyle = OL; g.stroke();
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 13; c++) { rr(-420 + c * 64, -230 + r * 58, 54, 48, 8); g.fillStyle = '#2a2d34'; g.fill(); }
+  rr(-150, 80, 300, 150, 18); g.fillStyle = '#a8afba'; g.fill(); g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.25)'; g.stroke(); g.restore();
+  mascot(g, 960, 560, .5, t, 'wide', { look: -1 });
+  // his arms (blue hoodie sleeves) and the back of his head
+  const up = eo(seg(dt, 0, .4)), grab = ss(seg(dt, 1.7, 2.1)), lift = ss(seg(dt, 2.1, 3.0));
+  const LH = [360, lerp(1300, 1060, up)];   // left hand: holds the fan
+  const order = ['e1', 'guy', 'e2', 'e3'], angs = [-.5, -.17, .17, .5], hov = dt < 1.7 ? Math.floor(clamp((dt - .45) / .3, 0, 3.99)) : 1;
+  const cardPos = i => { const a = angs[i] - .15, r = 270 + (hov === i && dt < 1.7 ? 36 : 0); return [LH[0] + Math.sin(a) * r, LH[1] - Math.cos(a) * r, a]; };
+  // right hand: hovers over the cards one by one, then takes the wolf card and lifts it toward us
+  const [wx, wy] = cardPos(1); const hp = cardPos(hov); let RH = [lerp(820, hp[0] + 40, up), lerp(1400, hp[1] - 40, up)];
+  if (dt >= 1.7) RH = [lerp(hp[0] + 40, wx + 20, grab), lerp(hp[1] - 40, wy - 60, grab)];
+  const sleeve = (x0, y0, x1, y1) => { g.lineCap = 'round'; g.lineWidth = 150; g.strokeStyle = OL; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.lineWidth = 136; g.strokeStyle = '#2f4f9a'; g.stroke(); };
+  sleeve(120, 1900, LH[0] - 40, LH[1] + 120);
+  order.forEach((who, i) => { if (who === 'guy' && grab >= 1) return; const [x, y, a] = cardPos(i); memeCard(x, y, .44, a, who, up, false); });
+  P(E(LH[0], LH[1] + 40, 70, 60), '#f2c4a0', 7);   // left fist under the fan
+  if (grab >= 1) { const k = lift; memeCard(lerp(wx, 600, k), lerp(wy - 40, 820, k), lerp(.44, 1.05, k), lerp(-.32, .02, k), 'guy', 1, false); RH = [lerp(wx + 20, 600, k), lerp(wy + 300, 820 + 380 * 1.05, k)]; }
+  sleeve(960, 1950, RH[0] + 30, RH[1] + 110); P(E(RH[0], RH[1], 62, 74), '#f2c4a0', 7); P(R(RH[0] - 16, RH[1] - 120, 32, 90, 16), '#f2c4a0', 6);   // right hand with a pointing finger
+  // the back of his head and his shoulders at the bottom
+  g.fillStyle = '#2f4f9a'; g.strokeStyle = OL; g.lineWidth = 8; g.beginPath(); g.ellipse(520, 2060, 640, 300, 0, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = '#2a2132'; g.beginPath(); g.ellipse(520, 1720, 230, 210, -.1, 0, TAU); g.fill(); g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 10; for (let i = 0; i < 7; i++) { g.beginPath(); g.moveTo(420 + i * 30, 1560); g.quadraticCurveTo(400 + i * 34, 1700, 430 + i * 28, 1880); g.stroke(); }
+  vignette(.45); }
 // the «beautiful» page the mascot makes from a vague request: a rainbow, glitter, a blinking wobbling title, emoji everywhere
 function uglySite(t, dt) { screen(); const x = 96, y = 400, w = 788, h = 700, k = ss(seg(dt, .1, .5)); g.save(); rr(x, y, w, h, 18); g.clip();
   for (let i = 0; i < 7; i++) { g.fillStyle = `hsl(${(i * 52 + t * 160) % 360}, 95%, 60%)`; g.fillRect(x, y + i * h / 7, w, h / 7 + 1); } g.globalAlpha = k;
@@ -278,14 +309,14 @@ function render(t) {
   for (const c of CUTS()) { const d = t - c; if (d > -.05 && d < .08) { g.fillStyle = `rgba(255,255,255,${.16 * (1 - Math.abs(d - .015) / .065)})`; g.fillRect(0, 0, W, H); } }
   captions(t);
 }
-const CUTS = (() => { let c = null; return () => c || (c = BEATS.slice(1).filter(([, n]) => !n.startsWith('card')).map(([, n]) => b0(n))); })();
+const CUTS = (() => { let c = null; return () => c || (c = BEATS.slice(1).filter(([, n]) => n !== 'card1').map(([, n]) => b0(n))); })();
 function epEvents() {
   const ev = [], at = (s, o = 0) => b0(s) + o;
   ev.push({ t: 0, type: 'sting' }); ev.push({ t: at('type', .2), type: 'pop' });
   for (let x = at('type', .1); x < at('type', .9); x += .07) ev.push({ t: x, type: 'click' });
   ev.push({ t: at('reply', .25), type: 'pop' });
-  ev.push({ t: at('card1', .1), type: 'whoosh' }); for (let i = 0; i < 4; i++) ev.push({ t: at('card1', .7 + i * .38), type: 'click' });
-  ev.push({ t: at('card1', 2.2), type: 'whoosh' }); ev.push({ t: at('card1', 2.9), type: 'hit' });
+  ev.push({ t: at('pick', .05), type: 'whoosh' }); for (let i = 0; i < 4; i++) ev.push({ t: at('pick', .45 + i * .3), type: 'click' });
+  ev.push({ t: at('pick', 1.9), type: 'whoosh' }); ev.push({ t: at('card1', .05), type: 'hit' });
   for (const c of CUTS()) ev.push({ t: c - .1, type: 'whoosh' });
   return ev;
 }
