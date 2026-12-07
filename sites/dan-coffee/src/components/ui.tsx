@@ -10,14 +10,12 @@ export function Reveal({ children, delay = 0, className = '', as = 'div' }: { ch
   return <M className={className} initial="hidden" whileInView="show" viewport={{ once: true, margin: '0px 0px -12% 0px' }} variants={fadeUp} transition={{ delay }}>{children}</M>;
 }
 
-export function SectionHead({ kick, title, text, center, light }: { kick: string; title: string; text?: string; center?: boolean; light?: boolean }) {
+export function SectionHead({ kick, title, text, center }: { kick: string; title: string; text?: string; center?: boolean; light?: boolean }) {
   return (
-    <motion.div className={`max-w-2xl ${center ? 'mx-auto text-center' : ''}`} initial="hidden" whileInView="show" viewport={{ once: true, margin: '0px 0px -10% 0px' }} transition={{ staggerChildren: .1 }}>
-      <motion.p variants={fadeUp} className={`mb-4 inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[.22em] ${light ? 'text-latte-400' : 'text-latte-600'}`}>
-        <span className="h-px w-8 bg-current" aria-hidden />{kick}
-      </motion.p>
-      <motion.h2 variants={fadeUp} className={`font-display text-[2.6rem] font-semibold leading-[1.02] tracking-[-.01em] sm:text-6xl ${light ? 'text-cream-50' : 'text-espresso-900'}`}>{title}</motion.h2>
-      {text && <motion.p variants={fadeUp} className={`mt-5 text-base leading-relaxed sm:text-lg ${light ? 'text-cream-200/80' : 'text-espresso-700/80'}`}>{text}</motion.p>}
+    <motion.div className={`max-w-3xl ${center ? 'mx-auto text-center' : ''}`} initial="hidden" whileInView="show" viewport={{ once: true, margin: '0px 0px -10% 0px' }} transition={{ staggerChildren: .12 }}>
+      <motion.p variants={fadeUp} className="kicker mb-6"><span className="h-px w-10 bg-gold-500" aria-hidden />{kick}</motion.p>
+      <motion.h2 variants={fadeUp} className="font-display text-[2.9rem] font-medium leading-[.98] tracking-[-.01em] text-bone-50 sm:text-7xl">{title}</motion.h2>
+      {text && <motion.p variants={fadeUp} className={`mt-6 text-base leading-relaxed text-bone-300 sm:text-lg ${center ? 'mx-auto max-w-xl' : 'max-w-xl'}`}>{text}</motion.p>}
     </motion.div>
   );
 }
@@ -43,11 +41,12 @@ export const Icon = {
   ig: (p: IP) => <S {...p} shape={<><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.3" cy="6.7" r=".8" fill="currentColor" /></>} />,
 };
 
-/** Primary pill button with a soft sheen on hover */
-export function Button({ children, href, onClick, variant = 'dark', className = '', external, label }: { children: ReactNode; href?: string; onClick?: () => void; variant?: 'dark' | 'light' | 'ghost' | 'wa'; className?: string; external?: boolean; label?: string }) {
-  const v = { dark: 'bg-espresso-900 text-cream-50 hover:bg-espresso-800', light: 'bg-cream-50 text-espresso-900 hover:bg-white', ghost: 'border border-espresso-900/20 text-espresso-900 hover:border-espresso-900/50 hover:bg-espresso-900/[.04]', wa: 'bg-[#1f9d55] text-white hover:bg-[#1b8a4b]' }[variant];
-  const cls = `group relative inline-flex min-h-[52px] items-center justify-center gap-2.5 overflow-hidden rounded-full px-7 text-[15px] font-semibold transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-card active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-latte-500 ${v} ${className}`;
-  const inner = <><span className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-white/20 opacity-0 transition-all duration-700 ease-out group-hover:left-[120%] group-hover:opacity-100" aria-hidden />{children}</>;
+/** Buttons: gold (main), outline, light, WhatsApp — with a sheen that sweeps across on hover */
+export function Button({ children, href, onClick, variant = 'gold', className = '', external, label }: { children: ReactNode; href?: string; onClick?: () => void; variant?: 'gold' | 'dark' | 'light' | 'ghost' | 'wa'; className?: string; external?: boolean; label?: string }) {
+  const v = { gold: 'bg-gradient-to-r from-gold-300 via-gold-400 to-gold-500 text-ink-950 hover:shadow-glow', dark: 'bg-gradient-to-r from-gold-300 via-gold-400 to-gold-500 text-ink-950 hover:shadow-glow',
+    light: 'bg-bone-50 text-ink-950 hover:bg-white', ghost: 'border border-gold-400/40 text-bone-50 hover:border-gold-300 hover:bg-gold-400/10', wa: 'bg-[#1f9d55] text-white hover:bg-[#21a85b]' }[variant];
+  const cls = `group relative inline-flex min-h-[54px] items-center justify-center gap-2.5 overflow-hidden rounded-full px-8 text-[13px] font-bold uppercase tracking-[.14em] transition-all duration-500 ease-out hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-400 ${v} ${className}`;
+  const inner = <><span className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-white/30 opacity-0 transition-all duration-700 ease-out group-hover:left-[120%] group-hover:opacity-100" aria-hidden />{children}</>;
   return href
     ? <a href={href} className={cls} aria-label={label} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} onClick={onClick}>{inner}</a>
     : <button type="button" className={cls} aria-label={label} onClick={onClick}>{inner}</button>;

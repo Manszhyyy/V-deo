@@ -25,7 +25,7 @@
 - **Кофейня «Пенка»**: https://manszhyyy.github.io/V-deo/cafe/
   - Дорогой тёмный стиль, переходы и анимации, живые фото у каждого блюда.
   - Есть RU/KZ, заказ и бронь через WhatsApp, скидка −20% на первый заказ.
-- **Кофейня «Дән»** (премиум, светлый стиль): https://manszhyyy.github.io/V-deo/coffee/ — исходники `sites/dan-coffee/` (React + TypeScript + Tailwind + Framer Motion + GSAP), сборка в `docs/coffee/`. Анимации, меню с фото, размерами и отдельной страницей, корзина → WhatsApp, RU/KZ, галерея, карта, SEO. Данные клиента — в `src/data.ts` (сейчас демо: без адреса и телефона).
+- **Кофейня «Дән»** (премиум, тёмный кинематографичный стиль с золотом; светлый вариант автору не понравился): https://manszhyyy.github.io/V-deo/coffee/ — исходники `sites/dan-coffee/` (React + TypeScript + Tailwind + Framer Motion + GSAP), сборка в `docs/coffee/`. Анимации, меню с фото, размерами и отдельной страницей, корзина → WhatsApp, RU/KZ, галерея, карта, SEO. Данные клиента — в `src/data.ts` (сейчас демо: без адреса и телефона).
 - QR-меню: https://manszhyyy.github.io/V-deo/menu/
 - Барбершоп с онлайн-записью: https://manszhyyy.github.io/V-deo/barber/
 
