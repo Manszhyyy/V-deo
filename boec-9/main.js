@@ -527,8 +527,7 @@ const KGL9 = '#d8322a';
 // no tears: narrowed eyes, brows down, small pupils — revenge, nothing else
 const COLD = { brow: -1, blink: .6, pupil: .6, mouth: 'flat' };
 // a red glint in both eyes (head centre x, y, scale s; a = strength)
-function coldBrows(x, y, s) { for (const sx of [-1, 1]) { line([[x + sx * 70 * s, y - 44 * s], [x + sx * 12 * s, y - 20 * s]], 15 * s, INK); } }   // heavy angry brows drawn over the fringe
-function revengeEyes(x, y, s, a, t, lk = [0, 0]) { coldBrows(x, y, s); if (a <= 0) return; const fl = .85 + .15 * Math.sin(t * 6); for (const sx of [-1, 1]) { const ex = x + (sx * 38 + lk[0] * 12) * s, ey = y + (-6 + lk[1] * 6) * s; glowAt(ex, ey, 42 * s, `rgba(255,30,30,${.6 * a * fl})`); g.save(); g.globalAlpha = a; P(E(ex, ey, 6 * s, 4 * s), '#ff2a2a', 0); g.restore(); } }
+function revengeEyes(x, y, s, a, t, lk = [0, 0]) { if (a <= 0) return; const fl = .85 + .15 * Math.sin(t * 6); for (const sx of [-1, 1]) { const ex = x + (sx * 38 + lk[0] * 12) * s, ey = y + (-6 + lk[1] * 6) * s; glowAt(ex, ey, 42 * s, `rgba(255,30,30,${.6 * a * fl})`); g.save(); g.globalAlpha = a; P(E(ex, ey, 6 * s, 4 * s), '#ff2a2a', 0); g.restore(); } }
 // rain streaks (a = strength)
 function rain(t, a = 1, col = 'rgba(190,210,255,.35)') { g.save(); g.strokeStyle = col; g.lineWidth = 3; g.globalAlpha = a; for (let i = 0; i < 90; i++) { const x = (hash(i) * 1300 + t * 160) % 1300 - 110, y = (hash(i * 7) * 2200 + t * (1500 + hash(i * 3) * 600)) % 2200 - 140; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 14, y + 60); g.stroke(); } g.restore(); }
 // the house from the street at night: siding, a window, the front door (open = 0…1), a porch lamp, three steps
@@ -546,11 +545,35 @@ function houseFront(t, open, lamp = 1) {
   const fl = lamp * (Math.sin(t * 23) > .92 ? .3 : 1); line([[760, 760], [760, 800]], 6); P(E(760, 820, 26, 20), fl > .5 ? '#fff0c0' : '#6a6050', 5); glowAt(760, 840, 380, `rgba(255,225,150,${.32 * fl})`);
 }
 // the hallway inside: dark wall, a door frame, wooden floor, a cold moon beam from the left
-function hall9(t, a = 1) {
-  g.fillStyle = '#1c1e2c'; g.fillRect(0, 0, W, H); P(R(0, 1300, W, 620, 0), '#3a2a22', 0); line([[0, 1300], [W, 1300]], 6);
-  for (let i = 0; i < 9; i++) line([[i * 140 - 40, 1300], [i * 200 - 300, H]], 3, 'rgba(0,0,0,.35)');
-  P(R(700, 520, 300, 780, 6), '#10121c', 7); P(R(720, 540, 260, 760, 4), '#07080e', 0);
-  beam([[0, 380], [0, 620], [700, 1700], [980, 1500]], '#a8c0ff', .07 * a);
+// the family's living room at night (the light is off): wallpaper, a window with curtains and the moon, a shelf with books and a small trophy,
+// a sofa with cushions, a floor lamp, a plant, a rug on the wooden floor and the son's toys on it (a car, blocks, a teddy bear, a ball, a little punching bag). F = floor line
+function hall9(t, a = 1, F = 1300) {
+  g.fillStyle = '#2e2a40'; g.fillRect(0, 0, W, F); for (let x = 0; x < W; x += 54) P(R(x, 0, 18, F, 0), 'rgba(255,255,255,.035)', 0);
+  P(R(0, F - 60, W, 60, 0), '#26223a', 0); line([[0, F - 60], [W, F - 60]], 4, 'rgba(0,0,0,.35)');
+  // window (right) with the night outside, the moon, curtains
+  const wx = 690, wy = F - 900; P(R(wx, wy, 300, 400, 8), '#0c1430', 8); P(E(wx + 210, wy + 110, 42, 42), '#f4f0d8', 0); glowAt(wx + 210, wy + 110, 160, 'rgba(240,240,210,.25)');
+  for (let i = 0; i < 8; i++) P(E(wx + 30 + hash(i) * 240, wy + 40 + hash(i * 3) * 300, 2.5, 2.5), 'rgba(255,255,255,.6)', 0); line([[wx + 150, wy], [wx + 150, wy + 400]], 8); line([[wx, wy + 200], [wx + 300, wy + 200]], 8);
+  P(R(wx - 20, wy + 400, 340, 26, 6), '#d8d0c0', 6); line([[wx - 60, wy - 30], [wx + 360, wy - 30]], 8, '#6a4a2a');
+  for (const [cx, d] of [[wx - 40, 1], [wx + 340, -1]]) P(L([[cx - 40, wy - 30], [cx + 40, wy - 30], [cx + 40 + d * 20, wy + 460], [cx - 40 + d * 20, wy + 460]]), '#7a2a3a', 6);
+  // shelf (left) with books, a frame and a small gold trophy
+  P(R(70, F - 830, 380, 22, 4), '#7a5230', 6); const bc = ['#b8322a', '#2a5ad8', '#e8c040', '#2a8a5a', '#8a5aa8', '#d87a2a'];
+  for (let i = 0; i < 6; i++) P(R(90 + i * 34, F - 830 - 90 - (i % 3) * 14, 28, 90 + (i % 3) * 14, 3), bc[i], 4);
+  P(L([[330, F - 830], [360, F - 900], [400, F - 900], [430, F - 830]]), '#e8b830', 5); P(E(380, F - 920, 34, 26), '#e8b830', 5); P(R(355, F - 852, 50, 22, 4), '#b88a20', 4);
+  // floor
+  P(R(0, F, W, H - F, 0), '#5a3a26', 0); line([[0, F], [W, F]], 6); for (let y = F + 70; y < H; y += 80) line([[0, y], [W, y]], 3, 'rgba(0,0,0,.25)'); for (let i = 0; i < 12; i++) line([[(i * 233) % W, F + 70 * (1 + i % 6)], [(i * 233) % W, F + 70 * (2 + i % 6)]], 3, 'rgba(0,0,0,.2)');
+  // sofa (left), floor lamp, plant (right corner)
+  P(R(40, F - 330, 600, 190, 40), '#4a5a7a', 7); P(R(20, F - 190, 640, 150, 30), '#56688c', 7); P(R(0, F - 250, 90, 230, 30), '#4a5a7a', 7); P(R(590, F - 250, 90, 230, 30), '#4a5a7a', 7);
+  P(R(110, F - 300, 150, 120, 30), '#d8a050', 6); P(R(400, F - 300, 150, 120, 30), '#b8322a', 6); for (const x of [60, 620]) P(R(x - 10, F - 40, 20, 40, 4), '#2a1a10', 4);
+  line([[740, F], [740, F - 520]], 8, '#2a2a30'); P(E(740, F, 50, 12), '#2a2a30', 4); P(L([[680, F - 520], [800, F - 520], [770, F - 610], [710, F - 610]]), '#e8dcc0', 6);
+  P(R(940, F - 110, 100, 110, 14), '#b8643a', 6); for (let i = 0; i < 6; i++) { const an = -1.2 + i * .45; P(E(990 + Math.cos(an) * 60, F - 160 + Math.sin(an) * 50 - 30, 26, 60, an + 1.6), '#2a7a4a', 5); }
+  // rug and toys
+  P(E(540, F + 300, 460, 150), '#8a3a4a', 6); P(E(540, F + 300, 380, 110), null, 5, '#d8a050');
+  const ty = F + 300; P(R(250, ty - 30, 120, 50, 14), '#d8322a', 5); P(R(280, ty - 64, 60, 40, 10), '#6aa8ff', 4); for (const dx of [270, 350]) P(E(dx, ty + 24, 18, 18), '#1a1a20', 4);
+  for (const [bx, by, c, ch] of [[700, ty + 10, '#e8c040', 'А'], [770, ty + 10, '#2a8a5a', 'Б'], [735, ty - 56, '#2a5ad8', 'В']]) { P(R(bx - 32, by - 32, 64, 64, 6), c, 5); textC(ch, bx, by + 2, 36, '#fff', 900); }
+  P(E(880, ty - 30, 46, 50), '#b88050', 5); P(E(880, ty - 100, 40, 38), '#b88050', 5); for (const sx of [-1, 1]) P(E(880 + sx * 30, ty - 130, 14, 14), '#b88050', 4); P(E(866, ty - 104, 5, 5), INK, 0); P(E(894, ty - 104, 5, 5), INK, 0);
+  P(E(180, ty + 70, 40, 40), '#f4f0e6', 5); line([[150, ty + 50], [210, ty + 90]], 5, '#b8322a');
+  line([[870, F - 10], [870, F - 380]], 7, '#2a2a30'); line([[870, F - 380], [930, F - 380]], 6, '#2a2a30'); P(R(900, F - 370, 64, 150, 24), '#d8322a', 6); P(E(870, F - 6, 44, 10), '#2a2a30', 4);
+  beam([[wx, wy + 400], [wx + 300, wy + 400], [700, H], [100, H]], '#a8c0ff', .06 * a);
 }
 // small red kids' gloves lying on the floor
 function smallGlove(x, y, s, rot, col = KGL9) { g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s); P(R(-96, -30, 54, 60, 10), '#f2f2f2', 6); P(E(0, 0, 72, 56), col, 6); P(E(18, -46, 32, 20, .4), col, 5); P(E(10, -14, 30, 14, .3), 'rgba(255,255,255,.18)', 0); g.restore(); }
@@ -600,8 +623,8 @@ function scene(t) {
       const k2 = eo(seg(t, b0('door') + .1, b0('door') + .5)); if (k2 > 0) { g.save(); g.globalAlpha = k2 * (1 - ss(seg(u, .55, .75))); g.translate(540, 470); g.scale(1 + .4 * (1 - k2), 1 + .4 * (1 - k2)); g.rotate(-.04); P(R(-270, -90, 540, 180, 22), '#c0141c', 9, '#fff'); textC('2 СЕЗОН', 0, 6, 104, '#fff', 900); g.restore(); }
       vignette(.55); break; }
     case 'gloves': { const tM = WT('v2', 5) - .1;   // the gloves on the dark floor; then «Утром…» a warm memory
-      if (t < tM) { hall9(t); shade(.2); push(540, 1300, lerp(1, 1.1, seg(t, b0('gloves'), tM)));
-        glowAt(520, 1180, 420, 'rgba(160,190,255,.22)'); smallGlove(430, 1180, 1.25, -.4); smallGlove(640, 1210, 1.25, .5); P(R(560, 1250, 160, 26, 8), '#2a5ad8', 5); textC('МИША', 640, 1263, 18, '#fff', 900); }
+      if (t < tM) { hall9(t, 1, 1000); shade(.2); push(540, 1300, lerp(1, 1.1, seg(t, b0('gloves'), tM)));
+        glowAt(530, 1140, 420, 'rgba(160,190,255,.22)'); smallGlove(450, 1120, 1.25, -.4); smallGlove(610, 1150, 1.25, .5); P(R(530, 1190, 160, 26, 8), '#2a5ad8', 5); textC('МИША', 610, 1203, 18, '#fff', 900); }
       else { const mk = ss(seg(t, tM, tM + .4)); basement(t); g.fillStyle = `rgba(255,190,110,${.28 * mk})`; g.fillRect(0, 0, W, H); glowAt(540, 900, 800, 'rgba(255,220,150,.35)', mk);
         const pk = Math.max(0, Math.sin(dt * 7)) ** 2; fighter(700, 1560, .95, { ...ME, guard: false, turn: -.5, look: [-.7, .4], mouth: 'smile', glove: '#1a1a1e' });
         fighter(390, 1560, .5, { ...SON, shorts: '#2a5ad8', glove: KGL9, dir: 1, turn: .6, look: [.8, -.2], mouth: pk > .5 ? 'o' : 'smile', open: .5, punch: pk, side: 1 });
@@ -616,7 +639,7 @@ function scene(t) {
     case 'lights': { const blu = ss(seg(t, WT('v4', 4), WT('v4', 4) + .4)), cr = ss(seg(t, WT('v4', 8) - .2, b1('lights')));
       houseFront(t, .95, 0); g.fillStyle = 'rgba(6,8,24,.35)'; g.fillRect(0, 0, W, H); sirens(t, blu);
       medic(lerp(230, 340, cr), 1600, .6, 1); stretcher(lerp(440, 550, cr), 1300, 280, blu); medic(lerp(650, 760, cr), 1600, .6, -1);
-      civ(950, 1590, .56, { face: { ...COLD, look: [-.6, .2] } }); coldBrows(950, 1590 - 520 * .56, .56); policeTape(1500, -.04); rain(t, .6); vignette(.6); break; }
+      civ(950, 1590, .56, { face: { ...COLD, look: [-.6, .2] } }); policeTape(1500, -.04); rain(t, .6); vignette(.6); break; }
     case 'small': { g.fillStyle = '#0a0c18'; g.fillRect(0, 0, W, H); sirens(t, .7); P(R(0, 1480, W, 440, 0), '#14161e', 0); line([[0, 1480], [W, 1480]], 6);
       ambulance(540, 1480, 1.25, t); const t2 = WT('v5', 2) - .1, k1 = ss(seg(t, b0('small'), t2)), k2 = ss(seg(t, t2, b1('small')));
       if (k1 < 1) stretcher(540, lerp(1330, 1180, k1), 330, 1 - ss(seg(k1, .8, 1)));
@@ -637,7 +660,7 @@ function scene(t) {
     case 'detective': { hall9(t, .3); g.fillStyle = 'rgba(255,240,210,.08)'; g.fillRect(0, 0, W, H); sirens(t, .35);
       const talk = t > WT('v8', 3) && t < VEND('v8');
       detective(330, 1640, .95, { mouth: talkM(t, talk), look: [.6, 0] });
-      civ(790, 1640, .95, { face: { ...COLD, look: [-.6, 0] } }); coldBrows(790, 1640 - 520 * .95, .95);
+      civ(790, 1640, .95, { face: { ...COLD, look: [-.6, 0] } });
       const kb = ss(seg(t, WT('v8', 6), WT('v8', 6) + .25)); if (kb > 0) bubble('УЛИК НЕТ', 330, 420, kb, 1);
       vignette(.55); break; }
     case 'palach': { g.fillStyle = '#120408'; g.fillRect(0, 0, W, H); const kz = ss(seg(t, WT('v9', 5) - .15, WT('v9', 5) + .35)); glowAt(540, 900, 900, `rgba(255,30,30,${.15 + .3 * kz})`);
@@ -647,7 +670,7 @@ function scene(t) {
       const kr = ss(seg(t, WT('v9', 13) - .1, WT('v9', 13) + .25)); if (kr > 0) stamp('РЕВАНШ?', 540, 1180, .06, WT('v9', 13) - .1, t, 60);
       vignette(.6); break; }
     case 'gym': { palachGym(t); const k = ss(seg(u, 0, .6));
-      civ(lerp(-150, 270, k), 1700, .9, { face: { ...COLD, look: [.7, 0] } }); coldBrows(lerp(-150, 270, k), 1700 - 520 * .9, .9);
+      civ(lerp(-150, 270, k), 1700, .9, { face: { ...COLD, look: [.7, 0] } });
       fighter(lerp(980, 760, ss(seg(t, WT('v11', 5), WT('v11', 6) + .3))), 1720, .95, { ...PALACH, dir: -1, turn: -.5, guard: false, look: [-.7, 0], mouth: t > WT('v11', 9) ? 'smile' : 'flat', brow: -.6 });
       vignette(.55); break; }
     case 'taunt': { palachGym(t); shade(.35); push(540, 900, lerp(1, 1.06, u)); const on = t < VEND('v12');
@@ -668,7 +691,7 @@ function scene(t) {
     case 'war': { const tW = WT('v15', 5) - .05, kw = ss(seg(t, tW, tW + .35));
       g.fillStyle = '#05060e'; g.fillRect(0, 0, W, H); line([[760, 300], [760, 1500]], 12, '#1a1c24'); line([[760, 300], [640, 300]], 10, '#1a1c24'); P(E(630, 320, 40, 22), '#fff0c0', 5); beam([[600, 330], [660, 330], [880, 1500], [380, 1500]], '#ffe6b0', .12);
       P(R(0, 1500, W, 420, 0), '#0c0e16', 0); line([[0, 1500], [W, 1500]], 5, '#2a2a36'); P(E(630, 1500, 260, 26), 'rgba(255,230,170,.12)', 0);
-      if (kw < 1) { civ(630, 1500, .95, { face: { ...COLD, look: [0, .2] } }); coldBrows(630, 1500 - 520 * .95, .95); }
+      if (kw < 1) { civ(630, 1500, .95, { face: { ...COLD, look: [0, .2] } }); }
       if (kw > 0) { g.save(); g.globalAlpha = kw; g.fillStyle = 'rgba(80,0,0,.55)'; g.fillRect(0, 0, W, H); glowAt(540, 900, 800, 'rgba(255,20,20,.35)'); kid(540, 900, 2.0, { ...ME, ...COLD, hood: '#1a1a22', look: [0, 0] }); revengeEyes(540, 900, 2.0, 1, t); g.restore(); }
       rain(t, 1);
       const kt = ss(seg(t, WT('v15', 3) - .1, WT('v15', 3) + .3)); if (kt > 0 && kw < 1) { g.save(); g.globalAlpha = kt * (1 - kw); spaced('ЧЕМПИОН УМЕР', 540, 420, 70, '#ffffff', 8); g.restore(); }
@@ -677,7 +700,7 @@ function scene(t) {
     case 'phone': { g.fillStyle = '#0a1024'; g.fillRect(0, 0, W, H); const dawn = g.createLinearGradient(0, 0, 0, 900); dawn.addColorStop(0, 'rgba(255,140,90,0)'); dawn.addColorStop(1, 'rgba(255,140,90,.18)'); g.fillStyle = dawn; g.fillRect(0, 0, W, 900);
       P(R(120, 260, 260, 170, 6), '#3a4a6a', 6); for (const bx of [185, 250, 315]) line([[bx, 262], [bx, 428]], 6, '#0a0a10'); glowAt(250, 340, 260, 'rgba(255,170,120,.22)');
       const ring = t < WT('v16', 5);
-      kid(300, 1000, 1.45, { ...ME, ...COLD, hood: '#3a3a46', look: [.7, .1] }); coldBrows(300, 1000, 1.45);
+      kid(300, 1000, 1.45, { ...ME, ...COLD, hood: '#3a3a46', look: [.7, .1] });
       callScreen(ring ? t : 0, 720, 900, ring ? 1 : .92);
       if (!ring) { const kb = ss(seg(t, WT('v16', 5), WT('v16', 5) + .25)); glowAt(720, 900, 400, `rgba(80,200,120,${.2 * kb})`); }
       if (t > WT('v16', 14) - .1) stamp('ОДИН', 540, 1250, -.06, WT('v16', 14) - .1, t, 66);
