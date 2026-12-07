@@ -1,6 +1,11 @@
 // ---------------------------------------------------------------- season 2, episode 1: the war begins
 const SON = { skin: '#f3c6a2', hair: '#2a1a14' };
 const KGL9 = '#d8322a';
+// no tears: narrowed eyes, brows down, small pupils — revenge, nothing else
+const COLD = { brow: -1, blink: .6, pupil: .6, mouth: 'flat' };
+// a red glint in both eyes (head centre x, y, scale s; a = strength)
+function coldBrows(x, y, s) { for (const sx of [-1, 1]) { line([[x + sx * 70 * s, y - 44 * s], [x + sx * 12 * s, y - 20 * s]], 15 * s, INK); } }   // heavy angry brows drawn over the fringe
+function revengeEyes(x, y, s, a, t, lk = [0, 0]) { coldBrows(x, y, s); if (a <= 0) return; const fl = .85 + .15 * Math.sin(t * 6); for (const sx of [-1, 1]) { const ex = x + (sx * 38 + lk[0] * 12) * s, ey = y + (-6 + lk[1] * 6) * s; glowAt(ex, ey, 42 * s, `rgba(255,30,30,${.6 * a * fl})`); g.save(); g.globalAlpha = a; P(E(ex, ey, 6 * s, 4 * s), '#ff2a2a', 0); g.restore(); } }
 // rain streaks (a = strength)
 function rain(t, a = 1, col = 'rgba(190,210,255,.35)') { g.save(); g.strokeStyle = col; g.lineWidth = 3; g.globalAlpha = a; for (let i = 0; i < 90; i++) { const x = (hash(i) * 1300 + t * 160) % 1300 - 110, y = (hash(i * 7) * 2200 + t * (1500 + hash(i * 3) * 600)) % 2200 - 140; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 14, y + 60); g.stroke(); } g.restore(); }
 // the house from the street at night: siding, a window, the front door (open = 0…1), a porch lamp, three steps
@@ -73,7 +78,7 @@ function scene(t) {
       vignette(.55); break; }
     case 'gloves': { const tM = WT('v2', 5) - .1;   // the gloves on the dark floor; then «Утром…» a warm memory
       if (t < tM) { hall9(t); shade(.2); push(540, 1300, lerp(1, 1.1, seg(t, b0('gloves'), tM)));
-        glowAt(520, 1180, 420, 'rgba(160,190,255,.22)'); smallGlove(430, 1180, 1.25, -.4); smallGlove(640, 1210, 1.25, .5); P(R(560, 1250, 160, 26, 8), '#2a5ad8', 5); textC('ТИМУР', 640, 1263, 18, '#fff', 900); }
+        glowAt(520, 1180, 420, 'rgba(160,190,255,.22)'); smallGlove(430, 1180, 1.25, -.4); smallGlove(640, 1210, 1.25, .5); P(R(560, 1250, 160, 26, 8), '#2a5ad8', 5); textC('МИША', 640, 1263, 18, '#fff', 900); }
       else { const mk = ss(seg(t, tM, tM + .4)); basement(t); g.fillStyle = `rgba(255,190,110,${.28 * mk})`; g.fillRect(0, 0, W, H); glowAt(540, 900, 800, 'rgba(255,220,150,.35)', mk);
         const pk = Math.max(0, Math.sin(dt * 7)) ** 2; fighter(700, 1560, .95, { ...ME, guard: false, turn: -.5, look: [-.7, .4], mouth: 'smile', glove: '#1a1a1e' });
         fighter(390, 1560, .5, { ...SON, shorts: '#2a5ad8', glove: KGL9, dir: 1, turn: .6, look: [.8, -.2], mouth: pk > .5 ? 'o' : 'smile', open: .5, punch: pk, side: 1 });
@@ -82,20 +87,20 @@ function scene(t) {
     case 'call': { hall9(t); shade(.35); familyPhoto(300, 760, .9, 1); glowAt(300, 760, 300, 'rgba(255,220,160,.12)');
       const on = t > WT('v3', 1) && t < WT('v3', 6), open = on ? .6 + .3 * Math.abs(Math.sin(t * 6)) : .2;
       kid(700, 960, 1.55, { ...ME, hood: '#3a3a46', look: [-.5, -.1], mouth: on ? 'o' : 'flat', open, brow: .7 + .2 * Math.sin(t * 3), tremble: t > WT('v3', 6) ? t : 0 });
-      bubble('АЙГЕРИМ?', 340, 470, ss(seg(t, WT('v3', 2), WT('v3', 2) + .2)) * (1 - ss(seg(t, WT('v3', 5), WT('v3', 5) + .3))), 1);
-      bubble('ТИМУР?', 400, 470, ss(seg(t, WT('v3', 4) + .3, WT('v3', 4) + .5)) * (1 - ss(seg(t, WT('v3', 7) - .2, WT('v3', 7)))), 1);
+      bubble('АНЯ?', 340, 470, ss(seg(t, WT('v3', 2), WT('v3', 2) + .2)) * (1 - ss(seg(t, WT('v3', 5), WT('v3', 5) + .3))), 1);
+      bubble('МИША?', 400, 470, ss(seg(t, WT('v3', 4) + .3, WT('v3', 4) + .5)) * (1 - ss(seg(t, WT('v3', 7) - .2, WT('v3', 7)))), 1);
       vignette(.6); break; }
     case 'lights': { const blu = ss(seg(t, WT('v4', 4), WT('v4', 4) + .4)), cr = ss(seg(t, WT('v4', 8) - .2, b1('lights')));
       houseFront(t, .95, 0); g.fillStyle = 'rgba(6,8,24,.35)'; g.fillRect(0, 0, W, H); sirens(t, blu);
       medic(lerp(230, 340, cr), 1600, .6, 1); stretcher(lerp(440, 550, cr), 1300, 280, blu); medic(lerp(650, 760, cr), 1600, .6, -1);
-      civ(950, 1590, .56, { face: { look: [-.6, .2], brow: .9, mouth: 'flat' } }); policeTape(1500, -.04); rain(t, .6); vignette(.6); break; }
+      civ(950, 1590, .56, { face: { ...COLD, look: [-.6, .2] } }); coldBrows(950, 1590 - 520 * .56, .56); policeTape(1500, -.04); rain(t, .6); vignette(.6); break; }
     case 'small': { g.fillStyle = '#0a0c18'; g.fillRect(0, 0, W, H); sirens(t, .7); P(R(0, 1480, W, 440, 0), '#14161e', 0); line([[0, 1480], [W, 1480]], 6);
       ambulance(540, 1480, 1.25, t); const t2 = WT('v5', 2) - .1, k1 = ss(seg(t, b0('small'), t2)), k2 = ss(seg(t, t2, b1('small')));
       if (k1 < 1) stretcher(540, lerp(1330, 1180, k1), 330, 1 - ss(seg(k1, .8, 1)));
       if (t > t2) { medic(lerp(900, 720, k2), 1480, .72, -1); stretcher(lerp(780, 600, k2), 1180, 150, 1); }
       rain(t, .7); g.fillStyle = 'rgba(0,0,0,.15)'; g.fillRect(0, 0, W, H); vignette(.65); break; }
     case 'mirror': { hall9(t, .5); shade(.4); P(R(250, 380, 580, 860, 26), '#6a5a3a', 9); P(R(276, 406, 528, 808, 14), '#2a3448', 0);
-      g.save(); rr(276, 406, 528, 808, 14); g.clip(); glowAt(540, 800, 500, 'rgba(160,190,255,.12)'); kid(540, 980, 1.35, { ...ME, hood: '#3a3a46', look: [0, -.4], mouth: 'flat', brow: .8, pupil: .7 }); g.fillStyle = 'rgba(40,60,90,.35)'; g.fillRect(276, 406, 528, 808);
+      g.save(); rr(276, 406, 528, 808, 14); g.clip(); glowAt(540, 800, 500, 'rgba(160,190,255,.12)'); kid(540, 980, 1.35, { ...ME, ...COLD, hood: '#3a3a46', look: [0, -.2] }); revengeEyes(540, 980, 1.35, ss(seg(t, VEND('v6') - .6, VEND('v6'))), t); g.fillStyle = 'rgba(40,60,90,.35)'; g.fillRect(276, 406, 528, 808);
       line([[300, 430], [420, 560]], 6, 'rgba(255,255,255,.12)'); line([[330, 430], [520, 650]], 4, 'rgba(255,255,255,.08)'); g.restore();
       const k = ss(seg(t, WT('v6', 6) - .2, VEND('v6') - .2)); redWords(['ЧЕМПИОНЫ', 'НЕ УХОДЯТ.', 'ИХ УНОСЯТ.'], 540, 560, 72, k); if (k > .98) glowAt(540, 700, 520, `rgba(255,20,30,${.1 + .06 * Math.sin(t * 5)})`);
       vignette(.6); break; }
@@ -109,7 +114,7 @@ function scene(t) {
     case 'detective': { hall9(t, .3); g.fillStyle = 'rgba(255,240,210,.08)'; g.fillRect(0, 0, W, H); sirens(t, .35);
       const talk = t > WT('v8', 3) && t < VEND('v8');
       detective(330, 1640, .95, { mouth: talkM(t, talk), look: [.6, 0] });
-      civ(790, 1640, .95, { face: { look: [-.6, 0], brow: -.6, mouth: 'flat' } });
+      civ(790, 1640, .95, { face: { ...COLD, look: [-.6, 0] } }); coldBrows(790, 1640 - 520 * .95, .95);
       const kb = ss(seg(t, WT('v8', 6), WT('v8', 6) + .25)); if (kb > 0) bubble('УЛИК НЕТ', 330, 420, kb, 1);
       vignette(.55); break; }
     case 'palach': { g.fillStyle = '#120408'; g.fillRect(0, 0, W, H); const kz = ss(seg(t, WT('v9', 5) - .15, WT('v9', 5) + .35)); glowAt(540, 900, 900, `rgba(255,30,30,${.15 + .3 * kz})`);
@@ -119,7 +124,7 @@ function scene(t) {
       const kr = ss(seg(t, WT('v9', 13) - .1, WT('v9', 13) + .25)); if (kr > 0) stamp('РЕВАНШ?', 540, 1180, .06, WT('v9', 13) - .1, t, 60);
       vignette(.6); break; }
     case 'gym': { palachGym(t); const k = ss(seg(u, 0, .6));
-      civ(lerp(-150, 270, k), 1700, .9, { face: { look: [.7, 0], brow: -.7, mouth: 'flat' } });
+      civ(lerp(-150, 270, k), 1700, .9, { face: { ...COLD, look: [.7, 0] } }); coldBrows(lerp(-150, 270, k), 1700 - 520 * .9, .9);
       fighter(lerp(980, 760, ss(seg(t, WT('v11', 5), WT('v11', 6) + .3))), 1720, .95, { ...PALACH, dir: -1, turn: -.5, guard: false, look: [-.7, 0], mouth: t > WT('v11', 9) ? 'smile' : 'flat', brow: -.6 });
       vignette(.55); break; }
     case 'taunt': { palachGym(t); shade(.35); push(540, 900, lerp(1, 1.06, u)); const on = t < VEND('v12');
@@ -133,15 +138,15 @@ function scene(t) {
     case 'face': { palachGym(t); shade(.45); const lean = ss(seg(t, WT('v14', 0), WT('v14', 1) + .3)), cg = ss(seg(t, WT('v14', 8) - .1, WT('v14', 8) + .4));
       if (cg > 0) { g.save(); g.globalAlpha = cg * .85; for (let r = 0; r < 16; r++) for (let i = 0; i < 18; i++) { const x = i * 64 + (r % 2) * 32 - 20, y = 120 + r * 66; P(E(x, y, 24, 28), null, 3, 'rgba(160,170,200,.5)'); } g.restore(); }
       glowAt(260, 900, 520, 'rgba(60,140,255,.25)'); glowAt(820, 900, 520, 'rgba(255,40,40,.3)');
-      kid(270, 960, 1.6, { ...ME, hood: '#3a3a46', look: [.8, 0], mouth: 'flat', brow: -.9 });
+      kid(270, 960, 1.6, { ...ME, ...COLD, hood: '#3a3a46', look: [.8, 0] }); revengeEyes(270, 960, 1.6, .7, t, [.8, 0]);
       const on = t > WT('v14', 2) && t < VEND('v14'); kid(lerp(860, 790, lean), 940, 1.65, { ...PALACH, hood: '#141414', look: [-.8, 0], mouth: talkM(t, on), open: .6, brow: -1 });
       const kb = ss(seg(t, WT('v14', 9) - .1, WT('v14', 9) + .2)); if (kb > 0) stamp('БЕЗ ПРАВИЛ', 540, 400, -.05, WT('v14', 9) - .1, t, 70);
       vignette(.6); break; }
     case 'war': { const tW = WT('v15', 5) - .05, kw = ss(seg(t, tW, tW + .35));
       g.fillStyle = '#05060e'; g.fillRect(0, 0, W, H); line([[760, 300], [760, 1500]], 12, '#1a1c24'); line([[760, 300], [640, 300]], 10, '#1a1c24'); P(E(630, 320, 40, 22), '#fff0c0', 5); beam([[600, 330], [660, 330], [880, 1500], [380, 1500]], '#ffe6b0', .12);
       P(R(0, 1500, W, 420, 0), '#0c0e16', 0); line([[0, 1500], [W, 1500]], 5, '#2a2a36'); P(E(630, 1500, 260, 26), 'rgba(255,230,170,.12)', 0);
-      if (kw < 1) civ(630, 1500, .95, { face: { look: [0, .7], brow: .6, mouth: 'flat', closed: true } });
-      if (kw > 0) { g.save(); g.globalAlpha = kw; g.fillStyle = 'rgba(80,0,0,.55)'; g.fillRect(0, 0, W, H); glowAt(540, 900, 800, 'rgba(255,20,20,.35)'); kid(540, 900, 2.0, { ...ME, hood: '#1a1a22', look: [0, 0], mouth: 'flat', brow: -1, pupil: .6 }); g.restore(); }
+      if (kw < 1) { civ(630, 1500, .95, { face: { ...COLD, look: [0, .2] } }); coldBrows(630, 1500 - 520 * .95, .95); }
+      if (kw > 0) { g.save(); g.globalAlpha = kw; g.fillStyle = 'rgba(80,0,0,.55)'; g.fillRect(0, 0, W, H); glowAt(540, 900, 800, 'rgba(255,20,20,.35)'); kid(540, 900, 2.0, { ...ME, ...COLD, hood: '#1a1a22', look: [0, 0] }); revengeEyes(540, 900, 2.0, 1, t); g.restore(); }
       rain(t, 1);
       const kt = ss(seg(t, WT('v15', 3) - .1, WT('v15', 3) + .3)); if (kt > 0 && kw < 1) { g.save(); g.globalAlpha = kt * (1 - kw); spaced('ЧЕМПИОН УМЕР', 540, 420, 70, '#ffffff', 8); g.restore(); }
       if (kw > 0) { const sc = 1 + 1.2 * (1 - eo(kw)); g.save(); g.translate(540, 420); g.scale(sc, sc); g.rotate(-.05); g.globalAlpha = kw; P(R(-300, -100, 600, 200, 24), '#c0141c', 10, '#ffffff'); textC('ВОЙНА', 0, 8, 130, '#ffffff', 900); g.restore(); if (t - tW < .25) { g.fillStyle = `rgba(255,255,255,${.35 * (1 - (t - tW) / .25)})`; g.fillRect(0, 0, W, H); } }
@@ -149,7 +154,7 @@ function scene(t) {
     case 'phone': { g.fillStyle = '#0a1024'; g.fillRect(0, 0, W, H); const dawn = g.createLinearGradient(0, 0, 0, 900); dawn.addColorStop(0, 'rgba(255,140,90,0)'); dawn.addColorStop(1, 'rgba(255,140,90,.18)'); g.fillStyle = dawn; g.fillRect(0, 0, W, 900);
       P(R(120, 260, 260, 170, 6), '#3a4a6a', 6); for (const bx of [185, 250, 315]) line([[bx, 262], [bx, 428]], 6, '#0a0a10'); glowAt(250, 340, 260, 'rgba(255,170,120,.22)');
       const ring = t < WT('v16', 5);
-      kid(300, 1000, 1.45, { ...ME, hood: '#3a3a46', look: [.7, .1], mouth: ring ? 'flat' : 'o', open: .4, brow: ring ? .2 : .7 });
+      kid(300, 1000, 1.45, { ...ME, ...COLD, hood: '#3a3a46', look: [.7, .1] }); coldBrows(300, 1000, 1.45);
       callScreen(ring ? t : 0, 720, 900, ring ? 1 : .92);
       if (!ring) { const kb = ss(seg(t, WT('v16', 5), WT('v16', 5) + .25)); glowAt(720, 900, 400, `rgba(80,200,120,${.2 * kb})`); }
       if (t > WT('v16', 14) - .1) stamp('ОДИН', 540, 1250, -.06, WT('v16', 14) - .1, t, 66);
@@ -161,7 +166,7 @@ function scene(t) {
 function cardWin(x, y, w, Y0, draw) { const sc = w / W; g.save(); g.translate(x, y); g.scale(sc, sc); g.translate(0, -Y0); draw(); g.restore(); }
 function cardA(t, x, y, w, h) {   // А: the cage without rules — the hero and Палач face to face behind the chain-link
   cardWin(x, y, w, 1000, () => { cage(t, () => { glowAt(330, 1300, 420, 'rgba(60,140,255,.35)'); glowAt(760, 1300, 420, 'rgba(255,40,40,.4)');
-    fighter(370, 1820, 1.0, { ...ME, dir: 1, turn: .6, look: [.8, 0], brow: -.9, mouth: 'flat' });
+    fighter(370, 1820, 1.0, { ...ME, ...COLD, dir: 1, turn: .6, look: [.8, 0] });
     fighter(715, 1820, 1.0, { ...PALACH, dir: -1, turn: -.6, look: [-.8, 0], mouth: 'smile', brow: -1 }); }, { noBar: true }); });
   g.save(); g.font = '900 60px Rubik'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 12; g.strokeStyle = '#000'; g.strokeText('БЕЗ ПРАВИЛ', x + w / 2, y + 70); g.fillStyle = '#ff3a3a'; g.fillText('БЕЗ ПРАВИЛ', x + w / 2, y + 70); g.restore(); }
 function cardB(t, x, y, w, h) {   // Б: a dark empty lot at night: a car's headlights, a hooded stranger under a lamp
