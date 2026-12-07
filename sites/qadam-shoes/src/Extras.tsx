@@ -85,7 +85,7 @@ export function HangTag({ price }: { price: number }) {
   const strLen = useTransform(swing, a => 1 + Math.abs(a) / 400);
   return (
     <motion.div className="pointer-events-none absolute right-[6%] top-0 z-20 origin-top sm:right-[10%]" style={{ rotate: swing }} initial={{ y: '-100%' }} animate={{ y: 0 }} transition={{ delay: .4, duration: 1.2, ease: [0.16, 1.3, 0.3, 1] }}>
-      <motion.div className="mx-auto h-[18vh] w-[2px] origin-top bg-black/50 sm:h-[24vh]" style={{ scaleY: strLen }} aria-hidden />
+      <motion.div className="mx-auto h-[9vh] w-[2px] origin-top bg-black/50 sm:h-[24vh]" style={{ scaleY: strLen }} aria-hidden />
       <div className="pointer-events-auto relative -mt-1 w-[118px] cursor-grab touch-pan-y select-none active:cursor-grabbing sm:w-[150px]" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up} aria-label={t.tag.hint}>
         <div className="relative rounded-[14px] bg-[#f7f2e8] px-4 pb-4 pt-8 text-center text-ink shadow-[0_18px_30px_-12px_rgba(0,0,0,.45)] ring-1 ring-black/10" style={{ clipPath: 'polygon(22% 0, 78% 0, 100% 12%, 100% 100%, 0 100%, 0 12%)' }}>
           <span className="absolute left-1/2 top-2.5 h-3.5 w-3.5 -translate-x-1/2 rounded-full bg-paper ring-[3px] ring-[#c9a46a]" aria-hidden />
@@ -97,7 +97,7 @@ export function HangTag({ price }: { price: number }) {
           <Barcode className="mx-auto mt-3 h-6 w-[80%]" />
         </div>
       </div>
-      <p className="mt-2 text-center text-[10px] font-semibold uppercase tracking-[.2em] opacity-60">↔ {t.tag.hint}</p>
+      <p className="mt-2 hidden text-center text-[10px] font-semibold uppercase tracking-[.2em] opacity-60 sm:block">↔ {t.tag.hint}</p>
     </motion.div>
   );
 }
