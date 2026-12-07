@@ -1,10 +1,10 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { MODEL, SHOP, T, byId, type Lang } from './data';
+import { SHOP, T, byId, sizeLabel, type Lang } from './data';
 
-export type Line = { id: string; size: number; q: number }; // colourway, EU size, quantity
+export type Line = { id: string; size: number | string; q: number }; // product, size (EU or S/M/L), quantity
 type Ctx = {
   lang: Lang; setLang: (l: Lang) => void; t: (typeof T)['ru'];
-  cart: Line[]; add: (id: string, size: number) => void; inc: (i: number, d: number) => void; clear: () => void;
+  cart: Line[]; add: (id: string, size: number | string) => void; inc: (i: number, d: number) => void; clear: () => void;
   count: number; total: number; cartOpen: boolean; setCartOpen: (v: boolean) => void; waLink: (text?: string) => string; toast: string | null;
 };
 const C = createContext<Ctx | null>(null);
@@ -23,7 +23,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<Ctx>(() => {
     const count = cart.reduce((a, l) => a + l.q, 0), total = cart.reduce((a, l) => a + l.q * byId(l.id)!.price, 0);
-    const order = () => [t.cartUI.hi, ...cart.map(l => `• ${MODEL} ${byId(l.id)!.name}, ${t.cartUI.size} EU ${l.size} × ${l.q} — ${(l.q * byId(l.id)!.price).toLocaleString('ru-RU')} ₸`),
+    const order = () => [t.cartUI.hi, ...cart.map(l => `• ${byId(l.id)!.name}, ${t.cartUI.size} ${sizeLabel(byId(l.id)!, l.size)} × ${l.q} — ${(l.q * byId(l.id)!.price).toLocaleString('ru-RU')} ₸`),
       `${t.cartUI.total}: ${total.toLocaleString('ru-RU')} ₸`].join('\n');
     return {
       lang, setLang, t, cart, count, total, cartOpen, setCartOpen, toast,

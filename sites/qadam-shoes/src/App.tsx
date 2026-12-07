@@ -2,7 +2,8 @@ import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { CHART, COLORS, CUT, MODEL, SHOP, byId, fmt, type Color, type Lang } from './data';
+import { CHART, COLORS, CUT, MODEL, PRODUCTS, SHOP, byId, fmt, sizeLabel, type Color, type Lang } from './data';
+import { Catalog, HangTag, Receipt } from './Extras';
 import { STAGE_ID, Stage, showColor } from './Stage';
 import { useStore } from './store';
 import { Button, Icon } from './components/ui';
@@ -86,6 +87,7 @@ function Hero() {
           {'QADAM'.split('').map((ch, i) => <motion.span key={i} initial={{ y: '60%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: .15 + i * .07, duration: 1.1, ease }}>{ch}</motion.span>)}
         </div>
       </div>
+      <HangTag price={Math.min(...PRODUCTS.filter(p => p.cat === 'shoes').map(p => p.price))} />
       <motion.div className="pointer-events-none relative z-10 mx-auto mt-[16svh] w-[min(94vw,880px)] sm:mt-[8svh]" initial={{ y: '-60vh', rotate: -40 }} animate={{ y: 0, rotate: -10 }} transition={{ delay: .5, duration: 1.4, ease: [0.16, 1.2, 0.3, 1] }}>
         <div data-rot="10"><img src={CUT(c.img)} alt={`${MODEL} ${c.name}`} className="w-full drop-shadow-[0_40px_35px_rgba(80,40,10,.35)] motion-safe:animate-[float_5s_ease-in-out_infinite]" fetchPriority="high" /></div>
       </motion.div>
@@ -123,28 +125,6 @@ function Feats() {
   );
 }
 
-// ---------------------------------------------------------------- the lineup: all four in a row on black
-function Lineup() {
-  const { t } = useStore();
-  return (
-    <section id="lineup" className="scroll-mt-24 bg-ink py-28 text-paper sm:py-36">
-      <Wrap>
-        <Up><p className="text-xs font-bold uppercase tracking-[.3em] text-paper/60">{t.lineup.kick}</p><h2 className="mt-4 max-w-3xl font-display text-4xl font-black uppercase leading-[.95] tracking-[-.03em] sm:text-6xl">{t.lineup.title}</h2></Up>
-        <div className="-mx-6 mt-14 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4 [scrollbar-width:none]">
-          {COLORS.map((c, i) => (
-            <Up key={c.id} delay={i * .08} className="w-[78%] shrink-0 snap-start sm:w-auto">
-              <button type="button" onClick={() => showColor(i)} className="group block w-full overflow-hidden rounded-[28px] text-left" style={vars(c)}>
-                <div className="relative grid aspect-square place-items-center overflow-hidden bg-[radial-gradient(circle_at_50%_45%,rgba(255,255,255,.25),transparent_65%)]"><img src={CUT(c.img)} alt="" loading="lazy" className="w-[82%] -rotate-6 drop-shadow-[0_20px_20px_rgba(0,0,0,.35)] transition-transform duration-700 ease-out group-hover:-rotate-12 group-hover:scale-110" /></div>
-                <div className="flex items-end justify-between p-5"><div><p className="font-display text-xl font-black">{c.name}</p><p className="mt-1 text-sm opacity-80">{fmt(c.price)}</p></div><span className="grid h-11 w-11 place-items-center rounded-full bg-[var(--ink)] text-[var(--bg)] transition-transform duration-300 group-hover:translate-x-1" aria-label={t.lineup.look}><Icon.arrow /></span></div>
-              </button>
-            </Up>
-          ))}
-        </div>
-      </Wrap>
-    </section>
-  );
-}
-
 function Sizes() {
   const { t } = useStore();
   return (
@@ -164,28 +144,14 @@ function Sizes() {
 
 // ---------------------------------------------------------------- the bag: "ready — just send it"
 function Bag() {
-  const { t, count, setCartOpen, waLink } = useStore();
-  const ref = useRef<HTMLElement>(null); const reduce = useReducedMotion();
+  const { t, setCartOpen, waLink } = useStore();
   const [copied, setCopied] = useState(false);
-  useLayoutEffect(() => {
-    if (reduce || !ref.current) return;
-    const ctx = gsap.context(() => gsap.fromTo('.bag', { rotate: -14, y: -60 }, { rotate: 6, y: 20, ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top bottom', end: 'bottom top', scrub: true } }), ref);
-    return () => ctx.revert();
-  }, [reduce]);
   const copy = async () => { try { await navigator.clipboard.writeText(SHOP.url); } catch { /* old browser */ } setCopied(true); setTimeout(() => setCopied(false), 1800); };
   const c = COLORS[3];
   return (
-    <section ref={ref} id="order" className="scroll-mt-24 overflow-hidden py-28 sm:py-36" style={vars(c)}>
+    <section id="order" className="scroll-mt-24 overflow-hidden py-28 sm:py-36" style={vars(c)}>
       <Wrap className="grid items-center gap-14 lg:grid-cols-2">
-        <div className="relative mx-auto h-[380px] w-[300px]" aria-hidden>
-          <div className="bag absolute inset-0 origin-top">
-            <div className="absolute left-1/2 top-0 h-28 w-36 -translate-x-1/2 rounded-t-full border-[10px] border-b-0 border-ink" />
-            <div className="absolute inset-x-0 bottom-0 top-16 flex flex-col items-center justify-center rounded-b-[26px] rounded-t-[10px] bg-ink text-paper shadow-soft">
-              <span className="font-display text-4xl font-black tracking-tight">QADAM</span><span className="mt-2 text-[10px] uppercase tracking-[.4em] text-paper/60">Астана</span>
-              {count > 0 && <span className="absolute -right-4 -top-4 grid h-14 w-14 place-items-center rounded-full bg-[#ff4d2e] font-display text-xl font-black text-white">{count}</span>}
-            </div>
-          </div>
-        </div>
+        <Receipt />
         <Up>
           <p className="text-xs font-bold uppercase tracking-[.3em] opacity-70">{t.bag.kick}</p>
           <h2 className="mt-4 font-display text-4xl font-black uppercase leading-[.95] tracking-[-.03em] sm:text-6xl">{t.bag.title}</h2>
@@ -219,12 +185,12 @@ function Cart() {
               {!cart.length && <p className="py-16 text-center text-smoke">{t.cartUI.empty}</p>}
               <ul className="space-y-3">{cart.map((l, i) => { const c = byId(l.id)!; return (
                 <li key={l.id + l.size} className="flex items-center gap-4 rounded-2xl bg-white p-3 ring-1 ring-black/5">
-                  <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl" style={{ background: c.bg }}><img src={CUT(c.img)} alt="" className="w-[88%]" /></div>
-                  <div className="min-w-0 flex-1"><p className="font-display font-bold">{c.name}</p><p className="text-xs text-smoke">{MODEL} · EU {l.size}</p><p className="text-sm font-semibold">{fmt(c.price * l.q)}</p></div>
+                  <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl" style={{ background: c.bg }}><img src={CUT(c.img)} alt="" className="max-h-[85%] max-w-[88%] object-contain" /></div>
+                  <div className="min-w-0 flex-1"><p className="font-display font-bold">{c.name}</p><p className="text-xs text-smoke">{sizeLabel(c, l.size)}</p><p className="text-sm font-semibold">{fmt(c.price * l.q)}</p></div>
                   <div className="flex items-center gap-1.5">
-                    <button type="button" onClick={() => inc(i, -1)} aria-label={`${t.cartUI.less}: ${c.name} EU ${l.size}`} className="grid h-9 w-9 place-items-center rounded-full bg-ink/5"><Icon.minus width={16} /></button>
+                    <button type="button" onClick={() => inc(i, -1)} aria-label={`${t.cartUI.less}: ${c.name} ${sizeLabel(c, l.size)}`} className="grid h-9 w-9 place-items-center rounded-full bg-ink/5"><Icon.minus width={16} /></button>
                     <span className="w-6 text-center font-bold tabular-nums">{l.q}</span>
-                    <button type="button" onClick={() => inc(i, 1)} aria-label={`${t.cartUI.more}: ${c.name} EU ${l.size}`} className="grid h-9 w-9 place-items-center rounded-full bg-ink/5"><Icon.plus width={16} /></button>
+                    <button type="button" onClick={() => inc(i, 1)} aria-label={`${t.cartUI.more}: ${c.name} ${sizeLabel(c, l.size)}`} className="grid h-9 w-9 place-items-center rounded-full bg-ink/5"><Icon.plus width={16} /></button>
                   </div>
                 </li>); })}</ul>
             </div>
@@ -267,7 +233,7 @@ export default function App() {
       <main id="main">
         <Hero /><Feats />
         <Stage />
-        <Lineup /><Sizes /><Bag />
+        <Catalog /><Sizes /><Bag />
       </main>
       <footer className="border-t border-black/10 py-12"><Wrap className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><span className="font-display text-2xl font-black">QADAM</span><p className="max-w-md text-sm text-smoke">{t.footer}</p></Wrap></footer>
       <Cart /><Fab />

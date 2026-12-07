@@ -26,17 +26,19 @@ function Spin({ src, alt, active }: { src: string; alt: string; active: MotionVa
   const glare = useTransform(sy, [-55, 0, 55], ['120%', '0%', '-120%']);
   const pe = useTransform(active, v => (Math.abs(v) < .2 ? 'auto' : 'none'));
   const start = useRef<{ x: number; y: number } | null>(null);
-  const move = (e: RPE) => { if (!start.current) return; ry.set(Math.max(-55, Math.min(55, (e.clientX - start.current.x) * .35))); rx.set(Math.max(-18, Math.min(18, -(e.clientY - start.current.y) * .15))); };
+  const move = (e: RPE) => { if (!start.current) return; ry.set(Math.max(-55, Math.min(55, (e.clientX - start.current.x) * .6))); rx.set(Math.max(-18, Math.min(18, -(e.clientY - start.current.y) * .15))); };
   const end = () => { start.current = null; ry.set(0); rx.set(0); };
   const mask = { WebkitMaskImage: `url(${src})`, maskImage: `url(${src})`, WebkitMaskSize: '100% 100%', maskSize: '100% 100%' } as React.CSSProperties;
   return (
     <motion.div style={{ pointerEvents: pe }} className="relative cursor-grab touch-pan-y select-none active:cursor-grabbing [perspective:1100px]"
       onPointerDown={e => { start.current = { x: e.clientX, y: e.clientY }; (e.target as HTMLElement).setPointerCapture?.(e.pointerId); }} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onPointerLeave={end}>
+      <motion.div animate={{ rotateY: [-12, 12] }} transition={{ duration: 3.2, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' }} style={{ transformStyle: 'preserve-3d' }}>{/* gentle idle sway: it looks alive even untouched */}
       <motion.div style={{ rotateY: sy, rotateX: sx, transformStyle: 'preserve-3d' }} whileTap={{ scale: 1.04 }} className="relative">
         <img src={src} alt={alt} draggable={false} className="pointer-events-none w-full drop-shadow-[0_35px_30px_rgba(0,0,0,.3)]" />
         <div className="pointer-events-none absolute inset-0 overflow-hidden" style={mask} aria-hidden>
           <motion.div className="absolute inset-y-0 -left-1/2 w-[200%]" style={{ x: glare, background: 'linear-gradient(105deg, transparent 42%, rgba(255,255,255,.55) 50%, transparent 58%)' }} />
         </div>
+      </motion.div>
       </motion.div>
     </motion.div>
   );
@@ -64,19 +66,17 @@ function Giant({ c, i, p }: { c: Color; i: number; p: MotionValue<number> }) {
 
 // 3D shapes around the shoe: position (% of the stage box), size, depth blur, how fast it drifts with the scroll
 const SLOTS = [
-  { l: 2, t: 6, w: 15, b: 0, img: 0, sp: 1.6 }, { l: 78, t: 2, w: 12, b: 0, img: 1, sp: 2.4 }, { l: 86, t: 52, w: 9, b: 1.5, img: 0, sp: 3.2 },
-  { l: 0, t: 60, w: 11, b: 0, img: 1, sp: 2 }, { l: 62, t: 80, w: 20, b: 6, img: 0, sp: 4.5 }, { l: 32, t: -4, w: 7, b: 2.5, img: 1, sp: 3.6 },
+  { l: 4, t: 8, w: 10, b: 0, img: 0, sp: 1.6 }, { l: 82, t: 4, w: 8, b: 0, img: 1, sp: 2.4 },
+  { l: 88, t: 58, w: 6, b: 1.5, img: 0, sp: 3.2 }, { l: 2, t: 64, w: 7, b: 1, img: 1, sp: 2 },
 ];
 function Shape({ c, i, p, s, k }: { c: Color; i: number; p: MotionValue<number>; s: (typeof SLOTS)[number]; k: number }) {
   const q = useQ(p, i);
   const y = useTransform(q, v => `${v * -s.sp * 60}%`), x = useTransform(q, v => `${v * -s.sp * 25}%`);
   const rotate = useTransform(q, v => v * 140 * (k % 2 ? 1 : -1)), opacity = useTransform(q, v => 1 - Math.min(1, Math.abs(v) * 1.4));
-  const pe = useTransform(q, v => (Math.abs(v) < .2 ? 'auto' : 'none'));
   return (
-    <motion.div className="absolute" style={{ left: `${s.l}%`, top: `${s.t}%`, width: `${s.w}%`, y, x, rotate, opacity, pointerEvents: pe, filter: s.b ? `blur(${s.b}px)` : undefined, zIndex: s.b > 3 ? 30 : 25 }}>
+    <motion.div className="pointer-events-none absolute" style={{ left: `${s.l}%`, top: `${s.t}%`, width: `${s.w}%`, y, x, rotate, opacity, filter: s.b ? `blur(${s.b}px)` : undefined, zIndex: 5 }} aria-hidden>
       <div className="motion-safe:animate-[float_6s_ease-in-out_infinite]" style={{ animationDelay: `${-k * 1.3}s` }}>
-        <motion.img src={OBJ(c.decor[s.img])} alt="" draggable={false} drag dragSnapToOrigin dragElastic={.7} dragTransition={{ bounceStiffness: 260, bounceDamping: 12 }}
-          whileHover={{ scale: 1.08 }} whileDrag={{ scale: 1.2, cursor: 'grabbing' }} className="w-full cursor-grab touch-none drop-shadow-[0_25px_25px_rgba(0,0,0,.25)]" />
+        <img src={OBJ(c.decor[s.img])} alt="" draggable={false} className="w-full drop-shadow-[0_25px_25px_rgba(0,0,0,.25)]" />
       </div>
     </motion.div>
   );
