@@ -91,14 +91,12 @@ function shot(t) {
   const wide = (face, c0, c1, o = {}) => { cam(K(u, c0[0], c1[0]), K(u, c0[1], c1[1]), K(u, c0[2], c1[2]), t, .35); deskScene(g, t, face, o); grade(o.grade || 'rgba(30,50,120,.3)', .5); };
   const mClose = (e, o = {}) => { closeBack('neutral', 760); deskBand(1260); O.push(() => mascot(g, 470, 1270, 2.3 + .08 * u, t, e, o)); };
   const onScreen = (L, o = {}) => { closeBack('neutral', 470); deskBand(1300); O.push(() => { laptopScreen(t, dt, L, o); mascot(g, 860, 1318, .55, t, o.me || 'open', { look: -1 }); }); };
-  const cap = () => O.push(() => memeTop(1));
+  const cap = () => O.push(() => memeTop2());
   switch (s) {
-    case 'type': wide('neutral', [540, 1180, 1.3], [540, 1165, 1.4], { type: 1, me: 'open' });
-      O.push(() => chatBubble('Сделай красиво.', 610, 760, ss(seg(dt, .15, .4)), false)); cap(); break;
-    case 'reply': onScreen([{ at: 0, s: '> сделай красиво', c: '#aab4c0' }, { at: .25, s: '● А что именно', c: AMB, sz: 60 }, { at: .45, s: '  изменить?', c: AMB, sz: 60 }], { me: 'open' }); cap(); break;
-    case 'pick': { overShoulder(t, dt); O.push(() => memeTop(1)); break; }
-    case 'card1': { wide('neutral', [540, 1080, 1.75], [540, 1075, 1.8], { look: 0, lookY: .1, me: 'wide' }); const k = eo(seg(dt, 0, .35));
-      O.push(() => { screen(); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 0, W, H); memeCard(470, lerp(1100, 900, k), lerp(1.5, 1.2, k), -.05 + Math.sin(t * 2) * .015, 'guy', 1, true); }); cap(); break; }
+    case 'wide': wide('neutral', [560, 1150, 1.3], [560, 1140, 1.42], { type: 1, me: 'open', look: -.2, lookY: .5 }); cap(); break;
+    case 'chat': onScreen([], { me: 'open' }); O.push(() => chatUI(dt)); cap(); break;
+    case 'pick': overShoulder(t, dt); cap(); break;
+    case 'card': { cardOnDesk(t, dt, u); cap(); const fd = ss(seg(dt, 2.6, 3.6)); O.push(() => { screen(); g.fillStyle = `rgba(0,0,0,${.75 * fd})`; g.fillRect(0, 0, W, H); }); break; }
     default: { screen(); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); }
   }
   return O;
@@ -219,10 +217,10 @@ function memeCard(x, y, s, rot, who, a, hand = true) { if (a <= 0) return; scree
   const bot = who === 'bot', cw = 560, ch = 800, frame = bot ? '#d97757' : '#f6f2ea';
   g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 50; g.shadowOffsetY = 24; rr(-cw / 2, -ch / 2, cw, ch, 34); g.fillStyle = frame; g.fill(); g.shadowColor = 'transparent'; g.lineWidth = 8; g.strokeStyle = '#1a1014'; g.stroke();
   g.font = '900 54px Rubik'; g.fillStyle = bot ? '#fff' : '#d8232a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('♥', -cw / 2 + 46, -ch / 2 + 50); g.save(); g.rotate(Math.PI); g.fillText('♥', -cw / 2 + 46, -ch / 2 + 50); g.restore();
-  const pw = cw - 80, ph = Math.round(pw * 600 / 660), im = bot ? MEME2 : MEME1, EM = EMOS[who];   // the meme picture, then the meme text on top (white, black outline)
-  g.save(); g.translate(0, -20); rr(-pw / 2, -ph / 2, pw, ph, 10); g.save(); g.clip(); if (EM) { const gr2 = g.createLinearGradient(0, -ph / 2, 0, ph / 2); gr2.addColorStop(0, EM[1]); gr2.addColorStop(1, EM[2]); g.fillStyle = gr2; g.fillRect(-pw / 2, -ph / 2, pw, ph); g.font = '220px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(EM[0], 0, 10); } else g.drawImage(im, -pw / 2, -ph / 2, pw, ph); g.restore(); g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.6)'; g.stroke();
-  const T = EM ? [EM[3], EM[4]] : bot ? ['скажешь «красиво»', 'получишь «как-нибудь»'] : ['делай как надо', 'как не надо, не делай'];
-  g.lineJoin = 'round'; g.textAlign = 'center'; g.textBaseline = 'middle'; [[T[0], -ph / 2 + 50], [T[1], ph / 2 - 50]].forEach(([txt, yy]) => { g.font = '700 56px Rubik'; const sz = Math.floor(Math.min(56, 56 * (pw - 30) / g.measureText(txt).width)); g.font = `700 ${sz}px Rubik`;
+  const pw = cw - 80, ph = Math.round(pw * 600 / 660), im = bot ? MEME2 : MEME1, EM = EMOS[who], LP = LAND[who];   // the meme picture, then the meme text on top (white, black outline)
+  g.save(); g.translate(0, -20); rr(-pw / 2, -ph / 2, pw, ph, 10); g.save(); g.clip(); if (LP) { landPic(g, pw, ph, LP); } else if (EM) { const gr2 = g.createLinearGradient(0, -ph / 2, 0, ph / 2); gr2.addColorStop(0, EM[1]); gr2.addColorStop(1, EM[2]); g.fillStyle = gr2; g.fillRect(-pw / 2, -ph / 2, pw, ph); g.font = '220px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(EM[0], 0, 10); } else g.drawImage(im, -pw / 2, -ph / 2, pw, ph); g.restore(); g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.6)'; g.stroke();
+  const T = LP ? null : EM ? [EM[3], EM[4]] : bot ? ['скажешь «красиво»', 'получишь «как-нибудь»'] : ['делай как надо', 'как не надо, не делай'];
+  if (T) g.lineJoin = 'round', g.textAlign = 'center', g.textBaseline = 'middle', [[T[0], -ph / 2 + 50], [T[1], ph / 2 - 50]].forEach(([txt, yy]) => { g.font = '700 56px Rubik'; const sz = Math.floor(Math.min(56, 56 * (pw - 30) / g.measureText(txt).width)); g.font = `700 ${sz}px Rubik`;
     g.lineWidth = 9; g.strokeStyle = '#000'; g.strokeText(txt, 0, yy); g.fillStyle = '#fff'; g.fillText(txt, 0, yy); }); g.restore();
   // the hand that holds it: the guy's fingers, or the mascot's orange block
   if (!hand) {} else if (bot) { rr(-60, ch / 2 - 60, 120, 110, 26); g.fillStyle = '#d97757'; g.fill(); g.lineWidth = 7; g.strokeStyle = BRN; g.stroke(); }
@@ -253,7 +251,7 @@ function overShoulder(t, dt) { screen();
   // his arms (blue hoodie sleeves) and the back of his head
   const up = eo(seg(dt, 0, .4)), grab = ss(seg(dt, 1.7, 2.1)), lift = ss(seg(dt, 2.1, 3.0));
   const LH = [360, lerp(1300, 1060, up)];   // left hand: holds the fan
-  const order = ['e1', 'guy', 'e2', 'e3'], angs = [-.5, -.17, .17, .5], hov = dt < 1.7 ? Math.floor(clamp((dt - .45) / .3, 0, 3.99)) : 1;
+  const order = ['l1', 'guy', 'l2', 'l3'], angs = [-.5, -.17, .17, .5], hov = dt < 1.7 ? [3, 2, 0, 1][Math.floor(clamp((dt - .45) / .3, 0, 3.99))] : 1;
   const cardPos = i => { const a = angs[i] - .15, r = 270 + (hov === i && dt < 1.7 ? 36 : 0); return [LH[0] + Math.sin(a) * r, LH[1] - Math.cos(a) * r, a]; };
   // right hand: hovers over the cards one by one, then takes the wolf card and lifts it toward us
   const [wx, wy] = cardPos(1); const hp = cardPos(hov); let RH = [lerp(820, hp[0] + 40, up), lerp(1400, hp[1] - 40, up)];
@@ -269,6 +267,31 @@ function overShoulder(t, dt) { screen();
   g.fillStyle = '#2a2132'; g.beginPath(); g.ellipse(520, 1720, 230, 210, -.1, 0, TAU); g.fill(); g.stroke();
   g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 10; for (let i = 0; i < 7; i++) { g.beginPath(); g.moveTo(420 + i * 30, 1560); g.quadraticCurveTo(400 + i * 34, 1700, 430 + i * 28, 1880); g.stroke(); }
   vignette(.45); }
+// the caption the way the meme has it: sentence case, two lines, «Claude» in orange
+function memeTop2() { screen(); g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.font = '700 54px Rubik';
+  const L1 = [['Когда ', '#fff'], ['Claude', '#ff9a6a'], [' просит', '#fff']]; let tw = L1.reduce((p, [w]) => p + g.measureText(w).width, 0), x = 470 - tw / 2; g.textAlign = 'left';
+  for (const [w, c] of L1) { g.lineWidth = 10; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText(w, x, 205); g.fillStyle = c; g.fillText(w, x, 205); x += g.measureText(w).width; }
+  g.textAlign = 'center'; g.lineWidth = 10; g.strokeText('уточнить мою же задачу', 470, 268); g.fillStyle = '#fff'; g.fillText('уточнить мою же задачу', 470, 268); g.restore(); }
+// the chat on the laptop: «Claude» header, his message, my message, then the big question
+function chatUI(dt) { screen(); const x = 96, y = 400, w = 788, h = 700; g.save(); rr(x, y, w, h, 18); g.fillStyle = '#262a36'; g.fill(); g.clip();
+  g.fillStyle = '#20232d'; g.fillRect(x, y, w, 96); g.font = 'italic 700 46px Georgia, serif'; g.fillStyle = '#e8a080'; g.textBaseline = 'middle'; g.fillText('Claude', x + 40, y + 50);
+  const B = (txt, bx, by, right, a, sz = 40) => { if (a <= 0) return; g.save(); g.globalAlpha = a; g.translate(0, 20 * (1 - a)); g.font = `700 ${sz}px Rubik`; const bw = g.measureText(txt).width + 60; const X = right ? x + w - 40 - bw : bx;
+    rr(X, by, bw, sz + 44, 24); g.fillStyle = right ? '#3a4050' : '#323745'; g.fill(); g.fillStyle = '#eef0f6'; g.textBaseline = 'middle'; g.fillText(txt, X + 30, by + (sz + 44) / 2 + 2); g.restore(); };
+  B('Посмотрел макет.', x + 40, y + 140, false, eo(seg(dt, .05, .3)));
+  B('Сделай красиво.', 0, y + 250, true, eo(seg(dt, .45, .7)));
+  B('А что именно изменить?', x + 40, y + 380, false, eo(seg(dt, 1.0, 1.25)), 54);
+  g.restore(); }
+// a landscape picture for the other cards: sky, sun, mountains, a lake
+const LAND = { l1: ['#7ab8ff', '#dff0ff', '#4a6a8a', '#2a4a6a', '#3a7aa8'], l2: ['#ff9a6a', '#ffe0b0', '#7a4a5a', '#4a2a3a', '#c86a5a'], l3: ['#5ad0c0', '#e0fff8', '#3a7a6a', '#1a4a40', '#2a8a9a'] };
+function landPic(q, w, h, P5) { const gr = q.createLinearGradient(0, -h / 2, 0, 0); gr.addColorStop(0, P5[0]); gr.addColorStop(1, P5[1]); q.fillStyle = gr; q.fillRect(-w / 2, -h / 2, w, h);
+  q.fillStyle = 'rgba(255,255,240,.9)'; q.beginPath(); q.arc(w * .22, -h * .25, w * .08, 0, TAU); q.fill();
+  q.fillStyle = P5[2]; q.beginPath(); q.moveTo(-w / 2, h * .1); q.lineTo(-w * .2, -h * .25); q.lineTo(w * .05, h * .02); q.lineTo(w * .28, -h * .18); q.lineTo(w / 2, h * .08); q.lineTo(w / 2, h * .15); q.lineTo(-w / 2, h * .15); q.fill();
+  q.fillStyle = '#fff'; q.beginPath(); q.moveTo(-w * .2, -h * .25); q.lineTo(-w * .27, -h * .15); q.lineTo(-w * .13, -h * .15); q.fill(); q.beginPath(); q.moveTo(w * .28, -h * .18); q.lineTo(w * .23, -h * .1); q.lineTo(w * .33, -h * .1); q.fill();
+  q.fillStyle = P5[3]; q.fillRect(-w / 2, h * .15, w, h * .06); q.fillStyle = P5[4]; q.fillRect(-w / 2, h * .21, w, h * .3); q.fillStyle = 'rgba(255,255,255,.25)'; for (let i = 0; i < 5; i++) q.fillRect(-w * .4 + i * w * .17, h * .28 + (i % 2) * h * .07, w * .1, 4); }
+// the wolf card lying on the desk, seen from above, slowly closer
+function cardOnDesk(t, dt, u) { screen(); g.fillStyle = '#9a6844'; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 4; for (let i = -6; i < 14; i++) { g.beginPath(); g.moveTo(i * 120, 0); g.lineTo(i * 120 - 500, H); g.stroke(); }
+  const lg = g.createRadialGradient(500, 700, 0, 500, 700, 1000); lg.addColorStop(0, 'rgba(255,210,150,.3)'); lg.addColorStop(1, 'rgba(0,0,0,.25)'); g.fillStyle = lg; g.fillRect(0, 0, W, H);
+  const k = eo(seg(dt, 0, .5)); memeCard(470, lerp(1000, 960, k), lerp(1.05, 1.15, u), lerp(-.2, -.1, k), 'guy', 1, false); vignette(.45); }
 // the «beautiful» page the mascot makes from a vague request: a rainbow, glitter, a blinking wobbling title, emoji everywhere
 function uglySite(t, dt) { screen(); const x = 96, y = 400, w = 788, h = 700, k = ss(seg(dt, .1, .5)); g.save(); rr(x, y, w, h, 18); g.clip();
   for (let i = 0; i < 7; i++) { g.fillStyle = `hsl(${(i * 52 + t * 160) % 360}, 95%, 60%)`; g.fillRect(x, y + i * h / 7, w, h / 7 + 1); } g.globalAlpha = k;
@@ -309,15 +332,13 @@ function render(t) {
   for (const c of CUTS()) { const d = t - c; if (d > -.05 && d < .08) { g.fillStyle = `rgba(255,255,255,${.16 * (1 - Math.abs(d - .015) / .065)})`; g.fillRect(0, 0, W, H); } }
   captions(t);
 }
-const CUTS = (() => { let c = null; return () => c || (c = BEATS.slice(1).filter(([, n]) => n !== 'card1').map(([, n]) => b0(n))); })();
+const CUTS = (() => { let c = null; return () => c || (c = BEATS.slice(1).filter(() => true).map(([, n]) => b0(n))); })();
 function epEvents() {
   const ev = [], at = (s, o = 0) => b0(s) + o;
-  ev.push({ t: 0, type: 'sting' }); ev.push({ t: at('type', .2), type: 'pop' });
-  for (let x = at('type', .1); x < at('type', .9); x += .07) ev.push({ t: x, type: 'click' });
-  ev.push({ t: at('reply', .25), type: 'pop' });
-  ev.push({ t: at('pick', .05), type: 'whoosh' }); for (let i = 0; i < 4; i++) ev.push({ t: at('pick', .45 + i * .3), type: 'click' });
-  ev.push({ t: at('pick', 1.9), type: 'whoosh' }); ev.push({ t: at('card1', .05), type: 'hit' });
-  for (const c of CUTS()) ev.push({ t: c - .1, type: 'whoosh' });
+  for (let x = at('wide', .2); x < at('wide', 1.3); x += .09) ev.push({ t: x, type: 'click' });
+  ev.push({ t: at('chat', .05), type: 'pop' }); ev.push({ t: at('chat', .45), type: 'pop' }); ev.push({ t: at('chat', 1.0), type: 'pop' });
+  ev.push({ t: at('pick', .05), type: 'whoosh' }); for (let i = 0; i < 4; i++) ev.push({ t: at('pick', .45 + i * .3), type: 'click' }); ev.push({ t: at('pick', 1.9), type: 'whoosh' });
+  ev.push({ t: at('card', .05), type: 'hit' });
   return ev;
 }
 function events() {
