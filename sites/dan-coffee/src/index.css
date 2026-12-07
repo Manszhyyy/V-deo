@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { @apply bg-cream-50 font-sans text-espresso-900 antialiased; text-rendering: optimizeLegibility; }
+  ::selection { @apply bg-latte-400/40; }
+  :focus-visible { outline: 2px solid #b5875c; outline-offset: 3px; }
+  img { -webkit-user-drag: none; }
+}
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes drop { 0% { transform: translateY(-100%); } 100% { transform: translateY(200%); } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
