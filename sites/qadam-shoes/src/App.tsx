@@ -2,7 +2,8 @@ import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { CHART, COLORS, IMG, MODEL, SHOP, SIZES, byId, fmt, type Color, type Lang } from './data';
+import { CHART, COLORS, CUT, MODEL, SHOP, byId, fmt, type Color, type Lang } from './data';
+import { STAGE_ID, Stage, showColor } from './Stage';
 import { useStore } from './store';
 import { Button, Icon } from './components/ui';
 
@@ -40,7 +41,7 @@ function Lang() {
 function Header() {
   const { t, count, setCartOpen } = useStore();
   const [open, setOpen] = useState(false);
-  const links: [string, string][] = [['colors', t.nav.colors], ['lineup', t.nav.lineup], ['sizes', t.nav.sizes], ['order', t.nav.order]];
+  const links: [string, string][] = [[STAGE_ID, t.nav.colors], ['lineup', t.nav.lineup], ['sizes', t.nav.sizes], ['order', t.nav.order]];
   useEffect(() => { document.body.style.overflow = open ? 'hidden' : ''; }, [open]);
   const nav = (id: string) => { setOpen(false); setTimeout(() => go(id), 50); };
   return (
@@ -86,7 +87,7 @@ function Hero() {
         </div>
       </div>
       <motion.div className="pointer-events-none relative z-10 mx-auto mt-[16svh] w-[min(94vw,880px)] sm:mt-[8svh]" initial={{ y: '-60vh', rotate: -40 }} animate={{ y: 0, rotate: -10 }} transition={{ delay: .5, duration: 1.4, ease: [0.16, 1.2, 0.3, 1] }}>
-        <div data-rot="10"><img src={IMG(c.img)} alt={`${MODEL} ${c.name}`} className="shoe w-full motion-safe:animate-[float_5s_ease-in-out_infinite]" fetchPriority="high" /></div>
+        <div data-rot="10"><img src={CUT(c.img)} alt={`${MODEL} ${c.name}`} className="w-full drop-shadow-[0_40px_35px_rgba(80,40,10,.35)] motion-safe:animate-[float_5s_ease-in-out_infinite]" fetchPriority="high" /></div>
       </motion.div>
       <Wrap className="relative z-10 mt-auto pb-12">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
@@ -99,7 +100,7 @@ function Hero() {
           <motion.div className="max-w-md" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.3, duration: .9, ease }}>
             <p className="text-base leading-relaxed opacity-80">{t.hero.lead}</p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <Button onClick={() => go('colors')}>{t.hero.cta1}<Icon.arrow className="transition-transform group-hover:translate-x-1" /></Button>
+              <Button onClick={() => showColor(0)}>{t.hero.cta1}<Icon.arrow className="transition-transform group-hover:translate-x-1" /></Button>
               <Button variant="ghost" href={waLink(t.cartUI.hi)} external><Icon.wa />{t.hero.cta2}</Button>
             </div>
           </motion.div>
@@ -122,46 +123,6 @@ function Feats() {
   );
 }
 
-// ---------------------------------------------------------------- one colourway = one full-screen scene: background, giant name, the shoe, a glass product card
-function ProductCard({ c, i }: { c: Color; i: number }) {
-  const { t, lang, add, cart } = useStore();
-  const [size, setSize] = useState<number | null>(null);
-  const [warn, setWarn] = useState(false);
-  const inCart = cart.some(l => l.id === c.id);
-  const glass = c.dark ? 'bg-white/[.07] ring-white/15' : 'bg-white/45 ring-black/10';
-  return (
-    <Up className={`rounded-[28px] p-6 ring-1 backdrop-blur-xl sm:p-7 ${glass}`}>
-      <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[.24em] opacity-70"><span>{MODEL}</span><span>0{i + 1} / 0{COLORS.length}</span></div>
-      <h3 className="mt-3 font-display text-4xl font-black tracking-tight">{c.name}</h3>
-      <p className="mt-2 text-sm leading-relaxed opacity-80">{c[lang]}</p>
-      <p className="mt-5 font-display text-2xl font-bold">{fmt(c.price)}</p>
-      <div className="mt-5 flex items-center justify-between text-xs font-semibold opacity-80"><span id={`sz-${c.id}`}>{t.card.size}</span><button type="button" onClick={() => go('sizes')} className="underline underline-offset-4">{t.card.chart}</button></div>
-      <div role="radiogroup" aria-labelledby={`sz-${c.id}`} className="mt-2.5 grid grid-cols-5 gap-1.5">
-        {SIZES.map(s => <button key={s} type="button" role="radio" aria-checked={size === s} onClick={() => { setSize(s); setWarn(false); }}
-          className={`h-11 rounded-xl text-sm font-bold transition-all duration-200 ${size === s ? 'scale-105 bg-[var(--ink)] text-[var(--bg)]' : `${c.dark ? 'bg-white/10 hover:bg-white/20' : 'bg-black/5 hover:bg-black/10'}`}`}>{s}</button>)}
-      </div>
-      <AnimatePresence>{warn && <motion.p role="alert" className="mt-3 text-sm font-semibold" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>{t.card.pick}</motion.p>}</AnimatePresence>
-      <Button className="mt-5 w-full" onClick={() => (size ? add(c.id, size) : setWarn(true))} label={`${t.card.add}: ${MODEL} ${c.name}`}>
-        {inCart ? <Icon.check /> : <Icon.bag />}{inCart ? t.card.added : t.card.add}{size ? ` · EU ${size}` : ''}
-      </Button>
-    </Up>
-  );
-}
-function Colorway({ c, i }: { c: Color; i: number }) {
-  const ref = useRef<HTMLElement>(null); useScrub(ref);
-  return (
-    <section ref={ref} id={`c-${c.id}`} className="relative flex min-h-[100svh] items-center overflow-hidden" style={vars(c)} aria-label={`${MODEL} ${c.name}`}>
-      <div className="pointer-events-none absolute inset-x-0 top-[14%] whitespace-nowrap lg:top-1/2 lg:-translate-y-1/2" aria-hidden>
-        <div data-x={i % 2 ? -8 : 8} className="text-center font-display font-black leading-none tracking-[-.05em]" style={{ color: c.giant, fontSize: 'clamp(5.5rem, 22vw, 21rem)' }}>{c.name}</div>
-      </div>
-      <Wrap className="relative grid items-center gap-4 py-28 lg:grid-cols-[1.35fr_.65fr] lg:gap-10">
-        <div data-rot={i % 2 ? -12 : 12} className="mx-auto w-[min(100%,760px)]"><img src={IMG(c.img)} alt={`${MODEL} ${c.name}`} loading="lazy" className="shoe w-full" style={{ transform: c.id === 'crimson' || c.id === 'night' ? 'scale(1.35)' : undefined }} /></div>
-        <ProductCard c={c} i={i} />
-      </Wrap>
-    </section>
-  );
-}
-
 // ---------------------------------------------------------------- the lineup: all four in a row on black
 function Lineup() {
   const { t } = useStore();
@@ -172,8 +133,8 @@ function Lineup() {
         <div className="-mx-6 mt-14 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4 [scrollbar-width:none]">
           {COLORS.map((c, i) => (
             <Up key={c.id} delay={i * .08} className="w-[78%] shrink-0 snap-start sm:w-auto">
-              <button type="button" onClick={() => go(`c-${c.id}`)} className="group block w-full overflow-hidden rounded-[28px] text-left" style={vars(c)}>
-                <div className="relative aspect-square overflow-hidden"><img src={IMG(c.img)} alt="" loading="lazy" className="shoe h-full w-full object-cover transition-transform duration-700 ease-out group-hover:-rotate-6 group-hover:scale-110" style={{ scale: c.id === 'crimson' || c.id === 'night' ? '1.3' : undefined }} /></div>
+              <button type="button" onClick={() => showColor(i)} className="group block w-full overflow-hidden rounded-[28px] text-left" style={vars(c)}>
+                <div className="relative grid aspect-square place-items-center overflow-hidden bg-[radial-gradient(circle_at_50%_45%,rgba(255,255,255,.25),transparent_65%)]"><img src={CUT(c.img)} alt="" loading="lazy" className="w-[82%] -rotate-6 drop-shadow-[0_20px_20px_rgba(0,0,0,.35)] transition-transform duration-700 ease-out group-hover:-rotate-12 group-hover:scale-110" /></div>
                 <div className="flex items-end justify-between p-5"><div><p className="font-display text-xl font-black">{c.name}</p><p className="mt-1 text-sm opacity-80">{fmt(c.price)}</p></div><span className="grid h-11 w-11 place-items-center rounded-full bg-[var(--ink)] text-[var(--bg)] transition-transform duration-300 group-hover:translate-x-1" aria-label={t.lineup.look}><Icon.arrow /></span></div>
               </button>
             </Up>
@@ -258,7 +219,7 @@ function Cart() {
               {!cart.length && <p className="py-16 text-center text-smoke">{t.cartUI.empty}</p>}
               <ul className="space-y-3">{cart.map((l, i) => { const c = byId(l.id)!; return (
                 <li key={l.id + l.size} className="flex items-center gap-4 rounded-2xl bg-white p-3 ring-1 ring-black/5">
-                  <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl" style={{ background: c.bg }}><img src={IMG(c.img)} alt="" className="shoe h-full w-full object-cover" /></div>
+                  <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl" style={{ background: c.bg }}><img src={CUT(c.img)} alt="" className="w-[88%]" /></div>
                   <div className="min-w-0 flex-1"><p className="font-display font-bold">{c.name}</p><p className="text-xs text-smoke">{MODEL} · EU {l.size}</p><p className="text-sm font-semibold">{fmt(c.price * l.q)}</p></div>
                   <div className="flex items-center gap-1.5">
                     <button type="button" onClick={() => inc(i, -1)} aria-label={`${t.cartUI.less}: ${c.name} EU ${l.size}`} className="grid h-9 w-9 place-items-center rounded-full bg-ink/5"><Icon.minus width={16} /></button>
@@ -305,7 +266,7 @@ export default function App() {
       {SHOP.demo && <div className="fixed bottom-5 left-5 z-20 hidden rounded-full bg-white/80 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[.16em] text-smoke ring-1 ring-black/10 backdrop-blur md:block">{t.demo}</div>}
       <main id="main">
         <Hero /><Feats />
-        <div id="colors" className="scroll-mt-0">{COLORS.map((c, i) => <Colorway key={c.id} c={c} i={i} />)}</div>
+        <Stage />
         <Lineup /><Sizes /><Bag />
       </main>
       <footer className="border-t border-black/10 py-12"><Wrap className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><span className="font-display text-2xl font-black">QADAM</span><p className="max-w-md text-sm text-smoke">{t.footer}</p></Wrap></footer>

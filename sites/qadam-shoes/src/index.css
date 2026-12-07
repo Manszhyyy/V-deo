@@ -10,5 +10,6 @@
 /* the generated photos have a soft studio backdrop: fade their edges into the section colour */
 .shoe { -webkit-mask-image: radial-gradient(closest-side, #000 58%, transparent 100%); mask-image: radial-gradient(closest-side, #000 58%, transparent 100%); }
 @keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-14px) } }
+@keyframes shadow { 0%,100% { transform: scaleX(1); opacity: .9 } 50% { transform: scaleX(.8); opacity: .55 } }
 @keyframes marquee { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

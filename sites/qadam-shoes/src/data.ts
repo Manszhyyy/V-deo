@@ -10,21 +10,23 @@ export const SHOP = {
   url: 'https://manszhyyy.github.io/V-deo/shoes/',
 };
 export const IMG = (n: string) => `./img/${n}.webp`;
+export const CUT = (n: string) => `./img/cut-${n}.webp`; // shoes cut out of their backdrop
+export const OBJ = (n: string) => `./img/o-${n}.webp`; // fruit / ice decor, cut out
 
 export type Color = {
   id: string; name: string; img: string; price: number;
-  bg: string; floor: string; ink: string; giant: string; dark?: boolean;
+  bg: string; floor: string; ink: string; giant: string; dark?: boolean; decor: [string, string];
   ru: string; kk: string;
 };
 export const MODEL = 'QADAM 01';
 export const COLORS: Color[] = [
-  { id: 'sand', name: 'SAND', img: 'sand', price: 42900, bg: '#fad5a7', floor: '#fad6aa', ink: '#3b2414', giant: '#efb879',
+  { id: 'sand', name: 'SAND', img: 'sand', price: 42900, bg: '#fad5a7', floor: '#fad6aa', ink: '#3b2414', giant: '#efb879', decor: ['peach', 'peach2'],
     ru: 'Тёплый песочный нубук и кремовая кожа. Подходит ко всему.', kk: 'Жылы құм түсті нубук пен кремді былғары. Барлығына жарасады.' },
-  { id: 'crimson', name: 'CRIMSON', img: 'crimson', price: 42900, bg: '#871a26', floor: '#811e29', ink: '#fff1ee', giant: '#a3222f', dark: true,
+  { id: 'crimson', name: 'CRIMSON', img: 'crimson', price: 42900, bg: '#871a26', floor: '#811e29', ink: '#fff1ee', giant: '#a3222f', dark: true, decor: ['cherry', 'cherry2'],
     ru: 'Насыщенный красный замш. Для тех, кого видно издалека.', kk: 'Қанық қызыл замша. Алыстан көрінгісі келетіндерге.' },
-  { id: 'night', name: 'NIGHT', img: 'night', price: 44900, bg: '#151618', floor: '#252529', ink: '#f2f2f2', giant: '#212226', dark: true,
+  { id: 'night', name: 'NIGHT', img: 'night', price: 44900, bg: '#1f2024', floor: '#2a2b30', ink: '#f2f2f2', giant: '#2c2d33', dark: true, decor: ['berry', 'berry2'],
     ru: 'Матовая чёрная кожа и графитовый замш. Строго и смело.', kk: 'Күңгірт қара былғары және графит замша. Қатаң әрі батыл.' },
-  { id: 'glacier', name: 'GLACIER', img: 'glacier', price: 42900, bg: '#b1dff0', floor: '#d3f4fc', ink: '#0f2d3a', giant: '#9dd2e6',
+  { id: 'glacier', name: 'GLACIER', img: 'glacier', price: 42900, bg: '#b1dff0', floor: '#d3f4fc', ink: '#0f2d3a', giant: '#9dd2e6', decor: ['ice', 'ice2'],
     ru: 'Ледяная голубая сетка и белая кожа. Лёгкие, как воздух.', kk: 'Мұздай көгілдір тор және ақ былғары. Ауадай жеңіл.' },
 ];
 export const byId = (id: string) => COLORS.find(c => c.id === id);
@@ -39,7 +41,7 @@ const ru = {
   hero: { kick: 'Кроссовки · Астана', l1: 'Каждый шаг —', l2: 'твой.', lead: 'QADAM 01 — лёгкие кроссовки на каждый день. Четыре расцветки, мягкая подошва и заказ в WhatsApp за минуту.',
     cta1: 'Выбрать расцветку', cta2: 'Заказать в WhatsApp', scroll: 'Листайте' },
   feats: [['Лёгкая подошва', 'Мягко пружинит на каждом шаге'], ['Дышащий верх', 'Ноге не жарко даже летом'], ['Мягкая стелька', 'Удобно с первого дня']],
-  card: { size: 'Размер (EU)', pick: 'Сначала выберите размер', add: 'В корзину', added: 'В корзине', chart: 'Таблица размеров' },
+  card: { size: 'Размер (EU)', pick: 'Сначала выберите размер', add: 'В корзину', added: 'В корзине', chart: 'Таблица размеров', hint: 'Покрутите кроссовок ↔ · фрукты можно двигать', goto: 'Расцветка' },
   lineup: { kick: 'Коллекция', title: 'Четыре характера. Одна пара.', look: 'Смотреть' },
   sizes: { kick: 'Размеры', title: 'Найдите свой размер', text: 'Измерьте стопу от пятки до большого пальца и сравните с таблицей. Если вы между размерами — берите больший.',
     eu: 'EU', ru: 'RU', cm: 'Длина стопы, см', note: 'Размеры примерные: это демо-магазин.' },
@@ -57,7 +59,7 @@ const kk: Dict = {
   hero: { kick: 'Кроссовкалар · Астана', l1: 'Әр қадам —', l2: 'сенікі.', lead: 'QADAM 01 — күнделікті киюге арналған жеңіл кроссовкалар. Төрт түс, жұмсақ табан және WhatsApp арқылы бір минутта тапсырыс.',
     cta1: 'Түсін таңдау', cta2: 'WhatsApp арқылы тапсырыс', scroll: 'Төмен' },
   feats: [['Жеңіл табан', 'Әр қадамда жұмсақ серіппелейді'], ['Дем алатын беті', 'Жазда да аяқ ысымайды'], ['Жұмсақ ұлтарақ', 'Бірінші күннен ыңғайлы']],
-  card: { size: 'Өлшемі (EU)', pick: 'Алдымен өлшемді таңдаңыз', add: 'Себетке', added: 'Себетте', chart: 'Өлшемдер кестесі' },
+  card: { size: 'Өлшемі (EU)', pick: 'Алдымен өлшемді таңдаңыз', add: 'Себетке', added: 'Себетте', chart: 'Өлшемдер кестесі', hint: 'Кроссовканы бұраңыз ↔ · жемістерді жылжытуға болады', goto: 'Түс' },
   lineup: { kick: 'Коллекция', title: 'Төрт мінез. Бір жұп.', look: 'Көру' },
   sizes: { kick: 'Өлшемдер', title: 'Өз өлшеміңізді табыңыз', text: 'Табаныңызды өкшеден бас бармаққа дейін өлшеп, кестемен салыстырыңыз. Екі өлшемнің арасында болсаңыз — үлкенін алыңыз.',
     eu: 'EU', ru: 'RU', cm: 'Табан ұзындығы, см', note: 'Өлшемдер шамамен: бұл демо-дүкен.' },
