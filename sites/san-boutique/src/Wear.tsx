@@ -9,13 +9,13 @@ export function Hanger({ clip }: { clip?: boolean }) {
       : <path d="M18 62 Q22 52 40 47 L100 32 L160 47 Q178 52 182 62" fill="none" stroke="url(#wood)" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />}
   </svg>;
 }
-export function Wear({ it, c = 0, hanger = true, className = '' }: { it: Item; c?: number; hanger?: boolean; className?: string }) {
+export function Wear({ it, c = 0, hanger = true, className = '', fit = false }: { it: Item; c?: number; hanger?: boolean; className?: string; fit?: boolean }) {
   const src = `./img/${it.img}`, tint = it.colors[c]?.[1];
   const mask = { WebkitMaskImage: `url(${src})`, maskImage: `url(${src})`, WebkitMaskSize: '100% 100%', maskSize: '100% 100%' } as React.CSSProperties;
-  return <div className={className}>
+  return <div className={fit ? `flex h-full items-center justify-center ${className}` : className}>
     {hanger && <Hanger clip={it.clip} />}
-    <div className="relative">
-      <img src={src} alt={it.name.ru} draggable={false} className="block w-full select-none drop-shadow-[0_22px_18px_rgba(0,0,0,.18)]" />
+    <div className={fit ? 'relative h-full' : 'relative'}>
+      <img src={src} alt={it.name.ru} draggable={false} className={`block select-none drop-shadow-[0_22px_18px_rgba(0,0,0,.18)] ${fit ? 'h-full w-auto' : 'w-full'}`} />
       <div className="pointer-events-none absolute inset-0 transition-[background-color,opacity] duration-500" style={{ ...mask, backgroundColor: tint ?? 'transparent', mixBlendMode: 'multiply', opacity: tint ? 1 : 0 }} />
     </div>
   </div>;
