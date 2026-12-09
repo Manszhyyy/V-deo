@@ -117,7 +117,7 @@ def kick(): u = U(.35); return np.sin(2 * np.pi * (48 + 90 * np.exp(-u / .03)) *
 def rim(): u = U(.12); return bp(nz(.12), 1500, 4500) * np.exp(-u / .025) * .3 + np.sin(2 * np.pi * 820 * u) * np.exp(-u / .02) * .12
 def hat(v): u = U(.06); return hp(nz(.06), 7000) * np.exp(-u / .012) * .1 * v
 CH = [[57, 60, 64, 67], [53, 57, 60, 64], [48, 52, 55, 59], [55, 59, 62, 65]]; BASS = [45, 41, 48, 43]
-drop = [(cue['rpg'] - bt, cue['rpg'] + bt * .2)]
+drop = [(cue['d100'] - bt, cue['d100'] + bt * .2)]
 for b in range(int(DUR / bar) + 1):
     tb = b * bar; ci = b % 4
     for j, n in enumerate(CH[ci]): place(mus, ep(m2(n), bar * 1.02, .075), tb + .012 * j, 1.0, (j - 1.5) * .15)

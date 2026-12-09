@@ -92,22 +92,25 @@ function shot(t) {
   const mClose = (e, o = {}) => { closeBack('neutral', 760); deskBand(1260); O.push(() => mascot(g, 470, 1270, 2.3 + .08 * u, t, e, o)); };
   const onScreen = (L, o = {}) => { closeBack('neutral', 470); deskBand(1300); O.push(() => { laptopScreen(t, dt, L, o); mascot(g, 860, 1318, .55, t, o.me || 'open', { look: -1 }); }); };
   const wt = (id, i) => WT(id, i) - b0(s), endV = id => wt(id, 0) + (DURS[id] ?? 2);
+  const C0 = [540, 840, 1.45], C1 = [540, 825, 1.52], MY_ = 470, inA = ss(seg(dt, .05, .3));
   switch (s) {
-    case 'day1': wide('happy', [540, 1080, 1.75], [540, 1060, 1.85], { type: 1, look: .6, lookY: .5, me: 'open', grade: 'rgba(60,80,140,.18)' }); O.push(() => { hookTop(); dayTag('ДЕНЬ 1', '', ss(seg(dt, .15, .45)), '#7ad07a'); }); break;
-    case 'day47': wide('tired', [540, 1080, 1.75], [540, 1040, 1.95], { type: 1, look: .6, lookY: .5, me: 'tired', notes: 1, mugs: 1, grade: 'rgba(10,20,70,.5)' }); O.push(() => { dayTag('ДЕНЬ 47', 'одно и то же…', ss(seg(dt, .5, .8)), '#ff6a5a'); timeLapse(dt); }); break;
-    case 'cc': mClose(dt < .4 ? 'wide' : 'smug'); break;
-    case 'ask': wide('shock', [540, 960, 2.3], [540, 950, 2.5], { look: .9, lookY: .2, me: 'smug', notes: 1, mugs: 1, grade: 'rgba(10,20,70,.4)' }); break;
-    case 'rpg': rpgScene(t, dt, [wt('v5', 2), wt('v5', 6), wt('v5', 13)]); O.push(() => tag('КОМАНДА ДНЯ', 'СКИЛЛЫ', 70, 140, ss(seg(dt, .1, .4)), GREEN)); break;
-    case 'go': wide('happy', [640, 1060, 1.75], [640, 1050, 1.82], { look: .2, lookY: .5, me: 'happy', type: dt < wt('v6', 2) }); O.push(() => { chip('> /my-video', 70, 300, ss(seg(dt, wt('v6', 1) - .1, wt('v6', 1) + .2)));
-        phoneCard(() => readyVideo(t, dt, wt('v6', 2)), eo(seg(dt, wt('v6', 2) - .2, wt('v6', 2) + .25)), { cx: 770, top: 420, sc: .4, rot: .05 }); }); break;
-    case 'cant': wide('worry', [540, 1000, 2.0], [540, 990, 2.12], { look: .9, lookY: .2, me: 'happy' }); break;
-    case 'self': { const t0 = wt('v8', 1), t1 = wt('v8', 6); rpgScene(t, dt, [0, 0, 0], { slots: false, full: 1, hop: dt > t1 + .1 ? 1 : 0, face: dt > t1 ? 'happy' : 'open' });
-      O.push(() => { const cf = 1 - ss(seg(dt, t1 - .3, t1)); skillCard(470, 470, 280, 360, '✍', 'НОВЫЙ', 'скилл', eo(seg(dt, t0, t0 + .3)) * cf, { k: .7 + .3 * eo(seg(dt, t0, t0 + .3)), rot: Math.sin(dt * 3) * .03 }); levelUp(dt, t1 - .2, t1 + .05, 31); }); break; }
-    case 'me': wide('happy', [540, 1000, 2.0], [540, 985, 2.15], { look: .9, lookY: .2, me: 'smug', tilt: .12 }); break;
-    case 'hw': { const t0 = wt('v10', 1), land = t0 + .35, e = endV('v10'); const face = dt < land ? 'happy' : dt < e + .5 ? 'shock' : 'tired';
-      wide(face, [540, 990, 2.3], [540, 985, 2.42], { look: .9, lookY: .2, noM: true, grade: dt > land ? 'rgba(60,20,20,.25)' : 'rgba(30,50,120,.3)' });
-      O.push(() => { const f = eo(seg(dt, t0 - .1, land)); if (f > 0) { const x = lerp(1250, 470, f), y = lerp(1300, 400, f); skillCard(x, y + Math.sin(dt * 2.5) * 8 * f, 340, 440, '📚', 'СДЕЛАТЬ', 'ДОМАШКУ', 1, { gold: 1, k: .5 + .3 * f, rot: (1 - f) * .8 + Math.sin(dt * 2) * .02, foot: '★ ЛЕГЕНДАРНЫЙ' }); burst(470, 400, clamp((dt - land) / .5, 0, 1)); }
-        sticker('прокачали 0% игроков', 470, 620, ss(seg(dt, e + .15, e + .4)), '#fff', '#e8443c', .05, 42); }); break; }
+    case 'd1': wide('happy', C0, C1, { type: 1, look: .5, lookY: .5, me: 'open', outfit: { top: '#f2f2f4', topStyle: 'plain' }, grade: 'rgba(90,110,170,.15)' });
+      O.push(() => { hookTop(); dayTag('ДЕНЬ 1', inA, '#7ad07a'); msg(TEXT.v1, true, MY_, typedFrac('v1', t), inA, { sz: 52 }); }); break;
+    case 'd30': wide('neutral', C0, C1, { type: 1, look: .5, lookY: .5, me: 'open' }); O.push(() => { dayTag('ДЕНЬ 30', inA, '#ffd23a'); msg(TEXT.v2, true, MY_, typedFrac('v2', t), inA); }); break;
+    case 'd60': wide('tired', C0, C1, { type: 1, look: .5, lookY: .5, me: 'open', mugs: 1, grade: 'rgba(20,30,90,.4)' }); O.push(() => { dayTag('ДЕНЬ 60', inA, '#ff9a3a'); msg(TEXT.v3, true, MY_, typedFrac('v3', t, .8), inA, { sz: 72 }); }); break;
+    case 'd100': case 'd100b': { const d0 = b0('d100'), tt = t - d0, cs = [640, 840, 1.45], ce = [640, 830, 1.5]; cam(K(tt / 4.4, cs[0], ce[0]), K(tt / 4.4, cs[1], ce[1]), K(tt / 4.4, cs[2], ce[2]), t, .35);
+      deskScene(g, t, 'smirk', { look: .2, lookY: .5, me: 'happy', tilt: -.06, turn: .3 }); grade('rgba(30,50,120,.25)', .5);
+      O.push(() => { dayTag('ДЕНЬ 100', ss(seg(tt, .05, .3)), '#4ae0ff'); msg('/cafe', true, MY_, 1, ss(seg(tt, .1, .3)), { sz: 72 });
+        const ts = WT('v5', 0) - d0; phoneCard(() => cafeSite(t, tt, WT('v5', 7) - d0), eo(seg(tt, ts - .3, ts + .1)), { cx: 760, top: 660, sc: .4, rot: .05 });
+        chip('скилл: все правила внутри', 70, 640, ss(seg(tt, WT('v5', 1) - d0, WT('v5', 1) - d0 + .25))); }); break; }
+    case 'd365': wide('neutral', [540, 840, 1.45], [540, 800, 1.62], { look: 0, lookY: 0, me: 'open', webs: 1, mugs: 1, grade: 'rgba(10,15,50,.55)', glow: 'rgba(140,200,255,.5)' });
+      O.push(() => { dayTag('ДЕНЬ 365', inA, '#b07ae8'); const tc = wt('v6', 0); typingDots(true, MY_, t, ss(seg(dt, .2, .4)) * (1 - ss(seg(dt, tc - .5, tc - .3)))); if (dt > tc - .5) msg('…', true, MY_, 1, ss(seg(dt, tc - .5, tc - .3)), { sz: 64 });
+        msg(TEXT.v6, false, MY_ + 190, 1, ss(seg(dt, tc - .05, tc + .2))); }); break;
+    case 'sleep': case 'sleep2': { const d0 = b0('sleep'), tt = t - d0, cs = [640, 1000, 1.3], ce = [640, 990, 1.36]; cam(K(tt / 5, cs[0], ce[0]), K(tt / 5, cs[1], ce[1]), K(tt / 5, cs[2], ce[2]), t, .25);
+      const agaT = WT('v8', 1) - d0, hop = tt > agaT + .3; deskScene(g, t, 'sleep', { look: 0, lookY: 0, tilt: .32, turn: .1, me: hop ? 'happy' : 'open', noM: true, mugs: 1 });
+      mascot(g, DX + 340, DTOP + 22, .62, t, hop ? 'happy' : 'open', { look: -1, hop: hop ? 1 : 0 }); grade('rgba(10,15,60,.5)', .55);
+      O.push(() => { zzz(t, 560, 760, 1 - ss(seg(tt, agaT - .1, agaT + .1)) * .6); msg(TEXT.v7, false, MY_, 1, ss(seg(tt, WT('v7', 0) - d0 - .05, WT('v7', 0) - d0 + .2)));
+        const nt = agaT + .9; notif(110, 'Claude Code', 'Сайт №48 готов ✓', 'кафе «Сахар» · RU / KZ · WhatsApp', ss(seg(tt, nt, nt + .3)), '#d97757'); }); break; }
     default: { screen(); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); }
   }
   return O;
@@ -198,90 +201,54 @@ function deskProps(q, t) {
   q.strokeStyle = 'rgba(255,255,255,.35)'; q.lineWidth = 5; for (let i = 0; i < 2; i++) { const ph = t * 2 + i * 2; q.beginPath(); q.moveTo(712 + i * 20, DTOP - 100); q.bezierCurveTo(700 + i * 20 + Math.sin(ph) * 12, DTOP - 130, 724 + i * 20 - Math.sin(ph) * 12, DTOP - 160, 712 + i * 20, DTOP - 190); q.stroke(); } q.restore();
 }
 function deskScene(q, t, face, o = {}) {
-  studio(q, t); if (o.notes) stickies(q, t);
+  studio(q, t); if (o.webs) cobwebs(q);
   gamerChair(q, DX, PGY, PS);
   const ty = o.type ? Math.sin(t * 16) * .05 : 0;
-  person(q, DX, PGY, PS, { pose: { sit: true, thighK: .22, legs: [[-.06, .06], [.06, -.06]], arms: [[-.25 + ty, 2.45], [.25 - ty, -2.45]], armsFront: [1, 1], headTilt: o.tilt ?? .04, turn: o.turn ?? .15 }, face: { e: face, look: o.look ?? .6, lookY: o.lookY ?? .5 } });
+  person(q, DX, PGY, PS, { pose: { sit: true, thighK: .22, legs: [[-.06, .06], [.06, -.06]], arms: [[-.25 + ty, 2.45], [.25 - ty, -2.45]], armsFront: [1, 1], headTilt: o.tilt ?? .04, turn: o.turn ?? .15 }, face: { e: face, look: o.look ?? .6, lookY: o.lookY ?? .5 }, look: o.outfit });
   desk(q); deskProps(q, t); if (o.mugs) mugPile(q); laptopBack(q, DX - 40, DTOP, .62, o.glow);
   if (!o.noM) mascot(q, DX + 340, DTOP + 22, .62, t, o.me || 'open', { look: -1 });
 }
-// ---------------------------------------------------------------- №5: day 1 / day 47, the game screen with skill cards, the phone with a ready video, level up, the homework card
+// ---------------------------------------------------------------- №5: chat bubbles over the room, the day tags, the cafe site on a phone, cobwebs, Zzz
 const WT = (id, i) => (VO.find(v => v.id === id)?.t ?? 0) + (WORDS[id]?.[i]?.[1] ?? 0);
-function hookTop() { screen(); g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; for (const [s1, y, sz, col] of [['ОБЪЯСНЯЕШЬ CLAUDE', 172, 64, '#fff'], ['ОДНО И ТО ЖЕ?', 244, 80, '#ffd23a']]) { g.font = `900 ${sz}px Rubik`; g.lineWidth = 16; g.strokeStyle = '#000'; g.strokeText(s1, W / 2 - 60, y); g.fillStyle = col; g.fillText(s1, W / 2 - 60, y); } g.restore(); }
+const vT = id => VO.find(v => v.id === id)?.t ?? 0;
+function hookTop() { screen(); g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; for (const [s1, y, sz, col] of [['КАК МЕНЯЮТСЯ МОИ', 150, 62, '#fff'], ['СООБЩЕНИЯ CLAUDE', 224, 78, '#ffd23a']]) { g.font = `900 ${sz}px Rubik`; g.lineWidth = 16; g.strokeStyle = '#000'; g.strokeText(s1, W / 2 - 60, y); g.fillStyle = col; g.fillText(s1, W / 2 - 60, y); } g.restore(); }
 function mug(q, x, y, s, c = '#d97757') { q.save(); q.translate(x, y); q.scale(s, s); q.lineWidth = 6; q.strokeStyle = OL; q.fillStyle = '#f4f0ea'; q.beginPath(); q.roundRect(-33, -86, 66, 86, 10); q.fill(); q.stroke(); q.beginPath(); q.arc(39, -46, 18, -1.2, 1.2); q.stroke(); q.fillStyle = c; q.fillRect(-29, -60, 58, 14); q.restore(); }
-function mugPile(q) {   // day 47: empty mugs everywhere
-  const C = ['#d97757', '#4aa8e8', '#7ad07a', '#f2c14e', '#b07ae8'];
+function mugPile(q) { const C = ['#d97757', '#4aa8e8', '#7ad07a', '#f2c14e', '#b07ae8'];
   [[270, 0], [335, 0], [400, 0], [302, -80], [367, -80], [335, -160]].forEach(([x, dy], i) => mug(q, x, DTOP + dy, .9, C[i % 5]));
-  [[690, 0], [755, 0], [820, 0], [722, -80], [787, -80]].forEach(([x, dy], i) => mug(q, x, DTOP + dy, .9, C[(i + 2) % 5])); }
-function stickies(q, t) {   // day 47: sticky notes with the same rules all over the wall
-  const N = [[330, 720, -.12, 'голос\nCharon!'], [770, 700, .1, 'субтитры\nВНИЗУ'], [320, 930, .08, 'А / Б\nв конце'], [770, 920, -.09, 'НЕ\nЗАБУДЬ!!'], [440, 620, .05, 'Charon'], [650, 610, -.06, 'внизу!!!']];
-  N.forEach(([x, y, r, txt], i) => { q.save(); q.translate(x, y + Math.sin(t * 2 + i) * 2); q.rotate(r); q.fillStyle = ['#ffe36e', '#ffb3c7', '#9fe0ff'][i % 3]; q.shadowColor = 'rgba(0,0,0,.35)'; q.shadowBlur = 12; q.shadowOffsetY = 6; q.fillRect(-70, -64, 140, 128); q.shadowColor = 'transparent';
-    q.fillStyle = 'rgba(0,0,0,.08)'; q.fillRect(-70, -64, 140, 18); q.fillStyle = '#2a1c22'; q.font = '700 26px Rubik'; q.textAlign = 'center'; q.textBaseline = 'middle'; txt.split('\n').forEach((l, j, A) => q.fillText(l, 0, 6 + (j - (A.length - 1) / 2) * 32)); q.restore(); }); }
-function dayTag(txt, sub, a, col) { if (a <= 0) return; screen(); g.save(); g.globalAlpha = a; g.translate(70 - 40 * (1 - a), 330); g.rotate(-.04); g.font = '900 96px Rubik'; const w = g.measureText(txt).width + 70;
-  g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 30; rr(0, 0, w, 150, 24); g.fillStyle = col; g.fill(); g.shadowColor = 'transparent'; g.lineWidth = 6; g.strokeStyle = '#0a0a10'; g.stroke();
-  g.fillStyle = '#0a0a10'; g.textBaseline = 'middle'; g.fillText(txt, 35, 80); if (sub) { g.font = '700 30px Rubik'; g.fillStyle = '#fff'; g.lineWidth = 8; g.strokeStyle = '#0a0a10'; g.strokeText(sub, 6, 186); g.fillText(sub, 6, 186); } g.restore(); }
-function timeLapse(dt) {   // a spinning clock + flicker for the jump from day 1 to day 47
-  const k = 1 - ss(seg(dt, .35, .7)); if (k <= 0) return; screen(); g.save(); g.fillStyle = `rgba(255,255,255,${.25 * k * (Math.floor(dt * 30) % 2)})`; g.fillRect(0, 0, W, H);
-  g.globalAlpha = k; g.translate(470, 760); g.fillStyle = '#f6f1e7'; g.beginPath(); g.arc(0, 0, 200, 0, TAU); g.fill(); g.lineWidth = 16; g.strokeStyle = '#0a0a10'; g.stroke();
-  for (let i = 0; i < 12; i++) { g.save(); g.rotate(i * TAU / 12); g.fillStyle = '#0a0a10'; g.fillRect(-5, -180, 10, 30); g.restore(); }
-  g.lineCap = 'round'; g.lineWidth = 14; g.save(); g.rotate(dt * 40); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -150); g.stroke(); g.restore(); g.save(); g.rotate(dt * 4); g.lineWidth = 18; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -100); g.stroke(); g.restore(); g.restore(); }
-// ---- the game screen
-function gameBg(t) { screen(); const gr = g.createRadialGradient(470, 900, 50, 470, 900, 1200); gr.addColorStop(0, '#2b2260'); gr.addColorStop(1, '#0a0820'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  g.strokeStyle = 'rgba(140,120,255,.12)'; g.lineWidth = 2; for (let x = -40 + (t * 20) % 80; x < W; x += 80) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); } for (let y = (t * 20) % 80; y < H; y += 80) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-  for (let i = 0; i < 24; i++) { const x = hash(i) * W, y = (hash(i + 9) * H - t * 40 * (.5 + hash(i + 3))) % H; g.fillStyle = `rgba(255,220,120,${.25 + .4 * hash(i + 5)})`; g.beginPath(); g.arc(x, y < 0 ? y + H : y, 3 + 3 * hash(i + 1), 0, TAU); g.fill(); }
-  g.save(); g.translate(470, 1200); g.scale(1, .25); const pg = g.createRadialGradient(0, 0, 0, 0, 0, 330); pg.addColorStop(0, 'rgba(160,130,255,.7)'); pg.addColorStop(1, 'rgba(160,130,255,0)'); g.fillStyle = pg; g.beginPath(); g.arc(0, 0, 330, 0, TAU); g.fill(); g.lineWidth = 10; g.strokeStyle = '#a08cff'; g.beginPath(); g.arc(0, 0, 250, 0, TAU); g.stroke(); g.restore(); }
-const GEAR = [['🎙', 'ГОЛОС', 'Charon', 'mic'], ['💬', 'СУБТИТРЫ', 'внизу', 'shades'], ['🅰🅱', 'ВЫБОР', 'А или Б', 'crown']];
-function skillCard(x, y, w, h, ic, t1, t2, a, o = {}) { if (a <= 0) return; g.save(); g.globalAlpha = Math.min(1, a * 1.5); g.translate(x, y); g.rotate(o.rot || 0); const k = o.k ?? 1; g.scale(k, k);
-  const gold = o.gold, c1 = gold ? '#ffd23a' : '#7a5cff'; g.shadowColor = gold ? 'rgba(255,200,60,.8)' : 'rgba(120,90,255,.7)'; g.shadowBlur = gold ? 60 : 30; rr(-w / 2, -h / 2, w, h, 22); g.fillStyle = gold ? '#3a2a10' : '#1a1640'; g.fill(); g.shadowColor = 'transparent'; g.lineWidth = gold ? 10 : 7; g.strokeStyle = c1; g.stroke();
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `${h * .24}px sans-serif`; g.fillStyle = '#fff'; g.fillText(ic, 0, -h * .2); let fs = h * .12; g.font = `900 ${fs}px Rubik`; const mw = g.measureText(t1).width; if (mw > w - 36) { fs *= (w - 36) / mw; g.font = `900 ${fs}px Rubik`; } g.fillStyle = c1; g.fillText(t1, 0, h * .1);
-  if (t2) { g.font = `700 ${h * .075}px Rubik`; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(t2, 0, h * .25); } if (o.foot) { g.font = `700 ${h * .055}px Rubik`; g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText(o.foot, 0, h * .4); } g.restore(); }
-function slot(x, y, w, h) { screen(); g.save(); g.setLineDash([16, 12]); g.lineWidth = 5; g.strokeStyle = 'rgba(200,190,255,.35)'; rr(x - w / 2, y - h / 2, w, h, 22); g.stroke(); g.restore(); }
-function burst(x, y, k, col = '255,210,58') { if (k <= 0 || k >= 1) return; screen(); g.save(); g.globalAlpha = 1 - k; g.strokeStyle = `rgb(${col})`; g.lineWidth = 8; g.lineCap = 'round'; for (let i = 0; i < 10; i++) { const a = i * TAU / 10, r0 = 40 + 120 * k, r1 = r0 + 50; g.beginPath(); g.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); g.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); g.stroke(); } g.restore(); }
-function gear(q, x, y, s, G) {   // equipment on the mascot: headset with a mic, sunglasses, a crown (0..1 each = pop-in)
-  const bw = 220 * s, bh = 150 * s, lh = 38 * s, top = -lh - bh, ey = top + bh * .44, pop = v => v <= 0 ? 0 : 1 + .25 * Math.sin(Math.PI * clamp(v * 1.4, 0, 1)) * (v < .7 ? 1 : 0);
-  q.save(); q.translate(x, y); q.lineJoin = 'round'; q.lineCap = 'round';
-  if (G.mic > 0) { const k = pop(G.mic); q.save(); q.translate(0, top); q.scale(k, k); q.lineWidth = 16 * s; q.strokeStyle = '#1e1e2a'; q.beginPath(); q.arc(0, bh * .3, bw * .56, Math.PI * 1.08, Math.PI * 1.92); q.stroke();
-    for (const sd of [-1, 1]) { q.beginPath(); q.roundRect(sd * bw * .56 - 22 * s, bh * .22, 44 * s, 70 * s, 16 * s); q.fillStyle = '#2c2c3a'; q.fill(); q.lineWidth = 5 * s; q.strokeStyle = BRN; q.stroke(); q.fillStyle = '#d97757'; q.fillRect(sd * bw * .56 - 8 * s, bh * .32, 16 * s, 40 * s); }
-    q.lineWidth = 8 * s; q.strokeStyle = '#1e1e2a'; q.beginPath(); q.moveTo(-bw * .56, bh * .6); q.quadraticCurveTo(-bw * .5, bh * .95, -bw * .18, bh * .88); q.stroke(); q.fillStyle = '#1e1e2a'; q.beginPath(); q.ellipse(-bw * .16, bh * .88, 16 * s, 12 * s, 0, 0, TAU); q.fill(); q.restore(); }
-  if (G.shades > 0) { const k = pop(G.shades); q.save(); q.translate(0, ey); q.scale(k, k); q.fillStyle = '#0d0d14'; for (const sd of [-1, 1]) { q.beginPath(); q.roundRect(sd * 44 * s - 38 * s, -24 * s, 76 * s, 46 * s, 14 * s); q.fill(); }
-    q.fillRect(-10 * s, -14 * s, 20 * s, 8 * s); q.fillStyle = 'rgba(255,255,255,.55)'; for (const sd of [-1, 1]) { q.beginPath(); q.moveTo(sd * 44 * s - 26 * s, -14 * s); q.lineTo(sd * 44 * s - 10 * s, -14 * s); q.lineTo(sd * 44 * s - 24 * s, 8 * s); q.closePath(); q.fill(); } q.restore(); }
-  if (G.crown > 0) { const k = pop(G.crown); q.save(); q.translate(0, top - 6 * s); q.scale(k, k); q.beginPath(); q.moveTo(-60 * s, 0); q.lineTo(-70 * s, -70 * s); q.lineTo(-30 * s, -36 * s); q.lineTo(0, -84 * s); q.lineTo(30 * s, -36 * s); q.lineTo(70 * s, -70 * s); q.lineTo(60 * s, 0); q.closePath();
-    const cg = q.createLinearGradient(0, -84 * s, 0, 0); cg.addColorStop(0, '#ffe680'); cg.addColorStop(1, '#e0a020'); q.fillStyle = cg; q.fill(); q.lineWidth = 5 * s; q.strokeStyle = BRN; q.stroke(); for (const cx of [-34, 0, 34]) { q.fillStyle = cx ? '#4ae0ff' : '#ff4a6a'; q.beginPath(); q.arc(cx * s, -16 * s, 8 * s, 0, TAU); q.fill(); } q.restore(); }
-  q.restore(); }
-const SLOTX = [200, 470, 740], SLOTY = 470, CW = 230, CH = 300, MX = 470, MY = 1190, MS = 1.55;
-function rpgScene(t, dt, times, o = {}) {   // times[i] = when card i lands in its slot
-  gameBg(t); const G = {};
-  times.forEach((t0, i) => { const [ic, t1, t2, key] = GEAR[i]; G[key] = clamp((dt - t0 - .2) / .5, 0, 1); });
-  screen(); mascot(g, MX, MY, MS, t, o.face || (dt > times[0] + .3 ? 'happy' : 'open'), { hop: o.hop }); gear(g, MX, MY - (o.hop ? Math.abs(Math.sin(t * 8)) * 22 * MS : 0), MS, o.full ? { mic: 1, shades: 1, crown: 1 } : G);
-  if (o.slots !== false) times.forEach((t0, i) => { const [ic, t1, t2] = GEAR[i], x = SLOTX[i]; slot(x, SLOTY, CW, CH); const f = eo(seg(dt, t0 - .35, t0)); if (f <= 0) return;
-    skillCard(x, lerp(H + 200, SLOTY, f), CW, CH, ic, t1, t2, 1, { rot: (1 - f) * (i - 1) * .5 }); burst(x, SLOTY, clamp((dt - t0) / .4, 0, 1)); burst(MX, MY - 200, clamp((dt - t0 - .2) / .5, 0, 1), '160,140,255'); }); }
-function levelUp(dt, t0, t1, from = 30) {   // a game-like badge: LVL n → n+1, an XP bar fills
-  const k = eo(seg(dt, t0 - .1, t0 + .25)); if (k <= 0) return; const up = ss(seg(dt, t1 - .05, t1 + .2)), x = 470, y = 470;
-  screen(); g.save(); g.globalAlpha = k; g.translate(x, y); g.scale(.85 + .15 * k + .08 * Math.sin(Math.PI * up), .85 + .15 * k + .08 * Math.sin(Math.PI * up));
-  if (up > 0) { g.save(); g.globalAlpha = k * .6 * up; g.rotate(dt * .4); for (let i = 0; i < 12; i++) { g.rotate(TAU / 12); g.fillStyle = 'rgba(255,210,58,.35)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-40, -520); g.lineTo(40, -520); g.closePath(); g.fill(); } g.restore(); }
-  g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 40; rr(-300, -150, 600, 300, 34); g.fillStyle = 'rgba(16,24,46,.96)'; g.fill(); g.shadowColor = 'transparent'; g.lineWidth = 8; g.strokeStyle = '#ffd23a'; g.stroke();
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 48px Rubik'; g.fillStyle = 'rgba(255,255,255,.8)'; g.fillText('УРОВЕНЬ', 0, -92);
-  g.font = '900 150px Rubik'; g.fillStyle = up > .5 ? '#ffd23a' : '#fff'; g.fillText(String(up > .5 ? from + 1 : from), 0, 6);
-  const f = up > .5 ? .08 : clamp((dt - t0) / Math.max(.2, t1 - t0), 0, 1) * .98; rr(-240, 100, 480, 26, 13); g.fillStyle = 'rgba(255,255,255,.12)'; g.fill(); rr(-240, 100, Math.max(26, 480 * f), 26, 13); g.fillStyle = GREEN; g.fill();
-  if (up > 0) { g.globalAlpha = k * up; g.font = '900 44px Rubik'; g.fillStyle = GREEN; g.lineWidth = 10; g.strokeStyle = '#0a0a10'; g.strokeText('LEVEL UP!', 0, 200 + (1 - up) * 20); g.fillText('LEVEL UP!', 0, 200 + (1 - up) * 20); }
-  g.restore(); }
-// ---- the phone with a finished video
-function readyVideo(t, dt, t0) { g.fillStyle = '#0b0f1c'; g.fillRect(0, 0, W, H); const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#1b1838'); gr.addColorStop(1, '#3a1f40'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#e8443c'; g.beginPath(); g.arc(110, 200, 18, 0, TAU); g.fill(); ui('ИСТОРИЯ', 145, 200, 44, '#fff', 800, 'left', 4);
-  mascot(g, 540, 1180, 2.4, t, 'happy', { waveArm: 1 }); gear(g, 540, 1180, 2.4, { mic: 1, shades: 1, crown: 1 });
-  g.font = '900 110px Rubik'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 22; g.strokeStyle = '#000'; g.strokeText('А ИЛИ Б?', 540, 1440); g.fillStyle = '#ffe23a'; g.fillText('А ИЛИ Б?', 540, 1440);
-  rr(80, 1640, 920, 16, 8); g.fillStyle = 'rgba(255,255,255,.25)'; g.fill(); rr(80, 1640, 920 * clamp((dt - t0) / 1.2, 0, 1), 16, 8); g.fillStyle = '#e8443c'; g.fill();
-  const k = ss(seg(dt, t0 + 1.1, t0 + 1.4)); if (k > 0) { g.save(); g.globalAlpha = k; g.translate(540, 700); g.scale(.8 + .2 * k, .8 + .2 * k); rr(-330, -90, 660, 180, 40); g.fillStyle = 'rgba(26,170,90,.96)'; g.fill(); g.font = '900 96px Rubik'; g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText('✓ ГОТОВО', 0, 8); g.restore(); } }
-function chip(txt, x, y, a, col = GREEN) { if (a <= 0) return; screen(); g.save(); g.globalAlpha = a; g.font = `800 48px ${MONO}`; const w = g.measureText(txt).width + 60; g.translate(x - 30 * (1 - a), y); rr(0, 0, w, 90, 20); g.fillStyle = 'rgba(13,17,23,.95)'; g.fill(); g.lineWidth = 4; g.strokeStyle = col; g.stroke(); g.fillStyle = col; g.textBaseline = 'middle'; g.fillText(txt, 30, 48); g.restore(); }
-function sticker(txt, x, y, a, col = '#fff', bg = '#e8443c', rot = -.06, sz = 44) { if (a <= 0) return; screen(); g.save(); g.globalAlpha = a; g.translate(x, y); g.rotate(rot); const k = 1.4 - .4 * eo(a); g.scale(k, k); g.font = `900 ${sz}px Rubik`; const w = g.measureText(txt).width + 50;
-  rr(-w / 2, -sz * .85, w, sz * 1.7, 18); g.fillStyle = bg; g.fill(); g.lineWidth = 6; g.strokeStyle = '#0a0a10'; g.stroke(); g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 3); g.restore(); }
+  [[690, 0], [755, 0], [722, -80]].forEach(([x, dy], i) => mug(q, x, DTOP + dy, .9, C[(i + 2) % 5])); }
+function cobwebs(q) { q.save(); q.strokeStyle = 'rgba(230,230,240,.55)'; q.lineWidth = 3;
+  for (const [cx, cy, sx, sy] of [[200, 470, 1, 1], [880, 470, -1, 1]]) { for (let i = 0; i < 6; i++) { const a = i / 5 * Math.PI / 2; q.beginPath(); q.moveTo(cx, cy); q.lineTo(cx + sx * Math.cos(a) * 260, cy + sy * Math.sin(a) * 260); q.stroke(); }
+    for (let r = 50; r <= 250; r += 50) { q.beginPath(); for (let i = 0; i <= 5; i++) { const a = i / 5 * Math.PI / 2, px = cx + sx * Math.cos(a) * r, py = cy + sy * Math.sin(a) * r; if (!i) q.moveTo(px, py); else { const am = (i - .5) / 5 * Math.PI / 2; q.quadraticCurveTo(cx + sx * Math.cos(am) * r * .82, cy + sy * Math.sin(am) * r * .82, px, py); } } q.stroke(); } } q.restore(); }
+function dayTag(txt, a, col) { if (a <= 0) return; screen(); g.save(); g.globalAlpha = a; g.translate(70 - 40 * (1 - a), 290); g.rotate(-.04); g.font = '900 84px Rubik'; const w = g.measureText(txt).width + 64;
+  g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 30; rr(0, 0, w, 130, 22); g.fillStyle = col; g.fill(); g.shadowColor = 'transparent'; g.lineWidth = 6; g.strokeStyle = '#0a0a10'; g.stroke(); g.fillStyle = '#0a0a10'; g.textBaseline = 'middle'; g.fillText(txt, 32, 70); g.restore(); }
+function wrapText(txt, maxW) { const out = []; let cur = ''; for (const w of txt.split(' ')) { const tryS = cur ? cur + ' ' + w : w; if (g.measureText(tryS).width > maxW && cur) { out.push(cur); cur = w; } else cur = tryS; } if (cur) out.push(cur); return out; }
+function msg(txt, me, y, frac, a, o = {}) {   // a chat bubble; frac = share of characters typed so far
+  if (a <= 0) return 0; screen(); const sz = o.sz || 56; g.save(); g.font = `600 ${sz}px Rubik`; const lines = wrapText(txt, o.maxW || 780), lh = sz * 1.3;
+  const w = Math.max(...lines.map(l => g.measureText(l).width)) + 64, h = lines.length * lh + 50, x = me ? 900 - w : 60;
+  g.globalAlpha = a; g.translate(0, (1 - a) * 30); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 30; g.shadowOffsetY = 10; rr(x, y, w, h, 34); g.fillStyle = me ? '#2b7a5c' : '#1f2c3a'; g.fill(); g.shadowColor = 'transparent';
+  if (!me) { g.beginPath(); g.arc(x - 6, y + h - 40, 34, 0, TAU); g.fillStyle = '#d97757'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#0a0a10'; g.stroke(); g.fillStyle = '#1a0f12'; g.fillRect(x - 20, y + h - 50, 8, 14); g.fillRect(x + 2, y + h - 50, 8, 14); }
+  let left = Math.floor(txt.length * clamp(frac, 0, 1)), cy = y + 25 + lh / 2; g.textBaseline = 'middle'; g.fillStyle = '#fff';
+  for (const l of lines) { const s1 = l.slice(0, Math.max(0, left)); g.fillText(s1, x + 32, cy + 2); left -= l.length + 1; if (left < 0 && frac < 1) { if (s1.length < l.length) { g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(x + 34 + g.measureText(s1).width, cy - sz * .45, 4, sz * .9); g.fillStyle = '#fff'; } break; } cy += lh; }
+  g.restore(); return h; }
+function typingDots(me, y, t, a) { if (a <= 0) return; screen(); g.save(); g.globalAlpha = a; const w = 170, x = me ? 900 - w : 60; rr(x, y, w, 96, 34); g.fillStyle = me ? '#2b7a5c' : '#1f2c3a'; g.fill(); for (let i = 0; i < 3; i++) { g.fillStyle = `rgba(255,255,255,${.35 + .6 * Math.max(0, Math.sin(t * 7 - i * .9))})`; g.beginPath(); g.arc(x + 50 + i * 35, y + 48, 11, 0, TAU); g.fill(); } g.restore(); }
+function typedFrac(id, t, k = .92) { return (t - vT(id)) / Math.max(.3, (DURS[id] ?? 1) * k); }
+function cafeSite(t, dt, t0) {   // the finished site on the phone screen (a made-up café)
+  g.fillStyle = '#f4efe6'; g.fillRect(0, 0, W, H); g.fillStyle = '#1c1714'; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+  g.font = '700 40px "JetBrains Mono", monospace'; g.fillText('«УГОЛ» · КОФЕЙНЯ', 70, 210); g.textAlign = 'right'; g.fillText('RU | KZ', 1010, 210); g.textAlign = 'left'; g.fillRect(70, 240, 940, 4);
+  g.font = 'italic 700 120px Georgia, serif'; g.fillText('Кофе, ради', 70, 440); g.fillText('которого', 70, 570); g.fillText('встают.', 70, 700);
+  const px = 560, py = 780; rr(px - 60, py, 520, 460, 30); g.fillStyle = '#d9c4a5'; g.fill(); P(L([[px + 90, py + 150], [px + 310, py + 150], [px + 280, py + 380], [px + 120, py + 380]]), '#f8f4ec', 8, '#1c1714'); g.lineWidth = 8; g.strokeStyle = '#1c1714'; g.beginPath(); g.arc(px + 318, py + 240, 46, -1.2, 1.2); g.stroke();
+  g.font = '700 40px "JetBrains Mono", monospace'; g.fillStyle = '#1c1714'; [['Эспрессо', '900 ₸'], ['Капучино', '1 200 ₸'], ['Круассан', '800 ₸']].forEach(([n, p2], i) => { g.fillText(n, 70, 860 + i * 90); g.fillStyle = '#7a6a5a'; g.fillText(p2, 70, 905 + i * 90); g.fillStyle = '#1c1714'; });
+  rr(70, 1330, 940, 150, 75); g.fillStyle = '#25a35a'; g.fill(); g.fillStyle = '#fff'; g.font = '800 58px Rubik'; g.textAlign = 'center'; g.fillText('Заказать в WhatsApp', 540, 1425);
+  const k = ss(seg(dt, t0, t0 + .3)); if (k > 0) { g.save(); g.globalAlpha = k; g.translate(540, 1650); g.rotate(-.05); g.scale(1.3 - .3 * k, 1.3 - .3 * k); rr(-300, -80, 600, 160, 30); g.fillStyle = '#1aa05a'; g.fill(); g.font = '900 84px Rubik'; g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText('✓ ГОТОВО', 0, 6); g.restore(); } }
+function zzz(t, x, y, a = 1) { screen(); g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = 0; i < 3; i++) { const p = (t * .55 + i / 3) % 1; g.globalAlpha = a * Math.sin(Math.PI * p); g.font = `900 ${50 + 40 * p}px Rubik`; g.lineWidth = 10; g.strokeStyle = '#0a0a10'; g.fillStyle = '#bfe4ff'; const xx = x + p * 90 + Math.sin(p * 6) * 14, yy = y - p * 230; g.strokeText('Z', xx, yy); g.fillText('Z', xx, yy); } g.restore(); }
+function chip(txt, x, y, a, col = GREEN) { if (a <= 0) return; screen(); g.save(); g.globalAlpha = a; g.font = `800 40px ${MONO}`; const w = g.measureText(txt).width + 50; g.translate(x - 30 * (1 - a), y); rr(0, 0, w, 80, 18); g.fillStyle = 'rgba(13,17,23,.95)'; g.fill(); g.lineWidth = 4; g.strokeStyle = col; g.stroke(); g.fillStyle = col; g.textBaseline = 'middle'; g.fillText(txt, 25, 42); g.restore(); }
 // ---------------------------------------------------------------- captions: 2 words, heavy; the guy white, Claude Code amber, key words yellow
 const CAPY = .735;
 const span = v => { const i = VO.indexOf(v), nx = VO[i + 1]; let b = v.t + Math.max(.9, (DURS[v.id] ?? 2.5) + .3); if (nx) b = Math.min(b, nx.t - .04); return [v.t - .05, b]; };
 function words(v) { const raw = v.text.split(' ').filter(w => /[\wа-яё]/i.test(w)); const ws = WORDS[v.id] || raw.map((w, i) => [w, i * .3]); const base = v.who === 'b' ? '#ffcf8a' : '#ffffff';
   return ws.map(([w, st], i) => { const o = raw[i] || w; const col = (RED[v.id] || []).includes(o.toLowerCase().replace(/[«]/g, '')) ? '#ffe23a' : base; return { w: o.replace(/[«»]/g, ''), st, col }; }); }
 function captions(t) {
-  const v = VO.find(v => t >= span(v)[0] && t < span(v)[1]); if (!v) return;
+  const v = VO.find(v => t >= span(v)[0] && t < span(v)[1]); if (!v || NOCAP.has(v.id)) return;
   const [a, b] = span(v), al = ss(seg(t, a, a + .06)) * (1 - ss(seg(t, b - .1, b))), ws = words(v), chunks = []; let cur = [];
   ws.forEach((x, i) => { cur.push(i); if (cur.length === 2 || /[.,:!?—…]$/.test(x.w)) { chunks.push(cur); cur = []; } }); if (cur.length) chunks.push(cur);
   let k = 0; ws.forEach((x, i) => { if (t >= v.t + x.st - .05) k = i; }); const ch = chunks.find(c => c.includes(k)), c0 = v.t + ws[ch[0]].st - .05, pop = eo(seg(t, c0, c0 + .1));
@@ -300,17 +267,14 @@ function render(t) {
   for (const c of CUTS()) { const d = t - c; if (d > -.05 && d < .08) { g.fillStyle = `rgba(255,255,255,${.16 * (1 - Math.abs(d - .015) / .065)})`; g.fillRect(0, 0, W, H); } }
   captions(t);
 }
-const CUTS = (() => { let c = null; return () => c || (c = BEATS.slice(1).filter(([, n]) => n !== 'day47').map(([, n]) => b0(n))); })();
+const CUTS = (() => { let c = null; return () => c || (c = BEATS.slice(1).filter(([, n]) => n !== 'd100b' && n !== 'sleep2').map(([, n]) => b0(n))); })();
 function epEvents() {
   const ev = [], at = (s, o = 0) => b0(s) + o;
   const WTs = (id, i) => WT(id, i);
-  ev.push({ t: 0, type: 'sting' }); ev.push({ t: at('day1', .2), type: 'pop' });
-  ev.push({ t: at('day47', 0), type: 'whoosh' }); ev.push({ t: at('day47', .55), type: 'hit' });
-  ev.push({ t: at('cc', .02), type: 'hit' }); ev.push({ t: at('ask', .05), type: 'pop' });
-  for (const i of [2, 6, 13]) { ev.push({ t: WTs('v5', i) - .3, type: 'whoosh' }); ev.push({ t: WTs('v5', i), type: 'pop' }); ev.push({ t: WTs('v5', i) + .25, type: 'ding' }); }
-  ev.push({ t: WTs('v6', 1), type: 'pop' }); ev.push({ t: WTs('v6', 2), type: 'whoosh' }); ev.push({ t: WTs('v6', 2) + 1.15, type: 'ding' });
-  ev.push({ t: WTs('v8', 1), type: 'pop' }); ev.push({ t: WTs('v8', 6), type: 'ding' });
-  ev.push({ t: WTs('v10', 1) - .1, type: 'whoosh' }); ev.push({ t: WTs('v10', 1) + .35, type: 'hit' }); ev.push({ t: WTs('v10', 0) + (DURS.v10 ?? 2) + .15, type: 'pop' });
+  ev.push({ t: 0, type: 'sting' }); for (const n of ['d1', 'd30', 'd60', 'd100', 'd365']) ev.push({ t: at(n, .08), type: 'pop' });
+  ev.push({ t: WTs('v5', 0) - .3, type: 'whoosh' }); ev.push({ t: WTs('v5', 7), type: 'ding' });
+  ev.push({ t: WTs('v6', 0) - .5, type: 'pop' }); ev.push({ t: WTs('v6', 0), type: 'pop' });
+  ev.push({ t: WTs('v7', 0), type: 'pop' }); ev.push({ t: WTs('v8', 1) + .9, type: 'ding' });
   for (const c of CUTS()) ev.push({ t: c - .1, type: 'whoosh' });
   return ev;
 }

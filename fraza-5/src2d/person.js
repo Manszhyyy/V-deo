@@ -116,7 +116,7 @@ export function head(q, x, y, L, f, tilt = 0, turn = 0) {
   if (L.age) { q.save(); q.strokeStyle = 'rgba(120,70,60,.35)'; q.lineWidth = 3; for (const sd of [-1, 1]) { q.beginPath(); q.moveTo(sd * 40 + T, 52); q.quadraticCurveTo(sd * 48 + T, 66, sd * 42 + T, 76); q.stroke(); } q.restore(); }
   // eyes
   const EY = -2, EX = 38, big = e === 'shock' || e === 'scared' ? 1.15 : 1;
-  const lid = { tired: .55, sad: .78, angry: .7, smirk: .75, determined: .8 }[e] ?? 1, look = (f.look || 0) * 8, lookY = (f.lookY || 0) * 6;
+  const lid = { sleep: .06, tired: .55, sad: .78, angry: .7, smirk: .75, determined: .8 }[e] ?? 1, look = (f.look || 0) * 8, lookY = (f.lookY || 0) * 6;
   for (const sd of [-1, 1]) { const ex = sd * EX + T, rw = 22 * big, rh = 25 * big;
     if (e === 'happy') { q.beginPath(); q.arc(ex, EY + 8, 20, Math.PI * 1.15, Math.PI * 1.85); q.lineWidth = 7; q.strokeStyle = OL; q.stroke(); continue; }
     q.save(); q.beginPath(); q.ellipse(ex, EY, rw, rh, 0, 0, 7); q.fillStyle = '#ffffff'; q.fill(); q.clip();
@@ -130,7 +130,7 @@ export function head(q, x, y, L, f, tilt = 0, turn = 0) {
     if (e === 'cry') { q.fillStyle = 'rgba(120,190,255,.85)'; q.beginPath(); q.moveTo(ex + 6, EY + rh); q.quadraticCurveTo(ex + 14, EY + rh + 30, ex + 6, EY + rh + 44); q.quadraticCurveTo(ex - 2, EY + rh + 30, ex + 6, EY + rh); q.fill(); }
   }
   // brows
-  const B = { neutral: [0, 0], worry: [-.32, 6], scared: [-.4, 12], shock: [0, 16], sad: [-.36, 4], happy: [0, 6], smirk: [.12, 2], angry: [.42, -4], tired: [.08, -2], cry: [-.38, 6], determined: [.25, -2] }[e] || [0, 0];
+  const B = { neutral: [0, 0], worry: [-.32, 6], scared: [-.4, 12], shock: [0, 16], sad: [-.36, 4], happy: [0, 6], smirk: [.12, 2], angry: [.42, -4], tired: [.08, -2], sleep: [.05, -4], cry: [-.38, 6], determined: [.25, -2] }[e] || [0, 0];
   q.fillStyle = L.brow; for (const sd of [-1, 1]) { q.save(); q.translate(sd * EX + T, EY - 40 - B[1]); q.rotate(-sd * B[0]); q.beginPath(); q.moveTo(-26, 4); q.quadraticCurveTo(0, -10, 26, 0); q.quadraticCurveTo(0, -2, -26, 10); q.closePath(); q.fill(); q.restore(); }
   // nose
   q.beginPath(); q.moveTo(T * 1.1 - 4, 22); q.quadraticCurveTo(T * 1.1 + 10, 42, T * 1.1 - 6, 46); q.lineWidth = 5; q.strokeStyle = shadeOf(L.skin, -.45); q.stroke();
