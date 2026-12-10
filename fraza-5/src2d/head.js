@@ -1,13 +1,13 @@
-// «Одна фраза» №5 — «how my messages to Claude change»: day 1 a polite essay, day 30 a short ask, day 60 three words, day 100 /cafe (a skill),
-// day 365 he just stares and Claude already does it; the end: Claude asks «ещё один?», the guy says «ага» in his sleep.
+// «Одна фраза» №5 — a fresh GitHub project: 20 Claude Code agents test an app on 20 phones at once (personas: iPhone SE in Swedish at the largest text,
+// iPad in German, right-to-left Arabic). Facts from its README: 46 bugs in 69 minutes, $4.62 of model usage, free runners. Joke: «my site?» — «already: 50 bugs».
 import { person, head, LOOKS } from './src2d/person.js';
 import * as PL from './src2d/places.js';
 import { clamp, seg, ss, eio, eo, lerp, hash, TAU } from '/core/lib.js';
 
 // [line, shot, min length] — each shot carries one line
-const BEATS = [['v1', 'd1', 5.0], ['v2', 'd30', 3.2], ['v3', 'd60', 2.0], ['v4', 'd100', 1.2], ['v5', 'd100b', 3.3], ['v6', 'd365', 3.0, 1.5], ['v7', 'sleep', 1.5], ['v8', 'sleep2', 3.8, .2]];
-const RED = { v5: ['скилл:', 'внутри.'], v6: ['делаю.'], v7: ['ещё', 'один?'], v8: ['ага…'] };
-const NOCAP = new Set(['v1', 'v2', 'v3', 'v4']);   // the guy's typed messages are already on screen in the bubble
+const BEATS = [['v1', 'hook', 3.3], ['v2', 'repo', 5.0], ['v3', 'pers', 6.2], ['v4', 'tap', 5.0], ['v5', 'ask', 1.4], ['v6', 'count', 3.9], ['v7', 'block', 3.1], ['v8', 'cost', 1.4], ['v9', 'price', 4.1], ['v10', 'mysite', 2.7], ['v11', 'burn', 4.4]];
+const RED = { v1: ['двадцать', 'ии.'], v2: ['бесплатный', 'claude', 'code,'], v3: ['шведском', 'немецком.', 'налево.'], v4: ['отчёт', 'скриншотами.'], v6: ['сорок', 'шесть', 'шестьдесят', 'девять'], v7: ['не', 'отправлялось.'], v9: ['бесплатные.', 'пяти', 'долларов'], v10: ['сайт'], v11: ['пятьдесят', 'багов.'] };
+const NOCAP = new Set();
 const W = 1080, H = 1920, QS = new URLSearchParams(location.search);
 const J = async (u, d) => { try { return await (await fetch(u)).json(); } catch (e) { return d; } };
 const DURS = await J('vo/dur.json', {}), WORDS = await J('vo/words.json', {}), LINES = await J('vo/lines.json', []);

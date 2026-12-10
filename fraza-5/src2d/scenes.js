@@ -91,26 +91,31 @@ function shot(t) {
   const wide = (face, c0, c1, o = {}) => { cam(K(u, c0[0], c1[0]), K(u, c0[1], c1[1]), K(u, c0[2], c1[2]), t, .35); deskScene(g, t, face, o); grade(o.grade || 'rgba(30,50,120,.3)', .5); };
   const mClose = (e, o = {}) => { closeBack('neutral', 760); deskBand(1260); O.push(() => mascot(g, 470, 1270, 2.3 + .08 * u, t, e, o)); };
   const onScreen = (L, o = {}) => { closeBack('neutral', 470); deskBand(1300); O.push(() => { laptopScreen(t, dt, L, o); mascot(g, 860, 1318, .55, t, o.me || 'open', { look: -1 }); }); };
-  const wt = (id, i) => WT(id, i) - b0(s), endV = id => wt(id, 0) + (DURS[id] ?? 2);
-  const C0 = [540, 840, 1.45], C1 = [540, 825, 1.52], MY_ = 470, inA = ss(seg(dt, .05, .3));
+  const wt = (id, i) => WT(id, i) - b0(s), endV = id => wt(id, 0) + (DURS[id] ?? 2), inA = ss(seg(dt, .05, .3));
+  const C0 = [540, 1080, 1.75], C1 = [540, 1065, 1.85];
   switch (s) {
-    case 'd1': wide('happy', C0, C1, { type: 1, look: .5, lookY: .5, me: 'open', outfit: { top: '#f2f2f4', topStyle: 'plain' }, grade: 'rgba(90,110,170,.15)' });
-      O.push(() => { hookTop(); dayTag('ДЕНЬ 1', inA, '#7ad07a'); msg(TEXT.v1, true, MY_, typedFrac('v1', t), inA, { sz: 52 }); }); break;
-    case 'd30': wide('neutral', C0, C1, { type: 1, look: .5, lookY: .5, me: 'open' }); O.push(() => { dayTag('ДЕНЬ 30', inA, '#ffd23a'); msg(TEXT.v2, true, MY_, typedFrac('v2', t), inA); }); break;
-    case 'd60': wide('tired', C0, C1, { type: 1, look: .5, lookY: .5, me: 'open', mugs: 1, grade: 'rgba(20,30,90,.4)' }); O.push(() => { dayTag('ДЕНЬ 60', inA, '#ff9a3a'); msg(TEXT.v3, true, MY_, typedFrac('v3', t, .8), inA, { sz: 72 }); }); break;
-    case 'd100': case 'd100b': { const d0 = b0('d100'), tt = t - d0, cs = [640, 840, 1.45], ce = [640, 830, 1.5]; cam(K(tt / 4.4, cs[0], ce[0]), K(tt / 4.4, cs[1], ce[1]), K(tt / 4.4, cs[2], ce[2]), t, .35);
-      deskScene(g, t, 'smirk', { look: .2, lookY: .5, me: 'happy', tilt: -.06, turn: .3 }); grade('rgba(30,50,120,.25)', .5);
-      O.push(() => { dayTag('ДЕНЬ 100', ss(seg(tt, .05, .3)), '#4ae0ff'); msg('/cafe', true, MY_, 1, ss(seg(tt, .1, .3)), { sz: 72 });
-        const ts = WT('v5', 0) - d0; phoneCard(() => cafeSite(t, tt, WT('v5', 7) - d0), eo(seg(tt, ts - .3, ts + .1)), { cx: 760, top: 660, sc: .4, rot: .05 });
-        chip('скилл: все правила внутри', 70, 640, ss(seg(tt, WT('v5', 1) - d0, WT('v5', 1) - d0 + .25))); }); break; }
-    case 'd365': wide('neutral', [540, 840, 1.45], [540, 800, 1.62], { look: 0, lookY: 0, me: 'open', webs: 1, mugs: 1, grade: 'rgba(10,15,50,.55)', glow: 'rgba(140,200,255,.5)' });
-      O.push(() => { dayTag('ДЕНЬ 365', inA, '#b07ae8'); const tc = wt('v6', 0); typingDots(true, MY_, t, ss(seg(dt, .2, .4)) * (1 - ss(seg(dt, tc - .5, tc - .3)))); if (dt > tc - .5) msg('…', true, MY_, 1, ss(seg(dt, tc - .5, tc - .3)), { sz: 64 });
-        msg(TEXT.v6, false, MY_ + 190, 1, ss(seg(dt, tc - .05, tc + .2))); }); break;
-    case 'sleep': case 'sleep2': { const d0 = b0('sleep'), tt = t - d0, cs = [640, 1000, 1.3], ce = [640, 990, 1.36]; cam(K(tt / 5, cs[0], ce[0]), K(tt / 5, cs[1], ce[1]), K(tt / 5, cs[2], ce[2]), t, .25);
-      const agaT = WT('v8', 1) - d0, hop = tt > agaT + .3; deskScene(g, t, 'sleep', { look: 0, lookY: 0, tilt: .32, turn: .1, me: hop ? 'happy' : 'open', noM: true, mugs: 1 });
-      mascot(g, DX + 340, DTOP + 22, .62, t, hop ? 'happy' : 'open', { look: -1, hop: hop ? 1 : 0 }); grade('rgba(10,15,60,.5)', .55);
-      O.push(() => { zzz(t, 560, 760, 1 - ss(seg(tt, agaT - .1, agaT + .1)) * .6); msg(TEXT.v7, false, MY_, 1, ss(seg(tt, WT('v7', 0) - d0 - .05, WT('v7', 0) - d0 + .2)));
-        const nt = agaT + .9; notif(110, 'Claude Code', 'Сайт №48 готов ✓', 'кафе «Сахар» · RU / KZ · WhatsApp', ss(seg(tt, nt, nt + .3)), '#d97757'); }); break; }
+    case 'hook': labBg(t); phoneGrid(t, dt, { stag: .035, bugs: i => Math.floor(clamp((t - hash(i) * .8) * (1 + hash(i + 4) * 2), 0, 9)) }); O.push(() => hookTop()); break;
+    case 'repo': onScreen([], { me: 'happy' }); O.push(() => { repoCard(dt); tag('ПРОЕКТ ДНЯ', 'GITHUB', 70, 140, inA, GREEN); }); break;
+    case 'pers': { labBg(t); const T = [wt('v3', 0) - .1, wt('v3', 7) - .1, wt('v3', 11) - .1], A = T.map(t0 => eo(seg(dt, t0, t0 + .35)));
+      O.push(() => { persona(60, 340, 280, 560, A[0], '🇸🇪', 'iPhone SE', 'шрифт ×3', seIphone);
+        persona(355, 400, 340, 480, A[1], '🇩🇪', 'iPad', 'на немецком', (a, b2, c, d) => appScreen(a, b2, c, d, { acc: '#25a35a', title: 'Chats', btn: 'Nachricht senden' }), { tablet: 1 });
+        persona(710, 340, 280, 560, A[2], '🇸🇦', 'Android', 'справа налево', (a, b2, c, d) => appScreen(a, b2, c, d, { acc: '#e8574a', title: 'المحادثات', btn: 'إرسال', rtl: 1 }));
+        tag('20 ХАРАКТЕРОВ', 'ПЕРСОНЫ', 70, 140, inA, '#4ae0ff'); }); break; }
+    case 'tap': { labBg(t); const P = [[.3, .25], [.7, .42], [.5, .9], [.35, .6]], x = 150, y = 330, w = 440, h = 860;
+      phone(x, y, w, h, (sx, sy, sw, sh) => { appScreen(sx, sy, sw, sh, { acc: '#4a8cff' }); P.forEach(([px, py], j) => { const tj = .25 + j * .55; tapRing(sx + sw * px, sy + sh * py, (dt - tj) / .5); }); });
+      O.push(() => { testerHead(x + w - 20, y + 120, .45); const tb = wt('v4', 7) - .1; [['Кнопка под панелью', 0], ['Текст обрезан', 1], ['Нет перевода', 2]].forEach(([tt, j]) => bugCard(560, 470 + j * 175, eo(seg(dt, tb + j * .35, tb + j * .35 + .3)), tt, j)); }); break; }
+    case 'ask': wide('happy', C0, C1, { look: .9, lookY: .2, me: 'open' }); break;
+    case 'count': { labBg(t); const n = Math.round(46 * eo(clamp((dt - wt('v6', 4)) / Math.max(.3, wt('v6', 6) - wt('v6', 4) + .3), 0, 1)));
+      phoneGrid(t, dt + 5, { dim: .3, bugs: i => Math.round((n / 46) * (1 + hash(i + 2) * 3.6)) });
+      O.push(() => { bigCard(String(n), 'БАГОВ НАШЛИ', 640, '#ff3b4a', ss(seg(dt, wt('v6', 4) - .2, wt('v6', 4))), 220); bigCard('69 мин', '20 телефонов · 14 языков', 1000, '#ffd23a', ss(seg(dt, wt('v6', 8) - .15, wt('v6', 8) + .1)), 110); }); break; }
+    case 'block': { labBg(t); phone(250, 300, 440, 860, seIphone, { ring: dt > wt('v7', 6) ? '#ff3b4a' : undefined });
+      O.push(() => { screen(); g.font = '80px sans-serif'; g.textAlign = 'center'; g.fillText('🇸🇪', 800, 430); stamp('БЛОКЕР', 470, 760, '#ff3b4a', ss(seg(dt, wt('v7', 6) - .05, wt('v7', 6) + .25)), 96); sticker('✗ не отправляется', 470, 1010, ss(seg(dt, wt('v7', 7), wt('v7', 7) + .25)), '#fff', '#e8443c', .04, 46); }); break; }
+    case 'cost': wide('worry', C0, C1, { look: .9, lookY: .2, me: 'smug' }); break;
+    case 'price': closeBack('neutral', 540); O.push(() => { bigCard('0 ₸', 'телефоны — бесплатно на GitHub', 560, GREEN, ss(seg(dt, wt('v9', 0) - .1, wt('v9', 0) + .15)), 170); bigCard('$4.62', 'ИИ — за всех двадцать', 930, '#ffd23a', ss(seg(dt, wt('v9', 6) - .1, wt('v9', 6) + .15)), 170); }); break;
+    case 'mysite': wide('happy', [540, 1000, 2.0], [540, 990, 2.12], { look: .9, lookY: .2, me: 'smug', tilt: .1 }); break;
+    case 'burn': { const e = endV('v11') + .2;
+      if (dt < e) { labBg(t); const n = Math.round(50 * clamp((dt - wt('v11', 2)) / .7, 0, 1)); phoneGrid(t, dt + 5, { site: 1, red: i => n > i * 2.5, bugs: i => n > i * 2.5 ? Math.round(1 + hash(i + 7) * 4) : 0 }); O.push(() => { bigCard(String(n), 'БАГОВ НА ТВОЁМ САЙТЕ', 1180, '#ff3b4a', ss(seg(dt, wt('v11', 2) - .1, wt('v11', 2) + .1)), 160); mascot(g, 860, 1300, .8, t, 'smug', { look: -1 }); }); }
+      else { wide('shock', [540, 990, 2.3], [540, 985, 2.45], { look: .9, lookY: .2, noM: true, grade: 'rgba(60,20,20,.3)' }); O.push(() => sticker('50 БАГОВ 💀', 470, 520, ss(seg(dt, e, e + .25)), '#fff', '#e8443c', .05, 64)); } break; }
     default: { screen(); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); }
   }
   return O;
@@ -208,40 +213,58 @@ function deskScene(q, t, face, o = {}) {
   desk(q); deskProps(q, t); if (o.mugs) mugPile(q); laptopBack(q, DX - 40, DTOP, .62, o.glow);
   if (!o.noM) mascot(q, DX + 340, DTOP + 22, .62, t, o.me || 'open', { look: -1 });
 }
-// ---------------------------------------------------------------- №5: chat bubbles over the room, the day tags, the cafe site on a phone, cobwebs, Zzz
+// ---------------------------------------------------------------- №5: phones, personas, bug reports, the repo card, counters
 const WT = (id, i) => (VO.find(v => v.id === id)?.t ?? 0) + (WORDS[id]?.[i]?.[1] ?? 0);
-const vT = id => VO.find(v => v.id === id)?.t ?? 0;
-function hookTop() { screen(); g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; for (const [s1, y, sz, col] of [['КАК МЕНЯЮТСЯ МОИ', 150, 62, '#fff'], ['СООБЩЕНИЯ CLAUDE', 224, 78, '#ffd23a']]) { g.font = `900 ${sz}px Rubik`; g.lineWidth = 16; g.strokeStyle = '#000'; g.strokeText(s1, W / 2 - 60, y); g.fillStyle = col; g.fillText(s1, W / 2 - 60, y); } g.restore(); }
-function mug(q, x, y, s, c = '#d97757') { q.save(); q.translate(x, y); q.scale(s, s); q.lineWidth = 6; q.strokeStyle = OL; q.fillStyle = '#f4f0ea'; q.beginPath(); q.roundRect(-33, -86, 66, 86, 10); q.fill(); q.stroke(); q.beginPath(); q.arc(39, -46, 18, -1.2, 1.2); q.stroke(); q.fillStyle = c; q.fillRect(-29, -60, 58, 14); q.restore(); }
-function mugPile(q) { const C = ['#d97757', '#4aa8e8', '#7ad07a', '#f2c14e', '#b07ae8'];
-  [[270, 0], [335, 0], [400, 0], [302, -80], [367, -80], [335, -160]].forEach(([x, dy], i) => mug(q, x, DTOP + dy, .9, C[i % 5]));
-  [[690, 0], [755, 0], [722, -80]].forEach(([x, dy], i) => mug(q, x, DTOP + dy, .9, C[(i + 2) % 5])); }
-function cobwebs(q) { q.save(); q.strokeStyle = 'rgba(230,230,240,.55)'; q.lineWidth = 3;
-  for (const [cx, cy, sx, sy] of [[200, 470, 1, 1], [880, 470, -1, 1]]) { for (let i = 0; i < 6; i++) { const a = i / 5 * Math.PI / 2; q.beginPath(); q.moveTo(cx, cy); q.lineTo(cx + sx * Math.cos(a) * 260, cy + sy * Math.sin(a) * 260); q.stroke(); }
-    for (let r = 50; r <= 250; r += 50) { q.beginPath(); for (let i = 0; i <= 5; i++) { const a = i / 5 * Math.PI / 2, px = cx + sx * Math.cos(a) * r, py = cy + sy * Math.sin(a) * r; if (!i) q.moveTo(px, py); else { const am = (i - .5) / 5 * Math.PI / 2; q.quadraticCurveTo(cx + sx * Math.cos(am) * r * .82, cy + sy * Math.sin(am) * r * .82, px, py); } } q.stroke(); } } q.restore(); }
-function dayTag(txt, a, col) { if (a <= 0) return; screen(); g.save(); g.globalAlpha = a; g.translate(70 - 40 * (1 - a), 290); g.rotate(-.04); g.font = '900 84px Rubik'; const w = g.measureText(txt).width + 64;
-  g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 30; rr(0, 0, w, 130, 22); g.fillStyle = col; g.fill(); g.shadowColor = 'transparent'; g.lineWidth = 6; g.strokeStyle = '#0a0a10'; g.stroke(); g.fillStyle = '#0a0a10'; g.textBaseline = 'middle'; g.fillText(txt, 32, 70); g.restore(); }
-function wrapText(txt, maxW) { const out = []; let cur = ''; for (const w of txt.split(' ')) { const tryS = cur ? cur + ' ' + w : w; if (g.measureText(tryS).width > maxW && cur) { out.push(cur); cur = w; } else cur = tryS; } if (cur) out.push(cur); return out; }
-function msg(txt, me, y, frac, a, o = {}) {   // a chat bubble; frac = share of characters typed so far
-  if (a <= 0) return 0; screen(); const sz = o.sz || 56; g.save(); g.font = `600 ${sz}px Rubik`; const lines = wrapText(txt, o.maxW || 780), lh = sz * 1.3;
-  const w = Math.max(...lines.map(l => g.measureText(l).width)) + 64, h = lines.length * lh + 50, x = me ? 900 - w : 60;
-  g.globalAlpha = a; g.translate(0, (1 - a) * 30); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 30; g.shadowOffsetY = 10; rr(x, y, w, h, 34); g.fillStyle = me ? '#2b7a5c' : '#1f2c3a'; g.fill(); g.shadowColor = 'transparent';
-  if (!me) { g.beginPath(); g.arc(x - 6, y + h - 40, 34, 0, TAU); g.fillStyle = '#d97757'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#0a0a10'; g.stroke(); g.fillStyle = '#1a0f12'; g.fillRect(x - 20, y + h - 50, 8, 14); g.fillRect(x + 2, y + h - 50, 8, 14); }
-  let left = Math.floor(txt.length * clamp(frac, 0, 1)), cy = y + 25 + lh / 2; g.textBaseline = 'middle'; g.fillStyle = '#fff';
-  for (const l of lines) { const s1 = l.slice(0, Math.max(0, left)); g.fillText(s1, x + 32, cy + 2); left -= l.length + 1; if (left < 0 && frac < 1) { if (s1.length < l.length) { g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(x + 34 + g.measureText(s1).width, cy - sz * .45, 4, sz * .9); g.fillStyle = '#fff'; } break; } cy += lh; }
-  g.restore(); return h; }
-function typingDots(me, y, t, a) { if (a <= 0) return; screen(); g.save(); g.globalAlpha = a; const w = 170, x = me ? 900 - w : 60; rr(x, y, w, 96, 34); g.fillStyle = me ? '#2b7a5c' : '#1f2c3a'; g.fill(); for (let i = 0; i < 3; i++) { g.fillStyle = `rgba(255,255,255,${.35 + .6 * Math.max(0, Math.sin(t * 7 - i * .9))})`; g.beginPath(); g.arc(x + 50 + i * 35, y + 48, 11, 0, TAU); g.fill(); } g.restore(); }
-function typedFrac(id, t, k = .92) { return (t - vT(id)) / Math.max(.3, (DURS[id] ?? 1) * k); }
-function cafeSite(t, dt, t0) {   // the finished site on the phone screen (a made-up café)
-  g.fillStyle = '#f4efe6'; g.fillRect(0, 0, W, H); g.fillStyle = '#1c1714'; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
-  g.font = '700 40px "JetBrains Mono", monospace'; g.fillText('«УГОЛ» · КОФЕЙНЯ', 70, 210); g.textAlign = 'right'; g.fillText('RU | KZ', 1010, 210); g.textAlign = 'left'; g.fillRect(70, 240, 940, 4);
-  g.font = 'italic 700 120px Georgia, serif'; g.fillText('Кофе, ради', 70, 440); g.fillText('которого', 70, 570); g.fillText('встают.', 70, 700);
-  const px = 560, py = 780; rr(px - 60, py, 520, 460, 30); g.fillStyle = '#d9c4a5'; g.fill(); P(L([[px + 90, py + 150], [px + 310, py + 150], [px + 280, py + 380], [px + 120, py + 380]]), '#f8f4ec', 8, '#1c1714'); g.lineWidth = 8; g.strokeStyle = '#1c1714'; g.beginPath(); g.arc(px + 318, py + 240, 46, -1.2, 1.2); g.stroke();
-  g.font = '700 40px "JetBrains Mono", monospace'; g.fillStyle = '#1c1714'; [['Эспрессо', '900 ₸'], ['Капучино', '1 200 ₸'], ['Круассан', '800 ₸']].forEach(([n, p2], i) => { g.fillText(n, 70, 860 + i * 90); g.fillStyle = '#7a6a5a'; g.fillText(p2, 70, 905 + i * 90); g.fillStyle = '#1c1714'; });
-  rr(70, 1330, 940, 150, 75); g.fillStyle = '#25a35a'; g.fill(); g.fillStyle = '#fff'; g.font = '800 58px Rubik'; g.textAlign = 'center'; g.fillText('Заказать в WhatsApp', 540, 1425);
-  const k = ss(seg(dt, t0, t0 + .3)); if (k > 0) { g.save(); g.globalAlpha = k; g.translate(540, 1650); g.rotate(-.05); g.scale(1.3 - .3 * k, 1.3 - .3 * k); rr(-300, -80, 600, 160, 30); g.fillStyle = '#1aa05a'; g.fill(); g.font = '900 84px Rubik'; g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText('✓ ГОТОВО', 0, 6); g.restore(); } }
-function zzz(t, x, y, a = 1) { screen(); g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = 0; i < 3; i++) { const p = (t * .55 + i / 3) % 1; g.globalAlpha = a * Math.sin(Math.PI * p); g.font = `900 ${50 + 40 * p}px Rubik`; g.lineWidth = 10; g.strokeStyle = '#0a0a10'; g.fillStyle = '#bfe4ff'; const xx = x + p * 90 + Math.sin(p * 6) * 14, yy = y - p * 230; g.strokeText('Z', xx, yy); g.fillText('Z', xx, yy); } g.restore(); }
-function chip(txt, x, y, a, col = GREEN) { if (a <= 0) return; screen(); g.save(); g.globalAlpha = a; g.font = `800 40px ${MONO}`; const w = g.measureText(txt).width + 50; g.translate(x - 30 * (1 - a), y); rr(0, 0, w, 80, 18); g.fillStyle = 'rgba(13,17,23,.95)'; g.fill(); g.lineWidth = 4; g.strokeStyle = col; g.stroke(); g.fillStyle = col; g.textBaseline = 'middle'; g.fillText(txt, 25, 42); g.restore(); }
+const SX = 72, SY = 392, SW = 836, SH = 766;   // the page area inside the laptop screen
+function hookTop() { screen(); g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; for (const [s1, y, sz, col] of [['20 ТЕСТИРОВЩИКОВ', 150, 72, '#fff'], ['И ВСЕ — ИИ', 232, 86, '#ffd23a']]) { g.font = `900 ${sz}px Rubik`; g.lineWidth = 16; g.strokeStyle = '#000'; g.strokeText(s1, W / 2 - 60, y); g.fillStyle = col; g.fillText(s1, W / 2 - 60, y); } g.restore(); }
+function labBg(t) { screen(); const gr = g.createRadialGradient(470, 860, 60, 470, 860, 1300); gr.addColorStop(0, '#1c2550'); gr.addColorStop(1, '#070a1c'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(120,160,255,.13)'; for (let y = 20; y < H; y += 60) for (let x = 20; x < W; x += 60) { g.beginPath(); g.arc(x, y, 2.5, 0, TAU); g.fill(); } }
+const PERS = [['🇸🇪', 'SE'], ['🇩🇪', 'iPad'], ['🇸🇦', 'RTL'], ['🇯🇵', 'Pixel'], ['🇧🇷', 'S23'], ['🇹🇷', 'iPhone'], ['🇮🇳', 'Pixel'], ['🇫🇷', 'iPad'], ['🇰🇷', 'Galaxy'], ['🇪🇸', 'iPhone'], ['🇮🇹', 'Pixel'], ['🇻🇳', 'iPhone'], ['🇺🇦', 'Pixel'], ['🇨🇳', 'iPad'], ['🇵🇱', 'S23'], ['🇳🇱', 'iPhone'], ['🇮🇩', 'Pixel'], ['🇲🇽', 'iPhone'], ['🇬🇧', 'Pixel'], ['🇰🇿', 'iPhone']];
+const ACC = ['#4a8cff', '#25a35a', '#e8574a', '#b07ae8', '#f2a03a'];
+function phone(x, y, w, h, draw, o = {}) {   // a phone body with a screen; draw(sx, sy, sw, sh) paints the screen
+  g.save(); if (o.rot) { g.translate(x + w / 2, y + h / 2); g.rotate(o.rot); g.translate(-x - w / 2, -y - h / 2); } const r = Math.min(w, h) * .14, b = Math.max(6, w * .045);
+  g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 24; g.shadowOffsetY = 10; rr(x, y, w, h, r); g.fillStyle = '#0c0c12'; g.fill(); g.shadowColor = 'transparent'; g.lineWidth = 3; g.strokeStyle = o.ring || 'rgba(255,255,255,.2)'; g.stroke();
+  rr(x + b, y + b, w - 2 * b, h - 2 * b, r * .75); g.save(); g.clip(); draw(x + b, y + b, w - 2 * b, h - 2 * b); g.restore();
+  if (!o.tablet) { rr(x + w / 2 - w * .14, y + b + 6, w * .28, Math.max(6, w * .05), 8); g.fillStyle = '#000'; g.fill(); } g.restore(); }
+function appScreen(sx, sy, sw, sh, o = {}) {   // a made-up messenger: header, chat rows, an input with a send button
+  const acc = o.acc || '#4a8cff', u = sw / 300; g.fillStyle = '#f4f6fa'; g.fillRect(sx, sy, sw, sh); g.fillStyle = acc; g.fillRect(sx, sy, sw, 70 * u);
+  g.save(); g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.font = `800 ${24 * u}px Rubik`; g.textAlign = o.rtl ? 'right' : 'left'; g.direction = o.rtl ? 'rtl' : 'ltr'; g.fillText(o.title || 'Чаты', o.rtl ? sx + sw - 18 * u : sx + 18 * u, sy + 44 * u);
+  for (let i = 0; i < 4; i++) { const ry = sy + (90 + i * 70) * u, cx = o.rtl ? sx + sw - 40 * u : sx + 40 * u; g.fillStyle = ACC[(i + 1) % 5]; g.beginPath(); g.arc(cx, ry + 24 * u, 22 * u, 0, TAU); g.fill();
+    g.fillStyle = '#c8cedb'; const lx = o.rtl ? sx + 20 * u : sx + 74 * u; rr(lx, ry + 10 * u, (150 - i * 12) * u, 12 * u, 6 * u); g.fill(); g.fillStyle = '#dde2ec'; rr(lx, ry + 32 * u, (190 - i * 20) * u, 10 * u, 5 * u); g.fill(); }
+  const big = o.big || 1, by = sy + sh - 90 * u; g.fillStyle = '#fff'; g.fillRect(sx, by - 14 * u, sw, 104 * u); rr(sx + 14 * u, by, sw - 28 * u, 62 * u, 31 * u); g.fillStyle = acc; g.fill();
+  g.fillStyle = '#fff'; g.font = `800 ${22 * u * big}px Rubik`; g.textAlign = 'center'; g.fillText(o.btn || 'Отправить', sx + sw / 2 + (big > 1.5 ? 60 * u : 0), by + 32 * u); g.restore(); }
+function bugBadge(x, y, n, a = 1, sz = 30) { if (a <= 0 || n <= 0) return; g.save(); g.globalAlpha = a; g.beginPath(); g.arc(x, y, sz, 0, TAU); g.fillStyle = '#ff3b4a'; g.fill(); g.lineWidth = 4; g.strokeStyle = '#fff'; g.stroke(); g.fillStyle = '#fff'; g.font = `900 ${sz * 1.05}px Rubik`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), x, y + 2); g.restore(); }
+function tapRing(x, y, k) { if (k <= 0 || k >= 1) return; g.save(); g.globalAlpha = 1 - k; g.lineWidth = 6; g.strokeStyle = '#ffd23a'; g.beginPath(); g.arc(x, y, 14 + 46 * k, 0, TAU); g.stroke(); g.fillStyle = 'rgba(255,210,58,.5)'; g.beginPath(); g.arc(x, y, 12, 0, TAU); g.fill(); g.restore(); }
+function testerHead(x, y, s) { mascot(g, x, y, s, 0, 'open'); }
+function phoneGrid(t, dt, o = {}) {   // 4 × 5 phones; each one taps around and counts its bugs
+  const cols = 5, pw = 148, ph = 248, gx = 24, gy = 20, x0 = 470 - (cols * pw + (cols - 1) * gx) / 2, y0 = o.y0 ?? 330;
+  for (let i = 0; i < 20; i++) { const c = i % cols, r = Math.floor(i / cols), x = x0 + c * (pw + gx), y = y0 + r * (ph + gy), k = eo(seg(dt, (o.stag ?? .04) * i, (o.stag ?? .04) * i + .25)); if (k <= 0) continue;
+    g.save(); g.globalAlpha = (o.dim ?? 1) * Math.min(1, k * 1.5); g.translate(x + pw / 2, y + ph / 2); g.scale(.7 + .3 * k, .7 + .3 * k); g.translate(-x - pw / 2, -y - ph / 2);
+    phone(x, y, pw, ph, (sx, sy, sw, sh) => { if (o.site) siteScreen(sx, sy, sw, sh); else appScreen(sx, sy, sw, sh, { acc: ACC[i % 5], rtl: i === 2, title: ['Chattar', 'Chats', 'محادثات', 'チャット', 'Conversas'][i % 5] });
+      const p = (t * .9 + hash(i) * 3) % 1.2; tapRing(sx + sw * (.25 + .5 * hash(i + Math.floor(t * .9 + hash(i) * 3))), sy + sh * (.3 + .5 * hash(i * 3 + Math.floor(t * .9 + hash(i) * 3))), p / .6); }, { ring: o.red && o.red(i) ? '#ff3b4a' : undefined });
+    g.font = '30px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(PERS[i][0], x + 26, y + ph - 26);
+    if (o.bugs) bugBadge(x + pw - 10, y + 12, o.bugs(i), 1, 24); g.restore(); } }
+function siteScreen(sx, sy, sw, sh) { const u = sw / 300; g.fillStyle = '#f4efe6'; g.fillRect(sx, sy, sw, sh); g.fillStyle = '#1c1714'; g.font = `italic 700 ${34 * u}px Georgia, serif`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText('Кофе,', sx + 20 * u, sy + 120 * u); g.fillText('ради…', sx + 20 * u, sy + 160 * u);
+  rr(sx + 20 * u, sy + 190 * u, sw - 40 * u, 120 * u, 14 * u); g.fillStyle = '#d9c4a5'; g.fill(); rr(sx + 20 * u, sy + sh - 80 * u, sw - 40 * u, 50 * u, 25 * u); g.fillStyle = '#25a35a'; g.fill(); }
+function repoCard(dt) { screen(); g.save(); rr(SX, SY, SW, SH, 14); g.clip(); g.fillStyle = '#0d1117'; g.fillRect(SX, SY, SW, SH);
+  g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = '700 46px Rubik'; g.fillStyle = '#58a6ff'; g.fillText('mobile-agent-testers', SX + 50, SY + 90);
+  rr(SX + 50, SY + 135, 330, 44, 22); g.lineWidth = 2; g.strokeStyle = '#30363d'; g.stroke(); g.font = '600 24px Rubik'; g.fillStyle = '#8b949e'; g.fillText('Public · MIT · бесплатно', SX + 72, SY + 158);
+  g.font = '500 32px Rubik'; g.fillStyle = '#e6edf3'; g.fillText('20 AI testers on 20 different phones,', SX + 50, SY + 250); g.fillText('in parallel, on free runners.', SX + 50, SY + 296);
+  const n = Math.round(4200 * eo(seg(dt, .5, 2.6))); rr(SX + 50, SY + 360, 330, 96, 22); g.fillStyle = '#21262d'; g.fill(); g.strokeStyle = '#30363d'; g.stroke();
+  g.font = '900 44px Rubik'; g.fillStyle = '#e3b341'; g.fillText('★', SX + 80, SY + 410); g.fillStyle = '#e6edf3'; g.fillText(n >= 1000 ? (n / 1000).toFixed(1) + 'K' : String(n), SX + 140, SY + 410);
+  g.font = '600 28px Rubik'; g.fillStyle = '#8b949e'; g.fillText('за 3 недели', SX + 410, SY + 410);
+  const k = ss(seg(dt, WT('v2', 7) - b0('repo'), WT('v2', 7) - b0('repo') + .3)); g.globalAlpha = k; rr(SX + 50, SY + 510, 400, 70, 18); g.fillStyle = 'rgba(217,119,87,.18)'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#d97757'; g.stroke(); g.font = '800 32px Rubik'; g.fillStyle = '#ffb08a'; g.fillText('Claude Code plugin', SX + 80, SY + 546);
+  g.globalAlpha = 1; for (let i = 0; i < 10; i++) { const kk = ss(seg(dt, WT('v2', 11) - b0('repo') + i * .05, WT('v2', 11) - b0('repo') + i * .05 + .2)); if (kk <= 0) continue; g.globalAlpha = kk; g.save(); g.translate(SX + 60 + i * 76, SY + 630); g.scale(kk, kk); phone(0, 0, 56, 96, (a, b2, c, d) => appScreen(a, b2, c, d, { acc: ACC[i % 5] }), {}); g.restore(); } g.restore(); }
+function persona(x, y, w, h, a, flag, l1, l2, draw, o = {}) { if (a <= 0) return; screen(); g.save(); g.globalAlpha = Math.min(1, a * 1.5); g.translate(lerp(W + 200, 0, a) - lerp(W + 200, 0, 1) + (1 - a) * 300, 0); phone(x, y, w, h, draw, o);
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '56px sans-serif'; g.fillStyle = '#fff'; g.fillText(flag, x + w / 2, y + h + 50); g.font = '900 34px Rubik'; g.lineWidth = 8; g.strokeStyle = '#0a0a10'; g.strokeText(l1, x + w / 2, y + h + 108); g.fillStyle = '#fff'; g.fillText(l1, x + w / 2, y + h + 108);
+  g.font = '700 26px Rubik'; g.fillStyle = '#ffd23a'; g.strokeText(l2, x + w / 2, y + h + 146); g.fillText(l2, x + w / 2, y + h + 146); g.restore(); }
+function bugCard(x, y, a, title, i) { if (a <= 0) return; screen(); g.save(); g.globalAlpha = Math.min(1, a * 1.4); g.translate(x + (1 - a) * 200, y); g.rotate((i - 1) * .03);
+  g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 24; rr(0, 0, 400, 150, 20); g.fillStyle = '#fff'; g.fill(); g.shadowColor = 'transparent'; g.fillStyle = '#ff3b4a'; rr(0, 0, 14, 150, 7); g.fill();
+  g.save(); rr(26, 18, 70, 114, 10); g.clip(); appScreen(26, 18, 70, 114, { acc: ACC[i + 1] }); g.restore(); g.strokeStyle = '#ff3b4a'; g.lineWidth = 4; g.beginPath(); g.arc(61, 110, 18, 0, TAU); g.stroke();
+  g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = '900 26px Rubik'; g.fillStyle = '#ff3b4a'; g.fillText('🐞 БАГ #' + (12 + i * 7), 114, 46); g.font = '700 28px Rubik'; g.fillStyle = '#1a1a22'; g.fillText(title, 114, 92); g.font = '500 20px Rubik'; g.fillStyle = '#7a7f8a'; g.fillText('скриншот 1 из 3', 114, 124); g.restore(); }
+function sticker(txt, x, y, a, col = '#fff', bg = '#e8443c', rot = -.06, sz = 44) { if (a <= 0) return; screen(); g.save(); g.globalAlpha = a; g.translate(x, y); g.rotate(rot); const k = 1.4 - .4 * eo(a); g.scale(k, k); g.font = `900 ${sz}px Rubik`; const w = g.measureText(txt).width + 50;
+  rr(-w / 2, -sz * .85, w, sz * 1.7, 18); g.fillStyle = bg; g.fill(); g.lineWidth = 6; g.strokeStyle = '#0a0a10'; g.stroke(); g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 3); g.restore(); }
+const seIphone = (sx, sy, sw, sh) => appScreen(sx, sy, sw, sh, { acc: '#4a8cff', title: 'Chattar', btn: 'Skicka meddelande', big: 2.6 });
 // ---------------------------------------------------------------- captions: 2 words, heavy; the guy white, Claude Code amber, key words yellow
 const CAPY = .735;
 const span = v => { const i = VO.indexOf(v), nx = VO[i + 1]; let b = v.t + Math.max(.9, (DURS[v.id] ?? 2.5) + .3); if (nx) b = Math.min(b, nx.t - .04); return [v.t - .05, b]; };
@@ -267,14 +290,18 @@ function render(t) {
   for (const c of CUTS()) { const d = t - c; if (d > -.05 && d < .08) { g.fillStyle = `rgba(255,255,255,${.16 * (1 - Math.abs(d - .015) / .065)})`; g.fillRect(0, 0, W, H); } }
   captions(t);
 }
-const CUTS = (() => { let c = null; return () => c || (c = BEATS.slice(1).filter(([, n]) => n !== 'd100b' && n !== 'sleep2').map(([, n]) => b0(n))); })();
+const CUTS = (() => { let c = null; return () => c || (c = BEATS.slice(1).map(x => x).map(([, n]) => b0(n))); })();
 function epEvents() {
   const ev = [], at = (s, o = 0) => b0(s) + o;
   const WTs = (id, i) => WT(id, i);
-  ev.push({ t: 0, type: 'sting' }); for (const n of ['d1', 'd30', 'd60', 'd100', 'd365']) ev.push({ t: at(n, .08), type: 'pop' });
-  ev.push({ t: WTs('v5', 0) - .3, type: 'whoosh' }); ev.push({ t: WTs('v5', 7), type: 'ding' });
-  ev.push({ t: WTs('v6', 0) - .5, type: 'pop' }); ev.push({ t: WTs('v6', 0), type: 'pop' });
-  ev.push({ t: WTs('v7', 0), type: 'pop' }); ev.push({ t: WTs('v8', 1) + .9, type: 'ding' });
+  ev.push({ t: 0, type: 'sting' }); for (let i = 0; i < 20; i += 4) ev.push({ t: .035 * i + .05, type: 'pop' });
+  ev.push({ t: at('repo', 2.6), type: 'ding' }); ev.push({ t: WTs('v2', 7), type: 'pop' });
+  for (const i of [0, 7, 11]) ev.push({ t: WTs('v3', i) - .1, type: 'whoosh' });
+  for (let j = 0; j < 4; j++) ev.push({ t: at('tap', .25 + j * .55), type: 'pop' }); for (let j = 0; j < 3; j++) ev.push({ t: WTs('v4', 7) - .1 + j * .35, type: 'pop' });
+  ev.push({ t: WTs('v6', 4) - .2, type: 'whoosh' }); ev.push({ t: WTs('v6', 6), type: 'ding' }); ev.push({ t: WTs('v6', 8), type: 'pop' });
+  ev.push({ t: WTs('v7', 6), type: 'hit' });
+  ev.push({ t: WTs('v9', 0), type: 'pop' }); ev.push({ t: WTs('v9', 6), type: 'ding' });
+  ev.push({ t: WTs('v11', 2), type: 'whoosh' }); ev.push({ t: WTs('v11', 0) + (DURS.v11 ?? 2) + .2, type: 'hit' });
   for (const c of CUTS()) ev.push({ t: c - .1, type: 'whoosh' });
   return ev;
 }
