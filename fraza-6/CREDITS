@@ -1,0 +1,4 @@
+«Одна фраза» №6 · 3D — скилл sprite-stacking (вертикальный ролик 1080×1920) для канала BUILDYOURSELF.
+Картинка: 3D-сцена в three.js (MIT), собранная кодом; 2D-персонажи свои. Воксельные машинка и парень сделаны скиллом sprite-stacking (Daniel White, MIT, github.com/danielwh2/sprite-stacking) из наших собственных пиксельных рисунков (tools/draw_car.py, tools/draw_guy.py).
+Голоса: Gemini TTS — парень «Puck», помощник «Charon». Шрифты: Rubik (SIL OFL 1.1), Helvetiker (three.js examples).
+Рендер: Lemo-Opuscar (MIT). Музыка и звуки сделаны кодом (mix.py).

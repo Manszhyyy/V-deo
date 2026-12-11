@@ -1,0 +1,15 @@
+# 4 orthographic views of a little red car: TOP, SIDE, FRONT, BACK in one row (each 32x32, transparent bg)
+from PIL import Image, ImageDraw
+S=32; R=(214,64,52,255); D=(150,36,30,255); G=(150,210,240,255); K=(30,30,36,255); Y=(255,214,90,255); W=(240,240,240,255)
+im=Image.new('RGBA',(S*4,S),(0,0,0,0)); d=ImageDraw.Draw(im)
+# TOP (length along x 4..27, width y 9..22)
+o=0; d.rectangle([o+4,9,o+27,22],fill=R); d.rectangle([o+11,11,o+20,20],fill=D); d.rectangle([o+18,11,o+20,20],fill=G); d.rectangle([o+11,11,o+12,20],fill=G)
+# SIDE (nose right)
+o=S; d.rectangle([o+4,16,o+27,24],fill=R); d.polygon([(o+10,16),(o+13,10),(o+21,10),(o+24,16)],fill=R); d.polygon([(o+12,15),(o+14,11),(o+17,11),(o+17,15)],fill=G); d.polygon([(o+18,15),(o+18,11),(o+20,11),(o+22,15)],fill=G)
+for cx in (9,22): d.ellipse([o+cx-3,21,o+cx+3,27],fill=K); d.point((o+cx,24),fill=W)
+d.point((o+27,18),fill=Y)
+# FRONT (width 9..22)
+o=2*S; d.rectangle([o+9,16,o+22,24],fill=R); d.rectangle([o+11,10,o+20,16],fill=R); d.rectangle([o+12,11,o+19,15],fill=G); d.point((o+10,19),fill=Y); d.point((o+21,19),fill=Y); d.rectangle([o+9,24,o+11,27],fill=K); d.rectangle([o+20,24,o+22,27],fill=K)
+# BACK
+o=3*S; d.rectangle([o+9,16,o+22,24],fill=R); d.rectangle([o+11,10,o+20,16],fill=R); d.rectangle([o+12,11,o+19,15],fill=G); d.point((o+10,19),fill=(255,60,60,255)); d.point((o+21,19),fill=(255,60,60,255)); d.rectangle([o+9,24,o+11,27],fill=K); d.rectangle([o+20,24,o+22,27],fill=K)
+im.save('car_views.png')
