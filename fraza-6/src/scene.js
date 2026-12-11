@@ -328,7 +328,6 @@ function render(t) {
   setCam(t, s, u); act(t, s, dt); post.composer.render();
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
   if (s === 'hook') topText('4 КАРТИНКИ', '→ 3D', 1);
-  if (s === 'fin') topText('СКИЛЛ БЕСПЛАТНЫЙ', 'ССЫЛКА В ОПИСАНИИ', ss(seg(dt, .5, .9)), '#ffd24a');
   if (s === 'repo') tag('СКИЛЛ ДНЯ', 'SPRITE STACKING', 70, 150, ss(seg(dt, .3, .6)), '#4ae0ff');
   for (const c of CUTS()) { const d = t - c; if (d > -.05 && d < .08) { g.fillStyle = `rgba(255,255,255,${.12 * (1 - Math.abs(d - .015) / .065)})`; g.fillRect(0, 0, W, H); } }
   captions(t);
@@ -347,6 +346,7 @@ function epEvents() {
 }
 function events() { const ev = epEvents(); VO.forEach(v => ev.push({ t: v.t, type: 'vo', id: v.id })); for (const [k, v] of Object.entries(BT)) ev.push({ t: v.t0, type: 'cue', name: k }); return ev.sort((a, b) => a.t - b.t); }
 await document.fonts.load('900 96px Rubik'); await document.fonts.load('700 40px Rubik');
-window.render = render; window.DUR = DUR; window.EV = events();
+const T0 = +(QS.get('t0') ?? 0);   // render only a tail: ?t0=<seconds> shifts time (for re-rendering the last shot)
+window.render = t => render(t + T0); window.DUR = DUR - T0; window.EV = events();
 window.SUBS_CUES = VO.map(v => { const [a, b] = span(v); return { t0: a, t1: b, text: v.text }; });
 render(+(QS.get('t') ?? 5)); window.READY = true;
