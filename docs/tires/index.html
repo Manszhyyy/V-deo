@@ -45,9 +45,17 @@ h1 em{font-style:normal;color:var(--y)}
 .btns{display:flex;flex-wrap:wrap;gap:12px}
 .facts{display:flex;flex-wrap:wrap;gap:22px;margin-top:30px}
 .facts div{font:900 26px Unbounded}.facts span{display:block;font:600 13px Manrope;color:var(--mut)}
-.tire{width:min(440px,86vw);aspect-ratio:1;justify-self:center;position:relative}
-.tire svg{width:100%;height:100%;animation:spin 14s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
+.tire{width:min(470px,84vw);aspect-ratio:1;justify-self:center;position:relative;animation:roll 1.3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes roll{from{transform:translateX(70vw) rotate(300deg)}to{transform:none}}
+.tire svg{width:100%;height:100%;filter:drop-shadow(0 30px 40px #000a)}
+.tire #wheel{transform-origin:200px 200px;transform-box:view-box}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero .wrap{position:relative;z-index:1}
+.ticker{background:var(--y);color:#111;overflow:hidden;white-space:nowrap;border-block:3px solid #111}
+.ticker div{display:inline-block;padding:14px 0;font:900 18px Unbounded;animation:tk 26s linear infinite}
+.ticker span{margin:0 18px}.ticker i{font-style:normal;margin:0 6px}
+@keyframes tk{to{transform:translateX(-50%)}}
+@media(max-width:899px){.hero .wrap{grid-template-areas:'t' 'w' 'b'}.hero .txt{display:contents}.hero .top{grid-area:t}.hero .bot{grid-area:b}.tire{grid-area:w;width:min(380px,78vw)}}
 .tag{position:absolute;right:0;bottom:8%;background:var(--y);color:#111;border-radius:16px;padding:12px 16px;font:900 15px Unbounded;transform:rotate(-4deg);box-shadow:0 14px 30px #0008}
 .tag small{display:block;font:700 12px Manrope}
 /* sections */
@@ -102,21 +110,38 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--mut);font-siz
   <a class="btn y" href="#calc" data-i="b1">Записаться</a>
 </div></div>
 
-<header class="hero"><div class="wrap">
-  <div>
+<header class="hero"><canvas id="snow"></canvas><div class="wrap">
+  <div class="txt"><div class="top">
     <div class="badge"><b></b><span data-i="badge">Зимняя резина — без очереди с 8:00</span></div>
-    <h1 data-i="h1">Переобуем за&nbsp;<em>30&nbsp;минут</em></h1>
+    <h1 data-i="h1">Переобуем за&nbsp;<em>30&nbsp;минут</em></h1></div><div class="bot">
     <p class="lead" data-i="lead">Шиномонтаж, балансировка, ремонт проколов и хранение шин. Посчитай цену за 10 секунд и запишись в WhatsApp.</p>
     <div class="btns"><a class="btn y" href="#calc" data-i="b2">Посчитать цену</a><a class="btn o" href="#svc" data-i="b3">Все услуги</a></div>
     <div class="facts"><div>30<span data-i="f1">минут на комплекс</span></div><div>R13–R22<span data-i="f2">любые диски</span></div><div>8–22<span data-i="f3">без выходных</span></div></div>
-  </div>
+  </div></div>
   <div class="tire" aria-hidden="true">
-    <svg viewBox="0 0 200 200"><defs><radialGradient id="rim" cx="40%" cy="35%"><stop offset="0" stop-color="#e9ebef"/><stop offset="1" stop-color="#8d929c"/></radialGradient></defs>
-      <circle cx="100" cy="100" r="96" fill="#1b1c20"/><g id="tread"></g><circle cx="100" cy="100" r="74" fill="#26272c"/><circle cx="100" cy="100" r="70" fill="none" stroke="#33343a" stroke-width="2"/>
-      <circle cx="100" cy="100" r="52" fill="url(#rim)"/><g id="spokes"></g><circle cx="100" cy="100" r="13" fill="#5d626c"/><circle cx="100" cy="100" r="6" fill="#ffc21a"/></svg>
+    <svg viewBox="0 0 400 400"><defs>
+      <radialGradient id="rub" cx="50%" cy="50%" r="50%"><stop offset=".66" stop-color="#2b2c31"/><stop offset=".83" stop-color="#1a1b1f"/><stop offset="1" stop-color="#0c0d0f"/></radialGradient>
+      <linearGradient id="alloy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#c9ced6"/><stop offset="1" stop-color="#6f7682"/></linearGradient>
+      <linearGradient id="spk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f9"/><stop offset="1" stop-color="#8b929e"/></linearGradient>
+      <radialGradient id="bar" cx="50%" cy="50%" r="50%"><stop offset=".55" stop-color="#0d0e11"/><stop offset="1" stop-color="#2a2c32"/></radialGradient>
+      <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <path id="side" d="M200 200 m-158 0 a158 158 0 1 1 316 0 a158 158 0 1 1 -316 0"/></defs>
+      <g id="wheel">
+        <circle cx="200" cy="200" r="196" fill="url(#rub)"/><g id="tread"></g>
+        <circle cx="200" cy="200" r="178" fill="none" stroke="#111215" stroke-width="3"/>
+        <text font-family="Unbounded,sans-serif" font-weight="900" font-size="19" fill="#3d3f47" ><textPath href="#side" textLength="975" lengthAdjust="spacing">ПРОТЕКТОР · 225/45 R17 · WINTER · ПРОТЕКТОР · 225/45 R17 · WINTER ·</textPath></text>
+        <circle cx="200" cy="200" r="140" fill="url(#bar)"/>
+        <circle cx="200" cy="200" r="138" fill="none" stroke="url(#alloy)" stroke-width="9"/><circle cx="200" cy="200" r="131" fill="none" stroke="#5b616c" stroke-width="2"/>
+      </g>
+      <path d="M200 200 m-96 -36 a102 102 0 0 1 60 -60 l10 22 a80 80 0 0 0 -48 48 z" fill="#ffc21a" stroke="#b88600" stroke-width="2"/>
+      <g id="wheel2"><g id="spokes"></g><circle cx="200" cy="200" r="34" fill="url(#alloy)"/><circle cx="200" cy="200" r="24" fill="#23252b"/><text x="200" y="208" text-anchor="middle" font-family="Unbounded,sans-serif" font-weight="900" font-size="22" fill="#ffc21a">P</text>
+        <g id="nuts"></g></g>
+      <path d="M38 150 A170 170 0 0 1 150 38" fill="none" stroke="url(#gloss)" stroke-width="16" stroke-linecap="round"/>
+    </svg>
     <div class="tag"><span data-i="tag">Комплекс от 8 000 ₸</span><small data-i="tag2">снять, поставить, отбалансировать</small></div>
   </div>
 </div></header>
+<div class="ticker" aria-hidden="true"><div id="tk"></div></div>
 
 <section class="sec" id="calc"><div class="wrap">
   <div class="kick" data-i="k1">Калькулятор</div>
@@ -172,14 +197,26 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--mut);font-siz
 {
 const $ = s => document.querySelector(s), fmt = n => Math.round(n).toLocaleString('ru-RU').replace(/ /g, ' ') + ' ₸';
 // tyre drawing: tread blocks and rim spokes
-{ let t = '', s = ''; for (let i = 0; i < 36; i++) t += `<rect x="96" y="5" width="8" height="16" rx="2" fill="#2c2d33" transform="rotate(${i * 10} 100 100)"/>`; for (let i = 0; i < 5; i++) s += `<path d="M96 60 L104 60 L106 88 L94 88 Z" fill="#b9bec7" transform="rotate(${i * 72} 100 100)"/>`; $('#tread').innerHTML = t; $('#spokes').innerHTML = s; }
+{ let t = '', s = '', n = ''; for (let i = 0; i < 48; i++) t += `<path d="M193 4 L207 4 L205 22 L195 22 Z" fill="${i % 2 ? '#0e0f12' : '#16171b'}" transform="rotate(${i * 7.5} 200 200)"/>`;
+  for (let i = 0; i < 10; i++) s += `<path d="M194 168 L188 72 Q200 64 212 72 L206 168 Z" fill="url(#spk)" stroke="#6c7380" stroke-width="1" transform="rotate(${i * 36 + (i % 2 ? 4 : -4)} 200 200)"/>`;
+  for (let i = 0; i < 5; i++) n += `<circle cx="200" cy="178" r="4" fill="#9aa1ad" transform="rotate(${i * 72} 200 200)"/>`;
+  $('#tread').innerHTML = t; $('#spokes').innerHTML = s; $('#nuts').innerHTML = n; }
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+{ const w1 = $('#wheel'), w2 = $('#wheel2'); let a = 0, last = performance.now();
+  const spin = now => { const dt = Math.min(.05, (now - last) / 1000); last = now; a += dt * 40 + 0; const r = a + scrollY * .35; w1.style.transform = w2.style.transform = `rotate(${r}deg)`; if (!reduce) requestAnimationFrame(spin); };
+  w2.style.transformOrigin = '200px 200px'; w2.style.transformBox = 'view-box'; requestAnimationFrame(spin); }
+// snow over the hero
+{ const c = $('#snow'), q = c.getContext('2d'), F = Array.from({ length: 90 }, (_, i) => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.4, v: .03 + Math.random() * .06, d: Math.random() * 6 }));
+  const fit = () => { c.width = c.clientWidth * devicePixelRatio; c.height = c.clientHeight * devicePixelRatio; }; fit(); addEventListener('resize', fit);
+  const tick = t => { q.clearRect(0, 0, c.width, c.height); q.fillStyle = 'rgba(255,255,255,.75)'; for (const f of F) { f.y += f.v / 60; if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } const x = (f.x + Math.sin(t / 1400 + f.d) * .01) * c.width, y = f.y * c.height; q.beginPath(); q.arc(x, y, f.r * devicePixelRatio, 0, 6.3); q.fill(); } if (!reduce) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick); }
 // prices (sample): base set of 4 wheels by radius, multipliers by car, extras
 const RAD = [13, 14, 15, 16, 17, 18, 19, 20, 21];
 const BASE = { 13: 8000, 14: 8000, 15: 9000, 16: 10000, 17: 12000, 18: 14000, 19: 16000, 20: 18000, 21: 20000 };
 const CAR = [['car', 'Легковая', 'Жеңіл', 1], ['suv', 'Кроссовер', 'Кроссовер', 1.15], ['jeep', 'Внедорожник', 'Жол талғамайтын', 1.3]];
 const JOB = [['full', 'Комплекс', 'Кешен', 1], ['bal', 'Только балансировка', 'Тек теңгеру', .45], ['mount', 'Только перекинуть', 'Тек ауыстыру', .6]];
 const EXTRA = [['store', 'Хранение шин до сезона', 'Шиналарды сақтау', 12000, 0], ['fix', 'Ремонт прокола (1 шт.)', 'Тесікті жөндеу (1 дана)', 2500, 0], ['wash', 'Мойка колёс', 'Дөңгелек жуу', 2000, 0], ['valve', 'Новые вентили (4 шт.)', 'Жаңа вентильдер (4 дана)', 1600, 0]];
-let lang = 'ru', S = { r: 16, c: 'car', j: 'full', ex: new Set() };
+let lang = 'ru', S = { r: 16, c: 'car', j: 'full', ex: new Set() }, shown = 0, anim = 0;
 try { lang = localStorage.getItem('pr-lang') || 'ru'; } catch (e) {}
 const L = (ru, kz) => lang === 'kz' ? kz : ru;
 function chips(el, items, key) { el.innerHTML = items.map(it => `<button class="chip${S[key] === it[0] ? ' on' : ''}" data-v="${it[0]}">${it[1]}</button>`).join('');
@@ -189,7 +226,7 @@ function draw() {
   $('#extra').innerHTML = EXTRA.map(x => `<label class="opt"><input type="checkbox" data-x="${x[0]}" ${S.ex.has(x[0]) ? 'checked' : ''}><span>${L(x[1], x[2])}</span><b>+${fmt(x[3])}</b></label>`).join('');
   const car = CAR.find(c => c[0] === S.c), job = JOB.find(j => j[0] === S.j), base = Math.round(BASE[S.r] * car[3] * job[3] / 100) * 100;
   const lines = [[`${L(job[1], job[2])} R${S.r}, ${L(car[1], car[2]).toLowerCase()}`, base], ...EXTRA.filter(x => S.ex.has(x[0])).map(x => [L(x[1], x[2]), x[3]])], total = lines.reduce((a, l) => a + l[1], 0);
-  $('#total').textContent = fmt(total); $('#lines').innerHTML = lines.map(l => `<li><span>${l[0]}</span><span>${fmt(l[1])}</span></li>`).join('');
+  { const from = shown, t0 = performance.now(); cancelAnimationFrame(anim); const step = now => { const k = Math.min(1, (now - t0) / 450), e = 1 - (1 - k) ** 3; shown = from + (total - from) * e; $('#total').textContent = fmt(Math.round(shown / 100) * 100); if (k < 1) anim = requestAnimationFrame(step); }; if (reduce) { shown = total; $('#total').textContent = fmt(total); } else anim = requestAnimationFrame(step); } $('#lines').innerHTML = lines.map(l => `<li><span>${l[0]}</span><span>${fmt(l[1])}</span></li>`).join('');
   const msg = L('Здравствуйте! Хочу записаться на шиномонтаж: ', 'Сәлеметсіз бе! Шиномонтажға жазылғым келеді: ') + lines.map(l => l[0]).join(', ') + L('. Примерно ', '. Шамамен ') + fmt(total) + L('. Когда есть время?', '. Қашан бос уақыт бар?');
   $('#go').href = 'https://wa.me/77000000000?text=' + encodeURIComponent(msg);
 }
@@ -212,7 +249,9 @@ const KZ = { n1: 'Баға', n2: 'Қызметтер', n3: 'Қалай жазы�
 const RU = {}; document.querySelectorAll('[data-i]').forEach(el => { RU[el.dataset.i] = el.innerHTML; });
 function setLang(l) { lang = l; try { localStorage.setItem('pr-lang', l); } catch (e) {} document.documentElement.lang = l === 'kz' ? 'kk' : 'ru';
   document.querySelectorAll('[data-i]').forEach(el => { const v = l === 'kz' ? KZ[el.dataset.i] : RU[el.dataset.i]; if (v != null) el.innerHTML = v; });
-  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l)); draw(); drawSvc(); }
+  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l)); draw(); drawSvc();
+  const T = l === 'kz' ? ['ШИНОМОНТАЖ', 'ТЕҢГЕРУ', 'ТЕСІКТІ ЖӨНДЕУ', 'ШИНА САҚТАУ', 'ДИСК ТҮЗЕТУ', 'КЕЗЕКСІЗ'] : ['ШИНОМОНТАЖ', 'БАЛАНСИРОВКА', 'РЕМОНТ ПРОКОЛОВ', 'ХРАНЕНИЕ ШИН', 'ПРАВКА ДИСКОВ', 'БЕЗ ОЧЕРЕДИ'];
+  const one = T.map(x => `<span>${x}</span><i>●</i>`).join(''); $('#tk').innerHTML = one + one + one + one; }
 document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.l));
 setLang(lang);
 // reveal on scroll
