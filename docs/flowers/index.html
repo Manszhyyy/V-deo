@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>БУТОН — цветы с доставкой по Астане</title>
+<meta name="description" content="Демо-сайт цветочного магазина: каталог из Google Таблицы, корзина, заказ в WhatsApp. Название и данные вымышлены.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf6f1;--paper:#fffdfb;--ink:#2b1d21;--mut:#7d6a6f;--line:#ecdfd8;--rose:#c8102e;--rose2:#f6dbe0;--leaf:#4d7a55;--wa:#25d366}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.55 Manrope,system-ui,sans-serif;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.serif{font-family:'Cormorant Garamond',Georgia,serif}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(5vw,16px)}
+.bar{position:sticky;top:0;z-index:40;background:#fbf6f1e8;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:12px;height:62px}
+.logo{font:700 26px 'Cormorant Garamond',serif;letter-spacing:.08em;display:flex;align-items:center;gap:8px}
+.logo svg{width:24px;height:24px}
+.lang{margin-left:auto;display:flex;flex:none;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.lang button{background:none;border:0;color:var(--mut);font:800 12px Manrope;padding:7px 10px;cursor:pointer}
+.lang button.on{background:var(--ink);color:#fff}
+.cartb{position:relative;display:flex;align-items:center;gap:6px;background:var(--rose);color:#fff;border:0;border-radius:99px;padding:9px 15px;font:800 14px Manrope;cursor:pointer;flex:none}
+.cartb b{background:#fff;color:var(--rose);border-radius:99px;min-width:22px;height:22px;display:grid;place-items:center;font-size:12px}
+/* hero */
+.hero{padding:40px 0 30px;position:relative;overflow:hidden}
+.hero .wrap{display:grid;gap:24px;align-items:center}
+@media(min-width:900px){.hero .wrap{grid-template-columns:1fr 1fr}}
+.badge{display:inline-flex;gap:8px;align-items:center;background:var(--rose2);color:var(--rose);border-radius:99px;padding:6px 14px;font-weight:800;font-size:14px;margin-bottom:16px}
+h1{font:700 clamp(44px,8vw,84px)/.98 'Cormorant Garamond',serif;margin-bottom:16px}
+h1 i{color:var(--rose);font-style:italic}
+.lead{color:var(--mut);font-size:18px;max-width:480px;margin-bottom:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:99px;padding:13px 22px;font:800 15px Manrope;border:2px solid transparent;cursor:pointer}
+.btn.r{background:var(--rose);color:#fff}.btn.o{border-color:var(--ink);color:var(--ink);background:none}.btn.wa{background:var(--wa);color:#06230f}
+.cd{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.cd div{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:10px 14px;text-align:center;min-width:76px}
+.cd b{display:block;font:700 30px 'Cormorant Garamond',serif;color:var(--rose)}.cd span{font-size:12px;color:var(--mut);font-weight:700}
+.big{justify-self:center;width:min(460px,86vw);aspect-ratio:1}
+.big svg{width:100%;height:100%;overflow:visible}
+.petal{position:absolute;width:14px;height:10px;border-radius:70% 0 70% 0;background:#e85d75;opacity:.7;pointer-events:none;animation:fall linear infinite}
+@keyframes fall{from{transform:translateY(-40px) rotate(0)}to{transform:translateY(110vh) rotate(540deg)}}
+/* catalog */
+.sec{padding:50px 0}
+h2{font:700 clamp(34px,5vw,54px)/1.05 'Cormorant Garamond',serif;margin-bottom:8px}
+.sub{color:var(--mut);margin-bottom:22px}
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px;scrollbar-width:none}
+.filters button{flex:none;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:99px;padding:9px 16px;font:700 14px Manrope;cursor:pointer}
+.filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-4px);box-shadow:0 18px 40px #6b2a3a1a}
+.ph{aspect-ratio:1;background:radial-gradient(circle at 50% 40%,#fff,#f3e8e2);position:relative}
+.ph svg{width:100%;height:100%}
+.hit{position:absolute;left:12px;top:12px;background:var(--rose);color:#fff;font:800 12px Manrope;padding:4px 10px;border-radius:99px}
+.out .ph{filter:grayscale(.85);opacity:.6}
+.oos{position:absolute;inset:auto 12px 12px;background:#2b1d21d9;color:#fff;text-align:center;font:800 13px Manrope;padding:6px;border-radius:12px}
+.info{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.info h3{font:700 24px/1.1 'Cormorant Garamond',serif}
+.info p{color:var(--mut);font-size:14px;flex:1}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.price{font:800 18px Manrope;white-space:nowrap}
+.add{border:0;background:var(--rose);color:#fff;border-radius:99px;padding:9px 16px;font:800 14px Manrope;cursor:pointer}
+.add:disabled{background:#cdbfc2;cursor:default}
+.add.ok{background:var(--leaf)}
+.live{display:flex;gap:10px;align-items:center;background:var(--paper);border:1px dashed var(--line);border-radius:16px;padding:12px 14px;color:var(--mut);font-size:14px;margin-top:22px}
+.live b{color:var(--leaf)}
+/* cart drawer */
+.shade{position:fixed;inset:0;background:#2b1d2166;z-index:60;opacity:0;pointer-events:none;transition:opacity .25s}
+.shade.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(420px,100%);background:var(--paper);z-index:61;transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding:20px max(16px,env(safe-area-inset-right))}
+.drawer.on{transform:none}
+.drawer h3{font:700 32px 'Cormorant Garamond',serif;display:flex;justify-content:space-between;align-items:center}
+.drawer .x{border:0;background:none;font-size:28px;cursor:pointer;color:var(--ink)}
+.items{flex:1;overflow:auto;margin:10px 0}
+.it{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.it svg{width:56px;height:56px;flex:none;background:#f6ece6;border-radius:12px}
+.it div{flex:1}.it b{display:block;font-size:15px}.it span{color:var(--mut);font-size:13px}
+.q{display:flex;align-items:center;gap:6px}.q button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font:800 16px Manrope;cursor:pointer;color:var(--ink)}
+.drawer label{display:block;font:700 13px Manrope;color:var(--mut);margin-top:8px}
+.drawer input,.drawer select{width:100%;font:500 16px Manrope;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);margin-top:4px}
+.tot{display:flex;justify-content:space-between;font:800 20px Manrope;margin:14px 0 10px}
+.empty{color:var(--mut);padding:30px 0;text-align:center}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mut);font-size:14px}
+.fab{position:fixed;right:16px;bottom:16px;z-index:50;width:56px;height:56px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 10px 30px #0003}
+.fab svg{width:30px;height:30px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="logo" href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5" fill="#c8102e"/><path d="M12 14v9M12 18c-3 0-5-2-5-4 3 0 5 2 5 4z" stroke="#4d7a55" stroke-width="2" fill="#4d7a55"/></svg>БУТОН</a>
+  <div class="lang"><button class="on" data-l="ru">RU</button><button data-l="kz">KZ</button></div>
+  <button class="cartb" id="cartb"><span data-i="cart">Корзина</span><b id="cnt">0</b></button>
+</div></div>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <div class="badge" data-i="badge">🌷 Доставка по Астане за 2 часа</div>
+    <h1 data-i="h1">Цветы, которые <i>скажут</i> за вас</h1>
+    <p class="lead" data-i="lead">Свежие букеты каждое утро. Выбери, добавь в корзину — заказ придёт к нам в WhatsApp, а букет к двери.</p>
+    <div class="btns"><a class="btn r" href="#cat" data-i="b1">Выбрать букет</a> <a class="btn o" href="https://wa.me/77000000000" target="_blank" rel="noopener" data-i="b2">Собрать свой</a></div>
+    <div class="cd" id="cd"></div>
+  </div>
+  <div class="big" id="big"></div>
+</div></header>
+
+<section class="sec" id="cat"><div class="wrap">
+  <h2 data-i="h2">Каталог</h2>
+  <p class="sub" data-i="sub">Цены и наличие — на сегодня.</p>
+  <div class="filters" id="flt"></div>
+  <div class="grid" id="grid"><div class="empty" data-i="loading">Загружаю букеты…</div></div>
+  <div class="live"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" fill="#4d7a55"/><path d="M7 9h10M7 13h10M7 17h6" stroke="#fff" stroke-width="2"/></svg><span data-i="live">Каталог обновляется из Google Таблицы владельца: поменял цену или «нет в наличии» — сайт обновился сам.</span> <b id="src"></b></div>
+</div></section>
+
+<footer><div class="wrap" data-i="foot">© БУТОН. Демо-сайт: название, номер и цены вымышлены, букеты нарисованы кодом.</div></footer>
+
+<div class="shade" id="shade"></div>
+<aside class="drawer" id="drawer" aria-label="Корзина">
+  <h3><span data-i="cart">Корзина</span><button class="x" id="close" aria-label="Закрыть">×</button></h3>
+  <div class="items" id="items"></div>
+  <div id="form">
+    <label data-i="l1">Куда доставить</label><input id="addr" placeholder="Улица, дом, квартира">
+    <label data-i="l2">Когда</label><select id="when"></select>
+    <label data-i="l3">Открытка (необязательно)</label><input id="card" placeholder="С любовью…">
+    <div class="tot"><span data-i="tot">Итого</span><span id="sum">0 ₸</span></div>
+    <a class="btn wa" id="order" style="width:100%" href="#" target="_blank" rel="noopener" data-i="ord">Заказать в WhatsApp</a>
+  </div>
+</aside>
+<a class="fab" href="https://wa.me/77000000000" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 32 32" fill="#fff"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.9s1.2 3.4 1.4 3.6c.2.2 2.4 3.7 5.9 5.2 2.2.9 3 1 4.1.8.7-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5l-.5-.4z"/></svg></a>
+
+<script>
+{
+// ======== SETTINGS: paste the owner's Google Sheet link here (File → Share → Publish to web → CSV). Empty = the demo catalog.csv next to this page.
+const SHEET_CSV = '';
+const WA = '77000000000';
+// =================================================================================================================
+const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => Math.round(n).toLocaleString('ru-RU').replace(/ /g, ' ') + ' ₸';
+let lang = 'ru', ITEMS = [], cat = 'all', CART = {};
+try { lang = localStorage.getItem('bt-lang') || 'ru'; CART = JSON.parse(localStorage.getItem('bt-cart') || '{}'); } catch (e) {}
+const L = (ru, kz) => lang === 'kz' ? kz : ru;
+// CSV with quotes (as Google exports it)
+function parseCSV(t) { const rows = []; let row = [], f = '', q = false; for (let i = 0; i < t.length; i++) { const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ',') { row.push(f); f = ''; } else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(f); f = ''; if (row.some(x => x !== '')) rows.push(row); row = []; } else f += c; }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); } const h = rows.shift().map(x => x.trim().toLowerCase()); return rows.map(r => Object.fromEntries(h.map((k, i) => [k, (r[i] || '').trim()]))); }
+const yes = v => /^(да|yes|1|true|\+|ия)$/i.test(String(v || '').trim());
+const safeColor = c => /^#[0-9a-f]{3,8}$/i.test(c) ? c : '#e85d75';
+// a bouquet drawn from its flower type and colours: stems, leaves, wrap, heads in a dome
+function bouquet(it, size = 200, seed = 1) { const cols = (it.colors || '').split('|').map(safeColor), type = it.flower || 'rose', big = it.size === 'большой' ? 1 : it.size === 'маленький' ? -1 : 0;
+  const box = it.category === 'В коробке', n = big > 0 ? 17 : big < 0 ? 9 : 13, rnd = k => { const x = Math.sin(seed * 99 + k * 12.9898) * 43758.5453; return x - Math.floor(x); };
+  let g = ''; const cx = 100, cy = box ? 104 : 86;
+  if (!box) { g += `<path d="M64 120 L100 190 L136 120 Z" fill="#e9d9c9" stroke="#cdb7a2" stroke-width="2"/><path d="M58 116 L100 196 L82 116 Z" fill="#f4e8dc"/>`; for (let i = 0; i < 5; i++) g += `<path d="M${92 + i * 4} 150 L${80 + i * 10} 118" stroke="#4d7a55" stroke-width="3"/>`; g += `<path d="M86 170 Q100 160 114 170 Q100 178 86 170" fill="${cols[0]}"/>`; }
+  else { g += `<rect x="50" y="110" width="100" height="70" rx="8" fill="#2b1d21"/><ellipse cx="100" cy="110" rx="50" ry="10" fill="#3d2a30"/><rect x="50" y="132" width="100" height="8" fill="#c9a24a"/>`; }
+  for (let i = 0; i < 6; i++) { const a = -2.6 + i * .5 + rnd(i) * .3, r = 46 + rnd(i + 9) * 8; g += `<ellipse cx="${cx + Math.cos(a) * r}" cy="${cy + 14 + Math.sin(a) * r * .5}" rx="14" ry="6" fill="#5d8f63" transform="rotate(${a * 57} ${cx + Math.cos(a) * r} ${cy + 14 + Math.sin(a) * r * .5})"/>`; }
+  const heads = []; for (let i = 0; i < n; i++) { const a = i * 2.4 + rnd(i) * .4, rr = Math.sqrt(i / n) * (box ? 40 : 44); heads.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * .62 - (1 - rr / 46) * 8, cols[i % cols.length], i]); }
+  heads.sort((p, q) => p[1] - q[1]);
+  for (const [x, y, c, i] of heads) { const s = box ? 1 : .95 + rnd(i + 3) * .2;
+    if (type === 'tulip') g += `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-9 2 Q-10 -12 -3 -14 L0 -6 L3 -14 Q10 -12 9 2 Q0 9 -9 2Z" fill="${c}" stroke="#0002"/><path d="M-3 -14 L0 -6 L3 -14 Q0 -17 -3 -14" fill="#fff4"/></g>`;
+    else if (type === 'peony') g += `<g transform="translate(${x} ${y}) scale(${s * 1.1})"><circle r="12" fill="${c}"/><circle r="8" cx="-2" cy="-2" fill="#fff5"/><circle r="5" cx="2" cy="1" fill="${c}" stroke="#0001"/><circle r="12" fill="none" stroke="#0001"/></g>`;
+    else if (type === 'daisy') { let p = ''; for (let k = 0; k < 10; k++) p += `<ellipse rx="3" ry="8" cy="-7" fill="${c}" stroke="#0001" transform="rotate(${k * 36})"/>`; g += `<g transform="translate(${x} ${y}) scale(${s})">${p}<circle r="4.5" fill="#f2b632"/></g>`; }
+    else if (type === 'mimosa') { let p = ''; for (let k = 0; k < 9; k++) p += `<circle r="3.4" cx="${(rnd(i * 9 + k) - .5) * 16}" cy="${(rnd(i * 7 + k) - .5) * 12}" fill="${c}"/>`; g += `<g transform="translate(${x} ${y})">${p}</g>`; }
+    else g += `<g transform="translate(${x} ${y}) scale(${s})"><circle r="10" fill="${c}" stroke="#0002"/><path d="M-6 -1 Q0 -9 6 -1 Q0 4 -6 -1" fill="#0001"/><path d="M-3 -3 Q0 -6 3 -3 Q0 0 -3 -3" fill="#0002"/><path d="M-8 3 Q0 9 8 3" fill="none" stroke="#0002" stroke-width="1.5"/></g>`; }
+  return `<svg viewBox="0 0 200 ${size}" role="img" aria-label="${esc(it.name)}">${g}</svg>`; }
+// countdown to the next holiday
+function countdown() { const now = new Date(), y = now.getFullYear(), H = [[new Date(y, 1, 14), L('до 14 февраля', '14 ақпанға дейін')], [new Date(y, 2, 8), L('до 8 марта', '8 наурызға дейін')], [new Date(y + 1, 1, 14), L('до 14 февраля', '14 ақпанға дейін')]].find(h => h[0] > now);
+  const d = Math.ceil((H[0] - now) / 864e5); $('#cd').innerHTML = `<div><b>${d}</b><span>${L('дней', 'күн')}</span></div><div style="text-align:left;display:flex;align-items:center;font-weight:800">${H[1]} —<br>${L('успей заказать заранее', 'алдын ала тапсырыс бер')}</div>`; }
+function filters() { const cats = ['all', ...new Set(ITEMS.map(i => i.category).filter(Boolean))];
+  $('#flt').innerHTML = cats.map(c => `<button class="${c === cat ? 'on' : ''}" data-c="${esc(c)}">${c === 'all' ? L('Все', 'Барлығы') : esc(c)}</button>`).join(''); }
+function grid() { const list = ITEMS.filter(i => cat === 'all' || i.category === cat).sort((a, b) => yes(b.stock) - yes(a.stock));
+  if (!list.length) { $('#grid').innerHTML = `<div class="empty">${L('Пока пусто', 'Әзірге бос')}</div>`; return; }
+  $('#grid').innerHTML = list.map((it, k) => { const ok = yes(it.stock), inC = CART[it.id]; return `<article class="card${ok ? '' : ' out'}"><div class="ph">${bouquet(it, 200, k + it.id.length)}${yes(it.hit) ? `<span class="hit">${L('Хит', 'Хит')}</span>` : ''}${ok ? '' : `<div class="oos">${L('Нет в наличии · предзаказ', 'Қолда жоқ · алдын ала')}</div>`}</div>
+    <div class="info"><h3>${esc(it.name)}</h3><p>${esc(it.desc)}</p><div class="row"><span class="price">${fmt(+it.price || 0)}</span><button class="add${inC ? ' ok' : ''}" data-id="${esc(it.id)}" ${ok ? '' : 'disabled'}>${inC ? '✓ ' + inC : L('В корзину', 'Себетке')}</button></div></div></article>`; }).join(''); }
+function cart() { const ids = Object.keys(CART).filter(id => ITEMS.find(i => i.id === id)), n = ids.reduce((a, id) => a + CART[id], 0); $('#cnt').textContent = n;
+  try { localStorage.setItem('bt-cart', JSON.stringify(CART)); } catch (e) {}
+  if (!ids.length) { $('#items').innerHTML = `<div class="empty">${L('Корзина пустая — выбери букет 🌷', 'Себет бос — гүл таңда 🌷')}</div>`; $('#form').hidden = true; return; } $('#form').hidden = false;
+  let sum = 0; $('#items').innerHTML = ids.map((id, k) => { const it = ITEMS.find(i => i.id === id); sum += (+it.price || 0) * CART[id]; return `<div class="it">${bouquet(it, 200, k + id.length)}<div><b>${esc(it.name)}</b><span>${fmt(+it.price || 0)}</span></div><div class="q"><button data-m="${esc(id)}">−</button>${CART[id]}<button data-p="${esc(id)}">+</button></div></div>`; }).join('');
+  $('#sum').textContent = fmt(sum); link(sum); }
+function link(sum) { const ids = Object.keys(CART).filter(id => ITEMS.find(i => i.id === id)); const lines = ids.map(id => { const it = ITEMS.find(i => i.id === id); return `• ${it.name} × ${CART[id]} — ${fmt((+it.price || 0) * CART[id])}`; });
+  const t = [L('Здравствуйте! Хочу заказать:', 'Сәлеметсіз бе! Тапсырыс берейін:'), ...lines, L('Итого: ', 'Барлығы: ') + fmt(sum), L('Адрес: ', 'Мекенжай: ') + ($('#addr').value || '—'), L('Когда: ', 'Қашан: ') + $('#when').value, $('#card').value ? L('Открытка: ', 'Ашықхат: ') + $('#card').value : ''].filter(Boolean).join('\n');
+  $('#order').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(t); }
+function whenOpts() { $('#when').innerHTML = [L('Как можно скорее (≈2 часа)', 'Мүмкіндігінше тез (≈2 сағат)'), L('Сегодня вечером', 'Бүгін кешке'), L('Завтра утром', 'Ертең таңертең'), L('14 февраля', '14 ақпан'), L('8 марта', '8 наурыз')].map(x => `<option>${x}</option>`).join(''); }
+// events
+$('#flt').onclick = e => { const b = e.target.closest('button'); if (!b) return; cat = b.dataset.c; filters(); grid(); };
+$('#grid').onclick = e => { const b = e.target.closest('.add'); if (!b || b.disabled) return; CART[b.dataset.id] = (CART[b.dataset.id] || 0) + 1; grid(); cart(); $('#cartb').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], { duration: 300 }); };
+$('#items').onclick = e => { const p = e.target.dataset.p, m = e.target.dataset.m; if (p) CART[p]++; if (m) { CART[m]--; if (CART[m] <= 0) delete CART[m]; } cart(); grid(); };
+['#addr', '#when', '#card'].forEach(s => $(s).addEventListener('input', () => link(Object.keys(CART).reduce((a, id) => { const it = ITEMS.find(i => i.id === id); return a + (it ? (+it.price || 0) * CART[id] : 0); }, 0))));
+const open = on => { $('#drawer').classList.toggle('on', on); $('#shade').classList.toggle('on', on); };
+$('#cartb').onclick = () => open(true); $('#close').onclick = $('#shade').onclick = () => open(false);
+// RU / KZ
+const KZ = { cart: 'Себет', badge: '🌷 Астана бойынша 2 сағатта жеткізу', h1: 'Сіздің орныңызға <i>сөйлейтін</i> гүлдер', lead: 'Күн сайын таңертең жаңа гүлдер. Таңда, себетке сал — тапсырыс бізге WhatsApp-қа келеді, ал гүл есігіңізге.',
+  b1: 'Гүл таңдау', b2: 'Өзіңнің гүл шоғың', h2: 'Каталог', sub: 'Бағалар мен қолда бары — бүгінгі.', loading: 'Жүктеп жатырмын…', live: 'Каталог иесінің Google Кестесінен жаңарады: бағаны өзгертсе — сайт өзі жаңарады.',
+  l1: 'Қайда жеткізу', l2: 'Қашан', l3: 'Ашықхат (міндетті емес)', tot: 'Барлығы', ord: 'WhatsApp арқылы тапсырыс', foot: '© БУТОН. Демо-сайт: атауы, нөмірі мен бағалары ойдан алынған, гүлдер кодпен салынған.' };
+const RU = {}; document.querySelectorAll('[data-i]').forEach(el => { RU[el.dataset.i] = el.innerHTML; });
+function setLang(l) { lang = l; try { localStorage.setItem('bt-lang', l); } catch (e) {} document.documentElement.lang = l === 'kz' ? 'kk' : 'ru';
+  document.querySelectorAll('[data-i]').forEach(el => { const v = l === 'kz' ? KZ[el.dataset.i] : RU[el.dataset.i]; if (v != null) el.innerHTML = v; });
+  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l)); whenOpts(); countdown(); if (ITEMS.length) { filters(); grid(); cart(); } }
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.l));
+// hero bouquet + falling petals
+$('#big').innerHTML = bouquet({ name: 'Букет', flower: 'rose', colors: '#c8102e|#e85d75|#f4a6b8|#ffffff', size: 'большой' }, 200, 7);
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) for (let i = 0; i < 12; i++) { const p = document.createElement('div'); p.className = 'petal'; p.style.left = Math.random() * 100 + '%'; p.style.animationDuration = 7 + Math.random() * 7 + 's'; p.style.animationDelay = -Math.random() * 10 + 's'; p.style.background = ['#e85d75', '#f4a6b8', '#c8102e'][i % 3]; document.querySelector('.hero').appendChild(p); }
+setLang(lang);
+// load the catalog: the owner's sheet if set, else the demo file
+(async () => { try { const url = SHEET_CSV || 'catalog.csv'; const r = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now()); ITEMS = parseCSV(await r.text()).filter(i => i.id && i.name);
+    $('#src').textContent = SHEET_CSV ? L('✓ подключено', '✓ қосылған') : L('(демо-таблица)', '(демо-кесте)'); filters(); grid(); cart(); }
+  catch (e) { $('#grid').innerHTML = `<div class="empty">${L('Не удалось загрузить каталог. Напишите нам в WhatsApp.', 'Каталог жүктелмеді. WhatsApp-қа жазыңыз.')}</div>`; } })();
+}
+</script>
+</body>
+</html>
