@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ПРОТЕКТОР — шиномонтаж в Астане</title>
+<meta name="description" content="Демо-сайт шиномонтажа: калькулятор цены по радиусу, запись в WhatsApp. Название и данные вымышлены.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#111215;--bg2:#17181c;--card:#1c1d22;--line:#ffffff14;--ink:#f2f1ec;--mut:#9b9ca3;--y:#ffc21a;--y2:#ffd65c;--wa:#25d366}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:500 17px/1.55 Manrope,system-ui,sans-serif;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,.u{font-family:Unbounded,Manrope,sans-serif;letter-spacing:-.02em}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(5vw,16px)}
+/* top bar */
+.bar{position:sticky;top:0;z-index:40;background:#111215e6;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:14px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font:900 17px Unbounded}
+.logo i{width:30px;height:30px;border-radius:50%;border:6px solid var(--y);display:block}
+.nav{display:none;gap:24px;margin:0 auto;color:var(--mut);font-size:15px}
+.nav a:hover{color:var(--ink)}
+.lang{margin-left:auto;display:flex;flex:none;border:1px solid #ffffff26;border-radius:99px;overflow:hidden}
+.lang button{background:none;border:0;color:var(--mut);font:800 12px Manrope;padding:7px 10px;cursor:pointer}
+.lang button.on{background:var(--y);color:#111}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;padding:13px 20px;font:800 16px Manrope;border:2px solid transparent;cursor:pointer;white-space:nowrap}
+.btn.y{background:var(--y);color:#111}.btn.y:hover{background:var(--y2)}
+.btn.o{border-color:#ffffff33;color:var(--ink)}
+.btn.wa{background:var(--wa);color:#06230f}
+.bar .btn{padding:9px 14px;font-size:14px}
+@media(max-width:420px){.logo{font-size:14px;gap:7px}.logo i{width:24px;height:24px;border-width:5px}.bar .btn{padding:8px 10px;font-size:13px}.bar .wrap{gap:8px}}
+@media(min-width:900px){.nav{display:flex}.lang{margin-left:0}}
+/* hero */
+.hero{position:relative;overflow:hidden;padding:56px 0 70px;background:radial-gradient(70% 60% at 85% 20%,#ffc21a1f,transparent 60%),linear-gradient(#111215,#15161a)}
+.hero .wrap{display:grid;gap:30px;align-items:center}
+@media(min-width:900px){.hero .wrap{grid-template-columns:1.1fr .9fr}}
+.badge{display:inline-flex;align-items:center;gap:10px;background:#ffc21a1a;color:var(--y2);border:1px solid #ffc21a40;border-radius:99px;padding:7px 14px;font-size:14px;font-weight:800;margin-bottom:20px}
+.badge b{width:8px;height:8px;border-radius:50%;background:var(--y);animation:pl 1.6s infinite}
+@keyframes pl{50%{opacity:.25}}
+h1{font-size:clamp(40px,8vw,78px);line-height:1.02;font-weight:900;margin-bottom:18px}
+h1 em{font-style:normal;color:var(--y)}
+.lead{color:var(--mut);font-size:19px;max-width:520px;margin-bottom:28px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.facts{display:flex;flex-wrap:wrap;gap:22px;margin-top:30px}
+.facts div{font:900 26px Unbounded}.facts span{display:block;font:600 13px Manrope;color:var(--mut)}
+.tire{width:min(440px,86vw);aspect-ratio:1;justify-self:center;position:relative}
+.tire svg{width:100%;height:100%;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tag{position:absolute;right:0;bottom:8%;background:var(--y);color:#111;border-radius:16px;padding:12px 16px;font:900 15px Unbounded;transform:rotate(-4deg);box-shadow:0 14px 30px #0008}
+.tag small{display:block;font:700 12px Manrope}
+/* sections */
+.sec{padding:80px 0}
+.sec.alt{background:var(--bg2)}
+.kick{font:800 13px Manrope;letter-spacing:.14em;text-transform:uppercase;color:var(--y);margin-bottom:10px}
+h2{font-size:clamp(28px,5vw,48px);line-height:1.06;margin-bottom:30px;font-weight:900}
+/* calculator */
+.calc{display:grid;gap:18px}
+@media(min-width:900px){.calc{grid-template-columns:1.3fr .7fr;align-items:start}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.box h3{font-size:16px;margin-bottom:12px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.chip{background:var(--bg);border:2px solid #ffffff1f;color:var(--ink);border-radius:12px;padding:10px 14px;font:800 16px Manrope;cursor:pointer;min-width:58px}
+.chip.on{border-color:var(--y);background:#ffc21a1a;color:var(--y2)}
+.opt{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.opt input{width:22px;height:22px;accent-color:var(--y)}
+.opt span{flex:1}.opt b{white-space:nowrap;color:var(--mut)}
+.sum{position:sticky;top:84px}
+.sum .total{font:900 clamp(38px,6vw,52px) Unbounded;color:var(--y);margin:6px 0 4px}
+.sum ul{list-style:none;color:var(--mut);font-size:15px;margin:14px 0 18px}.sum li{display:flex;justify-content:space-between;gap:10px;padding:5px 0}
+.sum .btn{width:100%}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+/* services */
+.svc{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.s{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.s svg{width:38px;height:38px}
+.s h3{font-size:17px;font-weight:700}
+.s p{color:var(--mut);font-size:15px;flex:1}
+.s .p{font:800 17px Manrope;color:var(--y2)}
+/* steps */
+.steps{display:grid;gap:14px}
+@media(min-width:900px){.steps{grid-template-columns:repeat(4,1fr)}}
+.st{border-left:3px solid var(--y);padding:6px 0 6px 18px}
+.st b{font:900 34px Unbounded;color:#ffffff22;display:block}
+.st h3{font-size:17px;margin:4px 0}.st p{color:var(--mut);font-size:15px}
+/* contacts */
+.ct{display:grid;gap:14px}
+@media(min-width:900px){.ct{grid-template-columns:repeat(3,1fr)}}
+footer{border-top:1px solid var(--line);padding:34px 0;color:var(--mut);font-size:14px}
+.fab{position:fixed;right:16px;bottom:16px;z-index:50;width:58px;height:58px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 10px 30px #0009}
+.fab svg{width:30px;height:30px}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="logo" href="#"><i></i>ПРОТЕКТОР</a>
+  <nav class="nav"><a href="#calc" data-i="n1">Цена</a><a href="#svc" data-i="n2">Услуги</a><a href="#how" data-i="n3">Как записаться</a><a href="#ct" data-i="n4">Контакты</a></nav>
+  <div class="lang"><button class="on" data-l="ru">RU</button><button data-l="kz">KZ</button></div>
+  <a class="btn y" href="#calc" data-i="b1">Записаться</a>
+</div></div>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <div class="badge"><b></b><span data-i="badge">Зимняя резина — без очереди с 8:00</span></div>
+    <h1 data-i="h1">Переобуем за&nbsp;<em>30&nbsp;минут</em></h1>
+    <p class="lead" data-i="lead">Шиномонтаж, балансировка, ремонт проколов и хранение шин. Посчитай цену за 10 секунд и запишись в WhatsApp.</p>
+    <div class="btns"><a class="btn y" href="#calc" data-i="b2">Посчитать цену</a><a class="btn o" href="#svc" data-i="b3">Все услуги</a></div>
+    <div class="facts"><div>30<span data-i="f1">минут на комплекс</span></div><div>R13–R22<span data-i="f2">любые диски</span></div><div>8–22<span data-i="f3">без выходных</span></div></div>
+  </div>
+  <div class="tire" aria-hidden="true">
+    <svg viewBox="0 0 200 200"><defs><radialGradient id="rim" cx="40%" cy="35%"><stop offset="0" stop-color="#e9ebef"/><stop offset="1" stop-color="#8d929c"/></radialGradient></defs>
+      <circle cx="100" cy="100" r="96" fill="#1b1c20"/><g id="tread"></g><circle cx="100" cy="100" r="74" fill="#26272c"/><circle cx="100" cy="100" r="70" fill="none" stroke="#33343a" stroke-width="2"/>
+      <circle cx="100" cy="100" r="52" fill="url(#rim)"/><g id="spokes"></g><circle cx="100" cy="100" r="13" fill="#5d626c"/><circle cx="100" cy="100" r="6" fill="#ffc21a"/></svg>
+    <div class="tag"><span data-i="tag">Комплекс от 8 000 ₸</span><small data-i="tag2">снять, поставить, отбалансировать</small></div>
+  </div>
+</div></header>
+
+<section class="sec" id="calc"><div class="wrap">
+  <div class="kick" data-i="k1">Калькулятор</div>
+  <h2 data-i="h2a">Сколько будет стоить?</h2>
+  <div class="calc">
+    <div class="box">
+      <h3 data-i="c1">Радиус дисков</h3><div class="chips" id="rad"></div>
+      <h3 data-i="c2">Машина</h3><div class="chips" id="car"></div>
+      <h3 data-i="c3">Что сделать</h3><div class="chips" id="job"></div>
+      <h3 data-i="c4">Ещё</h3><div id="extra"></div>
+    </div>
+    <div class="box sum">
+      <div style="color:var(--mut);font-weight:700" data-i="c5">Итого за 4 колеса</div>
+      <div class="total" id="total">0 ₸</div>
+      <ul id="lines"></ul>
+      <a class="btn wa" id="go" href="#" target="_blank" rel="noopener" data-i="c6">Записаться в WhatsApp</a>
+      <p class="note" data-i="c7">Цены примерные. Точную скажем перед работой — без сюрпризов.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec alt" id="svc"><div class="wrap">
+  <div class="kick" data-i="k2">Услуги</div>
+  <h2 data-i="h2b">Всё для колёс в одном месте</h2>
+  <div class="svc" id="svcl"></div>
+</div></section>
+
+<section class="sec" id="how"><div class="wrap">
+  <div class="kick" data-i="k3">Как записаться</div>
+  <h2 data-i="h2c">Без очереди и ожидания</h2>
+  <div class="steps">
+    <div class="st rv"><b>01</b><h3 data-i="s1">Считаешь цену</h3><p data-i="s1p">Выбери радиус и услуги в калькуляторе.</p></div>
+    <div class="st rv"><b>02</b><h3 data-i="s2">Пишешь в WhatsApp</h3><p data-i="s2p">Сообщение уже готово — просто отправь.</p></div>
+    <div class="st rv"><b>03</b><h3 data-i="s3">Получаешь время</h3><p data-i="s3p">Скажем точное время, без живой очереди.</p></div>
+    <div class="st rv"><b>04</b><h3 data-i="s4">Уезжаешь через 30 минут</h3><p data-i="s4p">Пока ждёшь — Wi-Fi и горячий чай.</p></div>
+  </div>
+</div></section>
+
+<section class="sec alt" id="ct"><div class="wrap">
+  <div class="kick" data-i="k4">Контакты</div>
+  <h2 data-i="h2d">Ждём вас</h2>
+  <div class="ct">
+    <div class="box"><h3 data-i="t1">Адрес</h3><p data-i="addr">Астана, ул. Примерная, 10 (въезд со двора)</p><a class="btn o" style="margin-top:14px" href="https://2gis.kz/astana" target="_blank" rel="noopener" data-i="map">Открыть в 2ГИС</a></div>
+    <div class="box"><h3 data-i="t2">Часы</h3><p data-i="hrs">Каждый день 8:00–22:00. В сезон — до последнего клиента.</p></div>
+    <div class="box"><h3 data-i="t3">Связь</h3><p>WhatsApp: +7 700 000 00 00</p><a class="btn wa" style="margin-top:14px" href="https://wa.me/77000000000" target="_blank" rel="noopener" data-i="wa">Написать</a></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap" data-i="foot">© ПРОТЕКТОР. Демо-сайт: название, адрес, номер и цены вымышлены.</div></footer>
+<a class="fab" href="https://wa.me/77000000000" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 32 32" fill="#fff"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.9s1.2 3.4 1.4 3.6c.2.2 2.4 3.7 5.9 5.2 2.2.9 3 1 4.1.8.7-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5l-.5-.4z"/></svg></a>
+
+<script>
+{
+const $ = s => document.querySelector(s), fmt = n => Math.round(n).toLocaleString('ru-RU').replace(/ /g, ' ') + ' ₸';
+// tyre drawing: tread blocks and rim spokes
+{ let t = '', s = ''; for (let i = 0; i < 36; i++) t += `<rect x="96" y="5" width="8" height="16" rx="2" fill="#2c2d33" transform="rotate(${i * 10} 100 100)"/>`; for (let i = 0; i < 5; i++) s += `<path d="M96 60 L104 60 L106 88 L94 88 Z" fill="#b9bec7" transform="rotate(${i * 72} 100 100)"/>`; $('#tread').innerHTML = t; $('#spokes').innerHTML = s; }
+// prices (sample): base set of 4 wheels by radius, multipliers by car, extras
+const RAD = [13, 14, 15, 16, 17, 18, 19, 20, 21];
+const BASE = { 13: 8000, 14: 8000, 15: 9000, 16: 10000, 17: 12000, 18: 14000, 19: 16000, 20: 18000, 21: 20000 };
+const CAR = [['car', 'Легковая', 'Жеңіл', 1], ['suv', 'Кроссовер', 'Кроссовер', 1.15], ['jeep', 'Внедорожник', 'Жол талғамайтын', 1.3]];
+const JOB = [['full', 'Комплекс', 'Кешен', 1], ['bal', 'Только балансировка', 'Тек теңгеру', .45], ['mount', 'Только перекинуть', 'Тек ауыстыру', .6]];
+const EXTRA = [['store', 'Хранение шин до сезона', 'Шиналарды сақтау', 12000, 0], ['fix', 'Ремонт прокола (1 шт.)', 'Тесікті жөндеу (1 дана)', 2500, 0], ['wash', 'Мойка колёс', 'Дөңгелек жуу', 2000, 0], ['valve', 'Новые вентили (4 шт.)', 'Жаңа вентильдер (4 дана)', 1600, 0]];
+let lang = 'ru', S = { r: 16, c: 'car', j: 'full', ex: new Set() };
+try { lang = localStorage.getItem('pr-lang') || 'ru'; } catch (e) {}
+const L = (ru, kz) => lang === 'kz' ? kz : ru;
+function chips(el, items, key) { el.innerHTML = items.map(it => `<button class="chip${S[key] === it[0] ? ' on' : ''}" data-v="${it[0]}">${it[1]}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; S[key] = key === 'r' ? +b.dataset.v : b.dataset.v; draw(); }; }
+function draw() {
+  chips($('#rad'), RAD.map(r => [r, 'R' + r]), 'r'); chips($('#car'), CAR.map(c => [c[0], L(c[1], c[2])]), 'c'); chips($('#job'), JOB.map(j => [j[0], L(j[1], j[2])]), 'j');
+  $('#extra').innerHTML = EXTRA.map(x => `<label class="opt"><input type="checkbox" data-x="${x[0]}" ${S.ex.has(x[0]) ? 'checked' : ''}><span>${L(x[1], x[2])}</span><b>+${fmt(x[3])}</b></label>`).join('');
+  const car = CAR.find(c => c[0] === S.c), job = JOB.find(j => j[0] === S.j), base = Math.round(BASE[S.r] * car[3] * job[3] / 100) * 100;
+  const lines = [[`${L(job[1], job[2])} R${S.r}, ${L(car[1], car[2]).toLowerCase()}`, base], ...EXTRA.filter(x => S.ex.has(x[0])).map(x => [L(x[1], x[2]), x[3]])], total = lines.reduce((a, l) => a + l[1], 0);
+  $('#total').textContent = fmt(total); $('#lines').innerHTML = lines.map(l => `<li><span>${l[0]}</span><span>${fmt(l[1])}</span></li>`).join('');
+  const msg = L('Здравствуйте! Хочу записаться на шиномонтаж: ', 'Сәлеметсіз бе! Шиномонтажға жазылғым келеді: ') + lines.map(l => l[0]).join(', ') + L('. Примерно ', '. Шамамен ') + fmt(total) + L('. Когда есть время?', '. Қашан бос уақыт бар?');
+  $('#go').href = 'https://wa.me/77000000000?text=' + encodeURIComponent(msg);
+}
+$('#extra').addEventListener('change', e => { const x = e.target.dataset.x; if (!x) return; e.target.checked ? S.ex.add(x) : S.ex.delete(x); draw(); });
+// services
+const SVC = [['Шиномонтаж', 'Шиномонтаж', 'Снять, перебортовать и поставить колёса. Аккуратно с литыми и низкопрофильными.', 'Құйма және төмен профильді дискілермен абай жұмыс.', 'от 8 000 ₸', 'M20 4a16 16 0 1 0 0 32 16 16 0 0 0 0-32zm0 8a8 8 0 1 1 0 16 8 8 0 0 1 0-16z'],
+  ['Балансировка', 'Теңгеру', 'Чтобы руль не дрожал на скорости. Делаем на точном стенде.', 'Жылдамдықта рөл дірілдемеуі үшін.', 'от 3 600 ₸', 'M6 20h28M20 6v28M12 12l16 16'],
+  ['Ремонт проколов', 'Тесікті жөндеу', 'Жгут или латка изнутри — за 15 минут, с проверкой давления.', '15 минутта, қысымды тексереміз.', 'от 2 500 ₸', 'M8 32 32 8M22 8h10v10'],
+  ['Хранение шин', 'Шиналарды сақтау', 'Заберём летние до весны: чистые, в пакетах, в тёплом складе.', 'Жазғы шиналарды көктемге дейін сақтаймыз.', '12 000 ₸ / сезон', 'M6 14h28v20H6zM6 14l14-8 14 8'],
+  ['Правка дисков', 'Дискіні түзету', 'Выправим погнутый диск после ямы — штампованный и литой.', 'Шұңқырдан кейін майысқан дискіні түзетеміз.', 'от 5 000 ₸', 'M8 20a12 12 0 0 1 24 0M20 8v6'],
+  ['Подкачка азотом', 'Азотпен толтыру', 'Давление держится дольше, особенно в мороз.', 'Аязда қысым ұзақ сақталады.', 'от 1 000 ₸', 'M14 6h12v6H14zM12 12h16l-2 22H14z']];
+function drawSvc() { $('#svcl').innerHTML = SVC.map(s => `<div class="s rv in"><svg viewBox="0 0 40 40" fill="none" stroke="#ffc21a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${s[5]}"/></svg><h3>${L(s[0], s[1])}</h3><p>${L(s[2], s[3])}</p><div class="p">${lang === 'kz' ? s[4].replace(/^от (.+)$/, '$1-ден').replace('/ сезон', '/ маусым') : s[4]}</div></div>`).join(''); }
+// RU / KZ
+const KZ = { n1: 'Баға', n2: 'Қызметтер', n3: 'Қалай жазылу', n4: 'Байланыс', b1: 'Жазылу', badge: 'Қысқы шина — 8:00-ден кезексіз', h1: '30&nbsp;<em>минутта</em> аяқ киім ауыстырамыз',
+  lead: 'Шиномонтаж, теңгеру, тесікті жөндеу және шиналарды сақтау. Бағаны 10 секундта есептеп, WhatsApp арқылы жазыл.', b2: 'Бағаны есептеу', b3: 'Барлық қызметтер', f1: 'кешенге минут', f2: 'кез келген диск', f3: 'демалыссыз',
+  tag: 'Кешен 8 000 ₸-ден', tag2: 'шешу, салу, теңгеру', k1: 'Калькулятор', h2a: 'Қанша тұрады?', c1: 'Диск радиусы', c2: 'Көлік', c3: 'Не істеу керек', c4: 'Тағы', c5: '4 дөңгелекке барлығы', c6: 'WhatsApp арқылы жазылу',
+  c7: 'Бағалар шамамен. Нақтысын жұмыс алдында айтамыз.', k2: 'Қызметтер', h2b: 'Дөңгелекке керектің бәрі бір жерде', k3: 'Қалай жазылу', h2c: 'Кезексіз және күтусіз', s1: 'Бағаны есептейсің', s1p: 'Калькуляторда радиус пен қызметті таңда.',
+  s2: 'WhatsApp-қа жазасың', s2p: 'Хабарлама дайын — тек жібер.', s3: 'Уақыт аласың', s3p: 'Нақты уақытты айтамыз.', s4: '30 минуттан кейін кетесің', s4p: 'Күткенде — Wi-Fi және ыстық шай.', k4: 'Байланыс', h2d: 'Сізді күтеміз',
+  t1: 'Мекенжай', addr: 'Астана, Үлгі көшесі, 10 (аула жақтан кіру)', map: '2ГИС-те ашу', t2: 'Жұмыс уақыты', hrs: 'Күн сайын 8:00–22:00.', t3: 'Байланыс', wa: 'Жазу', foot: '© ПРОТЕКТОР. Демо-сайт: атауы, мекенжайы, нөмірі және бағалары ойдан алынған.' };
+const RU = {}; document.querySelectorAll('[data-i]').forEach(el => { RU[el.dataset.i] = el.innerHTML; });
+function setLang(l) { lang = l; try { localStorage.setItem('pr-lang', l); } catch (e) {} document.documentElement.lang = l === 'kz' ? 'kk' : 'ru';
+  document.querySelectorAll('[data-i]').forEach(el => { const v = l === 'kz' ? KZ[el.dataset.i] : RU[el.dataset.i]; if (v != null) el.innerHTML = v; });
+  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l)); draw(); drawSvc(); }
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.l));
+setLang(lang);
+// reveal on scroll
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 }) : null;
+document.querySelectorAll('.rv').forEach(el => io ? io.observe(el) : el.classList.add('in'));
+}
+</script>
+</body>
+</html>
