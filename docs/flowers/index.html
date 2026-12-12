@@ -193,10 +193,14 @@ $('#cartb').onclick = () => open(true); $('#close').onclick = $('#shade').onclic
 const KZ = { cart: 'Себет', badge: '🌷 Астана бойынша 2 сағатта жеткізу', h1: 'Сіздің орныңызға <i>сөйлейтін</i> гүлдер', lead: 'Күн сайын таңертең жаңа гүлдер. Таңда, себетке сал — тапсырыс бізге WhatsApp-қа келеді, ал гүл есігіңізге.',
   b1: 'Гүл таңдау', b2: 'Өзіңнің гүл шоғың', h2: 'Каталог', sub: 'Бағалар мен қолда бары — бүгінгі.', loading: 'Жүктеп жатырмын…', live: 'Каталог иесінің Google Кестесінен жаңарады: бағаны өзгертсе — сайт өзі жаңарады.',
   l1: 'Қайда жеткізу', l2: 'Қашан', l3: 'Ашықхат (міндетті емес)', tot: 'Барлығы', ord: 'WhatsApp арқылы тапсырыс', foot: '© БУТОН. Демо-сайт: атауы, нөмірі мен бағалары ойдан алынған, гүлдер кодпен салынған.' };
+// personal demo: ?n=Название — подставляет имя магазина (ничего не сохраняется на сайте)
+const NAME = (new URLSearchParams(location.search).get('n') || '').trim().slice(0, 40);
+function brand() { if (!NAME) return; const a = $('.logo'); a.lastChild.textContent = NAME; document.title = NAME + ' — ' + L('цветы с доставкой по Астане', 'Астана бойынша гүл жеткізу');
+  $('footer .wrap').textContent = L('Пример сайта для «' + NAME + '». Букеты, цены и номер — примерные, заменим на ваши.', '«' + NAME + '» үшін сайт үлгісі. Гүлдер, бағалар мен нөмір — үлгі, сіздікіне ауыстырамыз.'); }
 const RU = {}; document.querySelectorAll('[data-i]').forEach(el => { RU[el.dataset.i] = el.innerHTML; });
 function setLang(l) { lang = l; try { localStorage.setItem('bt-lang', l); } catch (e) {} document.documentElement.lang = l === 'kz' ? 'kk' : 'ru';
   document.querySelectorAll('[data-i]').forEach(el => { const v = l === 'kz' ? KZ[el.dataset.i] : RU[el.dataset.i]; if (v != null) el.innerHTML = v; });
-  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l)); whenOpts(); countdown(); if (ITEMS.length) { filters(); grid(); cart(); } }
+  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l)); whenOpts(); countdown(); brand(); if (ITEMS.length) { filters(); grid(); cart(); } }
 document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.l));
 // hero bouquet + falling petals
 $('#big').innerHTML = bouquet({ name: 'Букет', flower: 'rose', colors: '#c8102e|#e85d75|#f4a6b8|#ffffff', size: 'большой' }, 200, 7);
