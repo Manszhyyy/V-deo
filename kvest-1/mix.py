@@ -86,7 +86,7 @@ def drone(t0, t1, notes, amp, cut=900):
     x = sum(np.sin(2 * np.pi * 440 * 2 ** ((m - 69) / 12) * (1 + dd) * u) for m in notes for dd in (-.004, .004))
     x = lp(x, cut) * np.clip(u / 1.5, 0, 1) * np.clip((t1 - t0 - u) / .3, 0, 1) * amp
     mus[i0:i1, 0] += x; mus[i0:i1, 1] += np.roll(x, 300)
-drone(0, cue['party'], [36, 43, 46], .05, 900); drone(cue['party'], cue['flick'], [45, 52, 57], .03, 1300); drone(cue['flick'], cue['gone'], [35, 42, 47], .05, 1000); drone(cue['gone'], cue['danya'], [33, 40, 45], .055, 800); drone(cue['danya'], cue['choice'], [36, 43, 46], .06, 900)
+drone(0, cue['party'], [36, 43, 46], .05, 900); drone(cue['party'], cue['speaker'], [45, 52, 57], .03, 1300); drone(cue['speaker'], cue['gone'], [35, 42, 47], .05, 1000); drone(cue['gone'], cue['rule'], [33, 40, 45], .055, 800); drone(cue['rule'], cue['choice'], [36, 43, 46], .065, 900)
 drone(cue['choice'] + .2, DUR, [36, 43, 48], .045)
 for e in EV:   # a low synth pulse under the hacking scenes
     if e['type'] == 'cue' and e['name'] in ('files', 'erase'):
