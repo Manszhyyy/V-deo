@@ -8,10 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0d0a0c;--bg2:#15101a;--card:#1b1420;--line:#ffffff14;--ink:#f4ede6;--mut:#a79ba6;--gold:#d8b98a;--gold2:#f0d9b0;--rose:#c98b8b;--r:22px}
+:root{--bg:#040304;--bg2:#0a0708;--card:#120d0a;--line:#e6b85c1f;--ink:#fbf4e8;--mut:#9d9186;--gold:#e0ab45;--gold2:#f6d98f;--rose:#c98b8b;--r:22px}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--bg);scroll-behavior:smooth}
+@media (min-width:0){html{background:var(--bg)}}
 body{background:var(--bg);color:var(--ink);font:400 17px/1.6 Manrope,system-ui,sans-serif;overflow-x:hidden}
+/* gold hairline + warm light, no heavy blur layers */
 a{color:inherit;text-decoration:none}
 img{display:block;max-width:100%}
 .wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px)}
@@ -22,8 +24,8 @@ h2{font-size:clamp(38px,5.6vw,64px);margin-bottom:34px}
 .sec{padding:110px 0;position:relative}
 .sec.alt{background:var(--bg2)}
 /* nav */
-.bar{position:fixed;inset:0 0 auto 0;z-index:50;transition:background .4s,backdrop-filter .4s,border-color .4s;border-bottom:1px solid transparent}
-.bar.solid{background:#0d0a0ce6;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-color:var(--line)}
+.bar{position:fixed;inset:0 0 auto 0;z-index:50;transition:background .4s,border-color .4s;border-bottom:1px solid transparent}
+.bar.solid{background:#040304f2;border-color:var(--line)}
 .bar .wrap{display:flex;align-items:center;gap:18px;height:74px}
 .logo{font:600 26px "Cormorant Garamond",serif;letter-spacing:.18em}
 .nav{margin-left:auto;display:none;gap:28px;font-size:14px;color:var(--mut)}
@@ -32,18 +34,15 @@ h2{font-size:clamp(38px,5.6vw,64px);margin-bottom:34px}
 .lang{margin-left:auto;display:flex;border:1px solid #ffffff26;border-radius:99px;overflow:hidden}
 .nav+.lang{margin-left:0}
 .lang button{background:none;border:0;color:var(--mut);font:800 12px Manrope;padding:7px 12px;cursor:pointer;transition:color .3s,background .3s}
-.lang button.on{background:var(--gold);color:#140d10}
+.lang button.on{background:var(--gold);color:#0a0605}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:99px;padding:15px 28px;font:700 15px Manrope;border:1px solid transparent;cursor:pointer;transition:transform .35s cubic-bezier(.2,.8,.2,1),background .35s,color .35s,border-color .35s;white-space:nowrap}
 .btn:hover{transform:translateY(-2px)}
-.btn.gold{background:var(--gold);color:#140d10}.btn.gold:hover{background:var(--gold2)}
+.btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#0a0605}.btn.gold:hover{filter:brightness(1.08)}
 .btn.ghost{border-color:#ffffff33;color:var(--ink)}.btn.ghost:hover{border-color:var(--gold);color:var(--gold2)}
 .bar .btn{padding:10px 18px;font-size:13px}
 /* hero */
 .hero{min-height:100vh;display:grid;align-items:center;position:relative;overflow:hidden;padding:120px 0 80px}
-.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.35;pointer-events:none;animation:drift 18s ease-in-out infinite alternate}
-.b1{width:520px;height:520px;background:#6b2e4a;top:-120px;right:-120px}
-.b2{width:460px;height:460px;background:#5a3a1e;bottom:-140px;left:-100px;animation-delay:-6s}
-@keyframes drift{to{transform:translate(40px,-30px) scale(1.08)}}
+.hero{background:radial-gradient(60% 50% at 80% 18%,#e0ab4522,transparent 70%),var(--bg)}
 .hero .grid{display:grid;gap:50px;align-items:center;position:relative;z-index:1}
 @media(min-width:900px){.hero .grid{grid-template-columns:1.05fr .95fr}}
 .hero h1{font-size:clamp(52px,8.4vw,106px);margin-bottom:26px}
@@ -56,30 +55,29 @@ h2{font-size:clamp(38px,5.6vw,64px);margin-bottom:34px}
 .facts span{font-size:13px;color:var(--mut)}
 .heroimg{position:relative;aspect-ratio:4/5;border-radius:260px 260px 28px 28px;overflow:hidden;border:1px solid #ffffff1f}
 /* photo slots: replace the --img with a real photo */
-.ph{position:relative;overflow:hidden;background:linear-gradient(160deg,#3a2433,#1d1420 60%,#2c1d18);}
-.ph::before{content:"";position:absolute;inset:0;background:var(--img) center/cover no-repeat;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.ph{position:relative;overflow:hidden;background:linear-gradient(160deg,#2b2112,#0c0907 62%,#17110a)}
+.ph::before{content:"";position:absolute;inset:0;background:var(--img) center/cover no-repeat;transition:transform 1.2s cubic-bezier(.2,.8,.2,1);will-change:transform}
 .ph::after{content:attr(data-label);position:absolute;left:16px;bottom:14px;font:700 11px Manrope;letter-spacing:.14em;text-transform:uppercase;color:#fff8;}
 .ph:hover::before{transform:scale(1.06)}
 .heroimg.ph::before{background-image:var(--img,none)}
-.float{position:absolute;left:-28px;bottom:40px;background:#1b1420e6;border:1px solid #ffffff1f;border-radius:18px;padding:16px 20px;backdrop-filter:blur(10px);animation:bob 6s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-10px)}}
+.float{position:absolute;left:-28px;bottom:40px;background:#0c0907;border:1px solid #e6b85c40;border-radius:18px;padding:16px 20px;box-shadow:0 20px 50px #000a}
 .float b{font:500 22px "Cormorant Garamond",serif;color:var(--gold2);display:block}
 .float span{font-size:13px;color:var(--mut)}
 /* services */
 .tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:38px}
-.tab{background:none;border:1px solid #ffffff26;color:var(--mut);border-radius:99px;padding:11px 20px;font:700 14px Manrope;cursor:pointer;transition:all .35s}
+.tab{background:none;border:1px solid #ffffff26;color:var(--mut);border-radius:99px;padding:11px 20px;font:700 14px Manrope;cursor:pointer;transition:background .3s,color .3s,border-color .3s}
 .tab:hover{color:var(--ink)}
-.tab.on{background:var(--gold);border-color:var(--gold);color:#140d10}
+.tab.on{background:var(--gold);border-color:var(--gold);color:#0a0605}
 .svc{display:grid;gap:4px;min-height:380px}
-.row{display:grid;grid-template-columns:1fr auto;gap:20px;padding:24px 0;border-bottom:1px solid var(--line);align-items:center;transition:padding .45s cubic-bezier(.2,.8,.2,1),color .3s}
-.row:hover{padding-left:14px}
+.row{display:grid;grid-template-columns:1fr auto;gap:20px;padding:24px 0;border-bottom:1px solid var(--line);align-items:center;transition:transform .45s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.row:hover{transform:translateX(12px)}
 .row h3{font-size:30px;margin-bottom:6px}
 .row p{color:var(--mut);font-size:15px}
 .row .p{text-align:right;white-space:nowrap}
 .row .p b{font:500 30px "Cormorant Garamond",serif;color:var(--gold2);display:block;line-height:1}
 .row .p span{font-size:13px;color:var(--mut)}
-.svc.swap{animation:swap .6s cubic-bezier(.2,.8,.2,1)}
-@keyframes swap{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.svc.swap{animation:swap .45s ease-out}
+@keyframes swap{from{opacity:0}to{opacity:1}}
 /* works gallery */
 .gal{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .gal .ph{border-radius:var(--r);aspect-ratio:3/4}
@@ -95,10 +93,9 @@ h2{font-size:clamp(38px,5.6vw,64px);margin-bottom:34px}
 .m h3{font-size:30px;margin-bottom:4px}
 .m p{color:var(--mut);font-size:14px}
 /* steps */
-.steps{display:grid;gap:18px}
-@media(min-width:900px){.steps{grid-template-columns:repeat(4,1fr)}}
-.st{border-top:1px solid #d8b98a66;padding-top:22px}
-.st b{font:500 52px "Cormorant Garamond",serif;color:#ffffff1f;display:block;line-height:1;margin-bottom:10px}
+.steps{display:grid;gap:22px}
+.st{position:sticky;top:110px;background:var(--card);border:1px solid var(--line);border-radius:30px;padding:36px;min-height:300px;will-change:transform,opacity;transform-origin:50% 0}
+.st b{font:500 60px "Cormorant Garamond",serif;color:#e0ab4566;display:block;line-height:1;margin-bottom:12px}
 .st h3{font-size:26px;margin-bottom:6px}
 .st p{color:var(--mut);font-size:15px}
 /* booking */
@@ -134,7 +131,7 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:#6e6470;font-size:1
   <a class="btn gold" href="#book" data-i="b0">Записаться</a>
 </div></header>
 
-<section class="hero" id="top"><div class="blob b1"></div><div class="blob b2"></div><div class="wrap grid">
+<section class="hero" id="top"><div class="wrap grid">
   <div>
     <div class="kick" data-i="kick">Салон красоты · Астана</div>
     <h1 class="serif" id="h1"><span class="w"><span data-i="h1a">Маникюр,</span></span> <span class="w"><span data-i="h1b">брови</span></span> <span class="w"><span data-i="h1c">и <em>уход</em></span></span></h1>
@@ -184,10 +181,10 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:#6e6470;font-size:1
   <div class="kick" data-i="k5">Как записаться</div>
   <h2 class="serif" data-i="h5">Четыре <em>шага</em></h2>
   <div class="steps">
-    <div class="st rv"><b>01</b><h3 data-i="s1">Выбираете услугу</h3><p data-i="s1p">Маникюр, брови или уход, с ценами и временем.</p></div>
-    <div class="st rv"><b>02</b><h3 data-i="s2">Выбираете мастера</h3><p data-i="s2p">Или оставляете выбор нам.</p></div>
-    <div class="st rv"><b>03</b><h3 data-i="s3">Выбираете время</h3><p data-i="s3p">Свободные окна показаны прямо в форме.</p></div>
-    <div class="st rv"><b>04</b><h3 data-i="s4">Ждём вас</h3><p data-i="s4p">Подтверждаем в WhatsApp за 5 минут.</p></div>
+    <div class="st"><b>01</b><h3 data-i="s1">Выбираете услугу</h3><p data-i="s1p">Маникюр, брови или уход, с ценами и временем.</p></div>
+    <div class="st"><b>02</b><h3 data-i="s2">Выбираете мастера</h3><p data-i="s2p">Или оставляете выбор нам.</p></div>
+    <div class="st"><b>03</b><h3 data-i="s3">Выбираете время</h3><p data-i="s3p">Свободные окна показаны прямо в форме.</p></div>
+    <div class="st"><b>04</b><h3 data-i="s4">Ждём вас</h3><p data-i="s4p">Подтверждаем в WhatsApp за 5 минут.</p></div>
   </div>
 </div></section>
 
@@ -295,7 +292,7 @@ setLang(start);
 
 // ---- smooth scroll (Lenis) + GSAP
 let lenis = null;
-if (window.Lenis && !reduce) { lenis = new Lenis({ lerp: .09, smoothWheel: true }); const raf = t => { lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf); }
+if (window.Lenis && !reduce) { lenis = new Lenis({ duration: 1.1, smoothWheel: true }); const raf = t => { lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf); }
 if (window.gsap && window.ScrollTrigger) {
   gsap.registerPlugin(ScrollTrigger);
   // hero title: words rise in one by one
@@ -308,10 +305,12 @@ if (window.gsap && window.ScrollTrigger) {
   gsap.utils.toArray('.kick, h2').forEach(el => gsap.from(el, { opacity: 0, y: 20, duration: .9, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 90%' } }));
   ScrollTrigger.create({ start: 'top -40', onUpdate: self => $('#bar').classList.toggle('solid', self.scroll() > 40) });
   // gallery images slide up with parallax
-  gsap.utils.toArray('.gal .ph').forEach(el => gsap.fromTo(el, { yPercent: 6 }, { yPercent: -6, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } }));
+  const steps = gsap.utils.toArray('.st');
+  steps.forEach((s, i) => { const next = steps[i + 1]; if (!next) return;
+    gsap.to(s, { scale: .93, opacity: .35, ease: 'none', scrollTrigger: { trigger: next, start: 'top 85%', end: 'top 150px', scrub: true } }); });
 }
 // anchors through Lenis when available
-$$('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const id = a.getAttribute('href'); if (id.length < 2) return; const el = $(id); if (!el) return; e.preventDefault(); lenis ? lenis.scrollTo(el, { offset: -70 }) : el.scrollIntoView({ behavior: 'smooth' }); }));
+$$('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const id = a.getAttribute('href'); if (id.length < 2) return; const el = $(id); if (!el) return; e.preventDefault(); lenis ? lenis.scrollTo(el, { offset: -70, duration: 1.2 }) : el.scrollIntoView({ behavior: 'smooth' }); }));
 }
 </script>
 </body>
