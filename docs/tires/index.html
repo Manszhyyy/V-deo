@@ -45,7 +45,12 @@ h1 em{font-style:normal;color:var(--y)}
 .btns{display:flex;flex-wrap:wrap;gap:12px}
 .facts{display:flex;flex-wrap:wrap;gap:22px;margin-top:30px}
 .facts div{font:900 26px Unbounded}.facts span{display:block;font:600 13px Manrope;color:var(--mut)}
-.tire{width:min(470px,84vw);aspect-ratio:1;justify-self:center;position:relative;animation:roll 1.3s cubic-bezier(.2,.8,.2,1) both}
+.tire{width:min(470px,84vw);aspect-ratio:1;justify-self:center;position:relative}
+.tire svg{visibility:hidden}.tire.nogl svg{visibility:visible;animation:roll 1.3s cubic-bezier(.2,.8,.2,1) both}.tire.gl svg{display:none}
+.tire canvas.w3d{position:absolute;inset:-8%;width:116%;height:116%;animation:slide 1.4s cubic-bezier(.33,1,.68,1) both}
+@keyframes slide{from{transform:translateX(60vw)}}
+.tire::before{content:'';position:absolute;left:12%;right:12%;bottom:-4%;height:10%;background:radial-gradient(closest-side,#000e,transparent);filter:blur(8px);opacity:0;transition:opacity .8s .8s}
+.tire.gl::before,.tire.nogl::before{opacity:1}
 @keyframes roll{from{transform:translateX(70vw) rotate(300deg)}to{transform:none}}
 .tire svg{width:100%;height:100%;filter:drop-shadow(0 30px 40px #000a)}
 .tire #wheel{transform-origin:200px 200px;transform-box:view-box}
@@ -56,7 +61,7 @@ h1 em{font-style:normal;color:var(--y)}
 .ticker span{margin:0 18px}.ticker i{font-style:normal;margin:0 6px}
 @keyframes tk{to{transform:translateX(-50%)}}
 @media(max-width:899px){.hero .wrap{grid-template-areas:'t' 'w' 'b'}.hero .txt{display:contents}.hero .top{grid-area:t}.hero .bot{grid-area:b}.tire{grid-area:w;width:min(380px,78vw)}}
-.tag{position:absolute;right:0;bottom:8%;background:var(--y);color:#111;border-radius:16px;padding:12px 16px;font:900 15px Unbounded;transform:rotate(-4deg);box-shadow:0 14px 30px #0008}
+.tag{position:absolute;z-index:2;right:0;bottom:8%;background:var(--y);color:#111;border-radius:16px;padding:12px 16px;font:900 15px Unbounded;transform:rotate(-4deg);box-shadow:0 14px 30px #0008}
 .tag small{display:block;font:700 12px Manrope}
 /* sections */
 .sec{padding:80px 0}
@@ -79,6 +84,24 @@ h2{font-size:clamp(28px,5vw,48px);line-height:1.06;margin-bottom:30px;font-weigh
 .sum ul{list-style:none;color:var(--mut);font-size:15px;margin:14px 0 18px}.sum li{display:flex;justify-content:space-between;gap:10px;padding:5px 0}
 .sum .btn{width:100%}
 .note{font-size:13px;color:var(--mut);margin-top:10px}
+.chips.tm .chip{min-width:0;padding:8px 11px;font-size:14px}
+.chips.dy .chip small{display:block;font:700 12px Manrope;color:var(--mut)}
+/* tyre size helper */
+.lead2{color:var(--mut);max-width:640px;margin:-14px 0 24px;font-size:18px}
+.code{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:4px 12px;padding:34px 14px;border-radius:18px;background:repeating-linear-gradient(90deg,#18191c 0 3px,#1c1d21 3px 6px);box-shadow:inset 0 8px 20px #000b,inset 0 -8px 20px #000b}
+.code button{background:none;border:0;border-bottom:3px solid transparent;cursor:pointer;padding:0 2px;font:900 clamp(30px,7vw,66px) Unbounded;color:#40424a;text-shadow:0 -1px 0 #ffffff1f,0 3px 3px #000;transition:color .2s}
+.code button:hover{color:#62656e}.code button.on{color:var(--y);border-color:var(--y)}
+.code i{font:900 clamp(30px,7vw,66px) Unbounded;font-style:normal;color:#2d2f35;text-shadow:0 -1px 0 #ffffff12}
+.exp{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;min-height:56px}
+.exp p{font-size:18px;max-width:660px}.exp b{color:var(--y2)}
+/* faq */
+.faq{display:grid;gap:10px;max-width:860px}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:14px;font:700 17px Unbounded;letter-spacing:-.02em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+';flex:none;color:var(--y);font:900 26px/1 Manrope;transition:transform .25s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq p{color:var(--mut);margin-top:10px}
 /* services */
 .svc{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
 .s{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:8px}
@@ -152,6 +175,7 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--mut);font-siz
       <h3 data-i="c2">Машина</h3><div class="chips" id="car"></div>
       <h3 data-i="c3">Что сделать</h3><div class="chips" id="job"></div>
       <h3 data-i="c4">Ещё</h3><div id="extra"></div>
+      <h3 data-i="c8" style="margin-top:22px">Когда приехать</h3><div class="chips dy" id="day"></div><div class="chips tm" id="time"></div>
     </div>
     <div class="box sum">
       <div style="color:var(--mut);font-weight:700" data-i="c5">Итого за 4 колеса</div>
@@ -163,13 +187,20 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--mut);font-siz
   </div>
 </div></section>
 
-<section class="sec alt" id="svc"><div class="wrap">
+<section class="sec alt" id="size"><div class="wrap">
+  <div class="kick" data-i="k5">Подсказка</div>
+  <h2 data-i="h2e">Какой у меня радиус?</h2>
+  <p class="lead2" data-i="sz0">Посмотри на боковину шины — там написано что-то такое. Нажми на любую часть, чтобы узнать, что она значит.</p>
+  <div class="box"><div class="code" id="code"></div><div class="exp" id="exp"></div></div>
+</div></section>
+
+<section class="sec" id="svc"><div class="wrap">
   <div class="kick" data-i="k2">Услуги</div>
   <h2 data-i="h2b">Всё для колёс в одном месте</h2>
   <div class="svc" id="svcl"></div>
 </div></section>
 
-<section class="sec" id="how"><div class="wrap">
+<section class="sec alt" id="how"><div class="wrap">
   <div class="kick" data-i="k3">Как записаться</div>
   <h2 data-i="h2c">Без очереди и ожидания</h2>
   <div class="steps">
@@ -178,6 +209,12 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--mut);font-siz
     <div class="st rv"><b>03</b><h3 data-i="s3">Получаешь время</h3><p data-i="s3p">Скажем точное время, без живой очереди.</p></div>
     <div class="st rv"><b>04</b><h3 data-i="s4">Уезжаешь через 30 минут</h3><p data-i="s4p">Пока ждёшь — Wi-Fi и горячий чай.</p></div>
   </div>
+</div></section>
+
+<section class="sec" id="faq"><div class="wrap">
+  <div class="kick" data-i="k6">Вопросы</div>
+  <h2 data-i="h2f">Часто спрашивают</h2>
+  <div class="faq" id="faql"></div>
 </div></section>
 
 <section class="sec alt" id="ct"><div class="wrap">
@@ -203,8 +240,9 @@ const $ = s => document.querySelector(s), fmt = n => Math.round(n).toLocaleStrin
   $('#tread').innerHTML = t; $('#spokes').innerHTML = s; $('#nuts').innerHTML = n; }
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 { const w1 = $('#wheel'), w2 = $('#wheel2'); let a = 0, last = performance.now();
-  const spin = now => { const dt = Math.min(.05, (now - last) / 1000); last = now; a += dt * 40 + 0; const r = a + scrollY * .35; w1.style.transform = w2.style.transform = `rotate(${r}deg)`; if (!reduce) requestAnimationFrame(spin); };
+  const spin = now => { const dt = Math.min(.05, (now - last) / 1000); last = now; a += dt * 40 + 0; const r = a + scrollY * .35; w1.style.transform = w2.style.transform = `rotate(${r}deg)`; if (!reduce && !$('.tire').classList.contains('gl')) requestAnimationFrame(spin); };
   w2.style.transformOrigin = '200px 200px'; w2.style.transformBox = 'view-box'; requestAnimationFrame(spin); }
+setTimeout(() => { const t = $('.tire'); if (!t.classList.contains('gl')) t.classList.add('nogl'); }, 3500);
 // snow over the hero
 { const c = $('#snow'), q = c.getContext('2d'), F = Array.from({ length: 90 }, (_, i) => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.4, v: .03 + Math.random() * .06, d: Math.random() * 6 }));
   const fit = () => { c.width = c.clientWidth * devicePixelRatio; c.height = c.clientHeight * devicePixelRatio; }; fit(); addEventListener('resize', fit);
@@ -216,18 +254,30 @@ const BASE = { 13: 8000, 14: 8000, 15: 9000, 16: 10000, 17: 12000, 18: 14000, 19
 const CAR = [['car', 'Легковая', 'Жеңіл', 1], ['suv', 'Кроссовер', 'Кроссовер', 1.15], ['jeep', 'Внедорожник', 'Жол талғамайтын', 1.3]];
 const JOB = [['full', 'Комплекс', 'Кешен', 1], ['bal', 'Только балансировка', 'Тек теңгеру', .45], ['mount', 'Только перекинуть', 'Тек ауыстыру', .6]];
 const EXTRA = [['store', 'Хранение шин до сезона', 'Шиналарды сақтау', 12000, 0], ['fix', 'Ремонт прокола (1 шт.)', 'Тесікті жөндеу (1 дана)', 2500, 0], ['wash', 'Мойка колёс', 'Дөңгелек жуу', 2000, 0], ['valve', 'Новые вентили (4 шт.)', 'Жаңа вентильдер (4 дана)', 1600, 0]];
-let lang = 'ru', S = { r: 16, c: 'car', j: 'full', ex: new Set() }, shown = 0, anim = 0;
+let lang = 'ru', S = { r: 16, c: 'car', j: 'full', ex: new Set(), d: '0', t: '' }, shown = 0, anim = 0;
+// booking days: today (if there are hours left), tomorrow, the day after
+const H0 = 8, H1 = 21, hoursLeft = () => new Date().getHours() + 1 < H1;
+if (!hoursLeft()) S.d = '1';
+const dayDate = d => { const x = new Date(); x.setDate(x.getDate() + +d); return x; };
+const dayName = d => d === '0' ? L('Сегодня', 'Бүгін') : d === '1' ? L('Завтра', 'Ертең') : dayDate(d).toLocaleDateString(lang === 'kz' ? 'kk-KZ' : 'ru-RU', { weekday: 'long' });
+const dayNum = d => dayDate(d).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
 try { lang = localStorage.getItem('pr-lang') || 'ru'; } catch (e) {}
 const L = (ru, kz) => lang === 'kz' ? kz : ru;
 function chips(el, items, key) { el.innerHTML = items.map(it => `<button class="chip${S[key] === it[0] ? ' on' : ''}" data-v="${it[0]}">${it[1]}</button>`).join('');
   el.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; S[key] = key === 'r' ? +b.dataset.v : b.dataset.v; draw(); }; }
 function draw() {
   chips($('#rad'), RAD.map(r => [r, 'R' + r]), 'r'); chips($('#car'), CAR.map(c => [c[0], L(c[1], c[2])]), 'c'); chips($('#job'), JOB.map(j => [j[0], L(j[1], j[2])]), 'j');
+  const days = (hoursLeft() ? ['0'] : []).concat(['1', '2', '3']).slice(0, 3);
+  $('#day').innerHTML = days.map(d => `<button class="chip${S.d === d ? ' on' : ''}" data-v="${d}">${dayName(d)}<small>${dayNum(d)}</small></button>`).join('');
+  $('#day').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; S.d = b.dataset.v; S.t = ''; draw(); };
+  const from = S.d === '0' ? new Date().getHours() + 1 : H0, hrs = []; for (let h = Math.max(H0, from); h <= H1; h++) hrs.push(h + ':00');
+  $('#time').innerHTML = hrs.map(h => `<button class="chip${S.t === h ? ' on' : ''}" data-v="${h}">${h}</button>`).join('');
+  $('#time').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; S.t = S.t === b.dataset.v ? '' : b.dataset.v; draw(); };
   $('#extra').innerHTML = EXTRA.map(x => `<label class="opt"><input type="checkbox" data-x="${x[0]}" ${S.ex.has(x[0]) ? 'checked' : ''}><span>${L(x[1], x[2])}</span><b>+${fmt(x[3])}</b></label>`).join('');
   const car = CAR.find(c => c[0] === S.c), job = JOB.find(j => j[0] === S.j), base = Math.round(BASE[S.r] * car[3] * job[3] / 100) * 100;
   const lines = [[`${L(job[1], job[2])} R${S.r}, ${L(car[1], car[2]).toLowerCase()}`, base], ...EXTRA.filter(x => S.ex.has(x[0])).map(x => [L(x[1], x[2]), x[3]])], total = lines.reduce((a, l) => a + l[1], 0);
   { const from = shown, t0 = performance.now(); cancelAnimationFrame(anim); const step = now => { const k = Math.min(1, (now - t0) / 450), e = 1 - (1 - k) ** 3; shown = from + (total - from) * e; $('#total').textContent = fmt(Math.round(shown / 100) * 100); if (k < 1) anim = requestAnimationFrame(step); }; if (reduce) { shown = total; $('#total').textContent = fmt(total); } else anim = requestAnimationFrame(step); } $('#lines').innerHTML = lines.map(l => `<li><span>${l[0]}</span><span>${fmt(l[1])}</span></li>`).join('');
-  const msg = L('Здравствуйте! Хочу записаться на шиномонтаж: ', 'Сәлеметсіз бе! Шиномонтажға жазылғым келеді: ') + lines.map(l => l[0]).join(', ') + L('. Примерно ', '. Шамамен ') + fmt(total) + L('. Когда есть время?', '. Қашан бос уақыт бар?');
+  const msg = L('Здравствуйте! Хочу записаться на шиномонтаж: ', 'Сәлеметсіз бе! Шиномонтажға жазылғым келеді: ') + lines.map(l => l[0]).join(', ') + L('. Примерно ', '. Шамамен ') + fmt(total) + (S.t ? L('. Удобно: ', '. Ыңғайлы: ') + dayName(S.d).toLowerCase() + ' (' + dayNum(S.d) + L(') в ', ') сағат ') + S.t + L('. Подойдёт?', '. Бола ма?') : L('. Когда есть время?', '. Қашан бос уақыт бар?'));
   $('#go').href = 'https://wa.me/77000000000?text=' + encodeURIComponent(msg);
 }
 $('#extra').addEventListener('change', e => { const x = e.target.dataset.x; if (!x) return; e.target.checked ? S.ex.add(x) : S.ex.delete(x); draw(); });
@@ -239,17 +289,37 @@ const SVC = [['Шиномонтаж', 'Шиномонтаж', 'Снять, пе�
   ['Правка дисков', 'Дискіні түзету', 'Выправим погнутый диск после ямы — штампованный и литой.', 'Шұңқырдан кейін майысқан дискіні түзетеміз.', 'от 5 000 ₸', 'M8 20a12 12 0 0 1 24 0M20 8v6'],
   ['Подкачка азотом', 'Азотпен толтыру', 'Давление держится дольше, особенно в мороз.', 'Аязда қысым ұзақ сақталады.', 'от 1 000 ₸', 'M14 6h12v6H14zM12 12h16l-2 22H14z']];
 function drawSvc() { $('#svcl').innerHTML = SVC.map(s => `<div class="s rv in"><svg viewBox="0 0 40 40" fill="none" stroke="#ffc21a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${s[5]}"/></svg><h3>${L(s[0], s[1])}</h3><p>${L(s[2], s[3])}</p><div class="p">${lang === 'kz' ? s[4].replace(/^от (.+)$/, '$1-ден').replace('/ сезон', '/ маусым') : s[4]}</div></div>`).join(''); }
+// tyre size helper: 225/45 R17 94T
+const SZ = [['225', 'w', 'Ширина шины — <b>225 мм</b>.', 'Шинаның ені — <b>225 мм</b>.'],
+  ['45', 'h', 'Высота боковины — <b>45%</b> от ширины. Чем меньше число, тем ниже профиль.', 'Бүйірінің биіктігі — енінің <b>45%</b>-ы. Сан неғұрлым аз болса, профиль соғұрлым төмен.'],
+  ['R17', 'r', 'Радиус диска — <b>17 дюймов</b>. Это и есть R в калькуляторе.', 'Диск радиусы — <b>17 дюйм</b>. Калькулятордағы R — осы.'],
+  ['94', 'l', 'Индекс нагрузки: <b>94</b> — до 670 кг на одно колесо.', 'Жүктеме индексі: <b>94</b> — бір дөңгелекке 670 кг-ға дейін.'],
+  ['T', 's', 'Индекс скорости: <b>T</b> — до 190 км/ч.', 'Жылдамдық индексі: <b>T</b> — сағатына 190 км-ге дейін.']];
+let sz = 'r';
+function drawSize() { const sep = { 1: '<i>/</i>', 3: '<i>&nbsp;</i>' };
+  $('#code').innerHTML = SZ.map((x, i) => (sep[i] || '') + `<button class="${sz === x[1] ? 'on' : ''}" data-v="${x[1]}">${x[0]}</button>`).join('');
+  const x = SZ.find(z => z[1] === sz);
+  $('#exp').innerHTML = `<p>${L(x[2], x[3])}</p>` + (sz === 'r' ? `<a class="btn y" href="#calc" id="pick">${L('Посчитать для R17', 'R17 үшін есептеу')}</a>` : ''); }
+$('#code').onclick = e => { const b = e.target.closest('button'); if (b) { sz = b.dataset.v; drawSize(); } };
+$('#exp').onclick = e => { if (e.target.id === 'pick') { S.r = 17; draw(); } };
+const FAQ = [['Когда переобуваться на зимнюю?', 'Қысқы шинаға қашан ауысу керек?', 'Когда днём стабильно ниже +5 °C — в Астане обычно в октябре. Летняя резина на холоде дубеет и хуже тормозит.', 'Күндіз тұрақты +5 °C-тан төмен болғанда — Астанада әдетте қазанда. Жазғы шина суықта қатайып, нашар тежейді.'],
+  ['Можно приехать со своими шинами?', 'Өз шинаммен келсем бола ма?', 'Да. Привозите свои — снимем старые, поставим новые и отбалансируем.', 'Иә. Өз шинаңызды әкеліңіз — ескісін шешіп, жаңасын салып, теңгереміз.'],
+  ['Сколько ждать в сезон?', 'Маусымда қанша күтеміз?', 'По записи — без очереди. Выберите время в калькуляторе и отправьте сообщение в WhatsApp.', 'Жазылу бойынша — кезексіз. Калькуляторда уақытты таңдап, WhatsApp-қа хабарлама жіберіңіз.'],
+  ['Как часто нужна балансировка?', 'Теңгеру қаншалықты жиі керек?', 'При каждой переобувке и после ремонта прокола. Если руль дрожит на скорости — пора.', 'Әр ауыстырған сайын және тесікті жөндегеннен кейін. Жылдамдықта рөл дірілдесе — уақыты келді.'],
+  ['Как оплатить?', 'Қалай төлеймін?', 'Наличными, картой или переводом — как удобно.', 'Қолма-қол, картамен немесе аударыммен — қалай ыңғайлы.']];
+function drawFaq() { $('#faql').innerHTML = FAQ.map((f, i) => `<details${i ? '' : ' open'}><summary>${L(f[0], f[1])}</summary><p>${L(f[2], f[3])}</p></details>`).join(''); }
 // RU / KZ
 const KZ = { n1: 'Баға', n2: 'Қызметтер', n3: 'Қалай жазылу', n4: 'Байланыс', b1: 'Жазылу', badge: 'Қысқы шина — 8:00-ден кезексіз', h1: '30&nbsp;<em>минутта</em> аяқ киім ауыстырамыз',
   lead: 'Шиномонтаж, теңгеру, тесікті жөндеу және шиналарды сақтау. Бағаны 10 секундта есептеп, WhatsApp арқылы жазыл.', b2: 'Бағаны есептеу', b3: 'Барлық қызметтер', f1: 'кешенге минут', f2: 'кез келген диск', f3: 'демалыссыз',
   tag: 'Кешен 8 000 ₸-ден', tag2: 'шешу, салу, теңгеру', k1: 'Калькулятор', h2a: 'Қанша тұрады?', c1: 'Диск радиусы', c2: 'Көлік', c3: 'Не істеу керек', c4: 'Тағы', c5: '4 дөңгелекке барлығы', c6: 'WhatsApp арқылы жазылу',
   c7: 'Бағалар шамамен. Нақтысын жұмыс алдында айтамыз.', k2: 'Қызметтер', h2b: 'Дөңгелекке керектің бәрі бір жерде', k3: 'Қалай жазылу', h2c: 'Кезексіз және күтусіз', s1: 'Бағаны есептейсің', s1p: 'Калькуляторда радиус пен қызметті таңда.',
   s2: 'WhatsApp-қа жазасың', s2p: 'Хабарлама дайын — тек жібер.', s3: 'Уақыт аласың', s3p: 'Нақты уақытты айтамыз.', s4: '30 минуттан кейін кетесің', s4p: 'Күткенде — Wi-Fi және ыстық шай.', k4: 'Байланыс', h2d: 'Сізді күтеміз',
+  c8: 'Қашан келесіз', k5: 'Кеңес', h2e: 'Менің радиусым қандай?', sz0: 'Шинаның бүйіріне қараңыз — сол жерде осындай жазу бар. Мағынасын білу үшін кез келген бөлігін басыңыз.', k6: 'Сұрақтар', h2f: 'Жиі сұрайды',
   t1: 'Мекенжай', addr: 'Астана, Үлгі көшесі, 10 (аула жақтан кіру)', map: '2ГИС-те ашу', t2: 'Жұмыс уақыты', hrs: 'Күн сайын 8:00–22:00.', t3: 'Байланыс', wa: 'Жазу', foot: '© ПРОТЕКТОР. Демо-сайт: атауы, мекенжайы, нөмірі және бағалары ойдан алынған.' };
 const RU = {}; document.querySelectorAll('[data-i]').forEach(el => { RU[el.dataset.i] = el.innerHTML; });
 function setLang(l) { lang = l; try { localStorage.setItem('pr-lang', l); } catch (e) {} document.documentElement.lang = l === 'kz' ? 'kk' : 'ru';
   document.querySelectorAll('[data-i]').forEach(el => { const v = l === 'kz' ? KZ[el.dataset.i] : RU[el.dataset.i]; if (v != null) el.innerHTML = v; });
-  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l)); draw(); drawSvc();
+  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l)); draw(); drawSvc(); drawSize(); drawFaq();
   const T = l === 'kz' ? ['ШИНОМОНТАЖ', 'ТЕҢГЕРУ', 'ТЕСІКТІ ЖӨНДЕУ', 'ШИНА САҚТАУ', 'ДИСК ТҮЗЕТУ', 'КЕЗЕКСІЗ'] : ['ШИНОМОНТАЖ', 'БАЛАНСИРОВКА', 'РЕМОНТ ПРОКОЛОВ', 'ХРАНЕНИЕ ШИН', 'ПРАВКА ДИСКОВ', 'БЕЗ ОЧЕРЕДИ'];
   const one = T.map(x => `<span>${x}</span><i>●</i>`).join(''); $('#tk').innerHTML = one + one + one + one; }
 document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.l));
@@ -258,6 +328,94 @@ setLang(lang);
 const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 }) : null;
 document.querySelectorAll('.rv').forEach(el => io ? io.observe(el) : el.classList.add('in'));
 }
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+// 3D wheel: tyre (lathe + tread blocks + sidewall lettering), alloy rim, brake disc, fixed caliper
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const box = document.querySelector('.tire');
+try {
+  await document.fonts.load('900 60px Unbounded').catch(() => {});
+  const cv = document.createElement('canvas'); cv.className = 'w3d';
+  const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+  R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.1;
+  const scene = new THREE.Scene();
+  scene.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture;
+  const cam = new THREE.PerspectiveCamera(28, 1, .1, 20); cam.position.set(0, 0, 4.75);
+  const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(-2, 3, 4); scene.add(key);
+  const back = new THREE.DirectionalLight(0xffc21a, 3.5); back.position.set(3, 1.5, -2); scene.add(back);
+  const tilt = new THREE.Group(), spin = new THREE.Group(); tilt.add(spin); scene.add(tilt);
+  const M = o => new THREE.MeshStandardMaterial(o), PH = o => new THREE.MeshPhysicalMaterial(o), toZ = g => g.rotateX(Math.PI / 2);
+  const add = (g, m, p, par = spin) => { const o = new THREE.Mesh(g, m); if (p) o.position.set(...p); par.add(o); return o; };
+  const rubber = M({ color: 0x222327, roughness: .85, envMapIntensity: .7 }), treadM = M({ color: 0x18191c, roughness: .95, envMapIntensity: .5 });
+  const alloy = PH({ color: 0xe6e9ed, metalness: 1, roughness: .16, clearcoat: 1, clearcoatRoughness: .08 });
+  const gun = M({ color: 0x2a2c31, metalness: .85, roughness: .42 });
+  // tyre body
+  const P = [[.70, .25], [.72, .268], [.76, .275], [.90, .275], [.94, .262], [.965, .235], [.978, .19], [.982, .1], [.982, 0]];
+  const prof = [...P.map(([r, z]) => [r, -z]), ...P.slice(0, -1).reverse()].map(([r, z]) => new THREE.Vector2(r, z));
+  add(toZ(new THREE.LatheGeometry(prof, 180)), rubber);
+  // tread: V-shaped winter blocks + shoulder blocks
+  const N = 60, tb = new THREE.InstancedMesh(new THREE.BoxGeometry(.075, .04, .115), treadM, N * 4), d = new THREE.Object3D(); let k = 0;
+  for (let i = 0; i < N; i++) for (const s of [-1, 1]) {
+    const a = (i + (s > 0 ? .5 : 0)) / N * Math.PI * 2;
+    d.scale.set(1, 1, 1); d.position.set(Math.cos(a), Math.sin(a), s * .095); d.rotation.set(0, s * .5, a - Math.PI / 2, 'ZYX'); d.updateMatrix(); tb.setMatrixAt(k++, d.matrix);
+    d.scale.set(1, 1, .6); d.position.set(Math.cos(a) * .972, Math.sin(a) * .972, s * .212); d.rotation.set(s * .6, 0, a - Math.PI / 2, 'ZYX'); d.updateMatrix(); tb.setMatrixAt(k++, d.matrix);
+  }
+  spin.add(tb);
+  // sidewall lettering (raised rubber)
+  const tc = document.createElement('canvas'); tc.width = tc.height = 2048; const c = tc.getContext('2d'), SC = 1024 / .91;
+  c.translate(1024, 1024); c.fillStyle = c.strokeStyle = '#55575f'; c.lineWidth = 5;
+  for (const rr of [.785, .9]) { c.beginPath(); c.arc(0, 0, rr * SC, 0, 7); c.stroke(); }
+  const arc = (str, rr, size, at) => { c.font = `900 ${size * SC}px Unbounded, 'Arial Black', sans-serif`; const ch = [...str], w = ch.map(x => c.measureText(x).width + size * SC * .12);
+    let th = at - w.reduce((a, b) => a + b) / 2 / (rr * SC);
+    ch.forEach((x, i) => { const half = w[i] / 2 / (rr * SC); c.save(); c.rotate(th + half + Math.PI / 2); c.fillText(x, -c.measureText(x).width / 2, -rr * SC + size * SC * .36); c.restore(); th += 2 * half; }); };
+  arc('ПРОТЕКТОР', .842, .068, -Math.PI / 2); arc('225/45 R17 94T', .842, .042, Math.PI / 2); arc('WINTER', .842, .042, Math.PI); arc('M+S', .842, .042, 0);
+  const tex = new THREE.CanvasTexture(tc); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  add(new THREE.RingGeometry(.77, .91, 180), M({ map: tex, transparent: true, roughness: .75, depthWrite: false }), [0, 0, .2765]);
+  // rim: barrel, lip, flange, 5 double spokes, hub, cap, nuts, valve
+  add(toZ(new THREE.CylinderGeometry(.69, .69, .44, 96, 1, true)), M({ color: 0x1c1d21, metalness: .7, roughness: .5, side: THREE.DoubleSide }));
+  add(new THREE.TorusGeometry(.703, .024, 20, 180), alloy, [0, 0, .228]);
+  add(new THREE.RingGeometry(.63, .70, 180), alloy, [0, 0, .21]);
+  const sh = new THREE.Shape(); sh.moveTo(.15, -.042); sh.lineTo(.66, -.027); sh.lineTo(.66, .027); sh.lineTo(.15, .042); sh.closePath();
+  const sg = new THREE.ExtrudeGeometry(sh, { depth: .04, bevelEnabled: true, bevelThickness: .014, bevelSize: .012, bevelSegments: 3, curveSegments: 4 });
+  { const p = sg.attributes.position; for (let j = 0; j < p.count; j++) p.setZ(j, p.getZ(j) + .2 - .07 * (p.getX(j) - .15) / .51); sg.computeVertexNormals(); }
+  for (let i = 0; i < 5; i++) for (const s of [-1, 1]) add(sg, alloy).rotation.z = i * Math.PI * 2 / 5 + s * .13;
+  add(toZ(new THREE.CylinderGeometry(.16, .19, .07, 64)), alloy, [0, 0, .235]);
+  const cc = document.createElement('canvas'); cc.width = cc.height = 256; const q = cc.getContext('2d');
+  q.fillStyle = '#1d1e23'; q.fillRect(0, 0, 256, 256); q.strokeStyle = '#ffc21a'; q.lineWidth = 12; q.beginPath(); q.arc(128, 128, 104, 0, 7); q.stroke();
+  q.fillStyle = '#ffc21a'; q.font = "900 130px Unbounded, 'Arial Black', sans-serif"; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('P', 132, 140);
+  const ct = new THREE.CanvasTexture(cc); ct.colorSpace = THREE.SRGBColorSpace;
+  add(new THREE.CircleGeometry(.09, 64), M({ map: ct, metalness: .5, roughness: .35 }), [0, 0, .2705]);
+  for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5 + Math.PI / 5; add(toZ(new THREE.CylinderGeometry(.022, .022, .04, 6)), alloy, [Math.cos(a) * .125, Math.sin(a) * .125, .28]); }
+  { const a = Math.PI / 5; add(toZ(new THREE.CylinderGeometry(.011, .014, .06, 12)), M({ color: 0x111111, roughness: .6 }), [Math.cos(a) * .665, Math.sin(a) * .665, .215]); }
+  // brake disc with drilled holes (turns with the wheel)
+  add(toZ(new THREE.CylinderGeometry(.53, .53, .03, 96)), M({ color: 0x5f6268, metalness: .9, roughness: .42 }), [0, 0, -.04]);
+  add(toZ(new THREE.CylinderGeometry(.24, .24, .16, 48)), gun, [0, 0, .04]);
+  { const hm = new THREE.InstancedMesh(new THREE.CircleGeometry(.013, 12), M({ color: 0x050505, roughness: 1 }), 72); let n = 0;
+    for (const [rr, off] of [[.37, 0], [.42, .5], [.47, 0]]) for (let i = 0; i < 24; i++) { const a = (i + off) / 24 * Math.PI * 2; d.scale.set(1, 1, 1); d.rotation.set(0, 0, 0); d.position.set(Math.cos(a) * rr, Math.sin(a) * rr, -.0245); d.updateMatrix(); hm.setMatrixAt(n++, d.matrix); }
+    spin.add(hm); }
+  // caliper: stays still while the wheel turns
+  { const cs = new THREE.Shape(), a0 = 1.95, a1 = 2.65; cs.absarc(0, 0, .6, a0, a1, false); cs.absarc(0, 0, .36, a1, a0, true); cs.closePath();
+    add(new THREE.ExtrudeGeometry(cs, { depth: .09, bevelEnabled: true, bevelThickness: .02, bevelSize: .02, bevelSegments: 3, curveSegments: 24 }),
+      PH({ color: 0xffb400, roughness: .32, clearcoat: 1, clearcoatRoughness: .1, envMapIntensity: .55 }), null, tilt); }
+  // animate: roll in, slow spin, spin with scroll, lean toward the pointer
+  box.prepend(cv); box.classList.add('gl');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, t0 = performance.now();
+  const fit = () => { const w = cv.clientWidth || 400; R.setSize(w, w, false); }; fit(); addEventListener('resize', fit);
+  let a = 0, last = t0, mx = 0, my = 0, px = 0, py = 0, vis = true, on = false;
+  addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
+  const loop = now => { const dt = Math.min(.05, (now - last) / 1000); last = now;
+    const k = reduce ? 1 : Math.min(1, (now - t0) / 1400), e = 1 - (1 - k) ** 3, dist = .6 * innerWidth / (cv.clientWidth / 2.5);
+    if (!reduce) a += dt * .7;
+    spin.rotation.z = -(a + scrollY * .006) - (1 - e) * dist;
+    px += (mx - px) * .06; py += (my - py) * .06;
+    tilt.rotation.set(.08 + py * .3, -.42 + px * .45, 0);
+    R.render(scene, cam);
+    if (vis && (!reduce || k < 1)) requestAnimationFrame(loop); else on = false; };
+  const go = () => { if (!on) { on = true; last = performance.now(); requestAnimationFrame(loop); } };
+  new IntersectionObserver(([en]) => { vis = en.isIntersecting; if (vis) go(); }).observe(box); go();
+} catch (err) { box.classList.add('nogl'); }
 </script>
 </body>
 </html>
