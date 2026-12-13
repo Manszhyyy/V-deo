@@ -1,13 +1,13 @@
 // «Квест» · серия 1 (стиль «Одной фразы»: человечек из person.js). Пятеро одноклассников на квесте «Последний пациент» в день рождения Дани.
-// Голос из колонки: «Выйдет только один». Ерлан пропадает. Рация: «Арман… не верь Дане». Колонка: «Выбери, кто пропадёт следующим: Алина или Тимур».
+// Голос из колонки: «Выйдет только один». Макс пропадает. Колонка: «Выбери, кто пропадёт следующим: Алина или Тимур».
 // Все люди и квест выдуманные. Без крови: люди просто пропадают в темноте.
 import { person, head, LOOKS } from './src2d/person.js';
 import { clamp, seg, ss, eio, eo, lerp, hash, TAU } from '/core/lib.js';
 
 // [line, shot, min length]
-const BEATS = [['v1', 'hook', 3.0], ['v2', 'party', 4.3], ['v3', 'speaker', 1.9], ['v4', 'voice', 1.7], ['v5', 'zero', 2.7], ['v6', 'check', 2.4], ['v7', 'gone', 2.1], ['v8', 'scream', 2.4], ['v9', 'radio', 2.7], ['v11', 'static', 2.2], ['v12', 'above', 2.4], ['v13', 'rule', 5.5], ['v10', 'choice', 7.5]];
-const RED = { v1: ['не', 'все.'], v2: ['захлопнулась.'], v5: ['обнулился.'], v6: ['погас.'], v7: ['не', 'было.'], v8: ['закричала.'], v9: ['рацию.'], v13: ['алина', 'тимур.', 'сам».'], v10: ['алина.', 'тимур.'] };
-const NOCAP = new Set(['v4']);
+const BEATS = [['v1', 'hook', 3.0], ['v2', 'party', 4.6], ['v3', 'cast', 4.6], ['v4', 'speaker', 1.7], ['v5', 'voice', 1.7], ['v6', 'zero', 2.5], ['v7', 'check', 2.3], ['v8', 'gone', 2.0], ['v9', 'scream', 2.4], ['v11', 'above', 2.4], ['v12', 'rule', 5.0], ['v10', 'choice', 7.0]];
+const RED = { v1: ['не', 'все.'], v2: ['захлопнулась.'], v3: ['алина.', 'тимур.', 'макс,', 'арман.'], v6: ['обнулился.'], v7: ['погас.'], v8: ['не', 'было.'], v9: ['закричала.'], v12: ['алина', 'тимур.', 'сам».'] };
+const NOCAP = new Set(['v5']);
 const W = 1080, H = 1920, QS = new URLSearchParams(location.search);
 const J = async (u, d) => { try { return await (await fetch(u)).json(); } catch (e) { return d; } };
 const DURS = await J('vo/dur.json', {}), WORDS = await J('vo/words.json', {}), LINES = await J('vo/lines.json', []);
@@ -113,7 +113,8 @@ const ARM = LOOKS.arman;
 const DAN = { skin: '#eec6a4', hair: '#7a4a24', hairStyle: 'short', top: '#c8323a', topStyle: 'hoodie', pants: '#2a2a34', shoe: '#f4f2ee', eye: '#3a2412', brow: '#6a3a1a' };
 const ALI = { skin: '#f2d0b0', hair: '#2a1810', hairStyle: 'long', top: '#d86a9a', pants: '#3a3a5a', shoe: '#ffffff', fem: true, eye: '#4a2a18', brow: '#2a1810' };
 const TMR = { skin: '#c8946a', hair: '#1a1414', hairStyle: 'cap', capCol: '#e0a020', top: '#e8b030', pants: '#34445e', shoe: '#ffffff', eye: '#2a1a10', brow: '#1a1414' };
-const ERL = { skin: '#d8a47a', hair: '#141010', hairStyle: 'short', top: '#2a2c34', topStyle: 'hoodie', pants: '#1c1c24', shoe: '#e8e8e8', eye: '#1a1210', brow: '#141010' };
+const ERL = {   // Макс
+   skin: '#d8a47a', hair: '#141010', hairStyle: 'short', top: '#2a2c34', topStyle: 'hoodie', pants: '#1c1c24', shoe: '#e8e8e8', eye: '#1a1210', brow: '#141010' };
 const HOST = { skin: '#d8a888', hair: '#141010', hairStyle: 'short', top: '#16161c', pants: '#121216', shoe: '#0a0a0c', eye: '#1a1210', brow: '#141010' };
 const headC = (x, y, s) => [x, y - 822 * s], headTop = (y, s) => y - 989 * s;
 function hat(x, y, s, fl = 1) { const [hx] = headC(x, y, s), ty = headTop(y, s); g.save(); g.translate(hx + 14 * s * fl, ty + 40 * s); g.rotate(.16 * fl); g.scale(s, s);
@@ -127,6 +128,9 @@ const torch = (a = .2, len = 1500) => ({ hand: 1, draw(q, h, ang) { q.save(); q.
   q.save(); q.globalCompositeOperation = 'lighter'; q.globalAlpha = a; q.fillStyle = '#fff4c8'; q.beginPath(); q.moveTo(40, -16); q.lineTo(len, -len * .3); q.lineTo(len, len * .3); q.lineTo(40, 16); q.closePath(); q.fill(); q.restore();
   q.fillStyle = '#2a2a30'; q.strokeStyle = '#1d1519'; q.lineWidth = 6; q.beginPath(); q.roundRect(-30, -16, 70, 32, 8); q.fill(); q.stroke(); q.fillStyle = '#fff4c8'; q.fillRect(36, -12, 8, 24); q.restore(); } });
 const who = (K0, x, y, s, o = {}) => { person(g, x, y, s, { look: K0, ...o }); if (K0 === DAN) hat(x, y, s, o.flip ? -1 : 1); if (K0 === HOST) mask(x, y, s); };
+function tag(x, y, s, name, trait, col, a) { if (a <= 0) return; const ty = headTop(y, s) - 70; g.save(); g.globalAlpha = a; g.translate(x, ty + (1 - a) * 30);
+  g.font = '900 54px Rubik'; const w = Math.max(g.measureText(name).width, 200) + 60; P(R(-w / 2, -50, w, 100, 22), 'rgba(8,8,12,.88)', 6, col); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(name, 0, -8);
+  g.font = '700 28px Rubik'; g.fillStyle = '#fff'; g.fillText(trait, 0, 30); g.restore(); }
 function dark(cx, cy, r, a = .88) { screen(); const gr = g.createRadialGradient(cx, cy, r * .22, cx, cy, r); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, `rgba(0,0,0,${a})`); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
 
 // ---------------------------------------------------------------- places
@@ -184,27 +188,31 @@ function shot(t) {
     case 'party': { const ph = dt < wt('v2', 6) - .1 ? 0 : dt < wt('v2', 8) - .1 ? 1 : 2;
       if (ph === 0) { cam(540, 1040, K(u * 1.6, 1.0, 1.12), t, .35); lobby(t);
         [[120, TMR, 'happy'], [320, ALI, 'happy'], [540, DAN, 'happy'], [760, ARM, 'happy'], [960, ERL, 'smirk']].forEach(([x, K0, e]) => who(K0, x, 1700, .66, { flip: x > 540, face: { e, look: 0 }, pose: K0 === DAN ? { arms: [[-.1, -.1], [2.7, .2]] } : {} }));
-        cake(540, 1560, t); const fl = seg(dt, wt('v2', 3) - .1, wt('v2', 3) + .25); if (fl > 0 && fl < 1) { screen(); flash(Math.sin(fl * Math.PI) * .85); } }
+        cake(540, 1560, t); tag(540, 1700, .66, 'ДАНЯ', 'именинник', '#ff6a5a', ss(seg(dt, wt('v2', 0), wt('v2', 0) + .25)) * (1 - ss(seg(dt, wt('v2', 3) - .2, wt('v2', 3))))); const fl = seg(dt, wt('v2', 3) - .1, wt('v2', 3) + .25); if (fl > 0 && fl < 1) { screen(); flash(Math.sin(fl * Math.PI) * .85); } }
       else if (ph === 1) { cam(540, 1100, 1.25 + (dt - wt('v2', 6)) * .05, t, .3); lobby(t); g.fillStyle = 'rgba(10,4,4,.35)'; g.fillRect(-300, -300, W + 600, H + 600);
         who(HOST, 360, 1760, .9, { face: { e: 'neutral' }, pose: { arms: [[-.1, -.1], [1.2, .3]], armsFront: [0, 1] } }); P(R(560, 1150, 230, 140, 10), '#3a2a20', 7);
         for (let i = 0; i < 4; i++) { const k = clamp((dt - wt('v2', 6) - i * .16) / .35, 0, 1); if (k <= 0 || k >= 1) continue; P(R(lerp(1100, 640 + i * 30, k) - 26, lerp(900, 1160, k) - 160 * Math.sin(k * Math.PI), 52, 90, 10), '#14141a', 5); } }
       else { const k = clamp((dt - wt('v2', 8) + .1) / .16, 0, 1); screen(); g.fillStyle = '#0c0808'; g.fillRect(0, 0, W, H); shake(t, k >= 1 ? Math.max(0, 1 - (dt - wt('v2', 8) - .06) / .45) : 0);
         P(R(220, 300, 640, 1300, 12), '#050303', 7); glowAt(540, 950, 560, `rgba(255,170,90,${.45 * (1 - k)})`); P(R(220, 300, 640 * lerp(.12, 1, k), 1300, 12), '#5a3628', 8); P(E(220 + 640 * lerp(.12, 1, k) - 64, 980, 20, 20), '#c8a040', 5); } break; }
+    case 'cast': { const T4 = [wt('v3', 0), wt('v3', 2), wt('v3', 4), wt('v3', 9)].map(x => x - .1), i = T4.filter(x => dt >= x).length - 1, F = [[320, ALI, 'АЛИНА', 'трусиха', '#ff8ac0'], [120, TMR, 'ТИМУР', 'шутник', '#ffd23a'], [960, ERL, 'МАКС', 'не боится ничего', '#7ab0ff'], [760, ARM, 'АРМАН', 'это я', '#7ad8ff']];
+      const fx = i < 0 ? 540 : F[i][0], k = i < 0 ? 1 : ss(clamp((dt - T4[i]) / .35, 0, 1)), px = i < 1 ? 540 : F[i - 1][0]; cam(lerp(px, fx, k), 1180, 1.45, t, .3); lobby(t);
+      [[120, TMR], [320, ALI], [540, DAN], [760, ARM], [960, ERL]].forEach(([x, K0]) => who(K0, x, 1700, .66, { flip: x > 540, face: { e: K0 === ALI ? 'scared' : K0 === TMR ? 'happy' : K0 === ERL ? 'smirk' : 'neutral', look: 0 } }));
+      if (i >= 0) tag(F[i][0], 1700, .66, F[i][2], F[i][3], F[i][4], ss(clamp((dt - T4[i]) / .25, 0, 1))); break; }
     case 'speaker': { const on = flickOn(t, 12, .35); cam(540, K(u, 1150, 760), K(u, 1.0, 1.25), t, .3); ward(t, on ? 1 : .15);
       [[150, TMR], [330, ALI], [540, ARM], [740, DAN], [930, ERL]].forEach(([x, K0]) => who(K0, x, 1700, .6, { flip: x > 540, face: { e: 'worry', look: 0, lookY: -.8 } })); break; }
     case 'voice': { screen(); g.fillStyle = '#080404'; g.fillRect(0, 0, W, H); shake(t, .3); push(540, 820, 1 + u * .1); rings(540, 820, 300, 520, dt, '#ff3a3a'); speaker(540, 820, 2.6, t, 1);
       O.push(() => { const a = ss(seg(dt, .05, .2)), gl = Math.sin(t * 30) > .3; screen(); g.save(); g.globalAlpha = a; g.font = '900 100px Rubik'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 18; g.strokeStyle = '#000';
         for (const [txt, y] of [['ВЫЙДЕТ', 1300], ['ТОЛЬКО ОДИН', 1420]]) { const dx = gl ? (hash(Math.floor(t * 30) + y) - .5) * 30 : 0; g.strokeText(txt, 470 + dx, y); if (gl) { g.fillStyle = 'rgba(40,220,255,.7)'; g.fillText(txt, 462 - dx, y); } g.fillStyle = '#ff3b3b'; g.fillText(txt, 470 + dx, y); } g.restore(); }); break; }
-    case 'zero': { const tm = wt('v5', 3) - .1;
+    case 'zero': { const tm = wt('v6', 3) - .1;
       if (dt < tm) { cam(540, 980, 1.35 + dt * .04, t, .5); ward(t, 1); who(TMR, 470, 1780, 1.0, { face: { e: Math.sin(t * 14) > 0 ? 'happy' : 'smirk', look: 0, lookY: -.6 }, pose: { arms: [[-.1, -.1], [2.4, .4]], headTilt: Math.sin(t * 16) * .06 } }); }
-      else { screen(); g.fillStyle = '#050304'; g.fillRect(0, 0, W, H); const z = dt > wt('v5', 5) - .15, left = z ? 0 : 3594 - Math.floor((dt - tm) * 1600); shake(t, z ? .25 : 0);
+      else { screen(); g.fillStyle = '#050304'; g.fillRect(0, 0, W, H); const z = dt > wt('v6', 5) - .15, left = z ? 0 : 3594 - Math.floor((dt - tm) * 1600); shake(t, z ? .25 : 0);
         timerPanel(z ? '00:00' : ((n => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`)(Math.max(0, left))), z ? '#ff0a2a' : '#ff2a2a', !z, t); if (z && Math.sin(t * 16) > 0) glowAt(540, 770, 760, 'rgba(255,0,30,.32)'); } break; }
-    case 'check': { const off = wt('v6', 4) - .05, k = ss(clamp(dt / 2.4, 0, 1)); cam(540, 1000, 1.0 + k * .08, t, .3); corridor(t, 1);
+    case 'check': { const off = wt('v7', 4) - .05, k = ss(clamp(dt / 2.4, 0, 1)); cam(540, 1000, 1.0 + k * .08, t, .3); corridor(t, 1);
       const sc = lerp(.8, .4, k), y = lerp(1800, 1330, k); who(ERL, 540, y, sc, { face: { e: 'determined', look: 0 }, pose: { ...walk(dt * 7, .9), arms: [[-.1, -.1], [2.0, .2]], armsFront: [0, 1] }, holdItem: torch(.18, 1200) });
       if (dt > off) { screen(); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); } break; }
     case 'gone': { const on = dt > .3 || flickOn(t, 20, .5); cam(540, 1150, 1.0 + u * .12, t, .25); corridor(t, on ? 1 : 0); if (!on) { g.fillStyle = 'rgba(0,0,0,.92)'; g.fillRect(-300, -300, W + 600, H + 600); }
       g.save(); g.translate(560, 1560); g.rotate(-.22 + Math.sin(dt * 2) * .04); P(R(-56, -18, 100, 36, 9), '#2a2a30', 6); P(R(40, -22, 20, 44, 5), '#5a5a62', 4); g.restore(); beam([[610, 1545], [610, 1570], [1300, 1480], [1300, 1700]], '#fff4c8', .2); break; }
-    case 'scream': { const go = wt('v8', 2) - .1;
+    case 'scream': { const go = wt('v9', 2) - .1;
       if (dt < go) { cam(540, 860, 1.7 + dt * .1, t, .6); shake(t, .2); ward(t, flickOn(t, 16, .4) ? .9 : .2); who(ALI, 540, 1700, 1.0, { face: { e: 'scared', look: 0 }, pose: { arms: [[-1.9, -1.2], [1.9, 1.2]], armsFront: [1, 1] } }); }
       else { const k = clamp((dt - go) / 1.6, 0, 1); cam(540, 1050, 1.0, t, .8); corridor(t, .5);
         who(TMR, lerp(400, -260, k), 1760, .72, { face: { e: 'scared', look: -1 }, pose: run(t * 12), flip: true }); who(ALI, lerp(680, 1340, k), 1760, .72, { face: { e: 'cry', look: 1 }, pose: run(t * 12 + 1) });
@@ -218,7 +226,7 @@ function shot(t) {
       g.save(); g.globalAlpha = .12; for (let i = 0; i < 60; i++) P(R(hash(i + Math.floor(t * 24) * 61) * W, hash(i * 3 + Math.floor(t * 24)) * H, 80 + hash(i) * 200, 3), '#fff', 0); g.restore(); break; }
     case 'above': { cam(540, K(u, 1000, 700), K(u, 1.0, 1.2), t, .3); corridor(t, 0); speaker(540, 420, 1.1, t, ss(seg(dt, .4, 1.0)));
       who(ARM, 540, 1820, .95, { face: { e: 'scared', look: 0, lookY: -1 }, pose: { arms: [[-.1, -.1], [.9, .2]], armsFront: [0, 1], headTilt: -.08 }, holdItem: torch(.16, 900) }); dark(540, 800, 900, .7); break; }
-    case 'rule': { const ta = wt('v13', 4) - .1, tb = wt('v13', 6) - .1; screen(); g.fillStyle = '#0a0404'; g.fillRect(0, 0, W, H); shake(t, .12);
+    case 'rule': { const ta = wt('v12', 4) - .1, tb = wt('v12', 6) - .1; screen(); g.fillStyle = '#0a0404'; g.fillRect(0, 0, W, H); shake(t, .12);
       rings(540, 330, 120, 300, dt, '#ff3a3a', 3); speaker(540, 330, 1.1, t, 1);
       const A = eo(seg(dt, ta, ta + .3)), B = eo(seg(dt, tb, tb + .3));
       if (A > 0) { g.save(); g.globalAlpha = A; g.translate(0, (1 - A) * 80); portrait(ALI, 70, 560, 440, 620, t, 'scared', '#3a1424'); textC('АЛИНА', 290, 1240, 64, '#ff8ac0', 900); g.restore(); }
@@ -275,10 +283,10 @@ function epEvents() {
   ev.push({ t: 0, type: 'sting' }); ev.push({ t: 0, type: 'flicker', d: b1('hook') });
   ev.push({ t: WT('v2', 3) - .1, type: 'pop' }); for (let i = 0; i < 4; i++) ev.push({ t: WT('v2', 6) + i * .16 + .3, type: 'click' }); ev.push({ t: WT('v2', 8) + .06, type: 'thud' });
   ev.push({ t: at('speaker'), type: 'flicker', d: b1('speaker') - b0('speaker') }); ev.push({ t: at('voice', .02), type: 'hit' });
-  ev.push({ t: WT('v5', 5) - .15, type: 'sting' }); ev.push({ t: at('check', .1), type: 'steps', d: WT('v6', 4) - b0('check') - .2, slow: true }); ev.push({ t: WT('v6', 4) - .05, type: 'thud' });
+  for (const j of [0, 2, 4, 9]) ev.push({ t: WT('v3', j) - .1, type: 'pop' }); ev.push({ t: WT('v6', 5) - .15, type: 'sting' }); ev.push({ t: at('check', .1), type: 'steps', d: WT('v7', 4) - b0('check') - .2, slow: true }); ev.push({ t: WT('v7', 4) - .05, type: 'thud' });
   ev.push({ t: at('gone', .3), type: 'hit' }); ev.push({ t: at('gone', .3), type: 'heart', d: b1('rule') - b0('gone') - .3 });
-  ev.push({ t: WT('v8', 2), type: 'steps', d: 1.5 }); ev.push({ t: at('radio'), type: 'steps', d: WT('v9', 5) - b0('radio') - .3, slow: true });
-  ev.push({ t: WT('v11', 1) - .1, type: 'sting' }); ev.push({ t: at('above', .4), type: 'sting' }); ev.push({ t: WT('v13', 4) - .1, type: 'pop' }); ev.push({ t: WT('v13', 6) - .1, type: 'pop' }); ev.push({ t: at('choice'), type: 'hit' });
+  ev.push({ t: WT('v9', 2), type: 'steps', d: 1.5 });
+  ev.push({ t: at('above', .4), type: 'sting' }); ev.push({ t: WT('v12', 4) - .1, type: 'pop' }); ev.push({ t: WT('v12', 6) - .1, type: 'pop' }); ev.push({ t: at('choice'), type: 'hit' });
   return ev;
 }
 function events() {
