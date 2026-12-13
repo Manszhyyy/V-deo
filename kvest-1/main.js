@@ -1,12 +1,12 @@
 // «Квест» · серия 1 (стиль «Одной фразы»: человечек из person.js). Пятеро одноклассников на квесте «Последний пациент» в день рождения Дани.
-// Голос из колонки: «Выйдет только один». Макс пропадает. Колонка: «Выбери, кто пропадёт следующим: Алина или Тимур».
+// Голос из колонки: «Выйдет только один». Макс пропадает. Алина просит не бросать её, а Даня почему-то улыбается (в рюкзаке у него белая маска). Колонка: «Выбери, кто пропадёт следующим: Алина или Тимур».
 // Все люди и квест выдуманные. Без крови: люди просто пропадают в темноте.
 import { person, head, LOOKS } from './src2d/person.js';
 import { clamp, seg, ss, eio, eo, lerp, hash, TAU } from '/core/lib.js';
 
 // [line, shot, min length]
-const BEATS = [['v1', 'hook', 3.0], ['v2', 'party', 4.6], ['v3', 'cast', 4.6], ['v4', 'speaker', 1.7], ['v5', 'voice', 1.7], ['v6', 'zero', 2.5], ['v7', 'check', 2.3], ['v8', 'gone', 2.0], ['v9', 'scream', 2.4], ['v11', 'above', 2.4], ['v12', 'rule', 5.0], ['v10', 'choice', 7.0]];
-const RED = { v1: ['не', 'все.'], v2: ['захлопнулась.'], v3: ['алина.', 'тимур.', 'макс,', 'арман.'], v6: ['обнулился.'], v7: ['погас.'], v8: ['не', 'было.'], v9: ['закричала.'], v12: ['алина', 'тимур.', 'сам».'] };
+const BEATS = [['v1', 'hook', 3.0], ['v2', 'party', 4.6], ['v3', 'cast', 4.6], ['v4', 'speaker', 1.5], ['v5', 'voice', 2.4], ['v6', 'laugh', 2.0], ['v7', 'zero', 1.8], ['v8', 'check', 2.7], ['v9', 'gone', 2.8], ['v12', 'sleeve', 2.2], ['v13', 'smile', 2.9], ['v14', 'behind', 2.8], ['v15', 'rule', 7.8], ['v10', 'choice', 6.5]];
+const RED = { v1: ['не', 'все.'], v2: ['захлопнулась.'], v3: ['алина.', 'тимур.', 'макс,', 'арман.'], v7: ['обнулился.'], v9: ['погас.', 'не', 'было.'], v13: ['улыбался.'], v14: ['ожила:'], v15: ['алина', 'тимур.', 'сам.'] };
 const NOCAP = new Set(['v5']);
 const W = 1080, H = 1920, QS = new URLSearchParams(location.search);
 const J = async (u, d) => { try { return await (await fetch(u)).json(); } catch (e) { return d; } };
@@ -177,6 +177,9 @@ function portrait(K0, x, y, w, h, t, e, bg) { g.save(); g.beginPath(); g.roundRe
 
 // ---------------------------------------------------------------- the shots
 const WT = (id, i) => (VO.find(v => v.id === id)?.t ?? 0) + (WORDS[id]?.[i]?.[1] ?? 0);
+function backpack(x, y, s, fl = 1, peek = 1) { g.save(); g.translate(x + 150 * s * fl, y - 560 * s); g.scale(s * fl, s); line([[-60, -150], [-20, 20]], 16, '#1a1a1e');
+  P(R(-40, 0, 170, 220, 30), '#2a3a2a', 7); P(R(-30, 10, 150, 60, 20), '#3a4a3a', 5);
+  if (peek > 0) { g.save(); g.translate(46, 10); g.rotate(-.25); g.globalAlpha = peek; P(() => { g.moveTo(-50, 40); g.bezierCurveTo(-64, -30, -46, -70, 0, -70); g.bezierCurveTo(46, -70, 64, -30, 50, 40); g.closePath(); }, '#f2f2f6', 6); P(E(-18, -24, 10, 14), '#111', 0); P(E(18, -24, 10, 14), '#111', 0); g.restore(); } g.restore(); }
 function shot(t) {
   const s = shotAt(t), dt = t - b0(s), D = b1(s) - b0(s), u = clamp(dt / D, 0, 1), O = [];
   const wt = (id, i) => WT(id, i) - b0(s);
@@ -187,8 +190,10 @@ function shot(t) {
       screen(); g.fillStyle = `rgba(0,0,0,${on ? .45 : .8})`; g.fillRect(0, 0, W, H); O.push(() => title('ПОШЛИ НА КВЕСТ.', 'ВЫШЛИ НЕ ВСЕ', ss(seg(dt, .05, .25)), '#ff3b3b', 330)); break; }
     case 'party': { const ph = dt < wt('v2', 6) - .1 ? 0 : dt < wt('v2', 8) - .1 ? 1 : 2;
       if (ph === 0) { cam(540, 1040, K(u * 1.6, 1.0, 1.12), t, .35); lobby(t);
-        [[120, TMR, 'happy'], [320, ALI, 'happy'], [540, DAN, 'happy'], [760, ARM, 'happy'], [960, ERL, 'smirk']].forEach(([x, K0, e]) => who(K0, x, 1700, .66, { flip: x > 540, face: { e, look: 0 }, pose: K0 === DAN ? { arms: [[-.1, -.1], [2.7, .2]] } : {} }));
-        cake(540, 1560, t); tag(540, 1700, .66, 'ДАНЯ', 'именинник', '#ff6a5a', ss(seg(dt, wt('v2', 0), wt('v2', 0) + .25)) * (1 - ss(seg(dt, wt('v2', 3) - .2, wt('v2', 3))))); const fl = seg(dt, wt('v2', 3) - .1, wt('v2', 3) + .25); if (fl > 0 && fl < 1) { screen(); flash(Math.sin(fl * Math.PI) * .85); } }
+        [[120, TMR, 'happy'], [320, ALI, 'happy'], [540, DAN, 'happy'], [760, ARM, 'happy'], [960, ERL, 'smirk']].forEach(([x, K0, e], i) => { const j = Math.abs(Math.sin(t * 7 + i * 1.3));
+          who(K0, x, 1700, .66, { flip: x > 540, face: { e, look: 0 }, pose: K0 === DAN ? { bob: -j * 26, arms: [[-.1, -.1], [2.7, .2]] } : K0 === ERL ? {} : { bob: -j * 22, arms: [[-.6 - j * .3, -1.5], [.6 + j * .3, 1.5]], armsFront: [1, 1] } }); });
+        cake(540, 1560, t); tag(540, 1700, .66, 'ДАНЯ', 'именинник', '#ff6a5a', ss(seg(dt, wt('v2', 0), wt('v2', 0) + .25)) * (1 - ss(seg(dt, wt('v2', 3) - .2, wt('v2', 3)))));
+        const fl = seg(dt, wt('v2', 3) - .1, wt('v2', 3) + .25); if (fl > 0 && fl < 1) { screen(); flash(Math.sin(fl * Math.PI) * .85); } }
       else if (ph === 1) { cam(540, 1100, 1.25 + (dt - wt('v2', 6)) * .05, t, .3); lobby(t); g.fillStyle = 'rgba(10,4,4,.35)'; g.fillRect(-300, -300, W + 600, H + 600);
         who(HOST, 360, 1760, .9, { face: { e: 'neutral' }, pose: { arms: [[-.1, -.1], [1.2, .3]], armsFront: [0, 1] } }); P(R(560, 1150, 230, 140, 10), '#3a2a20', 7);
         for (let i = 0; i < 4; i++) { const k = clamp((dt - wt('v2', 6) - i * .16) / .35, 0, 1); if (k <= 0 || k >= 1) continue; P(R(lerp(1100, 640 + i * 30, k) - 26, lerp(900, 1160, k) - 160 * Math.sin(k * Math.PI), 52, 90, 10), '#14141a', 5); } }
@@ -196,42 +201,43 @@ function shot(t) {
         P(R(220, 300, 640, 1300, 12), '#050303', 7); glowAt(540, 950, 560, `rgba(255,170,90,${.45 * (1 - k)})`); P(R(220, 300, 640 * lerp(.12, 1, k), 1300, 12), '#5a3628', 8); P(E(220 + 640 * lerp(.12, 1, k) - 64, 980, 20, 20), '#c8a040', 5); } break; }
     case 'cast': { const T4 = [wt('v3', 0), wt('v3', 2), wt('v3', 4), wt('v3', 9)].map(x => x - .1), i = T4.filter(x => dt >= x).length - 1, F = [[320, ALI, 'АЛИНА', 'трусиха', '#ff8ac0'], [120, TMR, 'ТИМУР', 'шутник', '#ffd23a'], [960, ERL, 'МАКС', 'не боится ничего', '#7ab0ff'], [760, ARM, 'АРМАН', 'это я', '#7ad8ff']];
       const fx = i < 0 ? 540 : F[i][0], k = i < 0 ? 1 : ss(clamp((dt - T4[i]) / .35, 0, 1)), px = i < 1 ? 540 : F[i - 1][0]; cam(lerp(px, fx, k), 1180, 1.45, t, .3); lobby(t);
-      [[120, TMR], [320, ALI], [540, DAN], [760, ARM], [960, ERL]].forEach(([x, K0]) => who(K0, x, 1700, .66, { flip: x > 540, face: { e: K0 === ALI ? 'scared' : K0 === TMR ? 'happy' : K0 === ERL ? 'smirk' : 'neutral', look: 0 } }));
+      const GEST = { [ALI.top]: { arms: [[-.5, -1.7], [.5, 1.7]], armsFront: [1, 1] }, [TMR.top]: { arms: [[-.1, -.1], [2.4, .4 + Math.sin(t * 12) * .2]], headTilt: Math.sin(t * 14) * .05 }, [ERL.top]: { arms: [[-.7, -1.9], [.7, 1.9]], armsFront: [1, 1] }, [ARM.top]: { arms: [[-.1, -.1], [2.6, .5 + Math.sin(t * 10) * .4]] } };
+      [[120, TMR], [320, ALI], [540, DAN], [760, ARM], [960, ERL]].forEach(([x, K0]) => { const on = i >= 0 && F[i][1] === K0; who(K0, x, 1700, .66, { flip: x > 540, face: { e: K0 === ALI ? 'scared' : K0 === TMR ? 'happy' : K0 === ERL ? 'smirk' : K0 === DAN ? 'happy' : 'neutral', look: 0 }, pose: on ? GEST[K0.top] : {} }); });
       if (i >= 0) tag(F[i][0], 1700, .66, F[i][2], F[i][3], F[i][4], ss(clamp((dt - T4[i]) / .25, 0, 1))); break; }
-    case 'speaker': { const on = flickOn(t, 12, .35); cam(540, K(u, 1150, 760), K(u, 1.0, 1.25), t, .3); ward(t, on ? 1 : .15);
-      [[150, TMR], [330, ALI], [540, ARM], [740, DAN], [930, ERL]].forEach(([x, K0]) => who(K0, x, 1700, .6, { flip: x > 540, face: { e: 'worry', look: 0, lookY: -.8 } })); break; }
+    case 'speaker': { const on = flickOn(t, 12, .35); cam(540, K(u, 1150, 760), K(u, 1.0, 1.25), t, .3); ward(t, on ? 1 : .15); const back = ss(clamp(dt / .5, 0, 1)) * 30;
+      [[150, TMR], [330, ALI], [540, ARM], [740, DAN], [930, ERL]].forEach(([x, K0]) => who(K0, x, 1700 - back, .6, { flip: x > 540, face: { e: K0 === DAN ? 'neutral' : 'scared', look: 0, lookY: -.8 } })); break; }
     case 'voice': { screen(); g.fillStyle = '#080404'; g.fillRect(0, 0, W, H); shake(t, .3); push(540, 820, 1 + u * .1); rings(540, 820, 300, 520, dt, '#ff3a3a'); speaker(540, 820, 2.6, t, 1);
       O.push(() => { const a = ss(seg(dt, .05, .2)), gl = Math.sin(t * 30) > .3; screen(); g.save(); g.globalAlpha = a; g.font = '900 100px Rubik'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 18; g.strokeStyle = '#000';
         for (const [txt, y] of [['ВЫЙДЕТ', 1300], ['ТОЛЬКО ОДИН', 1420]]) { const dx = gl ? (hash(Math.floor(t * 30) + y) - .5) * 30 : 0; g.strokeText(txt, 470 + dx, y); if (gl) { g.fillStyle = 'rgba(40,220,255,.7)'; g.fillText(txt, 462 - dx, y); } g.fillStyle = '#ff3b3b'; g.fillText(txt, 470 + dx, y); } g.restore(); }); break; }
-    case 'zero': { const tm = wt('v6', 3) - .1;
-      if (dt < tm) { cam(540, 980, 1.35 + dt * .04, t, .5); ward(t, 1); who(TMR, 470, 1780, 1.0, { face: { e: Math.sin(t * 14) > 0 ? 'happy' : 'smirk', look: 0, lookY: -.6 }, pose: { arms: [[-.1, -.1], [2.4, .4]], headTilt: Math.sin(t * 16) * .06 } }); }
-      else { screen(); g.fillStyle = '#050304'; g.fillRect(0, 0, W, H); const z = dt > wt('v6', 5) - .15, left = z ? 0 : 3594 - Math.floor((dt - tm) * 1600); shake(t, z ? .25 : 0);
-        timerPanel(z ? '00:00' : ((n => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`)(Math.max(0, left))), z ? '#ff0a2a' : '#ff2a2a', !z, t); if (z && Math.sin(t * 16) > 0) glowAt(540, 770, 760, 'rgba(255,0,30,.32)'); } break; }
-    case 'check': { const off = wt('v7', 4) - .05, k = ss(clamp(dt / 2.4, 0, 1)); cam(540, 1000, 1.0 + k * .08, t, .3); corridor(t, 1);
-      const sc = lerp(.8, .4, k), y = lerp(1800, 1330, k); who(ERL, 540, y, sc, { face: { e: 'determined', look: 0 }, pose: { ...walk(dt * 7, .9), arms: [[-.1, -.1], [2.0, .2]], armsFront: [0, 1] }, holdItem: torch(.18, 1200) });
-      if (dt > off) { screen(); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); } break; }
-    case 'gone': { const on = dt > .3 || flickOn(t, 20, .5); cam(540, 1150, 1.0 + u * .12, t, .25); corridor(t, on ? 1 : 0); if (!on) { g.fillStyle = 'rgba(0,0,0,.92)'; g.fillRect(-300, -300, W + 600, H + 600); }
-      g.save(); g.translate(560, 1560); g.rotate(-.22 + Math.sin(dt * 2) * .04); P(R(-56, -18, 100, 36, 9), '#2a2a30', 6); P(R(40, -22, 20, 44, 5), '#5a5a62', 4); g.restore(); beam([[610, 1545], [610, 1570], [1300, 1480], [1300, 1700]], '#fff4c8', .2); break; }
-    case 'scream': { const go = wt('v9', 2) - .1;
-      if (dt < go) { cam(540, 860, 1.7 + dt * .1, t, .6); shake(t, .2); ward(t, flickOn(t, 16, .4) ? .9 : .2); who(ALI, 540, 1700, 1.0, { face: { e: 'scared', look: 0 }, pose: { arms: [[-1.9, -1.2], [1.9, 1.2]], armsFront: [1, 1] } }); }
-      else { const k = clamp((dt - go) / 1.6, 0, 1); cam(540, 1050, 1.0, t, .8); corridor(t, .5);
-        who(TMR, lerp(400, -260, k), 1760, .72, { face: { e: 'scared', look: -1 }, pose: run(t * 12), flip: true }); who(ALI, lerp(680, 1340, k), 1760, .72, { face: { e: 'cry', look: 1 }, pose: run(t * 12 + 1) });
-        who(DAN, 540, lerp(1600, 1260, k), lerp(.6, .3, k), { face: { e: 'smirk', look: 0 }, pose: walk(t * 8, 1) }); } break; }
-    case 'radio': { const close = wt('v9', 5) - .1;
-      if (dt < close) { const k = ss(clamp(dt / 1.8, 0, 1)); cam(540, 1050, 1.0 + k * .1, t, .4); corridor(t, 0);
-        g.save(); g.translate(820, 1650); g.rotate(-.3); radioBig(0, 0, .22, t, false); g.restore();
-        who(ARM, lerp(160, 300, k), 1760, .78, { face: { e: 'scared', look: 1, lookY: .6 }, pose: { ...walk(dt * 6, .5), arms: [[-.1, -.1], [1.0, .25]], armsFront: [0, 1] }, holdItem: torch(.24, 1300) }); dark(780, 1600, 820, .8); }
-      else { screen(); g.fillStyle = '#060807'; g.fillRect(0, 0, W, H); push(540, 900, 1 + (dt - close) * .06); radioBig(540, 940, 1.15, t, true); glowAt(540, 1020, 420, 'rgba(74,255,122,.12)'); } break; }
-    case 'static': { screen(); g.fillStyle = '#050706'; g.fillRect(0, 0, W, H); shake(t, .4); rings(540, 860, 380, 420, dt, '#4aff7a', 3); radioBig(540, 940, 1.2, t, false, dt > wt('v11', 1) - .1 ? 'НЕ ВЕРЬ ДАНЕ' : 'АРМАН…');
-      g.save(); g.globalAlpha = .12; for (let i = 0; i < 60; i++) P(R(hash(i + Math.floor(t * 24) * 61) * W, hash(i * 3 + Math.floor(t * 24)) * H, 80 + hash(i) * 200, 3), '#fff', 0); g.restore(); break; }
-    case 'above': { cam(540, K(u, 1000, 700), K(u, 1.0, 1.2), t, .3); corridor(t, 0); speaker(540, 420, 1.1, t, ss(seg(dt, .4, 1.0)));
-      who(ARM, 540, 1820, .95, { face: { e: 'scared', look: 0, lookY: -1 }, pose: { arms: [[-.1, -.1], [.9, .2]], armsFront: [0, 1], headTilt: -.08 }, holdItem: torch(.16, 900) }); dark(540, 800, 900, .7); break; }
-    case 'rule': { const ta = wt('v12', 4) - .1, tb = wt('v12', 6) - .1; screen(); g.fillStyle = '#0a0404'; g.fillRect(0, 0, W, H); shake(t, .12);
+    case 'laugh': { cam(540, 980, 1.35 + dt * .05, t, .5); ward(t, 1); who(TMR, 470, 1780, 1.0, { face: { e: Math.sin(t * 14) > 0 ? 'happy' : 'smirk', look: 0, lookY: -.6 }, pose: { bob: -Math.abs(Math.sin(t * 12)) * 14, arms: [[-.1, -.1], [2.4, .4]], headTilt: Math.sin(t * 16) * .06 } }); break; }
+    case 'zero': { screen(); g.fillStyle = '#050304'; g.fillRect(0, 0, W, H); const z = dt > wt('v7', 3) - .15, left = z ? 0 : 3598 - Math.floor(dt * 1800); shake(t, z ? .3 : 0);
+      timerPanel(z ? '00:00' : ((n => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`)(Math.max(0, left))), z ? '#ff0a2a' : '#ff2a2a', !z, t); if (z && Math.sin(t * 16) > 0) glowAt(540, 770, 760, 'rgba(255,0,30,.32)'); break; }
+    case 'check': { const go = wt('v8', 2) - .1;
+      if (dt < go) { cam(540, 880, 1.6, t, .4); ward(t, .8); who(ERL, 540, 1740, 1.0, { face: { e: 'determined', look: 0 }, pose: { arms: [[-.1, -.1], [1.3, -.4]], armsFront: [0, 1], headTilt: Math.sin(t * 9) * .03 }, holdItem: torch(.14, 700) }); }
+      else { const k = ss(clamp((dt - go) / 2.2, 0, 1)); cam(540, 1000, 1.0 + k * .08, t, .3); corridor(t, 1); const sc = lerp(.8, .42, k), y = lerp(1800, 1330, k);
+        who(ERL, 540, y, sc, { face: { e: 'determined', look: 0 }, pose: { ...walk((dt - go) * 7, .9), arms: [[-.1, -.1], [2.0, .2]], armsFront: [0, 1] }, holdItem: torch(.18, 1200) }); } break; }
+    case 'gone': { const off = wt('v9', 1) - .05, back = wt('v9', 4) - .1, lit = dt < off || (dt > back && (dt - back > .25 || flickOn(t, 20, .5)));
+      cam(540, 1150, 1.0 + u * .12, t, .25); corridor(t, lit ? 1 : 0); if (dt < off) who(ERL, 540, 1330, .42, { face: { e: 'determined' }, pose: { arms: [[-.1, -.1], [2.0, .2]], armsFront: [0, 1] }, holdItem: torch(.18, 1200) });
+      if (!lit) { screen(); g.fillStyle = 'rgba(0,0,0,.96)'; g.fillRect(0, 0, W, H); }
+      else if (dt > back) { g.save(); g.translate(560, 1560); g.rotate(-.22 + Math.sin(dt * 2) * .04); P(R(-56, -18, 100, 36, 9), '#2a2a30', 6); P(R(40, -22, 20, 44, 5), '#5a5a62', 4); g.restore(); beam([[610, 1545], [610, 1570], [1300, 1480], [1300, 1700]], '#fff4c8', .2); } break; }
+    case 'sleeve': { cam(560, 920, 1.55 + u * .08, t, .5); corridor(t, 0);
+      who(ARM, 640, 1760, .95, { face: { e: 'worry', look: -1 }, pose: { arms: [[-.5, -.4], [1.1, .2]], armsFront: [0, 1] }, holdItem: torch(.2, 1100) });
+      who(ALI, 380, 1760, .9, { face: { e: 'cry', look: 1 }, pose: { arms: [[-.3, -.8], [1.25, .35]], armsFront: [1, 1], headTilt: .06 + Math.sin(t * 20) * .015, lean: .06 } }); dark(560, 900, 900, .75); break; }
+    case 'smile': { const tw = wt('v13', 4) - .1;
+      if (dt < tw) { cam(540, 860, 1.7, t, .4); corridor(t, .25); who(TMR, 540, 1760, 1.0, { face: { e: 'sad', look: 0, lookY: .5 }, pose: { arms: [[-.2, -.3], [.2, .3]] } }); dark(540, 900, 900, .6); }
+      else { const k = ss(clamp((dt - wt('v13', 6) + .1) / .5, 0, 1)); cam(lerp(560, 660, k), lerp(880, 1120, k), lerp(1.6, 2.2, k), t, .3); corridor(t, 0);
+        who(DAN, 540, 1760, 1.0, { face: { e: 'smirk', look: 0 }, pose: { arms: [[-.1, -.1], [.1, .1]] } }); backpack(540, 1760, 1.0, 1, 1); glowAt(540, 1000, 520, 'rgba(255,40,40,.22)'); dark(lerp(560, 660, k), lerp(880, 1120, k), 900, .7); } break; }
+    case 'behind': { const turn = wt('v14', 1) - .1, sc0 = wt('v14', 2), sc1 = sc0 + .4, up = wt('v14', 5) - .1; cam(540, 1000, 1.25, t, .4); corridor(t, 0);
+      const flipped = dt > turn, mk = dt > sc0 && dt < sc1 ? 1 : 0; if (mk) { g.save(); g.globalAlpha = .95; who(HOST, 250, 1700, .85, { face: { e: 'neutral' } }); g.restore(); }
+      who(ARM, 620, 1760, .95, { flip: !flipped, face: { e: dt > up ? 'scared' : 'worry', look: 0, lookY: dt > up ? -1 : 0 }, pose: { arms: [[-.1, -.1], [1.0, .2]], armsFront: [0, 1] }, holdItem: torch(.2, 1100) });
+      if (dt > up) speaker(540, 420, 1.0, t, ss(clamp((dt - up) / .4, 0, 1))); dark(dt > up ? 540 : 620, dt > up ? 700 : 1000, 950, .78); if (mk) { screen(); shake(t, .5); } break; }
+    case 'rule': { const ta = wt('v15', 4) - .1, tb = wt('v15', 6) - .1, tc = wt('v15', 7) - .1; screen(); g.fillStyle = '#0a0404'; g.fillRect(0, 0, W, H); shake(t, dt > tc ? .3 : .12);
       rings(540, 330, 120, 300, dt, '#ff3a3a', 3); speaker(540, 330, 1.1, t, 1);
       const A = eo(seg(dt, ta, ta + .3)), B = eo(seg(dt, tb, tb + .3));
-      if (A > 0) { g.save(); g.globalAlpha = A; g.translate(0, (1 - A) * 80); portrait(ALI, 70, 560, 440, 620, t, 'scared', '#3a1424'); textC('АЛИНА', 290, 1240, 64, '#ff8ac0', 900); g.restore(); }
-      if (B > 0) { g.save(); g.globalAlpha = B; g.translate(0, (1 - B) * 80); portrait(TMR, 570, 560, 440, 620, t, 'shock', '#2a2410'); textC('ТИМУР', 790, 1240, 64, '#ffd23a', 900); g.restore(); }
-      if (A > 0 && B > 0) { const v = ss(seg(dt, tb + .3, tb + .6)); g.save(); g.globalAlpha = v; P(E(540, 870, 70, 70), '#ff3b3b', 8); textC('ИЛИ', 540, 874, 40, '#fff', 900); g.restore(); } break; }
+      if (A > 0) { g.save(); g.globalAlpha = A; g.translate(0, (1 - A) * 80); portrait(ALI, 70, 560, 440, 620, t, 'cry', '#3a1424'); textC('АЛИНА', 290, 1240, 64, '#ff8ac0', 900); g.restore(); }
+      if (B > 0) { g.save(); g.globalAlpha = B; g.translate(0, (1 - B) * 80); portrait(TMR, 570, 560, 440, 620, t, 'scared', '#2a2410'); textC('ТИМУР', 790, 1240, 64, '#ffd23a', 900); g.restore(); }
+      if (A > 0 && B > 0) { const v = ss(seg(dt, tb + .3, tb + .6)); g.save(); g.globalAlpha = v; P(E(540, 870, 70, 70), '#ff3b3b', 8); textC('ИЛИ', 540, 874, 40, '#fff', 900); g.restore(); }
+      if (dt > tc) { const r = .25 + .15 * Math.sin(t * 10); g.fillStyle = `rgba(160,0,0,${r})`; g.fillRect(0, 0, W, H); } break; }
     case 'choice': { screen(); g.fillStyle = '#0a0a12'; g.fillRect(0, 0, W, H); O.push(() => choiceScreen(t, dt)); break; }
     default: { screen(); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); }
   }
@@ -250,7 +256,7 @@ function choiceScreen(t, dt) { screen(); const v = VO.find(x => x.id === 'v10'),
   const fk = ss(seg(dt, t0 + (DURS.v10 ?? 3.4) + .1, t0 + (DURS.v10 ?? 3.4) + .5)); g.save(); g.globalAlpha = fk; g.font = '900 50px Rubik'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 12; g.strokeStyle = '#000';
   g.strokeText('ПИШИ А ИЛИ Б 👇', W / 2 - 70, 1580); g.fillStyle = '#ffd23a'; g.fillText('ПИШИ А ИЛИ Б 👇', W / 2 - 70, 1580); g.restore(); }
 // ---------------------------------------------------------------- the counter — the series' signature: how many are left
-function counter(t) { if (t >= b0('choice')) return; const sw = b0('gone') + .3, n = t < sw ? 5 : 4, k = clamp((t - sw) / .6, 0, 1), pulse = n === 4 ? 1 + Math.sin(k * Math.PI) * .3 : 1;
+function counter(t) { if (t >= b0('choice')) return; const sw = WT('v9', 5) - .1, n = t < sw ? 5 : 4, k = clamp((t - sw) / .6, 0, 1), pulse = n === 4 ? 1 + Math.sin(k * Math.PI) * .3 : 1;
   screen(); g.save(); g.translate(470, 175); g.scale(pulse, pulse); P(R(-200, -40, 400, 80, 40), 'rgba(8,8,12,.82)', 5, n === 4 && k < 1 ? '#ff3a3a' : 'rgba(255,255,255,.45)');
   g.font = '900 36px Rubik'; g.textBaseline = 'middle'; g.textAlign = 'right'; g.fillStyle = '#fff'; g.fillText('ОСТАЛОСЬ:', 76, 2); g.textAlign = 'left'; g.font = '900 50px Rubik'; g.fillStyle = '#ff3b3b'; g.fillText(String(n), 98, 2); g.restore(); }
 
@@ -258,7 +264,7 @@ function counter(t) { if (t >= b0('choice')) return; const sw = b0('gone') + .3,
 const CAPY = .735;
 const span = v => { const i = VO.indexOf(v), nx = VO[i + 1]; let b = v.t + Math.max(.9, (DURS[v.id] ?? 2.5) + .3); if (nx) b = Math.min(b, nx.t - .04); return [v.t - .05, b]; };
 function words(v) { const raw = v.text.split(' ').filter(w => /[\wа-яё]/i.test(w)); const ws = WORDS[v.id] || raw.map((w, i) => [w, i * .3]); let q = false;
-  return ws.map(([w, st], i) => { const o = raw[i] || w; if (/«/.test(o)) q = true; const col = (RED[v.id] || []).includes(o.toLowerCase().replace(/[«]/g, '')) ? '#ffe23a' : q ? '#7ad8ff' : '#ffffff'; if (/»/.test(o)) q = false; return { w: o.replace(/[«»]/g, ''), st, col }; }); }
+  return ws.map(([w, st], i) => { const o = raw[i] || w; if (/«/.test(o)) q = true; const base = { t: '#ffd23a', m: '#8ab8ff', a: '#ff9ac8', s: '#ff5a5a' }[v.who] || (q ? '#7ad8ff' : '#ffffff'); const col = (RED[v.id] || []).includes(o.toLowerCase().replace(/[«]/g, '')) ? '#ffe23a' : base; if (/»/.test(o)) q = false; return { w: o.replace(/[«»]/g, ''), st, col }; }); }
 function captions(t) {
   const v = VO.find(v => t >= span(v)[0] && t < span(v)[1]); if (!v || NOCAP.has(v.id) || v.id === 'v10') return;
   const [a, b] = span(v), al = ss(seg(t, a, a + .06)) * (1 - ss(seg(t, b - .1, b))), ws = words(v), chunks = []; let cur = [];
@@ -282,11 +288,12 @@ function epEvents() {
   const ev = [], at = (s, o = 0) => b0(s) + o;
   ev.push({ t: 0, type: 'sting' }); ev.push({ t: 0, type: 'flicker', d: b1('hook') });
   ev.push({ t: WT('v2', 3) - .1, type: 'pop' }); for (let i = 0; i < 4; i++) ev.push({ t: WT('v2', 6) + i * .16 + .3, type: 'click' }); ev.push({ t: WT('v2', 8) + .06, type: 'thud' });
+  for (const j of [0, 2, 4, 9]) ev.push({ t: WT('v3', j) - .1, type: 'pop' });
   ev.push({ t: at('speaker'), type: 'flicker', d: b1('speaker') - b0('speaker') }); ev.push({ t: at('voice', .02), type: 'hit' });
-  for (const j of [0, 2, 4, 9]) ev.push({ t: WT('v3', j) - .1, type: 'pop' }); ev.push({ t: WT('v6', 5) - .15, type: 'sting' }); ev.push({ t: at('check', .1), type: 'steps', d: WT('v7', 4) - b0('check') - .2, slow: true }); ev.push({ t: WT('v7', 4) - .05, type: 'thud' });
-  ev.push({ t: at('gone', .3), type: 'hit' }); ev.push({ t: at('gone', .3), type: 'heart', d: b1('rule') - b0('gone') - .3 });
-  ev.push({ t: WT('v9', 2), type: 'steps', d: 1.5 });
-  ev.push({ t: at('above', .4), type: 'sting' }); ev.push({ t: WT('v12', 4) - .1, type: 'pop' }); ev.push({ t: WT('v12', 6) - .1, type: 'pop' }); ev.push({ t: at('choice'), type: 'hit' });
+  ev.push({ t: WT('v7', 3) - .15, type: 'sting' }); ev.push({ t: WT('v8', 2), type: 'steps', d: b1('check') - WT('v8', 2), slow: true }); ev.push({ t: WT('v9', 1) - .05, type: 'thud' });
+  ev.push({ t: WT('v9', 5) - .1, type: 'hit' }); ev.push({ t: WT('v9', 5) - .1, type: 'heart', d: b1('rule') - WT('v9', 5) });
+  ev.push({ t: WT('v9', 4), type: 'flicker', d: .5 }); ev.push({ t: WT('v13', 6) - .1, type: 'sting' }); ev.push({ t: WT('v14', 2), type: 'hit' }); ev.push({ t: WT('v14', 5) - .1, type: 'sting' });
+  ev.push({ t: WT('v15', 4) - .1, type: 'pop' }); ev.push({ t: WT('v15', 6) - .1, type: 'pop' }); ev.push({ t: WT('v15', 7) - .1, type: 'sting' }); ev.push({ t: at('choice'), type: 'hit' });
   return ev;
 }
 function events() {
