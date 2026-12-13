@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOLA — салон красоты в Астане</title>
+<meta name="description" content="Демо-сайт салона красоты: маникюр, педикюр, брови, косметология, запись в WhatsApp. Название, мастера и цены вымышлены.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0a0c;--bg2:#15101a;--card:#1b1420;--line:#ffffff14;--ink:#f4ede6;--mut:#a79ba6;--gold:#d8b98a;--gold2:#f0d9b0;--rose:#c98b8b;--r:22px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.6 Manrope,system-ui,sans-serif;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px)}
+h1,h2,h3,.serif{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;letter-spacing:-.01em;line-height:1.05}
+em{font-style:italic;color:var(--gold2)}
+.kick{font:700 12px Manrope;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+h2{font-size:clamp(38px,5.6vw,64px);margin-bottom:34px}
+.sec{padding:110px 0;position:relative}
+.sec.alt{background:var(--bg2)}
+/* nav */
+.bar{position:fixed;inset:0 0 auto 0;z-index:50;transition:background .4s,backdrop-filter .4s,border-color .4s;border-bottom:1px solid transparent}
+.bar.solid{background:#0d0a0ce6;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-color:var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:18px;height:74px}
+.logo{font:600 26px "Cormorant Garamond",serif;letter-spacing:.18em}
+.nav{margin-left:auto;display:none;gap:28px;font-size:14px;color:var(--mut)}
+.nav a{transition:color .3s}.nav a:hover{color:var(--ink)}
+@media(min-width:960px){.nav{display:flex}}
+.lang{margin-left:auto;display:flex;border:1px solid #ffffff26;border-radius:99px;overflow:hidden}
+.nav+.lang{margin-left:0}
+.lang button{background:none;border:0;color:var(--mut);font:800 12px Manrope;padding:7px 12px;cursor:pointer;transition:color .3s,background .3s}
+.lang button.on{background:var(--gold);color:#140d10}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:99px;padding:15px 28px;font:700 15px Manrope;border:1px solid transparent;cursor:pointer;transition:transform .35s cubic-bezier(.2,.8,.2,1),background .35s,color .35s,border-color .35s;white-space:nowrap}
+.btn:hover{transform:translateY(-2px)}
+.btn.gold{background:var(--gold);color:#140d10}.btn.gold:hover{background:var(--gold2)}
+.btn.ghost{border-color:#ffffff33;color:var(--ink)}.btn.ghost:hover{border-color:var(--gold);color:var(--gold2)}
+.bar .btn{padding:10px 18px;font-size:13px}
+/* hero */
+.hero{min-height:100vh;display:grid;align-items:center;position:relative;overflow:hidden;padding:120px 0 80px}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.35;pointer-events:none;animation:drift 18s ease-in-out infinite alternate}
+.b1{width:520px;height:520px;background:#6b2e4a;top:-120px;right:-120px}
+.b2{width:460px;height:460px;background:#5a3a1e;bottom:-140px;left:-100px;animation-delay:-6s}
+@keyframes drift{to{transform:translate(40px,-30px) scale(1.08)}}
+.hero .grid{display:grid;gap:50px;align-items:center;position:relative;z-index:1}
+@media(min-width:900px){.hero .grid{grid-template-columns:1.05fr .95fr}}
+.hero h1{font-size:clamp(52px,8.4vw,106px);margin-bottom:26px}
+.hero h1 .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em}
+.hero h1 .w span{display:inline-block}
+.lead{color:var(--mut);font-size:18px;max-width:500px;margin-bottom:34px}
+.btns{display:flex;flex-wrap:wrap;gap:14px}
+.facts{display:flex;gap:34px;margin-top:44px;flex-wrap:wrap}
+.facts b{font:500 40px "Cormorant Garamond",serif;color:var(--gold2);display:block;line-height:1}
+.facts span{font-size:13px;color:var(--mut)}
+.heroimg{position:relative;aspect-ratio:4/5;border-radius:260px 260px 28px 28px;overflow:hidden;border:1px solid #ffffff1f}
+/* photo slots: replace the --img with a real photo */
+.ph{position:relative;overflow:hidden;background:linear-gradient(160deg,#3a2433,#1d1420 60%,#2c1d18);}
+.ph::before{content:"";position:absolute;inset:0;background:var(--img) center/cover no-repeat;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.ph::after{content:attr(data-label);position:absolute;left:16px;bottom:14px;font:700 11px Manrope;letter-spacing:.14em;text-transform:uppercase;color:#fff8;}
+.ph:hover::before{transform:scale(1.06)}
+.heroimg.ph::before{background-image:var(--img,none)}
+.float{position:absolute;left:-28px;bottom:40px;background:#1b1420e6;border:1px solid #ffffff1f;border-radius:18px;padding:16px 20px;backdrop-filter:blur(10px);animation:bob 6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.float b{font:500 22px "Cormorant Garamond",serif;color:var(--gold2);display:block}
+.float span{font-size:13px;color:var(--mut)}
+/* services */
+.tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:38px}
+.tab{background:none;border:1px solid #ffffff26;color:var(--mut);border-radius:99px;padding:11px 20px;font:700 14px Manrope;cursor:pointer;transition:all .35s}
+.tab:hover{color:var(--ink)}
+.tab.on{background:var(--gold);border-color:var(--gold);color:#140d10}
+.svc{display:grid;gap:4px;min-height:380px}
+.row{display:grid;grid-template-columns:1fr auto;gap:20px;padding:24px 0;border-bottom:1px solid var(--line);align-items:center;transition:padding .45s cubic-bezier(.2,.8,.2,1),color .3s}
+.row:hover{padding-left:14px}
+.row h3{font-size:30px;margin-bottom:6px}
+.row p{color:var(--mut);font-size:15px}
+.row .p{text-align:right;white-space:nowrap}
+.row .p b{font:500 30px "Cormorant Garamond",serif;color:var(--gold2);display:block;line-height:1}
+.row .p span{font-size:13px;color:var(--mut)}
+.svc.swap{animation:swap .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes swap{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+/* works gallery */
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.gal .ph{border-radius:var(--r);aspect-ratio:3/4}
+.gal .ph:nth-child(2),.gal .ph:nth-child(5){margin-top:44px}
+@media(min-width:900px){.gal{grid-template-columns:repeat(4,1fr)}.gal .ph:nth-child(2),.gal .ph:nth-child(5){margin-top:0}.gal .ph:nth-child(even){margin-top:44px}}
+/* masters */
+.masters{display:grid;gap:16px}
+@media(min-width:800px){.masters{grid-template-columns:repeat(3,1fr)}}
+.m{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:transform .5s cubic-bezier(.2,.8,.2,1),border-color .4s}
+.m:hover{transform:translateY(-8px);border-color:#d8b98a55}
+.m .ph{aspect-ratio:4/4.6}
+.m div.t{padding:22px 24px 26px}
+.m h3{font-size:30px;margin-bottom:4px}
+.m p{color:var(--mut);font-size:14px}
+/* steps */
+.steps{display:grid;gap:18px}
+@media(min-width:900px){.steps{grid-template-columns:repeat(4,1fr)}}
+.st{border-top:1px solid #d8b98a66;padding-top:22px}
+.st b{font:500 52px "Cormorant Garamond",serif;color:#ffffff1f;display:block;line-height:1;margin-bottom:10px}
+.st h3{font-size:26px;margin-bottom:6px}
+.st p{color:var(--mut);font-size:15px}
+/* booking */
+.book{display:grid;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:clamp(22px,4vw,44px)}
+@media(min-width:800px){.book{grid-template-columns:1fr 1fr}}
+.book label{display:grid;gap:8px;font-size:13px;color:var(--mut);font-weight:700;letter-spacing:.04em}
+.book input,.book select,.book textarea{background:#0d0a0c;border:1px solid #ffffff22;border-radius:14px;padding:14px 16px;color:var(--ink);font:500 16px Manrope;outline:none;transition:border-color .3s;width:100%}
+.book input:focus,.book select:focus,.book textarea:focus{border-color:var(--gold)}
+.book .full{grid-column:1/-1}
+.book .btn{width:100%}
+.book .note{font-size:13px;color:var(--mut);grid-column:1/-1}
+/* contacts */
+.ct{display:grid;gap:14px}
+@media(min-width:800px){.ct{grid-template-columns:repeat(3,1fr)}}
+.ct .box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px}
+.ct h3{font-size:28px;margin-bottom:8px}
+.ct p{color:var(--mut)}
+footer{border-top:1px solid var(--line);padding:34px 0;color:#6e6470;font-size:13px}
+.fab{position:fixed;right:18px;bottom:18px;z-index:60;width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 10px 30px #0008;transition:transform .35s}
+.fab:hover{transform:scale(1.08)}
+.fab svg{width:30px;height:30px}
+/* scroll reveal: starts hidden, GSAP shows it */
+.rv{opacity:0;transform:translateY(40px)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header class="bar" id="bar"><div class="wrap">
+  <a class="logo" href="#">SOLA</a>
+  <nav class="nav"><a href="#services" data-i="n1">Услуги</a><a href="#works" data-i="n2">Работы</a><a href="#masters" data-i="n3">Мастера</a><a href="#book" data-i="n4">Запись</a><a href="#contacts" data-i="n5">Контакты</a></nav>
+  <div class="lang"><button class="on" data-l="ru">RU</button><button data-l="kz">KZ</button></div>
+  <a class="btn gold" href="#book" data-i="b0">Записаться</a>
+</div></header>
+
+<section class="hero" id="top"><div class="blob b1"></div><div class="blob b2"></div><div class="wrap grid">
+  <div>
+    <div class="kick" data-i="kick">Салон красоты · Астана</div>
+    <h1 class="serif" id="h1"><span class="w"><span data-i="h1a">Маникюр,</span></span> <span class="w"><span data-i="h1b">брови</span></span> <span class="w"><span data-i="h1c">и <em>уход</em></span></span></h1>
+    <p class="lead" data-i="lead">Тихий зал, мастера с опытом и аккуратная работа без спешки. Выберите услугу и время в один клик, мы подтвердим запись в WhatsApp.</p>
+    <div class="btns"><a class="btn gold" href="#book" data-i="b1">Выбрать время</a><a class="btn ghost" href="#services" data-i="b2">Все услуги</a></div>
+    <div class="facts">
+      <div><b>10:00</b><span data-i="f1">открываемся каждый день</span></div>
+      <div><b>4</b><span data-i="f2">направления: руки, брови, уход</span></div>
+      <div><b>1 к 1</b><span data-i="f3">один мастер на одного клиента</span></div>
+    </div>
+  </div>
+  <div style="position:relative">
+    <div class="heroimg ph" data-label="фото салона" style="--img:none"></div>
+    <div class="float"><b data-i="fl1">Гель-лак от 6 500 ₸</b><span data-i="fl2">держится до 3 недель</span></div>
+  </div>
+</div></section>
+
+<section class="sec alt" id="services"><div class="wrap">
+  <div class="kick" data-i="k2">Услуги и цены</div>
+  <h2 class="serif" data-i="h2">Что мы <em>делаем</em></h2>
+  <div class="tabs" id="tabs"></div>
+  <div class="svc" id="svc"></div>
+</div></section>
+
+<section class="sec" id="works"><div class="wrap">
+  <div class="kick" data-i="k3">Работы</div>
+  <h2 class="serif" data-i="h3">Детали, <em>которые видно</em></h2>
+  <div class="gal">
+    <div class="ph rv" data-label="маникюр 1"></div>
+    <div class="ph rv" data-label="брови 1"></div>
+    <div class="ph rv" data-label="педикюр 1"></div>
+    <div class="ph rv" data-label="уход 1"></div>
+  </div>
+</div></section>
+
+<section class="sec alt" id="masters"><div class="wrap">
+  <div class="kick" data-i="k4">Мастера</div>
+  <h2 class="serif" data-i="h4">Ваш <em>мастер</em></h2>
+  <div class="masters">
+    <article class="m rv"><div class="ph" data-label="мастер 1"></div><div class="t"><h3>Айгерим</h3><p data-i="m1">Маникюр, гель-лак, дизайн. 6 лет в работе.</p></div></article>
+    <article class="m rv"><div class="ph" data-label="мастер 2"></div><div class="t"><h3>Динара</h3><p data-i="m2">Брови и ресницы. Коррекция, ламинирование.</p></div></article>
+    <article class="m rv"><div class="ph" data-label="мастер 3"></div><div class="t"><h3>Алия</h3><p data-i="m3">Косметология и уход за кожей.</p></div></article>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="kick" data-i="k5">Как записаться</div>
+  <h2 class="serif" data-i="h5">Четыре <em>шага</em></h2>
+  <div class="steps">
+    <div class="st rv"><b>01</b><h3 data-i="s1">Выбираете услугу</h3><p data-i="s1p">Маникюр, брови или уход, с ценами и временем.</p></div>
+    <div class="st rv"><b>02</b><h3 data-i="s2">Выбираете мастера</h3><p data-i="s2p">Или оставляете выбор нам.</p></div>
+    <div class="st rv"><b>03</b><h3 data-i="s3">Выбираете время</h3><p data-i="s3p">Свободные окна показаны прямо в форме.</p></div>
+    <div class="st rv"><b>04</b><h3 data-i="s4">Ждём вас</h3><p data-i="s4p">Подтверждаем в WhatsApp за 5 минут.</p></div>
+  </div>
+</div></section>
+
+<section class="sec alt" id="book"><div class="wrap">
+  <div class="kick" data-i="k6">Запись</div>
+  <h2 class="serif" data-i="h6">Забронируйте <em>время</em></h2>
+  <form class="book rv" id="form">
+    <label><span data-i="fo1">Услуга</span><select id="fs"></select></label>
+    <label><span data-i="fo2">Мастер</span><select id="fm"></select></label>
+    <label><span data-i="fo3">Дата</span><input type="date" id="fd" required></label>
+    <label><span data-i="fo4">Время</span><select id="ft"></select></label>
+    <label class="full"><span data-i="fo5">Имя</span><input id="fn" placeholder="Как к вам обращаться" required></label>
+    <label class="full"><span data-i="fo6">Комментарий (необязательно)</span><input id="fc" placeholder="Например: гель-лак, нюдовый цвет"></label>
+    <button class="btn gold full" type="submit" data-i="fo7">Отправить в WhatsApp</button>
+    <p class="note" data-i="fnote">Нажимая кнопку, вы откроете WhatsApp с готовым сообщением. Ничего не отправляется без вашего нажатия.</p>
+  </form>
+</div></section>
+
+<section class="sec" id="contacts"><div class="wrap">
+  <div class="kick" data-i="k7">Контакты</div>
+  <h2 class="serif" data-i="h7">Приходите <em>в гости</em></h2>
+  <div class="ct">
+    <div class="box rv"><h3 data-i="c1">Адрес</h3><p data-i="addr">Астана, ул. Примерная, 12, 2 этаж</p></div>
+    <div class="box rv"><h3 data-i="c2">Часы работы</h3><p data-i="hrs">Ежедневно 10:00–21:00</p></div>
+    <div class="box rv"><h3 data-i="c3">Связь</h3><p>WhatsApp: +7 700 000 00 00</p><p style="margin-top:8px"><a href="https://wa.me/77000000000" target="_blank" rel="noopener" style="color:var(--gold2)" data-i="wa">Написать</a></p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap" data-i="foot">© SOLA. Демо-сайт: название, мастера, адрес и цены вымышлены.</div></footer>
+<a class="fab" href="https://wa.me/77000000000" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 32 32" fill="#fff"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.9s1.2 3.4 1.4 3.6c.2.2 2.4 3.7 5.9 5.2 2.2.9 3 1 4.1.8.7-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5l-.5-.4z"/></svg></a>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const WA = '77000000000';
+
+// ---- text: RU / KZ
+const KZ = { n1: 'Қызметтер', n2: 'Жұмыстар', n3: 'Шеберлер', n4: 'Жазылу', n5: 'Байланыс', b0: 'Жазылу', kick: 'Сұлулық салоны · Астана', h1a: 'Маникюр,', h1b: 'қас', h1c: 'және <em>күтім</em>',
+  lead: 'Тыныш зал, тәжірибелі шеберлер және асықпай жасалған жұмыс. Қызметті және уақытты бір рет басып таңдаңыз, біз WhatsApp арқылы растаймыз.', b1: 'Уақыт таңдау', b2: 'Барлық қызметтер',
+  f1: 'күн сайын ашық', f2: 'бағыт: қол, қас, күтім', f3: 'бір шебер — бір клиент', fl1: 'Гель-лак 6 500 ₸-ден', fl2: '3 аптаға дейін сақталады',
+  k2: 'Қызметтер мен бағалар', h2: 'Біз <em>не жасаймыз</em>', k3: 'Жұмыстар', h3: 'Көрінетін <em>нәзік детальдар</em>', k4: 'Шеберлер', h4: 'Сіздің <em>шебіріңіз</em>',
+  m1: 'Маникюр, гель-лак, дизайн. 6 жыл жұмыс.', m2: 'Қас пен кірпік. Түзету, ламинирлеу.', m3: 'Косметология және тері күтімі.',
+  k5: 'Қалай жазылу', h5: 'Төрт <em>қадам</em>', s1: 'Қызметті таңдайсыз', s1p: 'Маникюр, қас немесе күтім, баға мен уақытымен.', s2: 'Шеберді таңдайсыз', s2p: 'Немесе таңдауды бізге қалдырасыз.',
+  s3: 'Уақытты таңдайсыз', s3p: 'Бос уақыт формада тікелей көрсетіледі.', s4: 'Сізді күтеміз', s4p: 'WhatsApp-та 5 минутта растаймыз.',
+  k6: 'Жазылу', h6: 'Уақытты <em>брондаңыз</em>', fo1: 'Қызмет', fo2: 'Шебер', fo3: 'Күні', fo4: 'Уақыты', fo5: 'Аты', fo6: 'Пікір (міндетті емес)', fo7: 'WhatsApp-қа жіберу',
+  fnote: 'Батырманы басқанда WhatsApp дайын хабарламамен ашылады. Сіз басқанша ештеңе жіберілмейді.',
+  k7: 'Байланыс', h7: 'Қонаққа <em>келіңіз</em>', c1: 'Мекенжай', addr: 'Астана, Үлгі көшесі, 12, 2 қабат', c2: 'Жұмыс уақыты', hrs: 'Күн сайын 10:00–21:00', c3: 'Байланыс', wa: 'Жазу',
+  foot: '© SOLA. Демо-сайт: атауы, шеберлер, мекенжайы және бағалары ойдан алынған.' };
+const RU = {}; $$('[data-i]').forEach(el => RU[el.dataset.i] = el.innerHTML);
+
+// ---- services (sample prices)
+const CATS = [
+  { id: 'hands', ru: 'Маникюр', kz: 'Маникюр', items: [
+    ['Маникюр классический', 'Маникюр классикалық', 'Обработка кутикулы, форма, покрытие лаком', 'Кутикула өңдеу, пішін, лакпен жабу', 4500, 60],
+    ['Маникюр с гель-лаком', 'Гель-лакпен маникюр', 'Стойкое покрытие до 3 недель, любой цвет', '3 аптаға дейін тұрақты жабын, кез келген түс', 6500, 90],
+    ['Дизайн ногтей', 'Тырнақ дизайны', 'Роспись, стразы, втирка. Цена от сложности рисунка', 'Сурет, тастар, уқалау. Баға сурет күрделілігіне байланысты', 1500, 30] ] },
+  { id: 'feet', ru: 'Педикюр', kz: 'Педикюр', items: [
+    ['Педикюр классический', 'Педикюр классикалық', 'Уход за стопами, обработка ногтей', 'Табан күтімі, тырнақты өңдеу', 7000, 75],
+    ['Педикюр с гель-лаком', 'Гель-лакпен педикюр', 'Полный уход и стойкое покрытие', 'Толық күтім және тұрақты жабын', 8500, 90] ] },
+  { id: 'brows', ru: 'Брови и ресницы', kz: 'Қас пен кірпік', items: [
+    ['Коррекция бровей', 'Қасты түзету', 'Форма под ваше лицо, пинцет или нить', 'Бетіңізге сай пішін, пинцет немесе жіп', 3000, 40],
+    ['Окрашивание бровей', 'Қасты бояу', 'Стойкая краска, бережный состав', 'Тұрақты бояу, жұмсақ құрам', 3500, 40],
+    ['Ламинирование бровей', 'Қасты ламинирлеу', 'Укладка волосков на 6–8 недель', 'Жүндерді 6–8 аптаға салу', 9000, 60],
+    ['Ресницы, объём', 'Кірпік, көлем', 'Наращивание 2D, естественный эффект', '2D ұзарту, табиғи әсер', 9500, 120] ] },
+  { id: 'care', ru: 'Косметология', kz: 'Косметология', items: [
+    ['Чистка лица', 'Бет тазарту', 'Ультразвук и бережная чистка, маска', 'Ультрадыбыс және жұмсақ тазарту, маска', 12000, 90],
+    ['Уходовая процедура', 'Күтім процедурасы', 'Подбор ухода по типу кожи', 'Тері түрі бойынша күтім таңдау', 15000, 75] ] }
+];
+let lang = 'ru', cat = 0;
+const fmt = n => n.toLocaleString('ru-RU').replace(/\s/g, ' ') + ' ₸';
+const L = (ru, kz) => lang === 'kz' ? kz : ru;
+function drawTabs() { $('#tabs').innerHTML = CATS.map((c, i) => `<button class="tab${i === cat ? ' on' : ''}" data-c="${i}">${L(c.ru, c.kz)}</button>`).join(''); }
+function drawSvc(anim = false) { const c = CATS[cat];
+  $('#svc').innerHTML = c.items.map(([ru, kz, dr, dk, p, m]) => `<div class="row"><div><h3>${L(ru, kz)}</h3><p>${L(dr, dk)}</p></div><div class="p"><b>${fmt(p)}</b><span>${m} ${L('мин', 'мин')}</span></div></div>`).join('');
+  if (anim && !reduce) { $('#svc').classList.remove('swap'); void $('#svc').offsetWidth; $('#svc').classList.add('swap'); } }
+$('#tabs').onclick = e => { const b = e.target.closest('.tab'); if (!b) return; cat = +b.dataset.c; drawTabs(); drawSvc(true); };
+
+// booking form: services, masters, time slots
+const ALL = CATS.flatMap(c => c.items.map(i => [i, c]));
+const MASTERS = ['Айгерим', 'Динара', 'Алия', L('Любой мастер', 'Кез келген шебер')];
+function drawForm() {
+  $('#fs').innerHTML = ALL.map(([i]) => `<option>${L(i[0], i[1])}</option>`).join('');
+  $('#fm').innerHTML = MASTERS.map(m => `<option>${m}</option>`).join('');
+  const d = new Date(), now = d.getHours();
+  const hrs = []; for (let h = 10; h <= 20; h++) if (!(d.toDateString() === new Date($('#fd').value || 0).toDateString() && h <= now)) hrs.push(h + ':00');
+  $('#ft').innerHTML = hrs.map(h => `<option>${h}</option>`).join('') || `<option>${L('Сегодня мест нет', 'Бүгін бос орын жоқ')}</option>`;
+  $('#fd').min = new Date().toISOString().slice(0, 10);
+}
+$('#fd').onchange = drawForm;
+$('#form').onsubmit = e => { e.preventDefault(); const s = $('#fs').value, m = $('#fm').value, dt = $('#fd').value, t = $('#ft').value, n = $('#fn').value.trim(), c = $('#fc').value.trim();
+  const msg = L(`Здравствуйте! Хочу записаться: ${s}. Мастер: ${m}. ${dt}, ${t}. Меня зовут ${n}.`, `Сәлеметсіз бе! Жазылғым келеді: ${s}. Шебер: ${m}. ${dt}, ${t}. Менің атым ${n}.`) + (c ? L(' Комментарий: ', ' Пікір: ') + c : '');
+  window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent(msg), '_blank', 'noopener'); };
+
+// ---- language switch
+function setLang(l) { lang = l; try { localStorage.setItem('sola-lang', l); } catch (e) {} document.documentElement.lang = l === 'kz' ? 'kk' : 'ru';
+  $$('[data-i]').forEach(el => { const v = l === 'kz' ? KZ[el.dataset.i] : RU[el.dataset.i]; if (v != null) el.innerHTML = v; });
+  $$('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l)); drawTabs(); drawSvc(); drawForm(); }
+$$('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.l));
+let start = 'ru'; try { start = localStorage.getItem('sola-lang') || 'ru'; } catch (e) {}
+setLang(start);
+
+// ---- smooth scroll (Lenis) + GSAP
+let lenis = null;
+if (window.Lenis && !reduce) { lenis = new Lenis({ lerp: .09, smoothWheel: true }); const raf = t => { lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf); }
+if (window.gsap && window.ScrollTrigger) {
+  gsap.registerPlugin(ScrollTrigger);
+  // hero title: words rise in one by one
+  gsap.from('#h1 .w span', { yPercent: 110, duration: 1.1, ease: 'expo.out', stagger: .14, delay: .15 });
+  gsap.from('.hero .kick, .hero .lead, .hero .btns, .hero .facts, .float', { opacity: 0, y: 26, duration: 1, ease: 'power3.out', stagger: .12, delay: .5 });
+  gsap.from('.heroimg', { clipPath: 'inset(100% 0 0 0)', duration: 1.6, ease: 'expo.inOut', delay: .2 });
+  gsap.to('.heroimg', { yPercent: -8, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  // every block reveals as it enters the screen
+  gsap.utils.toArray('.rv').forEach((el, i) => gsap.fromTo(el, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: 'play none none none' }, delay: (i % 3) * .08 }));
+  gsap.utils.toArray('.kick, h2').forEach(el => gsap.from(el, { opacity: 0, y: 20, duration: .9, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 90%' } }));
+  ScrollTrigger.create({ start: 'top -40', onUpdate: self => $('#bar').classList.toggle('solid', self.scroll() > 40) });
+  // gallery images slide up with parallax
+  gsap.utils.toArray('.gal .ph').forEach(el => gsap.fromTo(el, { yPercent: 6 }, { yPercent: -6, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } }));
+}
+// anchors through Lenis when available
+$$('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const id = a.getAttribute('href'); if (id.length < 2) return; const el = $(id); if (!el) return; e.preventDefault(); lenis ? lenis.scrollTo(el, { offset: -70 }) : el.scrollIntoView({ behavior: 'smooth' }); }));
+}
+</script>
+</body>
+</html>
