@@ -457,8 +457,5 @@ await document.fonts.load('900 96px Rubik'); await document.fonts.load('700 40px
   g.save(); g.beginPath(); g.rect(-1400, 0, 1100, 3000); g.clip(); g.translate(-1100, 0); desk(g); g.restore();
   screen(); vignette(.45);
   // the name inside YouTube's safe zone (1546 × 423 in the middle)
-  const x0 = 560; g.save(); g.fillStyle = 'rgba(10,8,24,.72)'; g.beginPath(); g.roundRect(x0 - 44, 560, 860, 270, 32); g.fill(); g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 3; g.stroke();
-  g.textBaseline = 'middle'; g.textAlign = 'left'; g.lineJoin = 'round';
-  g.font = '900 92px Rubik'; g.lineWidth = 14; g.strokeStyle = '#000'; g.strokeText('BUILDYOURSELF', x0, 655); g.fillStyle = '#fff'; g.fillText('BUILDYOURSELF', x0, 655);
-  g.font = '900 54px Rubik'; g.fillStyle = '#ffcf8a'; g.fillText('Строю всё с помощью ИИ', x0, 755); g.restore(); }
+  }
 window.render = () => {}; window.DUR = 1; window.EV = []; window.SUBS_CUES = []; window.READY = true;
