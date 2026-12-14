@@ -457,9 +457,8 @@ await document.fonts.load('900 96px Rubik'); await document.fonts.load('700 40px
   g.save(); g.beginPath(); g.rect(-1400, 0, 1100, 3000); g.clip(); g.translate(-1100, 0); desk(g); g.restore();
   screen(); vignette(.45);
   // the name inside YouTube's safe zone (1546 × 423 in the middle)
-  const x0 = 520; g.save(); g.fillStyle = 'rgba(10,8,24,.72)'; g.beginPath(); g.roundRect(x0 - 40, 500, 1010, 430, 36); g.fill(); g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 3; g.stroke();
+  const x0 = 560; g.save(); g.fillStyle = 'rgba(10,8,24,.72)'; g.beginPath(); g.roundRect(x0 - 44, 560, 860, 270, 32); g.fill(); g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 3; g.stroke();
   g.textBaseline = 'middle'; g.textAlign = 'left'; g.lineJoin = 'round';
-  g.font = '900 112px Rubik'; g.lineWidth = 16; g.strokeStyle = '#000'; g.strokeText('BUILDYOURSELF', x0, 610); g.fillStyle = '#fff'; g.fillText('BUILDYOURSELF', x0, 610);
-  g.font = '900 60px Rubik'; g.fillStyle = '#ffcf8a'; g.fillText('Жизнь с ИИ —', x0, 730); g.fillText('смешно и по делу', x0, 800);
-  g.font = '700 40px Rubik'; g.fillStyle = 'rgba(255,255,255,.78)'; g.fillText('Новые ролики каждый день · 19:00', x0, 880); g.restore(); }
+  g.font = '900 92px Rubik'; g.lineWidth = 14; g.strokeStyle = '#000'; g.strokeText('BUILDYOURSELF', x0, 655); g.fillStyle = '#fff'; g.fillText('BUILDYOURSELF', x0, 655);
+  g.font = '900 54px Rubik'; g.fillStyle = '#ffcf8a'; g.fillText('Строю всё с помощью ИИ', x0, 755); g.restore(); }
 window.render = () => {}; window.DUR = 1; window.EV = []; window.SUBS_CUES = []; window.READY = true;
