@@ -1,12 +1,12 @@
-// «Одна фраза» №7 — the guy talks to Claude Code (the orange mascot on the desk). №7: it says «готово», but nothing works — because it never ran the code.
-// The one phrase: «Запусти и покажи, что работает». Ends on a joke, no call-to-action.
+// «Одна фраза» №7 — the guy dictates by voice: «сделай кнопку на экране больше» turns into «на баране», and Claude Code draws a sheep with a huge button.
+// The one phrase: «Сначала перескажи, что понял». Ends on «Вы абсолютно правы! Баран удалён. Добавить козу?».
 import { person, head, LOOKS } from './src2d/person.js';
 import * as PL from './src2d/places.js';
 import { clamp, seg, ss, eio, eo, lerp, hash, TAU } from '/core/lib.js';
 
 // [line, shot, min length] — each shot carries one line
-const BEATS = [['v1', 'hook', 2.8], ['v2', 'cc', 2], ['v3', 'ask', 1.0], ['v4', 'guess', 4.4], ['v5', 'phrase', 3.2], ['v6', 'fix', 3.0], ['v7', 'doubt', 1.5], ['v8', 'back', 2], ['v9', 'where', 1.3], ['v10', 'wait', 2.8]];
-const RED = { v1: ['готово».', 'не', 'открывается!'], v2: ['не', 'запускал.'], v4: ['не', 'проверяю.'], v5: ['запусти', 'покажи,', 'работает».'], v6: ['найду', 'ошибку', 'исправлю.'], v8: ['готово.'], v10: ['не', 'проверишь.'] };
+const BEATS = [['v1', 'hook', 2.8], ['v2', 'cc', 3.4], ['v3', 'ask', 1.2], ['v4', 'explain', 3.6], ['v5', 'phrase', 3.0], ['v6', 'fix', 3.2], ['v7', 'doubt', 1.5], ['v8', 'back', 1.8], ['v9', 'where', 1.4], ['v10', 'wait', 3.6]];
+const RED = { v1: ['экране!'], v2: ['баране».', 'барана.'], v4: ['ошибается,', 'написано.'], v5: ['перескажи,', 'понял».'], v6: ['баран.'], v8: ['баранов.'], v10: ['абсолютно', 'правы!', 'козу?'] };
 const W = 1080, H = 1920, QS = new URLSearchParams(location.search);
 const J = async (u, d) => { try { return await (await fetch(u)).json(); } catch (e) { return d; } };
 const DURS = await J('vo/dur.json', {}), WORDS = await J('vo/words.json', {}), LINES = await J('vo/lines.json', []);
