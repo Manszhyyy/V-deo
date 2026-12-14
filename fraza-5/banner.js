@@ -416,7 +416,7 @@ await document.fonts.load('900 96px Rubik'); await document.fonts.load('700 40px
 { g.setTransform(1, 0, 0, 1, 0, 0); const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1b1838'); bg.addColorStop(1, '#2c2554'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
   const k = W / 2311; setCam(g, 80, 860, k); g.fillStyle = 'rgba(255,255,255,.025)'; for (let x = -1300; x < -300; x += 120) g.fillRect(x, 0, 4, 1600);
   { const led = g.createLinearGradient(0, 1240, 0, 1400); led.addColorStop(0, 'rgba(155,107,255,0)'); led.addColorStop(1, 'rgba(155,107,255,.55)'); g.fillStyle = led; g.fillRect(-1400, 1240, 1200, 160); g.fillStyle = '#d6c4ff'; g.fillRect(-1400, 1392, 1200, 6); }
-  deskScene(g, 2.2, 'happy', { look: .6, lookY: .5, me: 'happy' });
+  deskScene(g, 2.2, 'smirk', { look: 0, lookY: 0, me: 'open' });
   g.save(); g.beginPath(); g.rect(-1400, 0, 1100, 3000); g.clip(); g.translate(-1100, 0); desk(g); g.restore();
   screen(); vignette(.45);
   // the name inside YouTube's safe zone (1546 × 423 in the middle)
