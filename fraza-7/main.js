@@ -1,12 +1,12 @@
-// «Одна фраза» №7 — the guy talks to Claude Code (the orange mascot on the desk). №7: it says «готово», but nothing works — because it never ran the code.
-// The one phrase: «Запусти и покажи, что работает». Ends on a joke, no call-to-action.
+// «Одна фраза» №7 — the guy dictates by voice: «сделай кнопку на экране больше» turns into «на баране», and Claude Code draws a sheep with a huge button.
+// The one phrase: «Сначала перескажи, что понял». Ends on «Вы абсолютно правы! Баран удалён. Добавить козу?».
 import { person, head, LOOKS } from './src2d/person.js';
 import * as PL from './src2d/places.js';
 import { clamp, seg, ss, eio, eo, lerp, hash, TAU } from '/core/lib.js';
 
 // [line, shot, min length] — each shot carries one line
-const BEATS = [['v1', 'hook', 2.8], ['v2', 'cc', 2], ['v3', 'ask', 1.0], ['v4', 'guess', 4.4], ['v5', 'phrase', 3.2], ['v6', 'fix', 3.0], ['v7', 'doubt', 1.5], ['v8', 'back', 2], ['v9', 'where', 1.3], ['v10', 'wait', 2.8]];
-const RED = { v1: ['готово».', 'не', 'открывается!'], v2: ['не', 'запускал.'], v4: ['не', 'проверяю.'], v5: ['запусти', 'покажи,', 'работает».'], v6: ['найду', 'ошибку', 'исправлю.'], v8: ['готово.'], v10: ['не', 'проверишь.'] };
+const BEATS = [['v1', 'hook', 2.8], ['v2', 'cc', 3.4], ['v3', 'ask', 1.2], ['v4', 'explain', 3.6], ['v5', 'phrase', 3.0], ['v6', 'fix', 3.2], ['v7', 'doubt', 1.5], ['v8', 'back', 1.8], ['v9', 'where', 1.4], ['v10', 'wait', 3.6]];
+const RED = { v1: ['экране!'], v2: ['баране».', 'барана.'], v4: ['ошибается,', 'написано.'], v5: ['перескажи,', 'понял».'], v6: ['баран.'], v8: ['баранов.'], v10: ['абсолютно', 'правы!', 'козу?'] };
 const W = 1080, H = 1920, QS = new URLSearchParams(location.search);
 const J = async (u, d) => { try { return await (await fetch(u)).json(); } catch (e) { return d; } };
 const DURS = await J('vo/dur.json', {}), WORDS = await J('vo/words.json', {}), LINES = await J('vo/lines.json', []);
@@ -150,6 +150,7 @@ function room(t, face, c0, c1, u, o = {}) {   // c0/c1 = [x, y, k] camera start/
 // ---------------------------------------------------------------- the Claude Code mascot: an orange block with two little arms, four legs and two eyes
 const talkOf = (t, who) => { for (const v of VO) if (v.who === who && t >= v.t && t < v.t + (DURS[v.id] ?? 2)) return .5 + .5 * Math.abs(Math.sin((t - v.t) * 13)) * (.6 + .4 * Math.sin((t - v.t) * 5.3)); return 0; };
 const OL = '#2a1c22', ORG = '#d97757', ORGL = '#e8916f', ORGD = '#b85e42';
+const WT = (id, i) => (VO.find(v => v.id === id)?.t ?? 0) + (WORDS[id]?.[i]?.[1] ?? 0);
 // ---------------------------------------------------------------- the desk, the laptop (seen from the back, no logo), the guy behind it
 const DX = 540, DTOP = 1400, PGY = 1650, PS = 1.08;
 function laptopBack(q, x, y, s, glow = 'rgba(140,200,255,.35)') {   // y = desk top
@@ -184,6 +185,29 @@ function deskBand(y) { screen(); g.fillStyle = '#7a4e34'; g.fillRect(0, y, W, H 
 function topText(l1, l2, a, c2 = '#ffd23a') { if (a <= 0) return; g.save(); g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
   for (const [s, y, sz, col] of [[l1, 250, 70, '#fff'], [l2, 345, 96, c2]]) { g.font = `900 ${sz}px Rubik`; g.lineWidth = 16; g.strokeStyle = '#000'; g.strokeText(s, W / 2 - 60, y); g.fillStyle = col; g.fillText(s, W / 2 - 60, y); } g.restore(); }
 
+
+// ---------------------------------------------------------------- №7: a browser window with the «site», a fluffy sheep, a goat
+function sheep(x, y, s, goat = 0, t = 0) { g.save(); g.translate(x, y); g.scale(s, s); g.lineJoin = 'round';
+  const O = (fn, fill, lw = 7) => { g.beginPath(); fn(); g.fillStyle = fill; g.fill(); g.lineWidth = lw; g.strokeStyle = '#1d1519'; g.stroke(); };
+  for (const lx of [-70, -30, 30, 70]) O(() => g.roundRect(lx - 12, 40, 24, 90, 10), goat ? '#7a5a3a' : '#2a2a30');
+  if (goat) { O(() => g.ellipse(0, 10, 130, 80, 0, 0, TAU), '#c8a070'); O(() => g.ellipse(-40, -10, 40, 26, .3, 0, TAU), '#e8d8b8', 0); }
+  else for (const [cx, cy, r] of [[-80, 0, 55], [-30, -35, 60], [30, -35, 60], [80, 0, 55], [40, 35, 55], [-40, 35, 55], [0, 5, 70]]) O(() => g.arc(cx, cy, r, 0, TAU), '#f8f6f2');
+  O(() => g.ellipse(130, -40, 48, 56, .2, 0, TAU), goat ? '#a88050' : '#3a3a40'); O(() => g.ellipse(100, -70, 26, 12, -.6, 0, TAU), goat ? '#a88050' : '#3a3a40', 5);
+  if (goat) { O(() => { g.moveTo(120, -90); g.quadraticCurveTo(100, -160, 60, -170); g.quadraticCurveTo(110, -150, 140, -95); }, '#e8e0d0', 5); O(() => { g.moveTo(135, 10); g.lineTo(150, 60); g.lineTo(160, 12); }, '#e8e0d0', 4); }
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(142, -50, 11, 0, TAU); g.fill(); g.fillStyle = '#111'; g.beginPath(); g.arc(146, -50, 5, 0, TAU); g.fill(); g.restore(); }
+function browserWin(dt, draw, o = {}) { const x = 50, y = o.y ?? 300, w = 880, h = 900; g.save();
+  g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 50; rr(x - 24, y - 24, w + 48, h + 60, 44); g.fillStyle = '#1a1c22'; g.fill(); g.shadowColor = 'transparent';
+  rr(x, y, w, h, 26); g.save(); g.clip(); g.fillStyle = '#f7f3ec'; g.fillRect(x, y, w, h); g.fillStyle = '#e6e0d6'; g.fillRect(x, y, w, 76);
+  ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => { g.beginPath(); g.arc(x + 44 + i * 38, y + 38, 11, 0, TAU); g.fillStyle = c; g.fill(); });
+  rr(x + 170, y + 18, 560, 40, 20); g.fillStyle = '#fff'; g.fill(); g.font = `700 26px ${MONO}`; g.fillStyle = '#6a6a72'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('мой-сайт.kz', x + 196, y + 39);
+  g.font = '900 54px Rubik'; g.fillStyle = '#2a1c22'; g.textAlign = 'center'; g.fillText('МОЙ САЙТ', x + w / 2, y + 150); draw(x, y, w, h); g.restore(); g.restore(); }
+function bigButton(x, y, k, txt = 'КНОПКА') { g.save(); g.translate(x, y); g.scale(k, k); rr(-260, -70, 520, 140, 70); g.fillStyle = ORG; g.fill(); g.lineWidth = 8; g.strokeStyle = '#1d1519'; g.stroke();
+  g.font = '900 72px Rubik'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 4); g.restore(); }
+function sheepSite(dt, o = {}) { browserWin(dt, (x, y, w, h) => { const sa = o.sheepA ?? 1, ga = o.goatA ?? 0;
+  if (sa > 0) { g.save(); g.globalAlpha = sa; sheep(x + w / 2 - 20, y + 470, 1.5 * (o.sheepK ?? 1)); g.restore(); }
+  if (ga > 0) { g.save(); g.globalAlpha = Math.min(1, ga); sheep(x + w / 2 - 20, y + 470, 1.5 * (.6 + .4 * eo(Math.min(1, ga))), 1); g.restore(); }
+  bigButton(x + w / 2, y + 760, 1.4 + .05 * Math.sin(dt * 6)); }, o); }
+
 // ---------------------------------------------------------------- the shots
 function shot(t) {
   const s = shotAt(t), dt = t - b0(s), D = b1(s) - b0(s), u = clamp(dt / D, 0, 1), O = [];
@@ -191,20 +215,22 @@ function shot(t) {
   const mClose = (e, o = {}) => { closeBack('neutral', 760); deskBand(1260); O.push(() => mascot(g, 470, 1270, 2.3 + .08 * u, t, e, o)); };
   const onScreen = (L, o = {}) => { closeBack('neutral', 470); deskBand(1300); O.push(() => { laptopScreen(t, dt, L, o); mascot(g, 860, 1318, .55, t, o.me || 'open', { look: -1 }); }); };
   switch (s) {
-    case 'hook': wide('angry', [540, 1180, 1.28], [540, 1160, 1.4], { glow: 'rgba(255,80,80,.45)', type: 1, me: 'wide' });
-      O.push(() => { tint('rgba(70,0,10,A)', .16 * (.5 + .5 * Math.sin(t * 10))); topText('ИИ: «ГОТОВО!»', 'А НЕ РАБОТАЕТ', 1); }); break;
-    case 'cc': mClose(dt < .4 ? 'wide' : 'smug'); break;
-    case 'ask': wide('shock', [540, 1080, 1.75], [540, 1070, 1.82], { look: .9, lookY: .2 }); break;
-    case 'guess': onScreen([{ at: .05, s: '> сделай форму записи', c: '#aab4c0' }, { at: .5, s: '✓ Готово! Всё работает', c: GREEN }, { at: 1.6, s: '  (не запускал)', c: AMB, sz: 44 },
-        { at: 2.6, s: '✗ форма не отправляется', c: RD }, { at: 3.1, s: '✗ кнопка ничего не делает', c: RD }], { border: dt > 2.6 ? 'rgba(255,74,74,.7)' : null, me: dt > 2.6 ? 'wide' : 'smug' }); break;
-    case 'phrase': onScreen([{ at: .1, s: '> запусти и покажи,', typed: 1, sz: 56 }, { at: 1.0, s: '  что работает', typed: 1, sz: 56 }], { me: 'happy' });
-      O.push(() => tag('ФРАЗА ДНЯ', 'ЗАПУСТИ И ПОКАЖИ', 70, 140, ss(seg(dt, .3, .6)), GREEN)); break;
-    case 'fix': onScreen([{ at: .1, s: '▸ открываю сайт…', c: '#8b949e', sz: 46 }, { at: .7, s: '✗ нашёл ошибку в форме', c: RD, sz: 46 }, { at: 1.4, s: '✓ исправил', c: GREEN, sz: 46 }, { at: 2.0, s: '✓ проверил: форма работает', c: GREEN, sz: 46 }],
-        { border: dt > 2.0 ? 'rgba(58,224,138,.7)' : null, me: dt > 2.0 ? 'happy' : 'open' }); break;
+    case 'hook': closeBack('angry', 540); deskBand(1300); O.push(() => { sheepSite(dt, { y: 440 }); mascot(g, 860, 1318, .55, t, 'smug', { look: -1 }); topText('ГОВОРИШЬ ГОЛОСОМ?', 'ИИ СЛЫШИТ ЭТО', 1); }); break;
+    case 'cc': onScreen([{ at: .05, s: '🎤 голосовой ввод:', c: '#8b949e', sz: 40 }, { at: .3, s: '> сделай кнопку на', sz: 54 }, { at: .3, s: '  БАРАНЕ больше', c: RD, sz: 54 },
+        { at: 1.5, s: '✓ нарисовал барана 🐑', c: GREEN, sz: 48 }, { at: 2.2, s: '✓ кнопка: огромная', c: GREEN, sz: 48 }], { me: 'smug' }); break;
+    case 'ask': wide('angry', [540, 1080, 1.75], [540, 1070, 1.82], { look: .9, lookY: .2 }); break;
+    case 'explain': mClose(dt < .4 ? 'wide' : 'open'); O.push(() => { const a = ss(seg(dt, .6, .9)); if (a <= 0) return; g.save(); g.globalAlpha = a;
+        rr(60, 520, 420, 150, 34); g.fillStyle = '#1b2236'; g.fill(); g.font = '900 62px Rubik'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText('🎤 экране', 270, 597);
+        g.font = '900 80px Rubik'; g.fillStyle = '#ffd23a'; g.fillText('→', 530, 597); rr(580, 520, 420, 150, 34); g.fillStyle = '#3a1414'; g.fill(); g.font = '900 62px Rubik'; g.fillStyle = '#ff6a6a'; g.fillText('📝 баране', 790, 597); g.restore(); }); break;
+    case 'phrase': onScreen([{ at: .1, s: '> сначала перескажи,', typed: 1, sz: 54 }, { at: 1.0, s: '  что понял', typed: 1, sz: 54 }], { me: 'happy' });
+      O.push(() => tag('ФРАЗА ДНЯ', 'ПЕРЕСКАЖИ', 70, 140, ss(seg(dt, .3, .6)), GREEN)); break;
+    case 'fix': onScreen([{ at: .1, s: '▸ понял так:', c: '#8b949e', sz: 48 }, { at: .6, s: '  кнопка на баране?', c: AMB, sz: 52 }, { at: 1.5, s: '  или на ЭКРАНЕ?', c: GREEN, sz: 52 }, { at: 2.3, s: '✓ жду ответа', c: GREEN, sz: 44 }],
+        { border: dt > 1.5 ? 'rgba(58,224,138,.7)' : null, me: dt > 1.5 ? 'happy' : 'open' }); break;
     case 'doubt': wide('shock', [540, 1080, 1.75], [540, 1070, 1.82], { look: .9, lookY: .2, me: 'happy' }); break;
     case 'back': mClose('happy', { waveArm: 1 }); break;
     case 'where': wide('angry', [600, 1180, 1.45], [600, 1180, 1.5], { look: .9, lookY: .2, me: 'smug' }); break;
-    case 'wait': mClose(dt > (DURS.v10 ?? 2) + .1 ? 'wink' : 'smug'); break;
+    case 'wait': { const del = WT('v10', 3) - b0(s), goat = WT('v10', 6) - b0(s); closeBack('neutral', 540); deskBand(1300);
+      O.push(() => { sheepSite(dt, { sheepA: 1 - ss(seg(dt, del - .1, del + .3)), sheepK: 1 - .5 * ss(seg(dt, del - .1, del + .3)), goatA: (dt - goat + .1) / .35 }); mascot(g, 860, 1318, .55, t, dt > goat + .5 ? 'wink' : 'smug', { look: -1 }); }); break; }
     default: { screen(); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); }
   }
   return O;
@@ -330,12 +356,12 @@ function render(t) {
 const CUTS = (() => { let c = null; return () => c || (c = BEATS.slice(1).filter(([, n]) => n !== 'model').map(([, n]) => b0(n))); })();
 function epEvents() {
   const ev = [], at = (s, o = 0) => b0(s) + o;
-  ev.push({ t: 0, type: 'sting' }); ev.push({ t: at('hook', .4), type: 'hit' });
-  ev.push({ t: at('cc', .02), type: 'pop' });
-  ev.push({ t: at('guess', .05), type: 'pop' }); ev.push({ t: at('guess', .5), type: 'ding' }); ev.push({ t: at('guess', 2.6), type: 'hit' }); ev.push({ t: at('guess', 3.1), type: 'pop' });
-  for (let x = at('phrase', .1); x < at('phrase', 1.6); x += .065) ev.push({ t: x, type: 'click' }); ev.push({ t: at('phrase', 1.7), type: 'ding' });
-  ev.push({ t: at('fix', .7), type: 'pop' }); ev.push({ t: at('fix', 1.4), type: 'ding' }); ev.push({ t: at('fix', 2.0), type: 'ding' });
-  ev.push({ t: at('wait', (DURS.v10 ?? 2) + .1), type: 'pop' });
+  ev.push({ t: 0, type: 'sting' }); ev.push({ t: at('hook', .3), type: 'hit' });
+  ev.push({ t: at('cc', .3), type: 'pop' }); ev.push({ t: at('cc', 1.5), type: 'ding' }); ev.push({ t: at('cc', 2.2), type: 'pop' });
+  ev.push({ t: at('explain', .6), type: 'whoosh' });
+  for (let x = at('phrase', .1); x < at('phrase', 1.4); x += .065) ev.push({ t: x, type: 'click' }); ev.push({ t: at('phrase', 1.5), type: 'ding' });
+  ev.push({ t: at('fix', .6), type: 'pop' }); ev.push({ t: at('fix', 1.5), type: 'ding' });
+  ev.push({ t: WT('v10', 3) - .1, type: 'whoosh' }); ev.push({ t: WT('v10', 6) - .1, type: 'pop' });
   for (const c of CUTS()) ev.push({ t: c - .1, type: 'whoosh' });
   return ev;
 }

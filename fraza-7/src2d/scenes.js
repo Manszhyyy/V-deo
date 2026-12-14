@@ -96,7 +96,7 @@ function sheep(x, y, s, goat = 0, t = 0) { g.save(); g.translate(x, y); g.scale(
   O(() => g.ellipse(130, -40, 48, 56, .2, 0, TAU), goat ? '#a88050' : '#3a3a40'); O(() => g.ellipse(100, -70, 26, 12, -.6, 0, TAU), goat ? '#a88050' : '#3a3a40', 5);
   if (goat) { O(() => { g.moveTo(120, -90); g.quadraticCurveTo(100, -160, 60, -170); g.quadraticCurveTo(110, -150, 140, -95); }, '#e8e0d0', 5); O(() => { g.moveTo(135, 10); g.lineTo(150, 60); g.lineTo(160, 12); }, '#e8e0d0', 4); }
   g.fillStyle = '#fff'; g.beginPath(); g.arc(142, -50, 11, 0, TAU); g.fill(); g.fillStyle = '#111'; g.beginPath(); g.arc(146, -50, 5, 0, TAU); g.fill(); g.restore(); }
-function browserWin(dt, draw, o = {}) { const x = 50, y = 300, w = 880, h = 900; g.save();
+function browserWin(dt, draw, o = {}) { const x = 50, y = o.y ?? 300, w = 880, h = 900; g.save();
   g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 50; rr(x - 24, y - 24, w + 48, h + 60, 44); g.fillStyle = '#1a1c22'; g.fill(); g.shadowColor = 'transparent';
   rr(x, y, w, h, 26); g.save(); g.clip(); g.fillStyle = '#f7f3ec'; g.fillRect(x, y, w, h); g.fillStyle = '#e6e0d6'; g.fillRect(x, y, w, 76);
   ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => { g.beginPath(); g.arc(x + 44 + i * 38, y + 38, 11, 0, TAU); g.fillStyle = c; g.fill(); });
@@ -107,7 +107,7 @@ function bigButton(x, y, k, txt = 'КНОПКА') { g.save(); g.translate(x, y);
 function sheepSite(dt, o = {}) { browserWin(dt, (x, y, w, h) => { const sa = o.sheepA ?? 1, ga = o.goatA ?? 0;
   if (sa > 0) { g.save(); g.globalAlpha = sa; sheep(x + w / 2 - 20, y + 470, 1.5 * (o.sheepK ?? 1)); g.restore(); }
   if (ga > 0) { g.save(); g.globalAlpha = Math.min(1, ga); sheep(x + w / 2 - 20, y + 470, 1.5 * (.6 + .4 * eo(Math.min(1, ga))), 1); g.restore(); }
-  bigButton(x + w / 2, y + 760, 1 + .04 * Math.sin(dt * 6)); }); }
+  bigButton(x + w / 2, y + 760, 1.4 + .05 * Math.sin(dt * 6)); }, o); }
 
 // ---------------------------------------------------------------- the shots
 function shot(t) {
@@ -116,13 +116,13 @@ function shot(t) {
   const mClose = (e, o = {}) => { closeBack('neutral', 760); deskBand(1260); O.push(() => mascot(g, 470, 1270, 2.3 + .08 * u, t, e, o)); };
   const onScreen = (L, o = {}) => { closeBack('neutral', 470); deskBand(1300); O.push(() => { laptopScreen(t, dt, L, o); mascot(g, 860, 1318, .55, t, o.me || 'open', { look: -1 }); }); };
   switch (s) {
-    case 'hook': closeBack('angry', 540); deskBand(1300); O.push(() => { sheepSite(dt); mascot(g, 860, 1318, .55, t, 'smug', { look: -1 }); topText('ГОВОРИШЬ С ИИ ГОЛОСОМ?', 'ОН СЛЫШИТ ЭТО', 1); }); break;
+    case 'hook': closeBack('angry', 540); deskBand(1300); O.push(() => { sheepSite(dt, { y: 440 }); mascot(g, 860, 1318, .55, t, 'smug', { look: -1 }); topText('ГОВОРИШЬ ГОЛОСОМ?', 'ИИ СЛЫШИТ ЭТО', 1); }); break;
     case 'cc': onScreen([{ at: .05, s: '🎤 голосовой ввод:', c: '#8b949e', sz: 40 }, { at: .3, s: '> сделай кнопку на', sz: 54 }, { at: .3, s: '  БАРАНЕ больше', c: RD, sz: 54 },
         { at: 1.5, s: '✓ нарисовал барана 🐑', c: GREEN, sz: 48 }, { at: 2.2, s: '✓ кнопка: огромная', c: GREEN, sz: 48 }], { me: 'smug' }); break;
     case 'ask': wide('angry', [540, 1080, 1.75], [540, 1070, 1.82], { look: .9, lookY: .2 }); break;
     case 'explain': mClose(dt < .4 ? 'wide' : 'open'); O.push(() => { const a = ss(seg(dt, .6, .9)); if (a <= 0) return; g.save(); g.globalAlpha = a;
-        rr(120, 300, 360, 120, 30); g.fillStyle = '#1b2236'; g.fill(); g.font = '900 52px Rubik'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText('🎤 «экране»', 300, 362);
-        g.font = '900 70px Rubik'; g.fillStyle = '#ffd23a'; g.fillText('→', 540, 362); rr(600, 300, 360, 120, 30); g.fillStyle = '#3a1414'; g.fill(); g.font = '900 52px Rubik'; g.fillStyle = '#ff6a6a'; g.fillText('📝 «баране»', 780, 362); g.restore(); }); break;
+        rr(60, 520, 420, 150, 34); g.fillStyle = '#1b2236'; g.fill(); g.font = '900 62px Rubik'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText('🎤 экране', 270, 597);
+        g.font = '900 80px Rubik'; g.fillStyle = '#ffd23a'; g.fillText('→', 530, 597); rr(580, 520, 420, 150, 34); g.fillStyle = '#3a1414'; g.fill(); g.font = '900 62px Rubik'; g.fillStyle = '#ff6a6a'; g.fillText('📝 баране', 790, 597); g.restore(); }); break;
     case 'phrase': onScreen([{ at: .1, s: '> сначала перескажи,', typed: 1, sz: 54 }, { at: 1.0, s: '  что понял', typed: 1, sz: 54 }], { me: 'happy' });
       O.push(() => tag('ФРАЗА ДНЯ', 'ПЕРЕСКАЖИ', 70, 140, ss(seg(dt, .3, .6)), GREEN)); break;
     case 'fix': onScreen([{ at: .1, s: '▸ понял так:', c: '#8b949e', sz: 48 }, { at: .6, s: '  кнопка на баране?', c: AMB, sz: 52 }, { at: 1.5, s: '  или на ЭКРАНЕ?', c: GREEN, sz: 52 }, { at: 2.3, s: '✓ жду ответа', c: GREEN, sz: 44 }],
