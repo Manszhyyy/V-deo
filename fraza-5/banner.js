@@ -411,6 +411,43 @@ function events() {
   for (const [k, v] of Object.entries(BT)) ev.push({ t: v.t0, type: 'cue', name: k });
   return ev.sort((a, b) => a.t - b.t);
 }
+// ---- a fuller room for the channel images: a poster, a cork board with notes, headphones on a hook, a clock; books, a cactus and a game pad on the desk
+const studio0 = studio;
+studio = function (q, t) { studio0(q, t);
+  const O = (fn, fill, lw = 6) => { q.beginPath(); fn(); if (fill) { q.fillStyle = fill; q.fill(); } q.lineWidth = lw; q.strokeStyle = OL; q.stroke(); };
+  // poster: a little pixel rocket
+  O(() => q.rect(1090, 640, 150, 200), '#f2e6c8'); q.fillStyle = '#20264a'; q.fillRect(1102, 652, 126, 150);
+  for (const [x, y, c] of [[1160, 670, '#e8574a'], [1150, 690, '#f4f0ea'], [1170, 690, '#f4f0ea'], [1150, 710, '#f4f0ea'], [1170, 710, '#4aa8e8'], [1150, 730, '#f4f0ea'], [1170, 730, '#f4f0ea'], [1140, 750, '#e8574a'], [1180, 750, '#e8574a'], [1160, 770, '#f2c14e'], [1160, 790, '#e8574a']]) { q.fillStyle = c; q.fillRect(x - 10, y - 10, 20, 20); }
+  q.fillStyle = '#1d1519'; q.font = '900 20px Rubik'; q.textAlign = 'center'; q.fillText('LAUNCH', 1165, 822);
+  // cork board with sticky notes
+  O(() => q.roundRect(890, 960, 300, 210, 10), '#b98a5c'); q.fillStyle = 'rgba(0,0,0,.08)'; for (let i = 0; i < 40; i++) q.fillRect(900 + hash(i) * 280, 970 + hash(i + 9) * 190, 4, 4);
+  [[920, 985, '#ffe27a', -.08], [1010, 980, '#9ae6b4', .06], [1100, 990, '#ffb3c7', -.04], [950, 1075, '#8fd8ff', .05], [1060, 1080, '#ffe27a', -.06]].forEach(([x, y, c, r]) => { q.save(); q.translate(x + 35, y + 35); q.rotate(r); O(() => q.rect(-35, -35, 70, 70), c, 4); q.fillStyle = 'rgba(30,20,30,.55)'; for (let k = 0; k < 3; k++) q.fillRect(-24, -18 + k * 14, 40 - k * 8, 5); q.fillStyle = '#e8574a'; q.beginPath(); q.arc(0, -30, 6, 0, TAU); q.fill(); q.restore(); });
+  // headphones on a hook
+  O(() => q.rect(1215, 950, 14, 14), '#555', 4); q.lineWidth = 14; q.strokeStyle = '#2a2a36'; q.beginPath(); q.arc(1222, 1020, 52, Math.PI * 1.05, Math.PI * 1.95); q.stroke(); O(() => q.roundRect(1166, 1010, 26, 54, 10), '#d97757', 5); O(() => q.roundRect(1252, 1010, 26, 54, 10), '#d97757', 5);
+  // wall clock
+  O(() => q.arc(470, 470, 52, 0, TAU), '#f4f0ea'); q.lineWidth = 6; q.strokeStyle = OL; q.beginPath(); q.moveTo(470, 470); q.lineTo(470, 436); q.moveTo(470, 470); q.lineTo(496, 482); q.stroke();
+};
+const desk0 = deskProps;
+deskProps = function (q, t) { desk0(q, t);
+  const O = (fn, fill, lw = 6) => { q.beginPath(); fn(); if (fill) { q.fillStyle = fill; q.fill(); } q.lineWidth = lw; q.strokeStyle = OL; q.stroke(); };
+  // a stack of books by the lamp
+  [['#4aa8e8', 0], ['#e8574a', 26], ['#f2c14e', 52]].forEach(([c, dy]) => O(() => q.roundRect(300 - dy * .2, DTOP - 30 - dy, 150, 26, 4), c, 5));
+  // a cactus in a pot at the right edge
+  O(() => q.roundRect(1150, DTOP - 70, 70, 64, 8), '#c96a4c'); O(() => q.roundRect(1166, DTOP - 160, 38, 96, 18), '#4fae6a'); O(() => q.roundRect(1138, DTOP - 130, 26, 50, 12), '#4fae6a', 5); O(() => q.roundRect(1206, DTOP - 145, 26, 56, 12), '#4fae6a', 5);
+  // a game pad
+  O(() => q.roundRect(1030, DTOP - 34, 100, 30, 14), '#2a2a36', 5); q.fillStyle = '#e8574a'; q.beginPath(); q.arc(1108, DTOP - 20, 6, 0, TAU); q.fill(); q.fillStyle = '#4aa8e8'; q.beginPath(); q.arc(1094, DTOP - 26, 6, 0, TAU); q.fill();
+};
+
+// ---- banner only: the left wall — a tall bookcase and a framed picture
+const studio1 = studio;
+studio = function (q, t) { studio1(q, t);
+  const O = (fn, fill, lw = 6) => { q.beginPath(); fn(); if (fill) { q.fillStyle = fill; q.fill(); } q.lineWidth = lw; q.strokeStyle = OL; q.stroke(); };
+  O(() => q.rect(-1060, 520, 380, 880), '#4a2e22'); for (let r = 0; r < 4; r++) { const y = 560 + r * 210; O(() => q.rect(-1040, y + 170, 340, 18), '#6a4430', 5);
+    let x = -1030; for (let i = 0; i < 8 && x < -720; i++) { const w = 26 + hash(r * 9 + i) * 22, h = 110 + hash(r * 7 + i * 3) * 50, c = ['#e8574a', '#f2c14e', '#4aa8e8', '#7ad07a', '#b07ae8', '#f4f0ea'][(r + i) % 6]; O(() => q.rect(x, y + 170 - h, w, h), c, 4); x += w + 4; } }
+  O(() => q.arc(-820, 1145, 38, 0, TAU), '#4aa8e8', 5); q.fillStyle = '#7ad07a'; q.beginPath(); q.ellipse(-830, 1135, 18, 12, .4, 0, TAU); q.fill();
+  O(() => q.rect(-1050, 330, 240, 150), '#f2e6c8'); q.fillStyle = '#2c2554'; q.fillRect(-1036, 344, 212, 122); q.fillStyle = '#f4e9c8'; q.beginPath(); q.arc(-880, 380, 18, 0, TAU); q.fill();
+  q.fillStyle = '#3a3e6a'; q.beginPath(); q.moveTo(-1036, 466); q.lineTo(-960, 400); q.lineTo(-900, 440); q.lineTo(-840, 390); q.lineTo(-824, 466); q.closePath(); q.fill();
+};
 await document.fonts.load('900 96px Rubik'); await document.fonts.load('700 40px Rubik');
 // ---- channel banner: the «Одна фраза» room, Арман at the laptop, the mascot on the desk, the name on the left
 { g.setTransform(1, 0, 0, 1, 0, 0); const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1b1838'); bg.addColorStop(1, '#2c2554'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
