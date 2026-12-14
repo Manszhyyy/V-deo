@@ -442,9 +442,6 @@ deskProps = function (q, t) { desk0(q, t);
 const studio1 = studio;
 studio = function (q, t) { studio1(q, t);
   const O = (fn, fill, lw = 6) => { q.beginPath(); fn(); if (fill) { q.fillStyle = fill; q.fill(); } q.lineWidth = lw; q.strokeStyle = OL; q.stroke(); };
-  O(() => q.rect(-1060, 520, 380, 880), '#4a2e22'); for (let r = 0; r < 4; r++) { const y = 560 + r * 210; O(() => q.rect(-1040, y + 170, 340, 18), '#6a4430', 5);
-    let x = -1030; for (let i = 0; i < 8 && x < -720; i++) { const w = 26 + hash(r * 9 + i) * 22, h = 110 + hash(r * 7 + i * 3) * 50, c = ['#e8574a', '#f2c14e', '#4aa8e8', '#7ad07a', '#b07ae8', '#f4f0ea'][(r + i) % 6]; O(() => q.rect(x, y + 170 - h, w, h), c, 4); x += w + 4; } }
-  O(() => q.arc(-820, 1145, 38, 0, TAU), '#4aa8e8', 5); q.fillStyle = '#7ad07a'; q.beginPath(); q.ellipse(-830, 1135, 18, 12, .4, 0, TAU); q.fill();
   O(() => q.rect(-1050, 330, 240, 150), '#f2e6c8'); q.fillStyle = '#2c2554'; q.fillRect(-1036, 344, 212, 122); q.fillStyle = '#f4e9c8'; q.beginPath(); q.arc(-880, 380, 18, 0, TAU); q.fill();
   q.fillStyle = '#3a3e6a'; q.beginPath(); q.moveTo(-1036, 466); q.lineTo(-960, 400); q.lineTo(-900, 440); q.lineTo(-840, 390); q.lineTo(-824, 466); q.closePath(); q.fill();
 };
@@ -454,8 +451,22 @@ await document.fonts.load('900 96px Rubik'); await document.fonts.load('700 40px
   const k = W / 2311; setCam(g, 80, 860, k); g.fillStyle = 'rgba(255,255,255,.025)'; for (let x = -1300; x < -300; x += 120) g.fillRect(x, 0, 4, 1600);
   { const led = g.createLinearGradient(0, 1240, 0, 1400); led.addColorStop(0, 'rgba(155,107,255,0)'); led.addColorStop(1, 'rgba(155,107,255,.55)'); g.fillStyle = led; g.fillRect(-1400, 1240, 1200, 160); g.fillStyle = '#d6c4ff'; g.fillRect(-1400, 1392, 1200, 6); }
   deskScene(g, 2.2, 'smirk', { look: 0, lookY: 0, me: 'open' });
-  g.save(); g.beginPath(); g.rect(-1400, 0, 1100, 3000); g.clip(); g.translate(-1100, 0); desk(g); g.restore();
+  { const q = g, O = (fn, fill, lw = 7) => { q.beginPath(); fn(); if (fill) { q.fillStyle = fill; q.fill(); } q.lineWidth = lw; q.strokeStyle = OL; q.stroke(); };
+    const fl = q.createLinearGradient(0, 1380, 0, 1600); fl.addColorStop(0, '#3a2620'); fl.addColorStop(1, '#22150f'); q.fillStyle = fl; q.fillRect(-1400, 1380, 1100, 300);
+    O(() => q.ellipse(-700, 1470, 380, 46, 0, 0, TAU), '#6a4a8a', 6); q.strokeStyle = 'rgba(255,255,255,.18)'; q.lineWidth = 4; q.beginPath(); q.ellipse(-700, 1470, 330, 34, 0, 0, TAU); q.stroke();
+    // shelf above the bed: books, a small plant, a photo
+    O(() => q.rect(-1000, 900, 420, 22), '#6a4430', 6); [['#e8574a', 34, 110], ['#4aa8e8', 40, 126], ['#f2c14e', 30, 96]].forEach(([c, w, h], i) => O(() => q.rect(-985 + i * 44, 900 - h, w, h), c, 5));
+    O(() => q.roundRect(-830, 830, 60, 70, 8), '#c96a4c', 5); for (let i = 0; i < 5; i++) { q.save(); q.translate(-800, 830); q.rotate((i - 2) * .4); O(() => q.ellipse(0, -40, 12, 40, 0, 0, TAU), i % 2 ? '#3fae6a' : '#56c97f', 4); q.restore(); }
+    O(() => q.rect(-720, 810, 110, 90), '#f4f0ea', 5); q.fillStyle = '#4aa8e8'; q.fillRect(-708, 822, 86, 66); q.fillStyle = '#f2c14e'; q.beginPath(); q.arc(-650, 845, 12, 0, TAU); q.fill();
+    // the bed: headboard, frame, mattress, blanket, pillow, a plush mascot
+    O(() => q.roundRect(-1070, 1030, 60, 420, 18), '#5a3a2a'); O(() => q.roundRect(-1060, 1300, 760, 120, 14), '#5a3a2a'); O(() => q.roundRect(-1050, 1230, 740, 90, 20), '#f0ebe4');
+    O(() => q.roundRect(-900, 1215, 590, 120, 26), '#3a5a9a'); q.strokeStyle = 'rgba(255,255,255,.15)'; q.lineWidth = 6; for (let i = 1; i < 5; i++) { q.beginPath(); q.moveTo(-900 + i * 118, 1222); q.lineTo(-900 + i * 118, 1330); q.stroke(); }
+    O(() => q.roundRect(-1010, 1170, 150, 76, 30), '#f8f4ee'); mascot(q, -560, 1222, .42, 2.2, 'open', { look: 1 });
+    O(() => q.rect(-1050, 1420, 20, 50), '#3a2418', 5); O(() => q.rect(-340, 1420, 20, 50), '#3a2418', 5); }
   screen(); vignette(.45);
   // the name inside YouTube's safe zone (1546 × 423 in the middle)
-  }
+  const x0 = 560; g.save(); g.fillStyle = 'rgba(10,8,24,.72)'; g.beginPath(); g.roundRect(x0 - 44, 560, 860, 270, 32); g.fill(); g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 3; g.stroke();
+  g.textBaseline = 'middle'; g.textAlign = 'left'; g.lineJoin = 'round';
+  g.font = '900 92px Rubik'; g.lineWidth = 14; g.strokeStyle = '#000'; g.strokeText('BUILDYOURSELF', x0, 655); g.fillStyle = '#fff'; g.fillText('BUILDYOURSELF', x0, 655);
+  g.font = '900 54px Rubik'; g.fillStyle = '#ffcf8a'; g.fillText('Строю всё с помощью ИИ', x0, 755); g.restore(); }
 window.render = () => {}; window.DUR = 1; window.EV = []; window.SUBS_CUES = []; window.READY = true;
