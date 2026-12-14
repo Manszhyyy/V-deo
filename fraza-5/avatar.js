@@ -260,7 +260,7 @@ function mascot(q, x, y, s, t, e = 'open', o = {}) {   // (x, y) = where its fee
 
 // the room: deep purple wall, a night window, an LED strip, a neon </> sign, fairy lights, a shelf with books and a plant
 function studio(q, t = 0) {
-  q.fillStyle = (() => { const gr = q.createLinearGradient(0, 200, 0, 1500); gr.addColorStop(0, '#1b1838'); gr.addColorStop(1, '#2c2554'); return gr; })(); q.fillRect(-300, 0, 1800, 1600);
+  q.fillStyle = (() => { const gr = q.createLinearGradient(0, 200, 0, 1500); gr.addColorStop(0, '#33306a'); gr.addColorStop(1, '#4a4088'); return gr; })(); q.fillRect(-300, 0, 1800, 1600);
   q.fillStyle = 'rgba(255,255,255,.025)'; for (let x = -300; x < 1500; x += 120) q.fillRect(x, 0, 4, 1600);   // wall panels
   // window with the night city
   q.save(); q.beginPath(); q.roundRect(40, 380, 330, 640, 14); q.clip(); const sky = q.createLinearGradient(0, 380, 0, 1020); sky.addColorStop(0, '#0d1030'); sky.addColorStop(1, '#3a2a5e'); q.fillStyle = sky; q.fillRect(40, 380, 330, 640);
@@ -439,6 +439,6 @@ deskProps = function (q, t) { desk0(q, t);
 };
 await document.fonts.load('900 96px Rubik');
 // ---- channel avatar: Арман at the laptop in his room, the mascot beside him (all inside the round crop)
-{ g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#1b1838'; g.fillRect(0, 0, W, H);
-  setCam(g, 700, 1110, W / 1000); deskScene(g, 2.2, 'smirk', { look: 0, lookY: 0, me: 'open' }); screen(); vignette(.35); }
+{ g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#33306a'; g.fillRect(0, 0, W, H);
+  setCam(g, 700, 1110, W / 1000); deskScene(g, 2.2, 'smirk', { look: 0, lookY: 0, me: 'open' }); screen(); glowAt(400, 300, 900, 'rgba(255,214,160,.16)'); vignette(.2); }
 window.render = () => {}; window.DUR = 1; window.EV = []; window.SUBS_CUES = []; window.READY = true;

@@ -260,7 +260,7 @@ function mascot(q, x, y, s, t, e = 'open', o = {}) {   // (x, y) = where its fee
 
 // the room: deep purple wall, a night window, an LED strip, a neon </> sign, fairy lights, a shelf with books and a plant
 function studio(q, t = 0) {
-  q.fillStyle = (() => { const gr = q.createLinearGradient(0, 200, 0, 1500); gr.addColorStop(0, '#1b1838'); gr.addColorStop(1, '#2c2554'); return gr; })(); q.fillRect(-300, 0, 1800, 1600);
+  q.fillStyle = (() => { const gr = q.createLinearGradient(0, 200, 0, 1500); gr.addColorStop(0, '#33306a'); gr.addColorStop(1, '#4a4088'); return gr; })(); q.fillRect(-300, 0, 1800, 1600);
   q.fillStyle = 'rgba(255,255,255,.025)'; for (let x = -300; x < 1500; x += 120) q.fillRect(x, 0, 4, 1600);   // wall panels
   // window with the night city
   q.save(); q.beginPath(); q.roundRect(40, 380, 330, 640, 14); q.clip(); const sky = q.createLinearGradient(0, 380, 0, 1020); sky.addColorStop(0, '#0d1030'); sky.addColorStop(1, '#3a2a5e'); q.fillStyle = sky; q.fillRect(40, 380, 330, 640);
@@ -442,12 +442,12 @@ deskProps = function (q, t) { desk0(q, t);
 const studio1 = studio;
 studio = function (q, t) { studio1(q, t);
   const O = (fn, fill, lw = 6) => { q.beginPath(); fn(); if (fill) { q.fillStyle = fill; q.fill(); } q.lineWidth = lw; q.strokeStyle = OL; q.stroke(); };
-  O(() => q.rect(-1050, 330, 240, 150), '#f2e6c8'); q.fillStyle = '#2c2554'; q.fillRect(-1036, 344, 212, 122); q.fillStyle = '#f4e9c8'; q.beginPath(); q.arc(-880, 380, 18, 0, TAU); q.fill();
+  O(() => q.rect(-1050, 330, 240, 150), '#f2e6c8'); q.fillStyle = '#4a4088'; q.fillRect(-1036, 344, 212, 122); q.fillStyle = '#f4e9c8'; q.beginPath(); q.arc(-880, 380, 18, 0, TAU); q.fill();
   q.fillStyle = '#3a3e6a'; q.beginPath(); q.moveTo(-1036, 466); q.lineTo(-960, 400); q.lineTo(-900, 440); q.lineTo(-840, 390); q.lineTo(-824, 466); q.closePath(); q.fill();
 };
 await document.fonts.load('900 96px Rubik'); await document.fonts.load('700 40px Rubik');
 // ---- channel banner: the «Одна фраза» room, Арман at the laptop, the mascot on the desk, the name on the left
-{ g.setTransform(1, 0, 0, 1, 0, 0); const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1b1838'); bg.addColorStop(1, '#2c2554'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+{ g.setTransform(1, 0, 0, 1, 0, 0); const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#33306a'); bg.addColorStop(1, '#4a4088'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
   const k = W / 2311; setCam(g, 80, 860, k); g.fillStyle = 'rgba(255,255,255,.025)'; for (let x = -1300; x < -300; x += 120) g.fillRect(x, 0, 4, 1600);
   { const led = g.createLinearGradient(0, 1240, 0, 1400); led.addColorStop(0, 'rgba(155,107,255,0)'); led.addColorStop(1, 'rgba(155,107,255,.55)'); g.fillStyle = led; g.fillRect(-1400, 1240, 1200, 160); g.fillStyle = '#d6c4ff'; g.fillRect(-1400, 1392, 1200, 6); }
   deskScene(g, 2.2, 'smirk', { look: 0, lookY: 0, me: 'open' });
@@ -458,12 +458,11 @@ await document.fonts.load('900 96px Rubik'); await document.fonts.load('700 40px
     O(() => q.rect(-1000, 900, 420, 22), '#6a4430', 6); [['#e8574a', 34, 110], ['#4aa8e8', 40, 126], ['#f2c14e', 30, 96]].forEach(([c, w, h], i) => O(() => q.rect(-985 + i * 44, 900 - h, w, h), c, 5));
     O(() => q.roundRect(-830, 830, 60, 70, 8), '#c96a4c', 5); for (let i = 0; i < 5; i++) { q.save(); q.translate(-800, 830); q.rotate((i - 2) * .4); O(() => q.ellipse(0, -40, 12, 40, 0, 0, TAU), i % 2 ? '#3fae6a' : '#56c97f', 4); q.restore(); }
     O(() => q.rect(-720, 810, 110, 90), '#f4f0ea', 5); q.fillStyle = '#4aa8e8'; q.fillRect(-708, 822, 86, 66); q.fillStyle = '#f2c14e'; q.beginPath(); q.arc(-650, 845, 12, 0, TAU); q.fill();
-    // the bed: headboard, frame, mattress, blanket, pillow, a plush mascot
-    O(() => q.roundRect(-1070, 1030, 60, 420, 18), '#5a3a2a'); O(() => q.roundRect(-1060, 1300, 760, 120, 14), '#5a3a2a'); O(() => q.roundRect(-1050, 1230, 740, 90, 20), '#f0ebe4');
-    O(() => q.roundRect(-900, 1215, 590, 120, 26), '#3a5a9a'); q.strokeStyle = 'rgba(255,255,255,.15)'; q.lineWidth = 6; for (let i = 1; i < 5; i++) { q.beginPath(); q.moveTo(-900 + i * 118, 1222); q.lineTo(-900 + i * 118, 1330); q.stroke(); }
-    O(() => q.roundRect(-1010, 1170, 150, 76, 30), '#f8f4ee'); mascot(q, -560, 1222, .42, 2.2, 'open', { look: 1 });
-    O(() => q.rect(-1050, 1420, 20, 50), '#3a2418', 5); O(() => q.rect(-340, 1420, 20, 50), '#3a2418', 5); }
-  screen(); vignette(.45);
+    // the bed peeks in from the left edge
+    O(() => q.roundRect(-1500, 1300, 940, 120, 14), '#6a4630'); O(() => q.roundRect(-1500, 1230, 920, 90, 20), '#f0ebe4');
+    O(() => q.roundRect(-1500, 1212, 900, 124, 26), '#4a6ab0'); q.strokeStyle = 'rgba(255,255,255,.18)'; q.lineWidth = 6; for (let i = 1; i < 4; i++) { q.beginPath(); q.moveTo(-1500 + i * 230, 1220); q.lineTo(-1500 + i * 230, 1330); q.stroke(); }
+    O(() => q.rect(-600, 1420, 22, 50), '#3a2418', 5); }
+  screen(); glowAt(900, 420, 1500, 'rgba(255,214,160,.16)'); glowAt(1850, 900, 900, 'rgba(255,190,120,.12)'); vignette(.22);
   // the name inside YouTube's safe zone (1546 × 423 in the middle)
   const x0 = 560; g.save(); g.fillStyle = 'rgba(10,8,24,.72)'; g.beginPath(); g.roundRect(x0 - 44, 560, 860, 270, 32); g.fill(); g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 3; g.stroke();
   g.textBaseline = 'middle'; g.textAlign = 'left'; g.lineJoin = 'round';
