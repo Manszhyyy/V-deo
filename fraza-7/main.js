@@ -1,12 +1,12 @@
-// «Одна фраза» №1 — a morning short (vertical 1080×1920, ~30 s): the guy talks to Claude Code, drawn as a small orange blocky mascot on the desk.
-// One tip per episode. №1: why the limits run out so fast (/clear, /model). No call-to-action at the end: it ends on a joke.
+// «Одна фраза» №7 — the guy talks to Claude Code (the orange mascot on the desk). №7: it says «готово», but nothing works — because it never ran the code.
+// The one phrase: «Запусти и покажи, что работает». Ends on a joke, no call-to-action.
 import { person, head, LOOKS } from './src2d/person.js';
 import * as PL from './src2d/places.js';
 import { clamp, seg, ss, eio, eo, lerp, hash, TAU } from '/core/lib.js';
 
 // [line, shot, min length] — each shot carries one line
-const BEATS = [['v1', 'hook', 2.6], ['v2', 'cc', 2], ['v3', 'ask', 1.0], ['v4', 'ctx', 5], ['v5', 'clear', 2.4], ['v6', 'model', 2.6], ['v7', 'doubt', 1.5], ['v8', 'back', 2], ['v9', 'where', 1.3], ['v10', 'wait', 3.2]];
-const RED = { v1: ['лимит', 'кончился!'], v2: ['весь', 'вчерашний'], v4: ['весь', 'разговор', 'быстрее', 'лимит.'], v5: ['/clear.'], v6: ['/model', 'полегче.'], v7: ['просто?'], v8: ['дольше.'], v9: ['молчал?'], v10: ['давай', 'ещё».'] };
+const BEATS = [['v1', 'hook', 2.8], ['v2', 'cc', 2], ['v3', 'ask', 1.0], ['v4', 'guess', 4.4], ['v5', 'phrase', 3.2], ['v6', 'fix', 3.0], ['v7', 'doubt', 1.5], ['v8', 'back', 2], ['v9', 'where', 1.3], ['v10', 'wait', 2.8]];
+const RED = { v1: ['готово».', 'не', 'открывается!'], v2: ['не', 'запускал.'], v4: ['не', 'проверяю.'], v5: ['запусти', 'покажи,', 'работает».'], v6: ['найду', 'ошибку', 'исправлю.'], v8: ['готово.'], v10: ['не', 'проверишь.'] };
 const W = 1080, H = 1920, QS = new URLSearchParams(location.search);
 const J = async (u, d) => { try { return await (await fetch(u)).json(); } catch (e) { return d; } };
 const DURS = await J('vo/dur.json', {}), WORDS = await J('vo/words.json', {}), LINES = await J('vo/lines.json', []);
@@ -192,18 +192,18 @@ function shot(t) {
   const onScreen = (L, o = {}) => { closeBack('neutral', 470); deskBand(1300); O.push(() => { laptopScreen(t, dt, L, o); mascot(g, 860, 1318, .55, t, o.me || 'open', { look: -1 }); }); };
   switch (s) {
     case 'hook': wide('angry', [540, 1180, 1.28], [540, 1160, 1.4], { glow: 'rgba(255,80,80,.45)', type: 1, me: 'wide' });
-      O.push(() => { tint('rgba(70,0,10,A)', .16 * (.5 + .5 * Math.sin(t * 10))); topText('ЛИМИТ КОНЧАЕТСЯ', 'ЗА ЧАС?', 1); }); break;
+      O.push(() => { tint('rgba(70,0,10,A)', .16 * (.5 + .5 * Math.sin(t * 10))); topText('ИИ: «ГОТОВО!»', 'А НЕ РАБОТАЕТ', 1); }); break;
     case 'cc': mClose(dt < .4 ? 'wide' : 'smug'); break;
-    case 'ask': wide('neutral', [540, 1080, 1.75], [540, 1070, 1.82], { look: .9, lookY: .2 }); break;
+    case 'ask': wide('shock', [540, 1080, 1.75], [540, 1070, 1.82], { look: .9, lookY: .2 }); break;
+    case 'guess': onScreen([{ at: .05, s: '> сделай форму записи', c: '#aab4c0' }, { at: .5, s: '✓ Готово! Всё работает', c: GREEN }, { at: 1.6, s: '  (не запускал)', c: AMB, sz: 44 },
+        { at: 2.6, s: '✗ форма не отправляется', c: RD }, { at: 3.1, s: '✗ кнопка ничего не делает', c: RD }], { border: dt > 2.6 ? 'rgba(255,74,74,.7)' : null, me: dt > 2.6 ? 'wide' : 'smug' }); break;
+    case 'phrase': onScreen([{ at: .1, s: '> запусти и покажи,', typed: 1, sz: 56 }, { at: 1.0, s: '  что работает', typed: 1, sz: 56 }], { me: 'happy' });
+      O.push(() => tag('ФРАЗА ДНЯ', 'ЗАПУСТИ И ПОКАЖИ', 70, 140, ss(seg(dt, .3, .6)), GREEN)); break;
+    case 'fix': onScreen([{ at: .1, s: '▸ открываю сайт…', c: '#8b949e', sz: 46 }, { at: .7, s: '✗ нашёл ошибку в форме', c: RD, sz: 46 }, { at: 1.4, s: '✓ исправил', c: GREEN, sz: 46 }, { at: 2.0, s: '✓ проверил: форма работает', c: GREEN, sz: 46 }],
+        { border: dt > 2.0 ? 'rgba(58,224,138,.7)' : null, me: dt > 2.0 ? 'happy' : 'open' }); break;
     case 'doubt': wide('shock', [540, 1080, 1.75], [540, 1070, 1.82], { look: .9, lookY: .2, me: 'happy' }); break;
-    case 'where': wide('angry', [600, 1180, 1.45], [600, 1180, 1.5], { look: .9, lookY: .2, me: 'smug' }); break;
-    case 'ctx': { const msgs = ['сделай меню', 'ну давай ещё', 'исправь кнопку', 'ну давай ещё', 'а теперь игру', 'ну давай ещё'];
-      onScreen([{ at: .05, s: 'вчера, 14:02', c: '#8b949e', sz: 40 }, ...msgs.map((m, i) => ({ at: .3 + i * .4, s: '> ' + m, c: i % 2 ? '#e6edf3' : '#aab4c0' })), { at: 3.2, s: '…и всё это — заново', c: AMB }],
-        { bar: { f: lerp(.3, .97, eio(seg(dt, .4, 5))) }, border: dt > 4 ? 'rgba(255,74,74,.7)' : null, me: dt > 3 ? 'wide' : 'open' }); break; }
-    case 'clear': onScreen([{ at: .1, s: '> /clear', typed: 1, sz: 64 }, { at: .8, s: '✓ новый чат', c: GREEN }, { at: 1.1, s: '  старое не тащим', c: GREEN }], { bar: { f: dt < .8 ? .97 : .04 }, me: 'happy' });
-      O.push(() => tag('КОМАНДА ДНЯ', '/CLEAR', 70, 140, ss(seg(dt, .3, .6)), GREEN)); break;
-    case 'model': onScreen([{ at: .1, s: '> /model', typed: 1, sz: 64 }, { at: 1.0, s: '  умнее — для сложного', c: '#8b949e', sz: 44 }, { at: 1.4, s: '▸ полегче — для простого', c: GREEN, sz: 44 }, { at: 2.0, s: '✓ лимит тратится медленнее', c: GREEN, sz: 40 }], { bar: { f: .04 }, me: 'happy' }); break;
     case 'back': mClose('happy', { waveArm: 1 }); break;
+    case 'where': wide('angry', [600, 1180, 1.45], [600, 1180, 1.5], { look: .9, lookY: .2, me: 'smug' }); break;
     case 'wait': mClose(dt > (DURS.v10 ?? 2) + .1 ? 'wink' : 'smug'); break;
     default: { screen(); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); }
   }
@@ -332,9 +332,9 @@ function epEvents() {
   const ev = [], at = (s, o = 0) => b0(s) + o;
   ev.push({ t: 0, type: 'sting' }); ev.push({ t: at('hook', .4), type: 'hit' });
   ev.push({ t: at('cc', .02), type: 'pop' });
-  for (let i = 0; i < 6; i++) ev.push({ t: at('ctx', .3 + i * .4), type: 'pop' }); ev.push({ t: at('ctx', 4.0), type: 'hit' });
-  for (let x = at('clear', .1); x < at('clear', .5); x += .065) ev.push({ t: x, type: 'click' }); ev.push({ t: at('clear', .8), type: 'ding' });
-  for (let x = at('model', .1); x < at('model', .5); x += .065) ev.push({ t: x, type: 'click' }); ev.push({ t: at('model', 1.4), type: 'ding' });
+  ev.push({ t: at('guess', .05), type: 'pop' }); ev.push({ t: at('guess', .5), type: 'ding' }); ev.push({ t: at('guess', 2.6), type: 'hit' }); ev.push({ t: at('guess', 3.1), type: 'pop' });
+  for (let x = at('phrase', .1); x < at('phrase', 1.6); x += .065) ev.push({ t: x, type: 'click' }); ev.push({ t: at('phrase', 1.7), type: 'ding' });
+  ev.push({ t: at('fix', .7), type: 'pop' }); ev.push({ t: at('fix', 1.4), type: 'ding' }); ev.push({ t: at('fix', 2.0), type: 'ding' });
   ev.push({ t: at('wait', (DURS.v10 ?? 2) + .1), type: 'pop' });
   for (const c of CUTS()) ev.push({ t: c - .1, type: 'whoosh' });
   return ev;
