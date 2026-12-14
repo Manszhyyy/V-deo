@@ -275,7 +275,7 @@ function studio(q, t = 0) {
     const c = ['255,200,120', '255,140,190', '140,220,255'][i % 3]; const gl = q.createRadialGradient(xx, yy, 0, xx, yy, 36); gl.addColorStop(0, `rgba(${c},${.55 * tw})`); gl.addColorStop(1, `rgba(${c},0)`); q.fillStyle = gl; q.fillRect(xx - 36, yy - 36, 72, 72);
     q.fillStyle = `rgb(${c})`; q.beginPath(); q.arc(xx, yy, 7, 0, TAU); q.fill(); }
   // neon </> sign
-  q.save(); q.font = '900 120px Rubik'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.shadowColor = '#4ae0ff'; q.shadowBlur = 40; q.fillStyle = '#bff4ff'; q.fillText('</>', 860, 620); q.shadowBlur = 15; q.fillText('</>', 860, 620); q.restore();
+  q.save(); q.font = '900 120px Rubik'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.shadowColor = '#4ae0ff'; q.shadowBlur = 40; q.fillStyle = '#bff4ff';  q.restore();
   // shelf with books, a plant and a small cube
   q.fillStyle = '#5a3a2c'; q.fillRect(660, 860, 420, 24); q.lineWidth = 5; q.strokeStyle = OL; q.strokeRect(660, 860, 420, 24);
   [['#e8574a', 40, 130], ['#f2c14e', 34, 112], ['#4aa8e8', 44, 140], ['#7ad07a', 30, 104], ['#b07ae8', 38, 124]].forEach(([c, w, h], i) => { const bx = 690 + i * 46; q.fillStyle = c; q.fillRect(bx, 860 - h, w, h); q.strokeRect(bx, 860 - h, w, h); q.fillStyle = 'rgba(255,255,255,.25)'; q.fillRect(bx + 6, 860 - h + 14, w - 12, 6); });
@@ -424,8 +424,6 @@ studio = function (q, t) { studio0(q, t);
   [[920, 985, '#ffe27a', -.08], [1010, 980, '#9ae6b4', .06], [1100, 990, '#ffb3c7', -.04], [950, 1075, '#8fd8ff', .05], [1060, 1080, '#ffe27a', -.06]].forEach(([x, y, c, r]) => { q.save(); q.translate(x + 35, y + 35); q.rotate(r); O(() => q.rect(-35, -35, 70, 70), c, 4); q.fillStyle = 'rgba(30,20,30,.55)'; for (let k = 0; k < 3; k++) q.fillRect(-24, -18 + k * 14, 40 - k * 8, 5); q.fillStyle = '#e8574a'; q.beginPath(); q.arc(0, -30, 6, 0, TAU); q.fill(); q.restore(); });
   // headphones on a hook
   O(() => q.rect(1215, 950, 14, 14), '#555', 4); q.lineWidth = 14; q.strokeStyle = '#2a2a36'; q.beginPath(); q.arc(1222, 1020, 52, Math.PI * 1.05, Math.PI * 1.95); q.stroke(); O(() => q.roundRect(1166, 1010, 26, 54, 10), '#d97757', 5); O(() => q.roundRect(1252, 1010, 26, 54, 10), '#d97757', 5);
-  // wall clock
-  O(() => q.arc(470, 470, 52, 0, TAU), '#f4f0ea'); q.lineWidth = 6; q.strokeStyle = OL; q.beginPath(); q.moveTo(470, 470); q.lineTo(470, 436); q.moveTo(470, 470); q.lineTo(496, 482); q.stroke();
 };
 const desk0 = deskProps;
 deskProps = function (q, t) { desk0(q, t);
@@ -448,7 +446,7 @@ studio = function (q, t) { studio1(q, t);
 await document.fonts.load('900 96px Rubik'); await document.fonts.load('700 40px Rubik');
 // ---- channel banner: the «Одна фраза» room, Арман at the laptop, the mascot on the desk, the name on the left
 { g.setTransform(1, 0, 0, 1, 0, 0); const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#33306a'); bg.addColorStop(1, '#4a4088'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  const k = W / 3060; setCam(g, -210, 1030, k); g.fillStyle = 'rgba(255,255,255,.025)'; for (let x = -1300; x < -300; x += 120) g.fillRect(x, 0, 4, 1600);
+  const k = W / 3600; setCam(g, -150, 1000, k); g.fillStyle = 'rgba(255,255,255,.025)'; for (let x = -1300; x < -300; x += 120) g.fillRect(x, 0, 4, 1600);
   { const led = g.createLinearGradient(0, 1240, 0, 1400); led.addColorStop(0, 'rgba(155,107,255,0)'); led.addColorStop(1, 'rgba(155,107,255,.55)'); g.fillStyle = led; g.fillRect(-2000, 1240, 1800, 160); g.fillStyle = '#d6c4ff'; g.fillRect(-2000, 1392, 1800, 6); }
   deskScene(g, 2.2, 'smirk', { look: 0, lookY: 0, me: 'open' });
   { const q = g, O = (fn, fill, lw = 7) => { q.beginPath(); fn(); if (fill) { q.fillStyle = fill; q.fill(); } q.lineWidth = lw; q.strokeStyle = OL; q.stroke(); };
@@ -468,8 +466,8 @@ await document.fonts.load('900 96px Rubik'); await document.fonts.load('700 40px
     O(() => q.rect(-1200, 1420, 22, 50), '#3a2418', 5); }
   screen(); glowAt(1000, 120, 1200, 'rgba(255,214,160,.16)'); glowAt(1520, 330, 500, 'rgba(255,190,120,.12)'); vignette(.18);
   // the name inside YouTube's safe zone (1546 × 423 in the middle)
-  const x0 = 440; g.save(); g.fillStyle = 'rgba(10,8,24,.7)'; g.beginPath(); g.roundRect(x0 - 36, 196, 640, 190, 26); g.fill(); g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 3; g.stroke();
-  g.textBaseline = 'middle'; g.textAlign = 'left'; g.lineJoin = 'round';
-  g.font = '900 70px Rubik'; g.lineWidth = 12; g.strokeStyle = '#000'; g.strokeText('BUILDYOURSELF', x0, 262); g.fillStyle = '#fff'; g.fillText('BUILDYOURSELF', x0, 262);
-  g.font = '900 40px Rubik'; g.fillStyle = '#ffcf8a'; g.fillText('Строю всё с помощью ИИ', x0, 334); g.restore(); }
+  // the name right above Арман's head
+  const cx = (540 + 150) * k + W / 2; g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.font = '900 54px Rubik';
+  const tw = g.measureText('BUILDYOURSELF').width; g.fillStyle = 'rgba(10,8,24,.6)'; g.beginPath(); g.roundRect(cx - tw / 2 - 26, 14, tw + 52, 70, 35); g.fill();
+  g.lineWidth = 10; g.strokeStyle = '#000'; g.strokeText('BUILDYOURSELF', cx, 50); g.fillStyle = '#fff'; g.fillText('BUILDYOURSELF', cx, 50); g.restore(); }
 window.render = () => {}; window.DUR = 1; window.EV = []; window.SUBS_CUES = []; window.READY = true;
