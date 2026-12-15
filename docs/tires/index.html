@@ -47,7 +47,7 @@ h1 em{font-style:normal;color:var(--y)}
 .facts div{font:900 26px Unbounded}.facts span{display:block;font:600 13px Manrope;color:var(--mut)}
 .tire{width:min(470px,84vw);aspect-ratio:1;justify-self:center;position:relative}
 .tire svg{visibility:hidden}.tire.nogl svg{visibility:visible;animation:roll 1.3s cubic-bezier(.2,.8,.2,1) both}.tire.gl svg{display:none}
-.tire canvas.w3d{position:absolute;inset:-8%;width:116%;height:116%;animation:slide 1.4s cubic-bezier(.33,1,.68,1) both}
+.tire canvas.w3d{pointer-events:auto;touch-action:pan-y;cursor:grab;position:absolute;inset:-8%;width:116%;height:116%;animation:slide 1.4s cubic-bezier(.33,1,.68,1) both}
 @keyframes slide{from{transform:translateX(60vw)}}
 .tire::before{content:'';position:absolute;left:12%;right:12%;bottom:-4%;height:10%;background:radial-gradient(closest-side,#000e,transparent);filter:blur(8px);opacity:0;transition:opacity .8s .8s}
 .tire.gl::before,.tire.nogl::before{opacity:1}
@@ -64,7 +64,7 @@ h1 em{font-style:normal;color:var(--y)}
 .tag{position:absolute;z-index:2;right:0;bottom:8%;background:var(--y);color:#111;border-radius:16px;padding:12px 16px;font:900 15px Unbounded;transform:rotate(-4deg);box-shadow:0 14px 30px #0008}
 .tag small{display:block;font:700 12px Manrope}
 /* sections */
-.sec{padding:80px 0}
+.sec{padding:56px 0}@media(min-width:900px){.sec{padding:80px 0}}
 .sec.alt{background:var(--bg2)}
 .kick{font:800 13px Manrope;letter-spacing:.14em;text-transform:uppercase;color:var(--y);margin-bottom:10px}
 h2{font-size:clamp(28px,5vw,48px);line-height:1.06;margin-bottom:30px;font-weight:900}
@@ -121,14 +121,14 @@ h2{font-size:clamp(28px,5vw,48px);line-height:1.06;margin-bottom:30px;font-weigh
 footer{border-top:1px solid var(--line);padding:34px 0;color:var(--mut);font-size:14px}
 .fab{position:fixed;right:16px;bottom:16px;z-index:50;width:58px;height:58px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 10px 30px #0009}
 .fab svg{width:30px;height:30px}
-.rv{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}.rv.in{opacity:1;transform:none}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
 <body>
 <div class="bar"><div class="wrap">
   <a class="logo" href="#"><i></i>ПРОТЕКТОР</a>
-  <nav class="nav"><a href="#calc" data-i="n1">Цена</a><a href="#svc" data-i="n2">Услуги</a><a href="#how" data-i="n3">Как записаться</a><a href="#ct" data-i="n4">Контакты</a></nav>
+  <nav class="nav"><a href="#calc" data-i="n1">Цена</a><a href="#svc" data-i="n2">Услуги</a><a href="#faq" data-i="n3">Вопросы</a><a href="#ct" data-i="n4">Контакты</a></nav>
   <div class="lang"><button class="on" data-l="ru">RU</button><button data-l="kz">KZ</button></div>
   <a class="btn y" href="#calc" data-i="b1">Записаться</a>
 </div></div>
@@ -187,28 +187,10 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--mut);font-siz
   </div>
 </div></section>
 
-<section class="sec alt" id="size"><div class="wrap">
-  <div class="kick" data-i="k5">Подсказка</div>
-  <h2 data-i="h2e">Какой у меня радиус?</h2>
-  <p class="lead2" data-i="sz0">Посмотри на боковину шины — там написано что-то такое. Нажми на любую часть, чтобы узнать, что она значит.</p>
-  <div class="box"><div class="code" id="code"></div><div class="exp" id="exp"></div></div>
-</div></section>
-
-<section class="sec" id="svc"><div class="wrap">
+<section class="sec alt" id="svc"><div class="wrap">
   <div class="kick" data-i="k2">Услуги</div>
   <h2 data-i="h2b">Всё для колёс в одном месте</h2>
   <div class="svc" id="svcl"></div>
-</div></section>
-
-<section class="sec alt" id="how"><div class="wrap">
-  <div class="kick" data-i="k3">Как записаться</div>
-  <h2 data-i="h2c">Без очереди и ожидания</h2>
-  <div class="steps">
-    <div class="st rv"><b>01</b><h3 data-i="s1">Считаешь цену</h3><p data-i="s1p">Выбери радиус и услуги в калькуляторе.</p></div>
-    <div class="st rv"><b>02</b><h3 data-i="s2">Пишешь в WhatsApp</h3><p data-i="s2p">Сообщение уже готово — просто отправь.</p></div>
-    <div class="st rv"><b>03</b><h3 data-i="s3">Получаешь время</h3><p data-i="s3p">Скажем точное время, без живой очереди.</p></div>
-    <div class="st rv"><b>04</b><h3 data-i="s4">Уезжаешь через 30 минут</h3><p data-i="s4p">Пока ждёшь — Wi-Fi и горячий чай.</p></div>
-  </div>
 </div></section>
 
 <section class="sec" id="faq"><div class="wrap">
@@ -244,10 +226,11 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   w2.style.transformOrigin = '200px 200px'; w2.style.transformBox = 'view-box'; requestAnimationFrame(spin); }
 setTimeout(() => { const t = $('.tire'); if (!t.classList.contains('gl')) t.classList.add('nogl'); }, 3500);
 // snow over the hero
-{ const c = $('#snow'), q = c.getContext('2d'), F = Array.from({ length: 90 }, (_, i) => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.4, v: .03 + Math.random() * .06, d: Math.random() * 6 }));
-  const fit = () => { c.width = c.clientWidth * devicePixelRatio; c.height = c.clientHeight * devicePixelRatio; }; fit(); addEventListener('resize', fit);
-  const tick = t => { q.clearRect(0, 0, c.width, c.height); q.fillStyle = 'rgba(255,255,255,.75)'; for (const f of F) { f.y += f.v / 60; if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } const x = (f.x + Math.sin(t / 1400 + f.d) * .01) * c.width, y = f.y * c.height; q.beginPath(); q.arc(x, y, f.r * devicePixelRatio, 0, 6.3); q.fill(); } if (!reduce) requestAnimationFrame(tick); };
-  requestAnimationFrame(tick); }
+{ const c = $('#snow'), q = c.getContext('2d'), F = Array.from({ length: 60 }, (_, i) => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.4, v: .03 + Math.random() * .06, d: Math.random() * 6 }));
+  const fit = () => { c.width = c.clientWidth; c.height = c.clientHeight; }; fit(); addEventListener('resize', fit);
+  const tick = t => { q.clearRect(0, 0, c.width, c.height); q.fillStyle = 'rgba(255,255,255,.75)'; for (const f of F) { f.y += f.v / 60; if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } const x = (f.x + Math.sin(t / 1400 + f.d) * .01) * c.width, y = f.y * c.height; q.beginPath(); q.arc(x, y, f.r, 0, 6.3); q.fill(); } if (!reduce && seen) requestAnimationFrame(tick); else run = false; };
+  let seen = true, run = false; const go = () => { if (!run) { run = true; requestAnimationFrame(tick); } };
+  'IntersectionObserver' in window ? new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) go(); }).observe(c.parentNode) : 0; go(); }
 // prices (sample): base set of 4 wheels by radius, multipliers by car, extras
 const RAD = [13, 14, 15, 16, 17, 18, 19, 20, 21];
 const BASE = { 13: 8000, 14: 8000, 15: 9000, 16: 10000, 17: 12000, 18: 14000, 19: 16000, 20: 18000, 21: 20000 };
@@ -289,27 +272,12 @@ const SVC = [['Шиномонтаж', 'Шиномонтаж', 'Снять, пе�
   ['Правка дисков', 'Дискіні түзету', 'Выправим погнутый диск после ямы — штампованный и литой.', 'Шұңқырдан кейін майысқан дискіні түзетеміз.', 'от 5 000 ₸', 'M8 20a12 12 0 0 1 24 0M20 8v6'],
   ['Подкачка азотом', 'Азотпен толтыру', 'Давление держится дольше, особенно в мороз.', 'Аязда қысым ұзақ сақталады.', 'от 1 000 ₸', 'M14 6h12v6H14zM12 12h16l-2 22H14z']];
 function drawSvc() { $('#svcl').innerHTML = SVC.map(s => `<div class="s rv in"><svg viewBox="0 0 40 40" fill="none" stroke="#ffc21a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${s[5]}"/></svg><h3>${L(s[0], s[1])}</h3><p>${L(s[2], s[3])}</p><div class="p">${lang === 'kz' ? s[4].replace(/^от (.+)$/, '$1-ден').replace('/ сезон', '/ маусым') : s[4]}</div></div>`).join(''); }
-// tyre size helper: 225/45 R17 94T
-const SZ = [['225', 'w', 'Ширина шины — <b>225 мм</b>.', 'Шинаның ені — <b>225 мм</b>.'],
-  ['45', 'h', 'Высота боковины — <b>45%</b> от ширины. Чем меньше число, тем ниже профиль.', 'Бүйірінің биіктігі — енінің <b>45%</b>-ы. Сан неғұрлым аз болса, профиль соғұрлым төмен.'],
-  ['R17', 'r', 'Радиус диска — <b>17 дюймов</b>. Это и есть R в калькуляторе.', 'Диск радиусы — <b>17 дюйм</b>. Калькулятордағы R — осы.'],
-  ['94', 'l', 'Индекс нагрузки: <b>94</b> — до 670 кг на одно колесо.', 'Жүктеме индексі: <b>94</b> — бір дөңгелекке 670 кг-ға дейін.'],
-  ['T', 's', 'Индекс скорости: <b>T</b> — до 190 км/ч.', 'Жылдамдық индексі: <b>T</b> — сағатына 190 км-ге дейін.']];
-let sz = 'r';
-function drawSize() { const sep = { 1: '<i>/</i>', 3: '<i>&nbsp;</i>' };
-  $('#code').innerHTML = SZ.map((x, i) => (sep[i] || '') + `<button class="${sz === x[1] ? 'on' : ''}" data-v="${x[1]}">${x[0]}</button>`).join('');
-  const x = SZ.find(z => z[1] === sz);
-  $('#exp').innerHTML = `<p>${L(x[2], x[3])}</p>` + (sz === 'r' ? `<a class="btn y" href="#calc" id="pick">${L('Посчитать для R17', 'R17 үшін есептеу')}</a>` : ''); }
-$('#code').onclick = e => { const b = e.target.closest('button'); if (b) { sz = b.dataset.v; drawSize(); } };
-$('#exp').onclick = e => { if (e.target.id === 'pick') { S.r = 17; draw(); } };
 const FAQ = [['Когда переобуваться на зимнюю?', 'Қысқы шинаға қашан ауысу керек?', 'Когда днём стабильно ниже +5 °C — в Астане обычно в октябре. Летняя резина на холоде дубеет и хуже тормозит.', 'Күндіз тұрақты +5 °C-тан төмен болғанда — Астанада әдетте қазанда. Жазғы шина суықта қатайып, нашар тежейді.'],
-  ['Можно приехать со своими шинами?', 'Өз шинаммен келсем бола ма?', 'Да. Привозите свои — снимем старые, поставим новые и отбалансируем.', 'Иә. Өз шинаңызды әкеліңіз — ескісін шешіп, жаңасын салып, теңгереміз.'],
   ['Сколько ждать в сезон?', 'Маусымда қанша күтеміз?', 'По записи — без очереди. Выберите время в калькуляторе и отправьте сообщение в WhatsApp.', 'Жазылу бойынша — кезексіз. Калькуляторда уақытты таңдап, WhatsApp-қа хабарлама жіберіңіз.'],
-  ['Как часто нужна балансировка?', 'Теңгеру қаншалықты жиі керек?', 'При каждой переобувке и после ремонта прокола. Если руль дрожит на скорости — пора.', 'Әр ауыстырған сайын және тесікті жөндегеннен кейін. Жылдамдықта рөл дірілдесе — уақыты келді.'],
   ['Как оплатить?', 'Қалай төлеймін?', 'Наличными, картой или переводом — как удобно.', 'Қолма-қол, картамен немесе аударыммен — қалай ыңғайлы.']];
 function drawFaq() { $('#faql').innerHTML = FAQ.map((f, i) => `<details${i ? '' : ' open'}><summary>${L(f[0], f[1])}</summary><p>${L(f[2], f[3])}</p></details>`).join(''); }
 // RU / KZ
-const KZ = { n1: 'Баға', n2: 'Қызметтер', n3: 'Қалай жазылу', n4: 'Байланыс', b1: 'Жазылу', badge: 'Қысқы шина — 8:00-ден кезексіз', h1: '30&nbsp;<em>минутта</em> аяқ киім ауыстырамыз',
+const KZ = { n1: 'Баға', n2: 'Қызметтер', n3: 'Сұрақтар', n4: 'Байланыс', b1: 'Жазылу', badge: 'Қысқы шина — 8:00-ден кезексіз', h1: '30&nbsp;<em>минутта</em> аяқ киім ауыстырамыз',
   lead: 'Шиномонтаж, теңгеру, тесікті жөндеу және шиналарды сақтау. Бағаны 10 секундта есептеп, WhatsApp арқылы жазыл.', b2: 'Бағаны есептеу', b3: 'Барлық қызметтер', f1: 'кешенге минут', f2: 'кез келген диск', f3: 'демалыссыз',
   tag: 'Кешен 8 000 ₸-ден', tag2: 'шешу, салу, теңгеру', k1: 'Калькулятор', h2a: 'Қанша тұрады?', c1: 'Диск радиусы', c2: 'Көлік', c3: 'Не істеу керек', c4: 'Тағы', c5: '4 дөңгелекке барлығы', c6: 'WhatsApp арқылы жазылу',
   c7: 'Бағалар шамамен. Нақтысын жұмыс алдында айтамыз.', k2: 'Қызметтер', h2b: 'Дөңгелекке керектің бәрі бір жерде', k3: 'Қалай жазылу', h2c: 'Кезексіз және күтусіз', s1: 'Бағаны есептейсің', s1p: 'Калькуляторда радиус пен қызметті таңда.',
@@ -319,13 +287,14 @@ const KZ = { n1: 'Баға', n2: 'Қызметтер', n3: 'Қалай жазы�
 const RU = {}; document.querySelectorAll('[data-i]').forEach(el => { RU[el.dataset.i] = el.innerHTML; });
 function setLang(l) { lang = l; try { localStorage.setItem('pr-lang', l); } catch (e) {} document.documentElement.lang = l === 'kz' ? 'kk' : 'ru';
   document.querySelectorAll('[data-i]').forEach(el => { const v = l === 'kz' ? KZ[el.dataset.i] : RU[el.dataset.i]; if (v != null) el.innerHTML = v; });
-  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l)); draw(); drawSvc(); drawSize(); drawFaq();
+  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l)); draw(); drawSvc(); drawFaq();
   const T = l === 'kz' ? ['ШИНОМОНТАЖ', 'ТЕҢГЕРУ', 'ТЕСІКТІ ЖӨНДЕУ', 'ШИНА САҚТАУ', 'ДИСК ТҮЗЕТУ', 'КЕЗЕКСІЗ'] : ['ШИНОМОНТАЖ', 'БАЛАНСИРОВКА', 'РЕМОНТ ПРОКОЛОВ', 'ХРАНЕНИЕ ШИН', 'ПРАВКА ДИСКОВ', 'БЕЗ ОЧЕРЕДИ'];
   const one = T.map(x => `<span>${x}</span><i>●</i>`).join(''); $('#tk').innerHTML = one + one + one + one; }
 document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.l));
 setLang(lang);
 // reveal on scroll
 const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 }) : null;
+document.querySelectorAll('.sec .kick, .sec h2, .sec .box, .faq details').forEach(el => el.classList.add('rv'));
 document.querySelectorAll('.rv').forEach(el => io ? io.observe(el) : el.classList.add('in'));
 }
 </script>
@@ -339,7 +308,7 @@ try {
   await document.fonts.load('900 60px Unbounded').catch(() => {});
   const cv = document.createElement('canvas'); cv.className = 'w3d';
   const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-  R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.1;
+  R.setPixelRatio(Math.min(devicePixelRatio, 1.5)); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.1;
   const scene = new THREE.Scene();
   scene.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture;
   const cam = new THREE.PerspectiveCamera(28, 1, .1, 20); cam.position.set(0, 0, 4.75);
@@ -349,12 +318,12 @@ try {
   const M = o => new THREE.MeshStandardMaterial(o), PH = o => new THREE.MeshPhysicalMaterial(o), toZ = g => g.rotateX(Math.PI / 2);
   const add = (g, m, p, par = spin) => { const o = new THREE.Mesh(g, m); if (p) o.position.set(...p); par.add(o); return o; };
   const rubber = M({ color: 0x222327, roughness: .85, envMapIntensity: .7 }), treadM = M({ color: 0x18191c, roughness: .95, envMapIntensity: .5 });
-  const alloy = PH({ color: 0xe6e9ed, metalness: 1, roughness: .16, clearcoat: 1, clearcoatRoughness: .08 });
+  const alloy = M({ color: 0xe6e9ed, metalness: 1, roughness: .18 });
   const gun = M({ color: 0x2a2c31, metalness: .85, roughness: .42 });
   // tyre body
   const P = [[.70, .25], [.72, .268], [.76, .275], [.90, .275], [.94, .262], [.965, .235], [.978, .19], [.982, .1], [.982, 0]];
   const prof = [...P.map(([r, z]) => [r, -z]), ...P.slice(0, -1).reverse()].map(([r, z]) => new THREE.Vector2(r, z));
-  add(toZ(new THREE.LatheGeometry(prof, 180)), rubber);
+  add(toZ(new THREE.LatheGeometry(prof, 120)), rubber);
   // tread: V-shaped winter blocks + shoulder blocks
   const N = 60, tb = new THREE.InstancedMesh(new THREE.BoxGeometry(.075, .04, .115), treadM, N * 4), d = new THREE.Object3D(); let k = 0;
   for (let i = 0; i < N; i++) for (const s of [-1, 1]) {
@@ -364,8 +333,8 @@ try {
   }
   spin.add(tb);
   // sidewall lettering (raised rubber)
-  const tc = document.createElement('canvas'); tc.width = tc.height = 2048; const c = tc.getContext('2d'), SC = 1024 / .91;
-  c.translate(1024, 1024); c.fillStyle = c.strokeStyle = '#55575f'; c.lineWidth = 5;
+  const tc = document.createElement('canvas'); tc.width = tc.height = 1024; const c = tc.getContext('2d'), SC = 1024 / .91;
+  c.scale(.5, .5); c.translate(1024, 1024); c.fillStyle = c.strokeStyle = '#55575f'; c.lineWidth = 5;
   for (const rr of [.785, .9]) { c.beginPath(); c.arc(0, 0, rr * SC, 0, 7); c.stroke(); }
   const arc = (str, rr, size, at) => { c.font = `900 ${size * SC}px Unbounded, 'Arial Black', sans-serif`; const ch = [...str], w = ch.map(x => c.measureText(x).width + size * SC * .12);
     let th = at - w.reduce((a, b) => a + b) / 2 / (rr * SC);
@@ -398,17 +367,21 @@ try {
   // caliper: stays still while the wheel turns
   { const cs = new THREE.Shape(), a0 = 1.95, a1 = 2.65; cs.absarc(0, 0, .6, a0, a1, false); cs.absarc(0, 0, .36, a1, a0, true); cs.closePath();
     add(new THREE.ExtrudeGeometry(cs, { depth: .09, bevelEnabled: true, bevelThickness: .02, bevelSize: .02, bevelSegments: 3, curveSegments: 24 }),
-      PH({ color: 0xffb400, roughness: .32, clearcoat: 1, clearcoatRoughness: .1, envMapIntensity: .55 }), null, tilt); }
+      M({ color: 0xffb400, roughness: .3, envMapIntensity: .55 }), null, tilt); }
   // animate: roll in, slow spin, spin with scroll, lean toward the pointer
   box.prepend(cv); box.classList.add('gl');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, t0 = performance.now();
   const fit = () => { const w = cv.clientWidth || 400; R.setSize(w, w, false); }; fit(); addEventListener('resize', fit);
-  let a = 0, last = t0, mx = 0, my = 0, px = 0, py = 0, vis = true, on = false;
+  let a = 0, last = t0, mx = 0, my = 0, px = 0, py = 0, vis = true, on = false, sv = scrollY, vel = 0, drag = null;
+  cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, t: performance.now() }; vel = 0; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; go(); });
+  cv.addEventListener('pointermove', e => { if (!drag) return; const now = performance.now(), dx = e.clientX - drag.x, dt = Math.max(8, now - drag.t); a += dx * .012; vel = vel * .5 + (dx * .012 / dt * 1000) * .5; drag = { x: e.clientX, t: now }; });
+  const up = () => { drag = null; cv.style.cursor = ''; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
   const loop = now => { const dt = Math.min(.05, (now - last) / 1000); last = now;
     const k = reduce ? 1 : Math.min(1, (now - t0) / 1400), e = 1 - (1 - k) ** 3, dist = .6 * innerWidth / (cv.clientWidth / 2.5);
-    if (!reduce) a += dt * .7;
-    spin.rotation.z = -(a + scrollY * .006) - (1 - e) * dist;
+    if (!drag) { a += vel * dt; vel *= Math.pow(.04, dt); if (!reduce) a += dt * .7; }
+    sv += (scrollY - sv) * Math.min(1, dt * 7);
+    spin.rotation.z = -(a + sv * .006) - (1 - e) * dist;
     px += (mx - px) * .06; py += (my - py) * .06;
     tilt.rotation.set(.08 + py * .3, -.42 + px * .45, 0);
     R.render(scene, cam);
