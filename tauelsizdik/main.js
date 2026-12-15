@@ -238,32 +238,42 @@ const HERO = {
   alash: { skin: '#e0b08c', hair: '#1a1416', hairStyle: 'short', top: '#2a2a32', topStyle: 'cardigan', under: '#f2efe8', pants: '#22222a', shoe: '#1a1a1e', eye: '#2a1a10', brow: '#1a1416', age: 1 },
   young: { skin: '#e2b48e', hair: '#141016', hairStyle: 'swept', top: '#3a3430', topStyle: 'cardigan', under: '#c8c0b0', pants: '#22222a', shoe: '#1a1a1e', eye: '#2a1a10', brow: '#141016' },
 };
+const FACES = {}; const faceLoads = ['bokeikhan', 'baitursynuly', 'dulatuly', 'ryskulbekov', 'kerey', 'zhanibek', 'bogenbay', 'kabanbay', 'raiymbek'].map(n => new Promise(r => { const im = new Image(); im.onload = () => { FACES[n] = im; r(); }; im.onerror = r; im.src = 'faces/' + n + '.jpg'; }));
 function bust(q, x, y, s, o) {   // (x, y) = head centre
-  const fy = y + 822 * s, L = HERO[o.kind]; person(q, x, fy, s, { look: { ...L, ...(o.look || {}) }, pose: { arms: [[-.1, -.05], [.1, .05]], turn: o.turn ?? .12 }, face: { e: o.e || 'determined', look: o.lk ?? .2 }, noShadow: true });
+  const fy = y + (o.pose?.sit ? 652 : 822) * s, L = HERO[o.kind]; person(q, x, fy, s, { look: { ...L, ...(o.look || {}) }, flip: o.flip, pose: o.pose || { arms: [[-.1, -.05], [.1, .05]], turn: o.turn ?? .12 }, face: { e: o.e || 'determined', look: o.lk ?? .2 }, noShadow: true });
   const S = v => v * s; q.save(); q.translate(x, y); q.lineJoin = 'round'; q.lineCap = 'round'; q.strokeStyle = OL; q.lineWidth = S(7);
-  if (o.beard) { q.fillStyle = o.beardCol || '#2a1e1a'; q.beginPath(); q.moveTo(S(-118), S(40)); q.quadraticCurveTo(S(-100), S(o.beard === 'long' ? 260 : 190), 0, S(o.beard === 'long' ? 290 : 205)); q.quadraticCurveTo(S(100), S(o.beard === 'long' ? 260 : 190), S(118), S(40));
+  const ph = o.photo && FACES[o.photo];
+  if (ph) { q.save(); q.beginPath(); q.ellipse(0, S(22), S(140), S(175), 0, 0, TAU); q.clip(); q.drawImage(ph, S(-140), S(-153), S(280), S(350)); q.restore();   // the real face
+    q.beginPath(); q.ellipse(0, S(22), S(140), S(175), 0, 0, TAU); q.lineWidth = S(7); q.stroke(); }
+  if (o.beard && !ph) { q.fillStyle = o.beardCol || '#2a1e1a'; q.beginPath(); q.moveTo(S(-118), S(40)); q.quadraticCurveTo(S(-100), S(o.beard === 'long' ? 260 : 190), 0, S(o.beard === 'long' ? 290 : 205)); q.quadraticCurveTo(S(100), S(o.beard === 'long' ? 260 : 190), S(118), S(40));
     q.quadraticCurveTo(S(60), S(130), 0, S(128)); q.quadraticCurveTo(S(-60), S(130), S(-118), S(40)); q.fill(); q.stroke(); }
-  if (o.mous) { q.fillStyle = o.beardCol || '#2a1e1a'; for (const sd of [-1, 1]) { q.beginPath(); q.moveTo(S(sd * 4), S(88)); q.quadraticCurveTo(S(sd * 40), S(70), S(sd * 72), S(104)); q.quadraticCurveTo(S(sd * 38), S(96), S(sd * 4), S(102)); q.closePath(); q.fill(); q.lineWidth = S(4); q.stroke(); } q.lineWidth = S(7); }
-  if (o.glasses) { q.lineWidth = S(6); q.strokeStyle = '#1a1416'; for (const sd of [-1, 1]) { q.beginPath(); q.arc(S(sd * 52 + 14), S(18), S(36), 0, TAU); q.stroke(); } q.beginPath(); q.moveTo(S(-2), S(14)); q.lineTo(S(30), S(14)); q.stroke(); q.lineWidth = S(7); }
+  if (o.mous && !ph) { q.fillStyle = o.beardCol || '#2a1e1a'; for (const sd of [-1, 1]) { q.beginPath(); q.moveTo(S(sd * 4), S(88)); q.quadraticCurveTo(S(sd * 40), S(70), S(sd * 72), S(104)); q.quadraticCurveTo(S(sd * 38), S(96), S(sd * 4), S(102)); q.closePath(); q.fill(); q.lineWidth = S(4); q.stroke(); } q.lineWidth = S(7); }
+  if (o.glasses && !ph) { q.lineWidth = S(6); q.strokeStyle = '#1a1416'; for (const sd of [-1, 1]) { q.beginPath(); q.arc(S(sd * 52 + 14), S(18), S(36), 0, TAU); q.stroke(); } q.beginPath(); q.moveTo(S(-2), S(14)); q.lineTo(S(30), S(14)); q.stroke(); q.lineWidth = S(7); }
   if (o.hat === 'khan') {   // a tall khan's hat: fur band, red crown with gold lines, owl feathers (үкі) on top
     q.fillStyle = '#b02a2a'; q.beginPath(); q.moveTo(S(-130), S(-120)); q.quadraticCurveTo(S(-140), S(-330), 0, S(-380)); q.quadraticCurveTo(S(140), S(-330), S(130), S(-120)); q.closePath(); q.fill(); q.stroke();
     q.strokeStyle = GOLD; q.lineWidth = S(6); for (const k of [-.5, 0, .5]) { q.beginPath(); q.moveTo(S(k * 220), S(-140)); q.quadraticCurveTo(S(k * 120), S(-300), 0, S(-372)); q.stroke(); } q.strokeStyle = OL; q.lineWidth = S(7);
     q.fillStyle = '#7a5a3a'; q.beginPath(); q.roundRect(S(-178), S(-200), S(356), S(100), S(46)); q.fill(); q.stroke(); q.fillStyle = 'rgba(255,255,255,.18)'; for (let i = 0; i < 9; i++) { q.beginPath(); q.ellipse(S(-150 + i * 37), S(-158), S(10), S(26), 0, 0, TAU); q.fill(); }
     for (const [dx, a] of [[-14, -.35], [0, 0], [14, .35]]) { q.save(); q.translate(S(dx), S(-372)); q.rotate(a); q.fillStyle = '#f2eee6'; q.beginPath(); q.ellipse(0, S(-50), S(16), S(54), 0, 0, TAU); q.fill(); q.lineWidth = S(4); q.stroke(); q.restore(); } }
   if (o.hat === 'dulyga') {   // a pointed steel helmet with a chainmail neck guard
-    q.fillStyle = '#7a8494'; for (const sd of [-1, 1]) { q.beginPath(); q.moveTo(S(sd * 150), S(-110)); q.quadraticCurveTo(S(sd * 190), S(60), S(sd * 150), S(170)); q.lineTo(S(sd * 105), S(150)); q.lineTo(S(sd * 120), S(-80)); q.closePath(); q.fill(); q.stroke(); }
+    q.fillStyle = '#7a8494'; if (!ph) for (const sd of [-1, 1]) { q.beginPath(); q.moveTo(S(sd * 150), S(-110)); q.quadraticCurveTo(S(sd * 190), S(60), S(sd * 150), S(170)); q.lineTo(S(sd * 105), S(150)); q.lineTo(S(sd * 120), S(-80)); q.closePath(); q.fill(); q.stroke(); }
     q.fillStyle = '#a8b2c0'; q.beginPath(); q.moveTo(S(-172), S(-90)); q.quadraticCurveTo(S(-170), S(-300), 0, S(-400)); q.quadraticCurveTo(S(170), S(-300), S(172), S(-90)); q.closePath(); q.fill(); q.stroke();
     q.fillStyle = 'rgba(255,255,255,.35)'; q.beginPath(); q.ellipse(S(-70), S(-230), S(26), S(70), -.4, 0, TAU); q.fill();
-    q.fillStyle = GOLD; q.beginPath(); q.roundRect(S(-176), S(-130), S(352), S(46), S(14)); q.fill(); q.stroke(); q.fillStyle = '#8a96a6'; q.beginPath(); q.roundRect(S(-10), S(-120), S(20), S(150), S(8)); q.fill(); q.stroke(); }
+    q.fillStyle = GOLD; q.beginPath(); q.roundRect(S(-176), S(-130), S(352), S(46), S(14)); q.fill(); q.stroke(); if (!ph) { q.fillStyle = '#8a96a6'; q.beginPath(); q.roundRect(S(-10), S(-120), S(20), S(150), S(8)); q.fill(); q.stroke(); } }
   if (o.hat === 'cap') { q.fillStyle = '#1e1e26'; q.beginPath(); q.ellipse(0, S(-150), S(165), S(70), 0, Math.PI, TAU); q.fill(); q.stroke(); q.beginPath(); q.roundRect(S(-170), S(-160), S(340), S(26), S(12)); q.fill(); q.stroke(); }
   if (o.tie) { q.fillStyle = '#6a1e2a'; q.beginPath(); q.moveTo(S(-16), S(250)); q.lineTo(S(16), S(250)); q.lineTo(S(22), S(420)); q.lineTo(0, S(450)); q.lineTo(S(-22), S(420)); q.closePath(); q.fill(); q.stroke(); }
   q.restore(); }
+function figure(x, gy, s, o, a) {   // a hero in the scene: cartoon body, the real face on the head, a small name tag
+  if (a <= 0) return; screen(); g.save(); g.globalAlpha = Math.min(1, a * 1.4); g.translate(0, (1 - eo(Math.min(1, a))) * 90); const hy = gy - (o.pose?.sit ? 652 : 822) * s;
+  PL.glow(g, x, hy + 200 * s, 420 * s, o.glow || 'rgba(255,210,150,.35)'); bust(g, x, hy, s, o);
+  g.font = '800 30px Rubik'; const nm = o.name + (o.sub ? ' ' + o.sub : ''), w = g.measureText(nm).width + 34, ty = hy + 250 * s;
+  rr(x - w / 2, ty, w, 50, 25); g.fillStyle = 'rgba(16,12,8,.85)'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#c99a3a'; g.stroke();
+  g.fillStyle = '#ffe9a8'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(nm, x, ty + 26); g.restore(); }
 function medal(cx, cy, R, o, a, name, sub) {   // a gold round frame with a portrait and a name plate
   if (a <= 0) return; screen(); g.save(); g.globalAlpha = Math.min(1, a * 1.3); const k = .7 + .3 * eo(a); g.translate(cx, cy + (1 - a) * 40); g.scale(k, k);
   g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 40; g.beginPath(); g.arc(0, 0, R + 14, 0, TAU); g.fillStyle = '#c99a3a'; g.fill(); g.shadowColor = 'transparent';
   g.lineWidth = 4; g.strokeStyle = '#ffe9a8'; g.beginPath(); g.arc(0, 0, R + 7, 0, TAU); g.stroke();
   g.save(); g.beginPath(); g.arc(0, 0, R, 0, TAU); g.clip(); const bg = g.createRadialGradient(0, -R * .3, 0, 0, 0, R * 1.2); bg.addColorStop(0, o.bg0 || '#f4e2bc'); bg.addColorStop(1, o.bg1 || '#b8905a'); g.fillStyle = bg; g.fillRect(-R, -R, 2 * R, 2 * R);
-  { const tall = o.hat === 'khan' || o.hat === 'dulyga'; bust(g, 0, tall ? R * .3 : R * .02, tall ? R / 330 : R / 250, o); } g.restore();
+  { const tall = o.hat === 'khan' || o.hat === 'dulyga'; bust(g, 0, tall ? R * .36 : R * .02, tall ? R / 285 : R / 250, o); } g.restore();
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.font = `900 ${Math.round(R * .24)}px Rubik`; const w = Math.max(g.measureText(name).width + 40, R * 1.6);
   rr(-w / 2, R + 22, w, sub ? R * .62 : R * .38, 16); g.fillStyle = 'rgba(16,12,8,.9)'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#c99a3a'; g.stroke();
   g.fillStyle = '#ffe9a8'; g.fillText(name, 0, R + 22 + R * .19); if (sub) { g.font = `700 ${Math.round(R * .17)}px Rubik`; g.fillStyle = '#e8dcc8'; g.fillText(sub, 0, R + 22 + R * .45); } g.restore(); }
@@ -301,28 +311,26 @@ function shot(t) {
       g.fillStyle = '#ffe0a0'; g.beginPath(); g.arc(640, 1190, 120, 0, TAU); g.fill(); hills(1220, '#4a2a22', 40, .004, t * 10); hills(1290, '#2a1812', 30, .006, t * 30);
       sil(q => { const off = -300 + dt * 110; for (const [x, y, sc, ph, fl] of [[off + 80, 1560, .62, 0, 1], [off + 380, 1600, .7, 1.3, 0], [off + 700, 1530, .55, 2.1, 0], [off - 220, 1620, .74, .7, 1]]) rider(q, x, y, sc, t * 6 + ph, { spear: 1, flag: fl });
         yurt(q, 900 - dt * 20, 1300, .5); yurt(q, 1040 - dt * 20, 1300, .36); }, '#120a08');
-      oldFilm(t); O.push(() => { plate('1465', 'Қазақ хандығы', eo(seg(dt, .05, .5))); medals([{ kind: 'khan', hat: 'khan', beard: 'long', mous: 1, name: 'Керей хан' }, { kind: 'khan', hat: 'khan', beard: 1, mous: 1, look: { top: '#1e3a6a' }, name: 'Жәнібек хан' }], 1.4, dt); }); break; }
+      oldFilm(t); O.push(() => { const fa = k => eo(seg(dt, 1.2 + k * .3, 1.8 + k * .3)); figure(320, 1640, .78, { kind: 'khan', hat: 'khan', photo: 'kerey', name: 'Керей хан', pose: { arms: [[-.1, -.1], [.25, -.4]], turn: .2 } }, fa(0)); figure(690, 1640, .78, { kind: 'khan', hat: 'khan', photo: 'zhanibek', look: { top: '#1e3a6a' }, name: 'Жәнібек хан', pose: { arms: [[-.25, .4], [.1, .1]], turn: -.2 } }, fa(1)); plate('1465', 'Қазақ хандығы', eo(seg(dt, .05, .5))); }); break; }
     case 'h1723': { const dawn = ss(seg(t, WT('v5', 10) - .2, WT('v5', 10) + 1.0));
       skyGrad([[0, '#1a0608'], [.5, '#8a1a14'], [.66, '#d84a2a'], [.67, '#2a0e0a'], [1, '#120606']]); g.save(); g.globalAlpha = dawn; skyGrad([[0, '#20184a'], [.5, '#d86a3a'], [.66, '#ffc070'], [.67, '#3a1e14'], [1, '#1a0e0a']]); g.restore();
       for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(40,10,10,.35)'; g.beginPath(); g.ellipse((i * 260 + t * 40) % 1400 - 160, 700 + hash(i) * 300, 260, 90, 0, 0, TAU); g.fill(); }   // smoke
       hills(1300, '#1e0a08', 50, .005);
       sil(q => { if (dawn < .5) { for (let i = 0; i < 7; i++) person(q, 1100 - ((dt * 90 + i * 170) % 1300), 1560 + hash(i) * 60, .5 + hash(i + 2) * .15, { pose: { lean: -.25, ...walk(t * 5 + i, 1) }, flip: true, noShadow: true }); }
         else { const k = eo(clamp((dawn - .5) * 2, 0, 1)); for (const [x, sc] of [[150, .6], [330, .7], [540, .82], [760, .7], [940, .6]]) batyr(q, x, 1640 + (1 - k) * 200, sc, { flag: x === 540, t }); } }, '#0a0404');
-      oldFilm(t, .12); O.push(() => { plate('1723', 'Ақтабан шұбырынды', eo(seg(dt, .05, .5)), '#ff8a5a'); const tb = WT('v5', 10) - b0('h1723'); medals([{ kind: 'batyr', hat: 'dulyga', beard: 1, mous: 1, name: 'Бөгенбай', sub: 'батыр', bg0: '#f2c8a0', bg1: '#a0502a' }, { kind: 'batyr', hat: 'dulyga', beard: 'long', mous: 1, name: 'Қабанбай', sub: 'батыр', bg0: '#f2c8a0', bg1: '#a0502a' }, { kind: 'batyr', hat: 'dulyga', mous: 1, name: 'Райымбек', sub: 'батыр', bg0: '#f2c8a0', bg1: '#a0502a' }], tb + .3, dt); }); break; }
+      oldFilm(t, .12); O.push(() => { plate('1723', 'Ақтабан шұбырынды', eo(seg(dt, .05, .5)), '#ff8a5a'); const tb = WT('v5', 10) - b0('h1723'), fa = k => eo(seg(dt, tb + .2 + k * .25, tb + .8 + k * .25)); [['bogenbay', 'Бөгенбай', 200], ['kabanbay', 'Қабанбай', 470], ['raiymbek', 'Райымбек', 740]].forEach(([ph, nm, x], k) => figure(x, 1560, .64, { kind: 'batyr', hat: 'dulyga', photo: ph, name: nm, glow: 'rgba(255,170,110,.4)', pose: { arms: [[-.15, -.1], [.15, .1]], turn: (k - 1) * .2 } }, fa(k))); }); break; }
     case 'h1917': { cam(540, 960, K(u, 1.0, 1.08), t, .2);
       skyGrad([[0, '#2a1e14'], [1, '#4a3424']]); g.fillStyle = '#3a2a1c'; g.fillRect(120, 380, 380, 520); g.fillStyle = '#1a2440'; g.fillRect(140, 400, 340, 480); g.fillStyle = '#e8d8b0'; g.beginPath(); g.arc(400, 480, 30, 0, TAU); g.fill();
       g.fillStyle = '#5a4030'; g.fillRect(-100, 1330, 1300, 40); g.fillStyle = '#3a2818'; g.fillRect(-100, 1370, 1300, 700); PL.glow(g, 640, 1180, 600, 'rgba(255,190,110,.55)');
-      sil(q => { person(q, 300, 1560, .95, { pose: { sit: true, arms: [[-.2, 1.4], [.2, -1.4]], armsFront: [1, 1], turn: .3 }, noShadow: true });
-        person(q, 880, 1560, .95, { flip: true, pose: { sit: true, arms: [[-.2, 1.4], [.4, -1.6]], armsFront: [1, 1], turn: .3 }, noShadow: true });
-        person(q, 590, 1480, .92, { pose: { arms: [[-.1, .1], [.6, -2.1]], turn: 0 }, noShadow: true }); }, '#140c08');
+
       g.save(); g.translate(560, 1300); g.rotate(-.05); g.fillStyle = '#f0e2c0'; g.fillRect(-150, -40, 300, 50); g.fillStyle = '#2a1a10'; g.font = '900 34px Rubik'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('АЛАШ', 0, -14); g.restore();
       g.fillStyle = '#c8a060'; g.fillRect(740, 1240, 30, 90); g.fillStyle = '#ffe0a0'; g.beginPath(); g.ellipse(755, 1230, 24, 34, 0, 0, TAU); g.fill(); PL.glow(g, 755, 1230, 160, 'rgba(255,220,140,.6)');   // oil lamp
-      screen(); oldFilm(t, .3); vignette(.6); O.push(() => { plate('1917', 'Алаш-Орда', eo(seg(dt, .05, .5))); medals([{ kind: 'alash', mous: 1, beard: 1, tie: 1, name: 'Әлихан', sub: 'Бөкейхан' }, { kind: 'alash', mous: 1, glasses: 1, tie: 1, name: 'Ахмет', sub: 'Байтұрсынұлы' }, { kind: 'alash', mous: 1, tie: 1, name: 'Міржақып', sub: 'Дулатұлы' }], 1.1, dt); }); break; }
+      screen(); oldFilm(t, .3); vignette(.6); O.push(() => { plate('1917', 'Алаш-Орда', eo(seg(dt, .05, .5))); const fa = k => eo(seg(dt, .9 + k * .3, 1.5 + k * .3)); figure(250, 1560, .8, { kind: 'alash', tie: 1, photo: 'baitursynuly', name: 'Ахмет', sub: 'Байтұрсынұлы', pose: { sit: true, arms: [[-.2, 1.4], [.2, -1.4]], armsFront: [1, 1], turn: .3 } }, fa(1)); figure(830, 1560, .8, { kind: 'alash', tie: 1, photo: 'dulatuly', flip: true, name: 'Міржақып', sub: 'Дулатұлы', pose: { sit: true, arms: [[-.2, 1.4], [.4, -1.6]], armsFront: [1, 1], turn: .3 } }, fa(2)); figure(540, 1620, .82, { kind: 'alash', tie: 1, photo: 'bokeikhan', name: 'Әлихан', sub: 'Бөкейхан', pose: { arms: [[-.1, .1], [.5, -1.9]], turn: 0 } }, fa(0)); }); break; }
     case 'h1986': { skyGrad([[0, '#050814'], [.6, '#1a2448'], [.61, '#c8d0e0'], [1, '#8a94b0']]);
       for (const x of [150, 540, 930]) { g.fillStyle = '#0a0c18'; g.fillRect(x - 8, 700, 16, 460); glowAt(x, 700, 220, 'rgba(255,220,160,.55)'); g.fillStyle = '#ffe8c0'; g.beginPath(); g.arc(x, 700, 18, 0, TAU); g.fill(); }
       g.fillStyle = '#141a30'; g.fillRect(260, 820, 560, 340); g.fillStyle = '#1e2644'; for (let i = 0; i < 6; i++) g.fillRect(300 + i * 90, 860, 50, 260);   // a building at the end of the square
       sil(q => { for (let r = 0; r < 3; r++) for (let i = 0; i < 9; i++) { const x = -40 + i * 140 + (r % 2) * 70 + hash(i * 3 + r) * 30, sc = .42 + r * .14 + hash(i + r * 9) * .05; person(q, x, 1280 + r * 170, sc, { look: { hairStyle: hash(i + r) > .5 ? 'long' : 'short', fem: hash(i + r) > .5 }, pose: { arms: i % 4 === 1 && r === 1 ? [[-.1, 0], [.6, -2.4]] : [[-.1, -.05], [.1, .05]], headTilt: 0 }, noShadow: true }); } }, '#06070e');
-      snowfall(t, 90, .85); O.push(() => { plate('1986', 'Желтоқсан', eo(seg(dt, .05, .5)), '#bfe4ff'); medals([{ kind: 'young', e: 'determined', name: 'Қайрат', sub: 'Рысқұлбеков', bg0: '#d8e4f2', bg1: '#4a5a80' }], 1.0, dt); }); break; }
+      snowfall(t, 90, .85); O.push(() => { plate('1986', 'Желтоқсан', eo(seg(dt, .05, .5)), '#bfe4ff'); figure(470, 1700, .72, { kind: 'young', photo: 'ryskulbekov', name: 'Қайрат', sub: 'Рысқұлбеков', glow: 'rgba(190,220,255,.35)', pose: { arms: [[-.1, -.05], [.1, .05]], turn: 0 } }, eo(seg(dt, .9, 1.5))); }); break; }
     case 'h1991': { const rise = eo(clamp(dt / 2.4, 0, 1)); skyGrad([[0, '#0a3a70'], [.5, '#3a8ad0'], [.72, '#ffd890'], [.73, '#c8a060'], [1, '#6a5030']]); glowAt(540, 1380, 700, 'rgba(255,220,140,.6)');
       g.fillStyle = '#fff1c0'; g.beginPath(); g.arc(540, 1390, 150, 0, TAU); g.fill(); hills(1400, '#7a6040', 30, .004); hills(1480, '#4a3a24', 24, .007);
       g.fillStyle = '#e8e8f0'; g.fillRect(250, 640, 16, 1000); g.fillStyle = GOLD; g.beginPath(); g.arc(258, 630, 18, 0, TAU); g.fill();
@@ -390,7 +398,7 @@ function events() {
   for (const [k, v] of Object.entries(BT)) ev.push({ t: v.t0, type: 'cue', name: k });
   return ev.sort((a, b) => a.t - b.t);
 }
-await document.fonts.load('900 96px Rubik'); await document.fonts.load('700 40px Rubik');
+await Promise.all(faceLoads); await document.fonts.load('900 96px Rubik'); await document.fonts.load('700 40px Rubik');
 window.render = render; window.DUR = DUR; window.EV = events();
 window.SUBS_CUES = VO.map(v => { const [a, b] = span(v); return { t0: a, t1: b, text: v.text }; });
 render(+(QS.get('t') ?? 5)); window.READY = true;
