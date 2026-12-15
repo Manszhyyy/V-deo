@@ -246,18 +246,48 @@ function drawPick() {
     <a class="btn wa" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${L('Записаться в WhatsApp', 'WhatsApp арқылы жазылу')}</a></div>`;
 }
 $('#opts').onclick = e => { const b = e.target.closest('.opt'); if (!b) return; cur = b.dataset.v; drawPick(); };
-// before / after: one smile drawn twice — yellowish and uneven / white and even
+// before / after: one realistic smile drawn twice — the same even teeth, yellowish with stains / clean white
 function smile(after) {
-  const gum = '#e88c8c', lip = '#c8505a', bg = after ? '#f6e1dc' : '#ecd2c8';
-  let s = `<rect width="800" height="450" fill="${bg}"/><path d="M90 200 Q400 70 710 200 Q400 430 90 200 Z" fill="${lip}"/><path d="M130 205 Q400 120 670 205 Q400 360 130 205 Z" fill="#3a1418"/>`;
-  s += `<path d="M150 200 Q400 128 650 200 L650 214 Q400 150 150 214 Z" fill="${gum}"/>`;
-  const n = 8, top = i => 160 + Math.pow((i - 3.5) / 3.5, 2) * 36;
-  for (let i = 0; i < n; i++) { const w = i === 3 || i === 4 ? 64 : i === 2 || i === 5 ? 56 : 50, x = 400 + (i - 3.5) * 60 - w / 2, y = top(i) + 10, h = (i === 3 || i === 4 ? 92 : 80) - Math.abs(i - 3.5) * 4;
-    const rot = after ? 0 : [-5, 4, -3, 6, -6, 3, -4, 5][i], dy = after ? 0 : [4, -2, 6, 0, 5, -3, 3, 1][i], col = after ? '#ffffff' : ['#efe0b0', '#e8d39a', '#f2e4b8', '#e6cf90', '#ecd9a4', '#e9d396', '#f0e0ae', '#e4cc8c'][i];
-    s += `<g transform="rotate(${rot} ${x + w / 2} ${y + h / 2}) translate(0 ${dy})"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="${col}" stroke="#7a5a50" stroke-width="2"/>${after ? `<rect x="${x + 8}" y="${y + 10}" width="${w * .22}" height="${h * .5}" rx="6" fill="#fff" opacity=".9"/><rect x="${x + 8}" y="${y + 10}" width="${w * .22}" height="${h * .5}" rx="6" fill="#d9f3ec" opacity=".5"/>` : `<circle cx="${x + w * .65}" cy="${y + h * .7}" r="4" fill="#b89a5a" opacity=".6"/>`}</g>`; }
-  for (let i = 0; i < 8; i++) { const w = 46, x = 400 + (i - 3.5) * 56 - w / 2, y = 300 - Math.pow((i - 3.5) / 3.5, 2) * 40 - 40; s += `<rect x="${x}" y="${y}" width="${w}" height="44" rx="12" fill="${after ? '#f4f8f7' : '#dcc98c'}" stroke="#7a5a50" stroke-width="2" transform="rotate(${after ? 0 : (i % 2 ? 4 : -4)} ${x + w / 2} ${y + 22})"/>`; }
-  if (after) s += `<path d="M560 110l8 22 22 8-22 8-8 22-8-22-22-8 22-8z" fill="#fff"/><path d="M250 330l5 14 14 5-14 5-5 14-5-14-14-5 14-5z" fill="#fff" opacity=".8"/>`;
-  return s;
+  const id = after ? 'a' : 'b', K = .00062, gum = x => 176 + K * (x - 400) ** 2;
+  const W = [62, 50, 45, 40, 37, 32], Hh = [98, 84, 92, 76, 70, 60];
+  const top = after ? ['#ffffff', '#f6f9fa', '#dfe8ee'] : ['#f4e7c2', '#e9d39c', '#d9c08a'];
+  let d = `<defs>
+    <linearGradient id="sk${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8c0a4"/><stop offset="1" stop-color="#d3a083"/></linearGradient>
+    <linearGradient id="t${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top[0]}"/><stop offset=".72" stop-color="${top[1]}"/><stop offset="1" stop-color="${top[2]}"/></linearGradient>
+    <linearGradient id="ts${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".18" stop-color="#000" stop-opacity="0"/><stop offset=".82" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+    <linearGradient id="ul${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9545a"/><stop offset="1" stop-color="#a5434b"/></linearGradient>
+    <linearGradient id="ll${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b44c54"/><stop offset=".55" stop-color="#c9636a"/><stop offset="1" stop-color="#a8424a"/></linearGradient>
+    <radialGradient id="in${id}" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#3a1216"/><stop offset="1" stop-color="#1a0608"/></radialGradient>
+    <clipPath id="m${id}"><path d="M96 238 Q240 192 400 184 Q560 192 704 238 Q560 300 400 304 Q240 300 96 238 Z"/></clipPath></defs>`;
+  d += `<rect width="800" height="450" fill="url(#sk${id})"/>`;
+  d += `<path d="M96 238 Q240 192 400 184 Q560 192 704 238 Q560 300 400 304 Q240 300 96 238 Z" fill="url(#in${id})"/>`;
+  let teeth = '';
+  // lower teeth (behind): small, mostly hidden by the upper row and the lip
+  [[0, 34], [1, 36], [2, 40], [3, 40], [4, 36]].forEach(([i, w]) => { for (const sd of [-1, 1]) { let x0 = 400; for (let k = 0; k < i; k++) x0 += sd * [34, 36, 40, 40, 36][k]; const x1 = x0 + sd * w, cx = (x0 + x1) / 2, y = 276 + .0004 * (cx - 400) ** 2, l = Math.min(x0, x1);
+    teeth += `<rect x="${l + 1}" y="${y}" width="${w - 2}" height="60" rx="10" fill="url(#t${id})" opacity="${.92 - i * .08}"/><rect x="${l + 1}" y="${y}" width="${w - 2}" height="60" rx="10" fill="url(#ts${id})"/>`; } });
+  // upper gum
+  teeth += `<path d="M150 226 Q250 160 400 158 Q550 160 650 226 L650 196 Q550 140 400 140 Q250 140 150 196 Z" fill="#d9767c"/>`;
+  // upper teeth: from the centre outwards, touching each other, smaller and darker towards the corners
+  for (const sd of [-1, 1]) { let x0 = 400; W.forEach((w, i) => { const x1 = x0 + sd * w, l = Math.min(x0, x1), cx = (x0 + x1) / 2, g0 = gum(cx), h = Hh[i] - Math.abs(cx - 400) * .02, r = Math.min(w * .42, 20);
+      const tip = i === 2 ? `Q${cx} ${g0 + h + 10} ${l + w - r * .6} ${g0 + h - r * .5}` : `Q${cx} ${g0 + h + 3} ${l + w - r} ${g0 + h}`;
+      const path = `M${l} ${g0 - 14} L${l + w} ${g0 - 14} L${l + w} ${g0 + h - r} Q${l + w} ${g0 + h} ${l + w - r} ${g0 + h} ${tip} L${l + r} ${g0 + h} Q${l} ${g0 + h} ${l} ${g0 + h - r} Z`.replace(`L${l + w - r} ${g0 + h} ${tip}`, tip);
+      teeth += `<path d="M${l} ${g0 - 14} L${l + w} ${g0 - 14} L${l + w} ${g0 + h - r} Q${l + w} ${g0 + h} ${l + w - r} ${g0 + h} L${l + r} ${g0 + h} Q${l} ${g0 + h} ${l} ${g0 + h - r} Z" fill="url(#t${id})" stroke="${after ? '#c9d3d8' : '#c4a870'}" stroke-width="1.2"/>`;
+      teeth += `<rect x="${l}" y="${g0 - 14}" width="${w}" height="${h + 14}" fill="url(#ts${id})" opacity=".9"/>`;
+      if (i) teeth += `<rect x="${l}" y="${g0 - 14}" width="${w}" height="${h + 16}" fill="#000" opacity="${i * .045}"/>`;
+      if (i < 2) teeth += `<path d="M${cx - w * .18} ${g0 + 12} Q${cx - w * .24} ${g0 + h * .45} ${cx - w * .12} ${g0 + h * .7}" stroke="#fff" stroke-opacity="${after ? .9 : .45}" stroke-width="${w * .12}" fill="none" stroke-linecap="round"/>`;
+      if (!after) teeth += `<path d="M${l + 3} ${g0 + 4} Q${cx} ${g0 + 16} ${l + w - 3} ${g0 + 4}" stroke="#b08a48" stroke-opacity=".45" stroke-width="7" fill="none"/>`;
+      x0 = x1; }); }
+  // the gum edge over the tooth tops (scalloped)
+  let ge = 'M118 214'; for (const sd of [-1, 1]) {} ge = ''; { let pts = [], x = 400 - W.reduce((a, b) => a + b, 0); const all = [...[...W].reverse(), ...W]; let xs = [x]; all.forEach(w => { x += w; xs.push(x); });
+    ge = `M${xs[0]} ${gum(xs[0]) - 30}`; for (let i = 0; i < all.length; i++) { const a = xs[i], b2 = xs[i + 1], c = (a + b2) / 2; ge += ` L${a} ${gum(a) + 4} Q${c} ${gum(c) - 12} ${b2} ${gum(b2) + 4}`; } ge += ` L${xs[xs.length - 1]} ${gum(xs[xs.length - 1]) - 30} L${xs[xs.length - 1]} 100 L${xs[0]} 100 Z`; }
+  teeth += `<path d="${ge}" fill="#d9767c"/><path d="${ge}" fill="none" stroke="#c2606a" stroke-width="2"/>`;
+  d += `<g clip-path="url(#m${id})">${teeth}</g>`;
+  // lips
+  d += `<path d="M96 238 Q180 200 300 168 Q350 152 400 166 Q450 152 500 168 Q620 200 704 238 Q560 192 400 184 Q240 192 96 238 Z" fill="url(#ul${id})"/>`;
+  d += `<path d="M96 238 Q240 300 400 304 Q560 300 704 238 Q620 360 400 384 Q180 360 96 238 Z" fill="url(#ll${id})"/>`;
+  d += `<path d="M300 344 Q400 362 500 344" stroke="#fff" stroke-opacity=".28" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M340 172 Q370 162 392 170" stroke="#fff" stroke-opacity=".22" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  if (after) d += `<path d="M452 214l6 15 15 6-15 6-6 15-6-15-15-6 15-6z" fill="#fff" opacity=".95"/>`;
+  return d;
 }
 $('#smileB').innerHTML = smile(false); $('#smileA').innerHTML = smile(true);
 $('#baR').addEventListener('input', e => $('#baBox').style.setProperty('--x', e.target.value + '%'));
