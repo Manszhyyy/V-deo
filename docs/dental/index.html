@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ІНЖУ — стоматология в Астане</title>
+<meta name="description" content="Демо-сайт стоматологии: выбор проблемы и цена сразу, до/после, врачи, запись в WhatsApp. Название, врачи и цены вымышлены.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f7f4;--paper:#ffffff;--ink:#0f2629;--mut:#5d6f70;--line:#0f26291a;--sea:#0d5c63;--mint:#7fd8c4;--mint2:#d9f3ec;--coral:#ff7a5c;--wa:#25d366;--r:24px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.6 Manrope,system-ui,sans-serif;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px)}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:500;letter-spacing:-.02em;line-height:1.04}
+h1 em,h2 em{font-style:italic;color:var(--sea)}
+.kick{font:800 12px Manrope;letter-spacing:.2em;text-transform:uppercase;color:var(--sea);margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.kick::before{content:"";width:22px;height:2px;background:var(--coral)}
+h2{font-size:clamp(34px,5.2vw,58px);margin-bottom:30px}
+.sec{padding:96px 0}
+.sec.alt{background:var(--paper)}
+@media(max-width:700px){.sec{padding:64px 0}}
+/* bar */
+.bar{position:sticky;top:0;z-index:40;background:#f5f7f4e8;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:16px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font:600 22px Fraunces,serif;letter-spacing:.06em}
+.logo svg{width:30px;height:30px}
+.nav{display:none;gap:26px;margin-left:auto;font-size:15px;color:var(--mut)}
+.nav a:hover{color:var(--ink)}
+@media(min-width:960px){.nav{display:flex}}
+.lang{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;flex:none}
+.nav+.lang{margin-left:0}
+.lang button{background:none;border:0;color:var(--mut);font:800 12px Manrope;padding:7px 11px;cursor:pointer}
+.lang button.on{background:var(--ink);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:99px;padding:15px 26px;font:800 15px Manrope;border:2px solid transparent;cursor:pointer;white-space:nowrap;transition:transform .35s cubic-bezier(.2,.8,.2,1),background .3s,color .3s,border-color .3s}
+.btn:hover{transform:translateY(-2px)}
+.btn.dark{background:var(--ink);color:#fff}.btn.dark:hover{background:var(--sea)}
+.btn.line{border-color:#0f262933;color:var(--ink)}.btn.line:hover{border-color:var(--ink)}
+.btn.wa{background:var(--wa);color:#05290f}
+.bar .btn{padding:9px 16px;font-size:13px}
+@media(max-width:420px){.logo{font-size:18px}.bar .btn{padding:8px 11px}.bar .wrap{gap:9px}}
+/* hero */
+.hero{position:relative;overflow:hidden;padding:56px 0 80px}
+.hero::before{content:"";position:absolute;right:-12vw;top:-10vw;width:62vw;height:62vw;max-width:780px;max-height:780px;border-radius:50%;background:radial-gradient(closest-side,var(--mint2),transparent 72%)}
+.hero .grid{display:grid;gap:34px;align-items:center;position:relative}
+@media(min-width:900px){.hero .grid{grid-template-columns:1.1fr .9fr}}
+.badge{display:inline-flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:7px 14px 7px 8px;font-size:14px;font-weight:700;margin-bottom:22px;box-shadow:0 8px 24px #0f26290d}
+.badge b{background:var(--mint2);color:var(--sea);border-radius:99px;padding:3px 10px;font-size:12px}
+.hero h1{font-size:clamp(44px,6.2vw,78px);margin-bottom:22px}
+.hero h1 .ln{display:block;overflow:hidden}.hero h1 .ln span{display:inline-block;transform:translateY(105%);animation:up 1s cubic-bezier(.2,.8,.2,1) forwards}
+.hero h1 .ln:nth-child(2) span{animation-delay:.12s}
+@keyframes up{to{transform:none}}
+.lead{color:var(--mut);font-size:19px;max-width:520px;margin-bottom:30px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.facts{display:flex;flex-wrap:wrap;gap:28px;margin-top:38px}
+.facts b{display:block;font:500 34px Fraunces,serif;line-height:1}.facts span{font-size:13px;color:var(--mut)}
+/* the tooth */
+.toothbox{position:relative;width:min(440px,80vw);aspect-ratio:1;justify-self:center}
+.toothbox .tooth{position:absolute;inset:8%;animation:float 6s ease-in-out infinite;filter:drop-shadow(0 40px 40px #0d5c6326)}
+@keyframes float{50%{transform:translateY(-14px) rotate(2deg)}}
+.chip{position:absolute;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:10px 14px;font:800 14px Manrope;box-shadow:0 14px 30px #0f262914;display:flex;align-items:center;gap:8px;animation:float 7s ease-in-out infinite}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--mint);flex:none}
+.c1{left:-4%;top:16%}.c2{right:-6%;top:44%;animation-delay:-2s}.c3{left:6%;bottom:6%;animation-delay:-4s}.c2 i{background:var(--coral)}
+.spark{position:absolute;width:26px;height:26px;animation:tw 2.6s ease-in-out infinite}
+@keyframes tw{50%{transform:scale(.4) rotate(45deg);opacity:.3}}
+/* picker */
+.pick{display:grid;gap:18px}
+@media(min-width:900px){.pick{grid-template-columns:1fr 1fr;align-items:stretch}}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:16px;text-align:left;font:700 16px Manrope;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:border-color .25s,transform .25s,background .25s}
+.opt small{font-weight:500;font-size:13px;color:var(--mut)}
+.opt:hover{transform:translateY(-2px)}
+.opt.on{border-color:var(--sea);background:var(--mint2)}
+.res{background:var(--ink);color:#fff;border-radius:var(--r);padding:28px;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden}
+.res::after{content:"";position:absolute;right:-60px;bottom:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(closest-side,#7fd8c455,transparent)}
+.res h3{font-size:32px}.res p{color:#c9d6d6}
+.res .price{font:500 clamp(40px,6vw,56px) Fraunces,serif;color:var(--mint)}
+.res ul{list-style:none;display:grid;gap:8px}.res li{display:flex;gap:10px;color:#e2ecec}.res li::before{content:"✓";color:var(--mint);font-weight:800}
+.res .btn{align-self:flex-start;margin-top:auto;position:relative;z-index:1}
+.res .meta{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:#9fb4b4}
+.fade{animation:fd .45s cubic-bezier(.2,.8,.2,1)}@keyframes fd{from{opacity:0;transform:translateY(10px)}}
+/* before / after */
+.ba{position:relative;border-radius:var(--r);overflow:hidden;background:#f2d9d2;aspect-ratio:16/9;max-width:900px;margin:0 auto;user-select:none;touch-action:pan-y;border:1px solid var(--line)}
+@media(max-width:600px){.ba{aspect-ratio:4/3}}
+.ba svg{position:absolute;inset:0;width:100%;height:100%}
+.ba .after{clip-path:inset(0 0 0 var(--x,50%))}
+.ba .handle{position:absolute;top:0;bottom:0;left:var(--x,50%);width:3px;background:#fff;transform:translateX(-50%);pointer-events:none}
+.ba .handle::after{content:"⟷";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;color:var(--ink);box-shadow:0 10px 26px #0004}
+.ba .tg{position:absolute;top:14px;background:#0f2629cc;color:#fff;border-radius:99px;padding:6px 12px;font:800 12px Manrope;letter-spacing:.1em;text-transform:uppercase}
+.ba .tg.l{left:14px}.ba .tg.r{right:14px;background:var(--sea)}
+.ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize}
+.note{color:var(--mut);font-size:14px;text-align:center;margin-top:14px}
+/* services */
+.svc{display:grid;gap:0;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:1fr auto;gap:6px 20px;padding:18px 4px;border-bottom:1px solid var(--line);align-items:baseline;transition:background .25s,padding .25s}
+.row:hover{background:var(--mint2);padding-left:14px}
+.row b{font:600 21px Fraunces,serif}.row span{color:var(--mut);font-size:15px;grid-column:1}.row i{font-style:normal;font-weight:800;grid-row:1;grid-column:2;white-space:nowrap}
+/* doctors */
+.docs{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.doc{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:22px;display:flex;flex-direction:column;gap:10px}
+.av{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font:600 28px Fraunces,serif;color:#fff}
+.doc h3{font-size:24px}.doc p{color:var(--mut);font-size:15px}.doc .y{font-weight:800;color:var(--sea);font-size:14px}
+/* steps */
+.steps{display:grid;gap:14px;counter-reset:s}
+@media(min-width:900px){.steps{grid-template-columns:repeat(3,1fr)}}
+.st{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+.st::before{counter-increment:s;content:"0" counter(s);font:500 40px Fraunces,serif;color:var(--coral);display:block;margin-bottom:8px}
+.st h3{font-size:22px;margin-bottom:6px}.st p{color:var(--mut);font-size:15px}
+/* faq */
+.faq{display:grid;gap:10px;max-width:860px}
+.faq details{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:14px;font:600 19px Fraunces,serif}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--sea);font:800 24px/1 Manrope;transition:transform .25s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq p{color:var(--mut);margin-top:10px}
+/* contacts */
+.ct{display:grid;gap:14px}
+@media(min-width:900px){.ct{grid-template-columns:repeat(3,1fr)}}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+.box h3{font-size:22px;margin-bottom:8px}.box p{color:var(--mut)}
+footer{padding:34px 0;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+.fab{position:fixed;right:16px;bottom:16px;z-index:50;width:58px;height:58px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 10px 30px #0004}
+.fab svg{width:30px;height:30px}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.hero h1 .ln span{transform:none}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="logo" href="#"><svg viewBox="0 0 40 40" fill="none"><path d="M20 9c-3-3-10-3-11 4-1 6 2 9 3 14 1 4 2 8 4 8s2-6 4-6 2 6 4 6 3-4 4-8c1-5 4-8 3-14-1-7-8-7-11-4z" fill="#fff" stroke="#0f2629" stroke-width="2.4" stroke-linejoin="round"/><circle cx="27" cy="12" r="2.2" fill="#7fd8c4"/></svg>ІНЖУ</a>
+  <nav class="nav"><a href="#pick" data-i="n1">Цены</a><a href="#ba" data-i="n2">До / после</a><a href="#docs" data-i="n3">Врачи</a><a href="#ct" data-i="n4">Контакты</a></nav>
+  <div class="lang"><button class="on" data-l="ru">RU</button><button data-l="kz">KZ</button></div>
+  <a class="btn dark" href="#pick" data-i="b1">Записаться</a>
+</div></div>
+
+<header class="hero"><div class="wrap grid">
+  <div>
+    <div class="badge"><b data-i="bd1">0 ₸</b><span data-i="bd2">осмотр и план лечения</span></div>
+    <h1><span class="ln"><span data-i="h1a">Лечим зубы так,</span></span><span class="ln"><span data-i="h1b">что <em>не страшно</em></span></span></h1>
+    <p class="lead" data-i="lead">Лечение, чистка, имплантация и брекеты в Астане. Выберите, что беспокоит, — и сразу увидите цену.</p>
+    <div class="btns"><a class="btn dark" href="#pick" data-i="b2">Узнать цену</a><a class="btn line" href="#ba" data-i="b3">До / после</a></div>
+    <div class="facts"><div><b>12</b><span data-i="f1">лет опыта врачей</span></div><div><b>2</b><span data-i="f2">года гарантии</span></div><div><b>9–21</b><span data-i="f3">без выходных</span></div></div>
+  </div>
+  <div class="toothbox" aria-hidden="true">
+    <svg class="tooth" viewBox="0 0 300 300">
+      <defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f1f6f5"/><stop offset="1" stop-color="#c9dcd8"/></linearGradient>
+        <linearGradient id="tgl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+      <path d="M150 62c-22-22-82-26-92 26-8 44 16 70 24 108 7 34 14 74 34 74 18 0 16-52 34-52s16 52 34 52c20 0 27-40 34-74 8-38 32-64 24-108-10-52-70-48-92-26z" fill="url(#tg)" stroke="#0f2629" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M86 92c4-24 26-34 44-30" fill="none" stroke="url(#tgl)" stroke-width="16" stroke-linecap="round"/>
+      <path d="M118 150q32 22 64 0" fill="none" stroke="#0f2629" stroke-width="6" stroke-linecap="round"/><circle cx="118" cy="122" r="7" fill="#0f2629"/><circle cx="182" cy="122" r="7" fill="#0f2629"/>
+      <ellipse cx="100" cy="146" rx="12" ry="7" fill="#ff7a5c55"/><ellipse cx="200" cy="146" rx="12" ry="7" fill="#ff7a5c55"/>
+    </svg>
+    <svg class="spark" style="right:14%;top:8%" viewBox="0 0 20 20"><path d="M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z" fill="#7fd8c4"/></svg>
+    <svg class="spark" style="left:16%;top:34%;width:16px;animation-delay:-1.2s" viewBox="0 0 20 20"><path d="M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z" fill="#ff7a5c"/></svg>
+    <div class="chip c1"><i></i><span data-i="ch1">Без боли</span></div>
+    <div class="chip c2"><i></i><span data-i="ch2">Гарантия 2 года</span></div>
+    <div class="chip c3"><i></i><span data-i="ch3">Детям не страшно</span></div>
+  </div>
+</div></header>
+
+<section class="sec alt" id="pick"><div class="wrap">
+  <div class="kick" data-i="k1">Цена за 5 секунд</div>
+  <h2 data-i="h2a">Что вас <em>беспокоит?</em></h2>
+  <div class="pick">
+    <div class="opts" id="opts"></div>
+    <div class="res" id="res"></div>
+  </div>
+</div></section>
+
+<section class="sec" id="ba"><div class="wrap">
+  <div class="kick" data-i="k2">До / после</div>
+  <h2 data-i="h2b">Потяните — и <em>посмотрите</em></h2>
+  <div class="ba" id="baBox" style="--x:50%">
+    <svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice"><g id="smileB"></g></svg>
+    <svg class="after" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice"><g id="smileA"></g></svg>
+    <div class="handle"></div><span class="tg l" data-i="bef">До</span><span class="tg r" data-i="aft">После</span>
+    <input type="range" min="0" max="100" value="50" id="baR" aria-label="до и после">
+  </div>
+  <p class="note" data-i="bnote">Рисунок для примера. Фото работ врачей — на консультации.</p>
+</div></section>
+
+<section class="sec alt" id="svc"><div class="wrap">
+  <div class="kick" data-i="k3">Услуги и цены</div>
+  <h2 data-i="h2c">Честные цены <em>заранее</em></h2>
+  <div class="svc" id="svcl"></div>
+</div></section>
+
+<section class="sec" id="docs"><div class="wrap">
+  <div class="kick" data-i="k4">Врачи</div>
+  <h2 data-i="h2d">Кто будет <em>лечить</em></h2>
+  <div class="docs" id="docl"></div>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+  <div class="kick" data-i="k5">Как проходит приём</div>
+  <h2 data-i="h2e">Три шага <em>без сюрпризов</em></h2>
+  <div class="steps">
+    <div class="st"><h3 data-i="s1">Пишете в WhatsApp</h3><p data-i="s1p">Выбираете проблему — сообщение уже готово.</p></div>
+    <div class="st"><h3 data-i="s2">Бесплатный осмотр</h3><p data-i="s2p">Врач покажет снимок и назовёт точную цену до начала лечения.</p></div>
+    <div class="st"><h3 data-i="s3">Лечение без боли</h3><p data-i="s3p">Современная анестезия. Можно сказать «стоп» в любой момент.</p></div>
+  </div>
+</div></section>
+
+<section class="sec" id="faq"><div class="wrap">
+  <div class="kick" data-i="k6">Вопросы</div>
+  <h2 data-i="h2f">Часто <em>спрашивают</em></h2>
+  <div class="faq" id="faql"></div>
+</div></section>
+
+<section class="sec alt" id="ct"><div class="wrap">
+  <div class="kick" data-i="k7">Контакты</div>
+  <h2 data-i="h2g">Ждём <em>вас</em></h2>
+  <div class="ct">
+    <div class="box"><h3 data-i="t1">Адрес</h3><p data-i="addr">Астана, ул. Примерная, 12, 1 этаж</p><a class="btn line" style="margin-top:14px" href="https://2gis.kz/astana" target="_blank" rel="noopener" data-i="map">Открыть в 2ГИС</a></div>
+    <div class="box"><h3 data-i="t2">Часы</h3><p data-i="hrs">Каждый день 9:00–21:00. Острая боль — примем сегодня.</p></div>
+    <div class="box"><h3 data-i="t3">Связь</h3><p>WhatsApp: +7 700 000 00 00</p><a class="btn wa" style="margin-top:14px" href="https://wa.me/77000000000" target="_blank" rel="noopener" data-i="wa">Написать</a></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap" data-i="foot">© ІНЖУ. Демо-сайт: название, врачи, адрес, номер и цены вымышлены.</div></footer>
+<a class="fab" href="https://wa.me/77000000000" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 32 32" fill="#fff"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.9s1.2 3.4 1.4 3.6c.2.2 2.4 3.7 5.9 5.2 2.2.9 3 1 4.1.8.7-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5l-.5-.4z"/></svg></a>
+
+<script>
+{
+const $ = s => document.querySelector(s), WA = '77000000000';
+let lang = 'ru'; try { lang = localStorage.getItem('inju-lang') || 'ru'; } catch (e) {}
+const L = (ru, kz) => lang === 'kz' ? kz : ru;
+// what hurts → what we do, time, price
+const P = [
+  ['pain', ['Болит зуб', 'Тіс ауырады'], ['кариес, пульпит', 'кариес, пульпит'], ['Лечение зуба', 'Тіс емдеу'], 'от 15 000 ₸', ['40–60 минут', '40–60 минут'], [['Анестезия — не больно', 'Ауыртпай, жансыздандырумен'], ['Снимок зуба бесплатно', 'Тіс суреті тегін'], ['Пломба с гарантией 2 года', '2 жыл кепілдігі бар пломба']]],
+  ['white', ['Хочу белые зубы', 'Ақ тіс керек'], ['чистка, отбеливание', 'тазалау, ағарту'], ['Чистка и отбеливание', 'Тазалау және ағарту'], 'от 18 000 ₸', ['1 час', '1 сағат'], [['Ультразвук и полировка', 'Ультрадыбыс және жылтырату'], ['Отбеливание — от 60 000 ₸', 'Ағарту — 60 000 ₸-ден'], ['Советы, как сохранить белизну', 'Ақ тісті сақтау бойынша кеңес']]],
+  ['implant', ['Нет зуба', 'Тіс жоқ'], ['имплант, коронка', 'имплант, коронка'], ['Имплант под ключ', 'Толық имплант'], 'от 220 000 ₸', ['2 приёма', '2 қабылдау'], [['3D-снимок и план', '3D-сурет және жоспар'], ['Имплант + коронка', 'Имплант + коронка'], ['Рассрочка без переплаты', 'Үстеме ақысыз бөліп төлеу']]],
+  ['braces', ['Кривые зубы', 'Тістер қисық'], ['брекеты, элайнеры', 'брекет, элайнер'], ['Брекеты или элайнеры', 'Брекет немесе элайнер'], 'от 280 000 ₸', ['от 12 месяцев', '12 айдан бастап'], [['Консультация ортодонта', 'Ортодонт кеңесі'], ['Покажем результат до начала', 'Нәтижені алдын ала көрсетеміз'], ['Рассрочка', 'Бөліп төлеу']]],
+  ['kids', ['Ребёнку', 'Балаға'], ['первый визит, молочные зубы', 'алғашқы келу, сүт тістер'], ['Детский приём', 'Балалар қабылдауы'], 'от 6 000 ₸', ['30 минут', '30 минут'], [['Игра вместо страха', 'Қорқыныштың орнына ойын'], ['Детский врач', 'Балалар дәрігері'], ['Подарок после приёма', 'Қабылдаудан кейін сыйлық']]],
+  ['urgent', ['Острая боль сейчас', 'Қатты ауырып тұр'], ['примем сегодня', 'бүгін қабылдаймыз'], ['Срочный приём', 'Шұғыл қабылдау'], 'от 10 000 ₸', ['сегодня', 'бүгін'], [['Снимем боль за 1 визит', 'Ауырсынуды бір келгенде басамыз'], ['Без очереди', 'Кезексіз'], ['Потом — спокойный план лечения', 'Кейін — емдеу жоспары']]],
+];
+let cur = 'pain';
+function drawPick() {
+  $('#opts').innerHTML = P.map(p => `<button class="opt${p[0] === cur ? ' on' : ''}" data-v="${p[0]}">${L(...p[1])}<small>${L(...p[2])}</small></button>`).join('');
+  const p = P.find(x => x[0] === cur), price = lang === 'kz' ? p[4].replace(/^от (.+)$/, '$1-ден') : p[4];
+  const msg = L('Здравствуйте! Хочу записаться: ', 'Сәлеметсіз бе! Жазылғым келеді: ') + L(...p[3]) + ' (' + price + L('). Когда можно прийти?', '). Қашан келуге болады?');
+  $('#res').innerHTML = `<div class="fade" style="display:flex;flex-direction:column;gap:14px;height:100%"><div class="meta"><span>⏱ ${L(...p[5])}</span><span>${L('Цена примерная', 'Баға шамамен')}</span></div><h3>${L(...p[3])}</h3><div class="price">${price}</div><ul>${p[6].map(x => `<li>${L(...x)}</li>`).join('')}</ul>
+    <a class="btn wa" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${L('Записаться в WhatsApp', 'WhatsApp арқылы жазылу')}</a></div>`;
+}
+$('#opts').onclick = e => { const b = e.target.closest('.opt'); if (!b) return; cur = b.dataset.v; drawPick(); };
+// before / after: one smile drawn twice — yellowish and uneven / white and even
+function smile(after) {
+  const gum = '#e88c8c', lip = '#c8505a', bg = after ? '#f6e1dc' : '#ecd2c8';
+  let s = `<rect width="800" height="450" fill="${bg}"/><path d="M90 200 Q400 70 710 200 Q400 430 90 200 Z" fill="${lip}"/><path d="M130 205 Q400 120 670 205 Q400 360 130 205 Z" fill="#3a1418"/>`;
+  s += `<path d="M150 200 Q400 128 650 200 L650 214 Q400 150 150 214 Z" fill="${gum}"/>`;
+  const n = 8, top = i => 160 + Math.pow((i - 3.5) / 3.5, 2) * 36;
+  for (let i = 0; i < n; i++) { const w = i === 3 || i === 4 ? 64 : i === 2 || i === 5 ? 56 : 50, x = 400 + (i - 3.5) * 60 - w / 2, y = top(i) + 10, h = (i === 3 || i === 4 ? 92 : 80) - Math.abs(i - 3.5) * 4;
+    const rot = after ? 0 : [-5, 4, -3, 6, -6, 3, -4, 5][i], dy = after ? 0 : [4, -2, 6, 0, 5, -3, 3, 1][i], col = after ? '#ffffff' : ['#efe0b0', '#e8d39a', '#f2e4b8', '#e6cf90', '#ecd9a4', '#e9d396', '#f0e0ae', '#e4cc8c'][i];
+    s += `<g transform="rotate(${rot} ${x + w / 2} ${y + h / 2}) translate(0 ${dy})"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="${col}" stroke="#7a5a50" stroke-width="2"/>${after ? `<rect x="${x + 8}" y="${y + 10}" width="${w * .22}" height="${h * .5}" rx="6" fill="#fff" opacity=".9"/><rect x="${x + 8}" y="${y + 10}" width="${w * .22}" height="${h * .5}" rx="6" fill="#d9f3ec" opacity=".5"/>` : `<circle cx="${x + w * .65}" cy="${y + h * .7}" r="4" fill="#b89a5a" opacity=".6"/>`}</g>`; }
+  for (let i = 0; i < 8; i++) { const w = 46, x = 400 + (i - 3.5) * 56 - w / 2, y = 300 - Math.pow((i - 3.5) / 3.5, 2) * 40 - 40; s += `<rect x="${x}" y="${y}" width="${w}" height="44" rx="12" fill="${after ? '#f4f8f7' : '#dcc98c'}" stroke="#7a5a50" stroke-width="2" transform="rotate(${after ? 0 : (i % 2 ? 4 : -4)} ${x + w / 2} ${y + 22})"/>`; }
+  if (after) s += `<path d="M560 110l8 22 22 8-22 8-8 22-8-22-22-8 22-8z" fill="#fff"/><path d="M250 330l5 14 14 5-14 5-5 14-5-14-14-5 14-5z" fill="#fff" opacity=".8"/>`;
+  return s;
+}
+$('#smileB').innerHTML = smile(false); $('#smileA').innerHTML = smile(true);
+$('#baR').addEventListener('input', e => $('#baBox').style.setProperty('--x', e.target.value + '%'));
+{ let t0 = null; const box = $('#baBox'); const io = new IntersectionObserver(([en]) => { if (!en.isIntersecting || t0 !== null) return; t0 = performance.now(); const go = now => { const k = Math.min(1, (now - t0) / 1600), v = 50 + Math.sin(k * Math.PI * 2) * 22 * (1 - k); box.style.setProperty('--x', v + '%'); $('#baR').value = v; if (k < 1) requestAnimationFrame(go); }; requestAnimationFrame(go); }, { threshold: .5 }); io.observe(box); }
+// services
+const SVC = [['Осмотр и план лечения', 'Тексеру және емдеу жоспары', 'врач, снимок, точная цена', 'дәрігер, сурет, нақты баға', '0 ₸'],
+  ['Лечение кариеса', 'Кариес емдеу', 'с анестезией и пломбой', 'жансыздандыру және пломба', 'от 15 000 ₸'],
+  ['Лечение каналов', 'Түбір өзектерін емдеу', 'под контролем снимка', 'сурет арқылы бақылаумен', 'от 35 000 ₸'],
+  ['Профессиональная чистка', 'Кәсіби тазалау', 'ультразвук и полировка', 'ультрадыбыс және жылтырату', 'от 18 000 ₸'],
+  ['Отбеливание', 'Ағарту', 'за один визит', 'бір келгенде', 'от 60 000 ₸'],
+  ['Удаление зуба', 'Тіс жұлу', 'в том числе зуба мудрости', 'ақыл тісін де', 'от 8 000 ₸'],
+  ['Имплант под ключ', 'Толық имплант', 'имплант + коронка', 'имплант + коронка', 'от 220 000 ₸'],
+  ['Брекеты', 'Брекеттер', 'металлические и керамические', 'металл және керамика', 'от 280 000 ₸'],
+  ['Детский приём', 'Балалар қабылдауы', 'без слёз и страха', 'жылаусыз, қорқынышсыз', 'от 6 000 ₸']];
+const kzPrice = p => lang === 'kz' ? p.replace(/^от (.+)$/, '$1-ден') : p;
+function drawSvc() { $('#svcl').innerHTML = SVC.map(s => `<div class="row rv in"><b>${L(s[0], s[1])}</b><i>${kzPrice(s[4])}</i><span>${L(s[2], s[3])}</span></div>`).join(''); }
+const DOC = [['АС', 'Айгерим С.', 'Айгерим С.', 'Терапевт: лечение зубов и каналов', 'Терапевт: тіс және түбір емдеу', 12, 'linear-gradient(135deg,#0d5c63,#7fd8c4)'],
+  ['ДК', 'Данияр К.', 'Данияр К.', 'Хирург-имплантолог', 'Хирург-имплантолог', 9, 'linear-gradient(135deg,#ff7a5c,#ffc2a8)'],
+  ['МТ', 'Мадина Т.', 'Мадина Т.', 'Детский врач и ортодонт', 'Балалар дәрігері және ортодонт', 7, 'linear-gradient(135deg,#0f2629,#5d8a8f)']];
+function drawDocs() { $('#docl').innerHTML = DOC.map(d => `<div class="doc rv in"><div class="av" style="background:${d[6]}">${d[0]}</div><h3>${L(d[1], d[2])}</h3><p>${L(d[3], d[4])}</p><div class="y">${d[5]} ${L('лет опыта', 'жыл тәжірибе')}</div></div>`).join(''); }
+const FAQ = [['Будет больно?', 'Ауырта ма?', 'Нет. Перед лечением делаем анестезию и ждём, пока она подействует. Если что-то чувствуете — говорите «стоп».', 'Жоқ. Емдеу алдында жансыздандырамыз. Бірдеңе сезсеңіз — «тоқтаңыз» деңіз.'],
+  ['Цена может вырасти?', 'Баға өсуі мүмкін бе?', 'Точную цену врач называет после осмотра и снимка — до начала лечения. Дальше она не меняется.', 'Нақты бағаны дәрігер тексеруден кейін, емдеу басталмай тұрып айтады. Кейін ол өзгермейді.'],
+  ['Есть рассрочка?', 'Бөліп төлеу бар ма?', 'Да, на имплантацию и брекеты — без переплаты.', 'Иә, имплант пен брекетке — үстеме ақысыз.'],
+  ['С какого возраста можно ребёнку?', 'Баланы нешеде әкелуге болады?', 'С 2–3 лет. Первый визит — знакомство и игра, без лечения.', '2–3 жастан. Алғашқы келу — танысу және ойын, емдеусіз.']];
+function drawFaq() { $('#faql').innerHTML = FAQ.map((f, i) => `<details${i ? '' : ' open'}><summary>${L(f[0], f[1])}</summary><p>${L(f[2], f[3])}</p></details>`).join(''); }
+const KZ = { n1: 'Бағалар', n2: 'Дейін / кейін', n3: 'Дәрігерлер', n4: 'Байланыс', b1: 'Жазылу', bd1: '0 ₸', bd2: 'тексеру және емдеу жоспары', h1a: 'Тісті емдейміз,', h1b: '<em>қорықпайсыз</em>',
+  lead: 'Астанада тіс емдеу, тазалау, имплант және брекет. Не мазалайтынын таңдаңыз — бағасын бірден көресіз.', b2: 'Бағасын білу', b3: 'Дейін / кейін', f1: 'жыл тәжірибе', f2: 'жыл кепілдік', f3: 'демалыссыз',
+  ch1: 'Ауыртпай', ch2: '2 жыл кепілдік', ch3: 'Балалар қорықпайды', k1: '5 секундта баға', h2a: 'Сізді не <em>мазалайды?</em>', k2: 'Дейін / кейін', h2b: 'Тартып, <em>көріңіз</em>', bef: 'Дейін', aft: 'Кейін',
+  bnote: 'Мысал ретіндегі сурет. Дәрігерлердің жұмыс фотолары — кеңес кезінде.', k3: 'Қызметтер мен бағалар', h2c: 'Бағалар <em>алдын ала</em>', k4: 'Дәрігерлер', h2d: 'Кім <em>емдейді</em>', k5: 'Қабылдау қалай өтеді',
+  h2e: 'Үш қадам, <em>тосынсыйсыз</em>', s1: 'WhatsApp-қа жазасыз', s1p: 'Мәселені таңдайсыз — хабарлама дайын.', s2: 'Тегін тексеру', s2p: 'Дәрігер суретті көрсетіп, емдеу басталмай тұрып нақты бағаны айтады.',
+  s3: 'Ауыртпай емдеу', s3p: 'Заманауи жансыздандыру. Кез келген сәтте «тоқтаңыз» деуге болады.', k6: 'Сұрақтар', h2f: 'Жиі <em>сұрайды</em>', k7: 'Байланыс', h2g: 'Сізді <em>күтеміз</em>',
+  t1: 'Мекенжай', addr: 'Астана, Үлгі көшесі, 12, 1-қабат', map: '2ГИС-те ашу', t2: 'Жұмыс уақыты', hrs: 'Күн сайын 9:00–21:00. Қатты ауырса — бүгін қабылдаймыз.', t3: 'Байланыс', wa: 'Жазу',
+  foot: '© ІНЖУ. Демо-сайт: атауы, дәрігерлер, мекенжай, нөмір және бағалар ойдан алынған.' };
+const RU = {}; document.querySelectorAll('[data-i]').forEach(el => { RU[el.dataset.i] = el.innerHTML; });
+function setLang(l) { lang = l; try { localStorage.setItem('inju-lang', l); } catch (e) {} document.documentElement.lang = l === 'kz' ? 'kk' : 'ru';
+  document.querySelectorAll('[data-i]').forEach(el => { const v = l === 'kz' ? KZ[el.dataset.i] : RU[el.dataset.i]; if (v != null) el.innerHTML = v; });
+  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l)); drawPick(); drawSvc(); drawDocs(); drawFaq(); }
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.l));
+setLang(lang);
+// reveal on scroll
+document.querySelectorAll('.sec .kick, .sec h2, .opts, .res, .ba, .st, .box, .faq details').forEach(el => el.classList.add('rv'));
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 }) : null;
+document.querySelectorAll('.rv').forEach(el => io ? io.observe(el) : el.classList.add('in'));
+}
+</script>
+</body>
+</html>
