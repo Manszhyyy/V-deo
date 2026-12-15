@@ -262,20 +262,20 @@ function smile(after) {
   d += `<rect width="800" height="450" fill="url(#sk${id})"/>`;
   d += `<path d="M96 238 Q240 192 400 184 Q560 192 704 238 Q560 300 400 304 Q240 300 96 238 Z" fill="url(#in${id})"/>`;
   let teeth = '';
-  // lower teeth (behind): small, mostly hidden by the upper row and the lip
-  [[0, 34], [1, 36], [2, 40], [3, 40], [4, 36]].forEach(([i, w]) => { for (const sd of [-1, 1]) { let x0 = 400; for (let k = 0; k < i; k++) x0 += sd * [34, 36, 40, 40, 36][k]; const x1 = x0 + sd * w, cx = (x0 + x1) / 2, y = 276 + .0004 * (cx - 400) ** 2, l = Math.min(x0, x1);
-    teeth += `<rect x="${l + 1}" y="${y}" width="${w - 2}" height="60" rx="10" fill="url(#t${id})" opacity="${.92 - i * .08}"/><rect x="${l + 1}" y="${y}" width="${w - 2}" height="60" rx="10" fill="url(#ts${id})"/>`; } });
+  // one smooth arc for the biting edge of the upper teeth (parallel to the lower lip)
+  const edge = x => 292 - .00068 * (x - 400) ** 2;
+  // lower teeth (behind the upper row): equal, touching, their tops on one arc
+  for (const sd of [-1, 1]) { let x0 = 400; for (let i = 0; i < 6; i++) { const w = 34 - i * 1.5, x1 = x0 + sd * w, l = Math.min(x0, x1), cx = (x0 + x1) / 2, y = edge(cx) - 6;
+    teeth += `<rect x="${l}" y="${y}" width="${w}" height="70" rx="7" fill="url(#t${id})" stroke="${after ? '#cfd8dc' : '#c4a870'}" stroke-width="1"/><rect x="${l}" y="${y}" width="${w}" height="70" rx="7" fill="#000" opacity="${.06 + i * .05}"/>`; x0 = x1; } }
   // upper gum
   teeth += `<path d="M150 226 Q250 160 400 158 Q550 160 650 226 L650 196 Q550 140 400 140 Q250 140 150 196 Z" fill="#d9767c"/>`;
-  // upper teeth: from the centre outwards, touching each other, smaller and darker towards the corners
-  for (const sd of [-1, 1]) { let x0 = 400; W.forEach((w, i) => { const x1 = x0 + sd * w, l = Math.min(x0, x1), cx = (x0 + x1) / 2, g0 = gum(cx), h = Hh[i] - Math.abs(cx - 400) * .02, r = Math.min(w * .42, 20);
-      const tip = i === 2 ? `Q${cx} ${g0 + h + 10} ${l + w - r * .6} ${g0 + h - r * .5}` : `Q${cx} ${g0 + h + 3} ${l + w - r} ${g0 + h}`;
-      const path = `M${l} ${g0 - 14} L${l + w} ${g0 - 14} L${l + w} ${g0 + h - r} Q${l + w} ${g0 + h} ${l + w - r} ${g0 + h} ${tip} L${l + r} ${g0 + h} Q${l} ${g0 + h} ${l} ${g0 + h - r} Z`.replace(`L${l + w - r} ${g0 + h} ${tip}`, tip);
-      teeth += `<path d="M${l} ${g0 - 14} L${l + w} ${g0 - 14} L${l + w} ${g0 + h - r} Q${l + w} ${g0 + h} ${l + w - r} ${g0 + h} L${l + r} ${g0 + h} Q${l} ${g0 + h} ${l} ${g0 + h - r} Z" fill="url(#t${id})" stroke="${after ? '#c9d3d8' : '#c4a870'}" stroke-width="1.2"/>`;
-      teeth += `<rect x="${l}" y="${g0 - 14}" width="${w}" height="${h + 14}" fill="url(#ts${id})" opacity=".9"/>`;
-      if (i) teeth += `<rect x="${l}" y="${g0 - 14}" width="${w}" height="${h + 16}" fill="#000" opacity="${i * .045}"/>`;
-      if (i < 2) teeth += `<path d="M${cx - w * .18} ${g0 + 12} Q${cx - w * .24} ${g0 + h * .45} ${cx - w * .12} ${g0 + h * .7}" stroke="#fff" stroke-opacity="${after ? .9 : .45}" stroke-width="${w * .12}" fill="none" stroke-linecap="round"/>`;
-      if (!after) teeth += `<path d="M${l + 3} ${g0 + 4} Q${cx} ${g0 + 16} ${l + w - 3} ${g0 + 4}" stroke="#b08a48" stroke-opacity=".45" stroke-width="7" fill="none"/>`;
+  // upper teeth: from the centre outwards, touching, the biting edges on the arc, smaller and darker towards the corners
+  for (const sd of [-1, 1]) { let x0 = 400; W.forEach((w, i) => { const x1 = x0 + sd * w, l = Math.min(x0, x1), rgt = l + w, cx = (x0 + x1) / 2, t0 = gum(cx) - 14, bl = edge(l), br = edge(rgt), bc = edge(cx) + 2, r = 9;
+      teeth += `<path d="M${l} ${t0} L${rgt} ${t0} L${rgt} ${br - r} Q${rgt} ${br} ${rgt - r} ${br + .3} Q${cx} ${bc + 1} ${l + r} ${bl + .3} Q${l} ${bl} ${l} ${bl - r} Z" fill="url(#t${id})" stroke="${after ? '#c9d3d8' : '#c4a870'}" stroke-width="1.2"/>`;
+      teeth += `<path d="M${l} ${t0} L${rgt} ${t0} L${rgt} ${br - r} Q${rgt} ${br} ${rgt - r} ${br + .3} Q${cx} ${bc + 1} ${l + r} ${bl + .3} Q${l} ${bl} ${l} ${bl - r} Z" fill="url(#ts${id})" opacity=".9"/>`;
+      if (i) teeth += `<path d="M${l} ${t0} L${rgt} ${t0} L${rgt} ${br} L${l} ${bl} Z" fill="#000" opacity="${i * .045}"/>`;
+      if (i < 3) teeth += `<path d="M${cx - w * .16} ${gum(cx) + 14} Q${cx - w * .22} ${(gum(cx) + bc) / 2} ${cx - w * .1} ${bc - 18}" stroke="#fff" stroke-opacity="${after ? .85 - i * .2 : .4 - i * .1}" stroke-width="${w * .11}" fill="none" stroke-linecap="round"/>`;
+      if (!after) teeth += `<path d="M${l + 3} ${gum(cx) + 6} Q${cx} ${gum(cx) + 18} ${rgt - 3} ${gum(cx) + 6}" stroke="#b08a48" stroke-opacity=".45" stroke-width="7" fill="none"/>`;
       x0 = x1; }); }
   // the gum edge over the tooth tops (scalloped)
   let ge = 'M118 214'; for (const sd of [-1, 1]) {} ge = ''; { let pts = [], x = 400 - W.reduce((a, b) => a + b, 0); const all = [...[...W].reverse(), ...W]; let xs = [x]; all.forEach(w => { x += w; xs.push(x); });
