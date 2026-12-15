@@ -1,0 +1,4 @@
+«Свои деньги» · серия 1 — a true-story short (vertical 1080×1920) by the channel's author: 14 years old, 8th grade, his dad bought him an expensive tablet, and he wants to earn the money back himself by making websites with an AI. No real brands («планшет», «нейросеть»); the cafés in the chats are made-up names.
+Picture: flat 2D story animation drawn in code on canvas (src2d/, the kit from «Лёгкие деньги»). The site screenshots in img/ are of the author's own demo sites (docs/cafe, docs/barber, docs/menu — fictional businesses).
+Narration: Gemini TTS, voice «Charon» (to be recorded; vo/dur.json and vo/words.json are placeholders until then). Fonts: Rubik (SIL OFL 1.1, via @fontsource/rubik), Inter (SIL OFL 1.1).
+Render pipeline: Lemo-Opuscar (MIT) — events.mjs / video.mjs / mux.sh / srt.py.
