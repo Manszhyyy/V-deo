@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""«Скилл недели» №1 — sound: a low room hum, pops, typing clicks, hits; an own lo-fi beat; two voices (Gemini TTS Puck + Charon).
+"""«Скилл недели» №2 — sound: a low room hum, pops, typing clicks, hits; an own lo-fi beat; two voices (Gemini TTS Puck + Charon).
 Run: LIB=<library> $LIB/.venv/bin/python mix.py   (reads out/events.json)"""
 import os, sys, json
 import numpy as np, soundfile as sf, soxr

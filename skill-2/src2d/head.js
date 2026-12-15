@@ -1,13 +1,13 @@
-// «Скилл недели» №1 — motion graphics (black, orange accents, UI cards, big titles): a free MIT skill set from GitHub
-// (youtube-agent-skill) turns Claude into a YouTube producer: channel audit, titles, retention, what works in the niche.
-// Ends with the comment-bait «Пиши КАНАЛ — пришлю скилл и инструкцию» (the author answers with the GitHub link).
+// «Скилл недели» №2 — motion graphics: why sites made by AI all look the same, and the free frontend-design skill
+// (Apache 2.0) that makes Claude pick a style first: fonts, colours, mood. Before/after on a coffee shop site, the author's sites.
+// Ends with «Пиши САЙТ — пришлю скилл и как поставить».
 import { person, head, LOOKS } from './src2d/person.js';
 import * as PL from './src2d/places.js';
 import { clamp, seg, ss, eio, eo, lerp, hash, TAU } from '/core/lib.js';
 
 // [line, shot, min length] — each shot carries one line
-const BEATS = [['v1', 'hook', 3.0], ['v2', 'free', 3.2], ['v3', 'install', 3.0], ['v4', 'audit', 4.6], ['v5', 'title', 4.8], ['v6', 'retain', 4.4], ['v7', 'viral', 4.0], ['v8', 'cta', 5.2]];
-const RED = { v1: ['youtube-канал.'], v2: ['бесплатный'], v3: ['«установи».'], v4: ['исправить'], v5: ['название'], v6: ['секунде'], v7: ['залетает'], v8: ['канал»'] };
+const BEATS = [['v1', 'hook', 3.0], ['v2', 'boring', 5.0], ['v3', 'free', 4.0], ['v4', 'plan', 4.8], ['v5', 'swap', 3.8], ['v6', 'mine', 3.4], ['v7', 'cta', 5.0]];
+const RED = { v1: ['одинаково?'], v2: ['сразу.'], v3: ['бесплатный'], v4: ['стиль'], v5: ['со', 'скиллом.'], v6: ['сайты'], v7: ['сайт»'] };
 const W = 1080, H = 1920, QS = new URLSearchParams(location.search);
 const J = async (u, d) => { try { return await (await fetch(u)).json(); } catch (e) { return d; } };
 const DURS = await J('vo/dur.json', {}), WORDS = await J('vo/words.json', {}), LINES = await J('vo/lines.json', []);
