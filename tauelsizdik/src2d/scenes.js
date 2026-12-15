@@ -66,11 +66,11 @@ function kerchief(q, x, y, s, tilt = 0, sit = 0) {   // drawn over the head of a
   q.restore(); }
 function apa(q, x, y, s, o = {}) { person(q, x, y, s, { look: APA, ...o }); if (!o.armsOnly) kerchief(q, x + 14 * s, y, s, (o.pose?.headTilt || 0) * .6, o.pose?.sit); }
 // a speech bubble: the Kazakh line big, the translation small under it
-function sayB(main, sub, x, y, a, tail = 1) { if (a <= 0) return; screen(); g.save(); g.globalAlpha = Math.min(1, a * 1.3); const k = .85 + .15 * eo(a); g.translate(x, y); g.scale(k, k);
-  g.font = '900 54px Rubik'; const w = Math.max(g.measureText(main).width, (g.font = '700 34px Rubik', g.measureText(sub).width)) + 80, h = 170, fw = Math.min(1, 900 / w); g.scale(fw, fw);
+function sayB(main, sub, x, y, a, tail = 1, sc = 1) { if (a <= 0) return; screen(); g.save(); g.globalAlpha = Math.min(1, a * 1.3); const k = (.85 + .15 * eo(a)) * sc; g.translate(x, y); g.scale(k, k);
+  g.font = '900 54px Rubik'; const w = Math.max(g.measureText(main).width, (g.font = '700 34px Rubik', g.measureText(sub).width)) + 80, h = sub ? 170 : 120, fw = Math.min(1, 900 / w); g.scale(fw, fw);
   g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = 30; rr(-w / 2, -h / 2, w, h, 40); g.fillStyle = '#fffdf8'; g.fill(); g.shadowColor = 'transparent'; g.lineWidth = 6; g.strokeStyle = OL; g.stroke();
   g.beginPath(); g.moveTo(tail * 30, h / 2 - 4); g.lineTo(tail * 80, h / 2 + 60); g.lineTo(tail * 90, h / 2 - 4); g.closePath(); g.fillStyle = '#fffdf8'; g.fill(); g.stroke(); g.fillRect(tail * 26 - (tail < 0 ? 68 : 0), h / 2 - 10, 70, 10);
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 54px Rubik'; g.fillStyle = '#1a1420'; g.fillText(main, 0, -22); g.font = '700 34px Rubik'; g.fillStyle = '#7a6a70'; g.fillText(sub, 0, 44); g.restore(); }
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 54px Rubik'; g.fillStyle = '#1a1420'; g.fillText(main, 0, sub ? -22 : 2); if (sub) { g.font = '700 34px Rubik'; g.fillStyle = '#7a6a70'; g.fillText(sub, 0, 44); } g.restore(); }
 function msgB(txt, x, y, a, right) { if (a <= 0) return; screen(); g.save(); g.globalAlpha = a; g.translate(x, y + (1 - a) * 30); g.font = '800 46px Rubik'; const w = g.measureText(txt).width + 64;
   rr(right ? -w : 0, -40, w, 80, 30); g.fillStyle = right ? '#3a7ae8' : '#2a2c36'; g.fill(); g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(txt, (right ? -w : 0) + 30, 2); g.restore(); }
 
@@ -130,18 +130,23 @@ function flag(x, y, w, t, a = 1) {   // (x, y) = top of the pole side; waves in 
 
 // ---------------------------------------------------------------- the shots
 function shot(t) {
-  const s = shotAt(t), dt = t - b0(s), D = b1(s) - b0(s), u = clamp(dt / D, 0, 1), O = [];
+  const s0 = shotAt(t), s = s0.split('_')[0], G0 = b0(s), G1 = BEATS.filter(([, n]) => n.split('_')[0] === s).reduce((m, [, n]) => Math.max(m, b1(n)), 0), dt = t - G0, D = G1 - G0, u = clamp(dt / D, 0, 1), O = [];
   const kit = (c0, c1, morning) => { cam(K(u, c0[0], c1[0]), K(u, c0[1], c1[1]), K(u, c0[2], c1[2]), t, .3); PL.kitchen(g);
     if (morning) { g.save(); g.beginPath(); g.rect(120, 300, 360, 420); g.clip(); const sk = g.createLinearGradient(0, 300, 0, 720); sk.addColorStop(0, '#8fd0ff'); sk.addColorStop(1, '#ffe2b0'); g.fillStyle = sk; g.fillRect(120, 300, 360, 420);
       g.fillStyle = '#fff6d0'; g.beginPath(); g.arc(380, 420, 50, 0, TAU); g.fill(); g.fillStyle = '#c8d4e4'; for (let i = 0; i < 4; i++) g.fillRect(130 + i * 90, 560 - hash(i) * 120, 70, 300); g.restore(); g.fillStyle = '#f0ece0'; g.fillRect(292, 290, 14, 440); PL.glow(g, 300, 520, 500, 'rgba(255,230,170,.35)'); } };
   switch (s) {
-    case 'yard': { const c = [K(u, 740, 770), 790, K(u, 1.18, 1.24)]; cam(c[0], c[1], c[2], t, .4); PL.yard(g);
-      person(g, 520, 1500, .95, { look: LOOKS.kid2, pose: { arms: [[-.1, -.1], [.3, -1.5]], turn: .35 }, face: { e: 'happy' } });
-      person(g, 1010, 1500, .95, { look: LOOKS.kid3, flip: true, pose: { arms: [[-.15, -.05], [.15, .05]], turn: .3 }, face: { e: 'smirk', look: -.6 } });
-      person(g, 770, 1520, 1.0, { pose: { arms: [[-.1, -.2], [.4, -1.6]], turn: -.15 }, face: { e: 'happy', look: -.4 } });
+    case 'yard': { screen(); g.fillStyle = '#0b1232'; g.fillRect(0, 0, W, H); cam(K(u, 740, 770), 700, K(u, 1.18, 1.24), t, .4); PL.yard(g);
+      const tf1 = talking(t, 'f1'), tf2 = talking(t, 'f2'), ta = talking(t, 'a0');
+      person(g, 520, 1500, .95, { look: LOOKS.kid2, pose: { arms: tf1 ? [[-.1, -.1], [.5, -1.9 + Math.sin(t * 7) * .2]] : [[-.1, -.1], [.3, -1.5]], turn: .35 }, face: { e: tf1 ? 'smirk' : 'happy', look: .5 } });
+      person(g, 1010, 1500, .95, { look: LOOKS.kid3, flip: true, pose: { arms: tf2 ? [[-.2, -.4], [.7, -1.2]] : [[-.15, -.05], [.15, .05]], turn: .3 }, face: { e: tf2 ? 'happy' : 'smirk', look: -.6 } });
+      person(g, 770, 1520, 1.0, { pose: { arms: ta ? [[-.4, -.6], [.4, -1.6]] : [[-.1, -.2], [.4, -1.6]], turn: -.15 }, face: { e: 'happy', look: tf1 ? -.6 : tf2 ? .6 : 0 } });
       grade('rgba(30,50,120,.3)', .5); snowfall(t, 50, .7);
-      O.push(() => { msgB('Го вечером в комп?', 70, 960, eo(seg(dt, .3, .6))); msgB('Бро, я за', 1000, 1070, eo(seg(dt, 1.1, 1.4)), true); msgB('Кто последний — тот лох 😂', 70, 1180, eo(seg(dt, 1.9, 2.2)));
-        topText('ОН ЗАБЫЛ,', 'КТО ОН', 1); }); break; }
+      O.push(() => { topText('ОН ЗАБЫЛ,', 'КТО ОН', 1);
+        for (const [id, x, tl] of [['f1', 330, 1], ['a0', 540, 1], ['f2', 700, -1]]) { const v = VO.find(v => v.id === id), a = eo(seg(t, v.t - .05, v.t + .2)) * (1 - ss(seg(t, v.t + (DURS[id] ?? 1.5) + .02, v.t + (DURS[id] ?? 1.5) + .16))); sayB(TEXT[id], '', x, 480, a, tl, .8); } }); break; }
+    case 'home': { kit([1000, 1060, 1.2], [960, 1050, 1.24]);
+      apa(g, 760, 1560, 1.0, { pose: { sit: true, thighK: .22, arms: [[-.22, 1.5], [.22, -1.5]], armsFront: [1, 1], turn: .3 }, face: { e: dt > .9 ? 'happy' : 'neutral', look: .6 } }); PL.kitchenTable(g); apa(g, 760, 1560, 1.0, { armsOnly: true, pose: { sit: true, thighK: .22, arms: [[-.22, 1.5], [.22, -1.5]], armsFront: [1, 1], turn: .3 } });
+      const x = K(clamp(dt / 1.2, 0, 1), 1560, 1200); person(g, x, 1560, 1.0, { flip: true, pose: { ...walk(t * 7, dt < 1.2 ? 1 : 0), turn: .3 }, face: { e: 'happy', look: -.6 } }); grade('rgba(255,170,90,.18)', .45);
+      O.push(() => sayB(TEXT.h1, '', 700, 470, eo(seg(t, VO.find(v => v.id === 'h1').t - .05, VO.find(v => v.id === 'h1').t + .2)), -1)); break; }
     case 'ask': { kit([900, 1060, 1.22], [900, 1040, 1.28]); const tk = talking(t, 'g1');
       person(g, 1180, 1560, 1.0, { flip: true, pose: { arms: [[-.1, -.1], [.1, .1]], turn: .3 }, face: { e: 'neutral', look: -.8 } });
       apa(g, 760, 1560, 1.0, { pose: { sit: true, thighK: .22, legs: [[-1.45, 1.5], [-1.4, 1.45]], arms: [[-.22, 1.5], [.5, -1.2 + (tk ? Math.sin(t * 6) * .15 : 0)]], armsFront: [1, 1], turn: .3, headTilt: -.06 }, face: { e: 'happy' } });
@@ -156,7 +161,7 @@ function shot(t) {
       sil(q => { const off = -300 + dt * 110; for (const [x, y, sc, ph, fl] of [[off + 80, 1560, .62, 0, 1], [off + 380, 1600, .7, 1.3, 0], [off + 700, 1530, .55, 2.1, 0], [off - 220, 1620, .74, .7, 1]]) rider(q, x, y, sc, t * 6 + ph, { spear: 1, flag: fl });
         yurt(q, 900 - dt * 20, 1300, .5); yurt(q, 1040 - dt * 20, 1300, .36); }, '#120a08');
       oldFilm(t); O.push(() => plate('1465', 'Қазақ хандығы', eo(seg(dt, .05, .5)))); break; }
-    case 'h1723': { const dawn = ss(seg(t, WT('v5', 7) - .2, WT('v5', 7) + 1.0));
+    case 'h1723': { const dawn = ss(seg(t, WT('v5', 10) - .2, WT('v5', 10) + 1.0));
       skyGrad([[0, '#1a0608'], [.5, '#8a1a14'], [.66, '#d84a2a'], [.67, '#2a0e0a'], [1, '#120606']]); g.save(); g.globalAlpha = dawn; skyGrad([[0, '#20184a'], [.5, '#d86a3a'], [.66, '#ffc070'], [.67, '#3a1e14'], [1, '#1a0e0a']]); g.restore();
       for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(40,10,10,.35)'; g.beginPath(); g.ellipse((i * 260 + t * 40) % 1400 - 160, 700 + hash(i) * 300, 260, 90, 0, 0, TAU); g.fill(); }   // smoke
       hills(1300, '#1e0a08', 50, .005);
@@ -182,7 +187,7 @@ function shot(t) {
       g.fillStyle = '#e8e8f0'; g.fillRect(250, 640, 16, 1000); g.fillStyle = GOLD; g.beginPath(); g.arc(258, 630, 18, 0, TAU); g.fill();
       flag(266, 660 + (1 - rise) * 700, 640, t);
       O.push(() => { plate('16.12.1991', 'Тәуелсіздік', eo(seg(dt, .3, .8)), '#fff');
-        const b = eo(seg(dt, 2.8, 3.3)); if (b > 0) { g.save(); g.globalAlpha = b; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 120px Rubik'; g.lineWidth = 14; g.lineJoin = 'round'; g.strokeStyle = 'rgba(0,40,80,.8)'; g.strokeText('35 ЛЕТ', 470, 1180); g.fillStyle = GOLD; g.fillText('35 ЛЕТ', 470, 1180); g.restore(); } }); break; }
+        const b = eo(seg(dt, 2.8, 3.3)); if (b > 0) { g.save(); g.globalAlpha = b; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 120px Rubik'; g.lineWidth = 14; g.lineJoin = 'round'; g.strokeStyle = 'rgba(0,40,80,.8)'; g.strokeText('35 ЖЫЛ', 470, 1180); g.fillStyle = GOLD; g.fillText('35 ЖЫЛ', 470, 1180); g.restore(); } }); break; }
     case 'morning': { kit([1000, 1080, 1.15], [880, 1060, 1.25], true);
       apa(g, 760, 1560, 1.0, { pose: { sit: true, thighK: .22, arms: [[-.22, 1.5], [.22, -1.5]], armsFront: [1, 1], turn: .3 }, face: { e: 'neutral', look: .2 } }); PL.kitchenTable(g); apa(g, 760, 1560, 1.0, { armsOnly: true, pose: { sit: true, thighK: .22, arms: [[-.22, 1.5], [.22, -1.5]], armsFront: [1, 1], turn: .3 } });
       const x = K(clamp(dt / 1.4, 0, 1), 1500, 1200); person(g, x, 1560, 1.0, { flip: true, pose: { ...walk(t * 7, dt < 1.4 ? 1 : 0), turn: .3 }, face: { e: 'determined', look: -.6 } }); grade('rgba(255,200,120,.15)', .4); break; }
@@ -204,7 +209,7 @@ function shot(t) {
   return O;
 }
 // ---------------------------------------------------------------- captions: 2 words, heavy; key words yellow; Kazakh lines are in the bubbles, no captions
-const CAPY = .735, NOCAP = new Set(['g1', 'a1']);
+const CAPY = .735, NOCAP = new Set(['g1', 'a1', 'f1', 'a0', 'f2', 'h1']);
 const span = v => { const i = VO.indexOf(v), nx = VO[i + 1]; let b = v.t + Math.max(.9, (DURS[v.id] ?? 2.5) + .3); if (nx) b = Math.min(b, nx.t - .04); return [v.t - .05, b]; };
 function words(v) { const raw = v.text.split(' ').filter(w => /[\wа-яёәіңғүұқөһ]/i.test(w)); const ws = WORDS[v.id] || raw.map((w, i) => [w, i * .3]);
   return ws.map(([w, st], i) => { const o = raw[i] || w; const col = (RED[v.id] || []).includes(o.toLowerCase().replace(/[«]/g, '')) ? '#ffe23a' : '#ffffff'; return { w: o.replace(/[«»]/g, ''), st, col }; }); }
@@ -218,23 +223,24 @@ function captions(t) {
   const sc = Math.min(1, (W - 260) / tot) * (.8 + .2 * pop); g.translate(470, H * CAPY); g.scale(sc, sc); let x = -tot / 2;
   items.forEach((it, j) => { g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 18; g.shadowOffsetY = 6; g.lineWidth = 16; g.strokeStyle = '#0a0a10'; g.strokeText(it.w, x, 0); g.shadowColor = 'transparent'; g.fillStyle = it.col; g.fillText(it.w, x, 0); x += wd[j] + sp; });
   g.restore();
+  if (TR[v.id]) { g.save(); g.globalAlpha = al * .95; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.font = '800 38px Rubik'; const ws2 = TR[v.id].split(' '), lines = ['']; for (const w of ws2) { const tst = (lines[lines.length - 1] + ' ' + w).trim(); if (g.measureText(tst).width > 820 && lines[lines.length - 1]) lines.push(w); else lines[lines.length - 1] = tst; }
+    lines.forEach((ln, i) => { const y = H * CAPY + 100 + i * 50; g.lineWidth = 9; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(ln, 470, y); g.fillStyle = '#d8ecf2'; g.fillText(ln, 470, y); }); g.restore(); }
 }
 // ---------------------------------------------------------------- frame
 function render(t) {
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
   const O = shot(Math.min(t, DUR - .01)); O.forEach(f => { screen(); g.save(); f(); g.restore(); }); screen(); vignette(.3); grain(t, .05);
-  for (const c of CUTS()) { const d = t - c; if (d > -.05 && d < .08) { g.fillStyle = `rgba(255,255,255,${.14 * (1 - Math.abs(d - .015) / .065)})`; g.fillRect(0, 0, W, H); } }
+  for (const c of CUTS()) { const d = t - c; if (d > -.05 && d < .08) { g.fillStyle = `rgba(255,255,255,${.07 * (1 - Math.abs(d - .015) / .065)})`; g.fillRect(0, 0, W, H); } }
   const fe = ss(seg(t, DUR - .6, DUR)); if (fe > 0) { g.fillStyle = `rgba(0,0,0,${fe})`; g.fillRect(0, 0, W, H); }
   captions(t);
 }
-const CUTS = (() => { let c = null; return () => c || (c = BEATS.slice(1).map(([, n]) => b0(n))); })();
+const CUTS = (() => { let c = null; return () => c || (c = BEATS.slice(1).filter(([, n]) => !n.includes('_')).map(([, n]) => b0(n))); })();
 function epEvents() {
   const ev = [], at = (s, o = 0) => b0(s) + o;
-  ev.push({ t: 0, type: 'sting' }); for (const o of [.3, 1.1, 1.9]) ev.push({ t: at('yard', o), type: 'pop' });
+  ev.push({ t: 0, type: 'sting' }); for (const id of ['f1', 'a0', 'f2']) ev.push({ t: VO.find(v => v.id === id).t - .05, type: 'pop' }); ev.push({ t: at('home', .1), type: 'pop' });
   ev.push({ t: at('ask', .1), type: 'pop' }); ev.push({ t: at('shame', .1), type: 'hit' });
   for (const s of ['h1465', 'h1723', 'h1917', 'h1986', 'h1991']) ev.push({ t: at(s, .05), type: 'hit' });
   ev.push({ t: at('say', .1), type: 'pop' }); ev.push({ t: at('h1991', 2.8), type: 'ding' });
-  for (const c of CUTS()) ev.push({ t: c - .1, type: 'whoosh' });
   return ev;
 }
 function events() {

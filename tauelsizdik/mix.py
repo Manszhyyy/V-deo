@@ -111,7 +111,7 @@ def drone(t0, t1, notes, amp, cut=900):
 m2 = lambda m: 440 * 2 ** ((m - 69) / 12)
 def pluck(f, d, a, bright=1.0):
     u = U(d); x = sum((1 / k ** 1.15) * np.sin(2 * np.pi * k * f * (1 + .0007 * k) * u) * np.exp(-u * (2.2 + k * 1.7 / bright)) for k in range(1, 9))
-    x = x + bp(nz(d), f * 2, min(f * 10, 9000)) * np.exp(-u / .006) * .25
+    x = x + bp(nz(d), f * 2, min(f * 10, 9000)) * np.exp(-u / .006) * .1
     return x * a * np.clip(u / .002, 0, 1) * np.clip((d - u) / .05, 0, 1)
 def boom(a=1.0): u = U(.9); return (np.sin(2 * np.pi * (42 + 70 * np.exp(-u / .04)) * u) * np.exp(-u / .28) + lp(nz(.9), 400) * np.exp(-u / .05) * .4) * a
 BPM = 104; bt = 60 / BPM
@@ -137,7 +137,7 @@ drone(0, DUR, [38, 45], .05, 500)
 drone(c('h1991'), c('morning') + 1.0, [50, 57, 62, 66, 69], .045, 1400)
 drone(c('end') - .5, DUR, [50, 57, 62, 66], .04, 1000)
 for e in EV:
-    if e['type'] == 'hit': place(fol, boom(.55), e['t'], 1.0, 0)
+    if e['type'] == 'hit': place(fol, boom(.4), e['t'], 1.0, 0)
     elif e['type'] == 'sting': place(fol, boom(.4), e['t'], 1.0, 0)
     elif e['type'] == 'whoosh': u = U(.5); place(fol, bp(nz(.5), 400, 3000) * np.sin(np.pi * u / .5) ** 2 * .1, e['t'] - .25, 1.0, 0)
 for e in EV:
