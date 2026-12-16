@@ -34,9 +34,11 @@ const DUR = 27.86;
 const CLIP = []; const clipLoads = Array.from({ length: 60 }, (_, i) => new Promise(r => { const im = new Image(); im.onload = () => { CLIP[i] = im; r(); }; im.onerror = r; im.src = `clip/${String(i + 1).padStart(3, '0')}.jpg`; }));
 const IMG = {}; const loads = [...new Set(SEG.flatMap(s => (s.box || []).map(b => b.img)))].map(n => new Promise(r => { const im = new Image(); im.onload = () => { IMG[n] = im; r(); }; im.onerror = r; im.src = `imgfull/${String(n).padStart(2, '0')}.jpg`; }));
 const FOC = { 16: .82, 6: .3, 14: .5, 9: .4, 10: .55, 5: .3, 13: .5, 12: .3 };
-function photo(b) { const im = IMG[b.img]; if (!im) return; const x = b.x * K, y = b.y * K, w = b.w * K, h = b.h * K, fl = b.colour ? 'saturate(1.08)' : 'grayscale(1) contrast(1.2) brightness(.9)';
+let NOWT = 0, SEG0 = 0;
+function photo(b) { const im = IMG[b.img]; if (!im) return; const age = NOWT - Math.max(SEG0, b.at), z = 1.0 + .07 * Math.min(1, age / 2.5) + .07 * Math.max(0, 1 - age / .22);
+  const x0 = b.x * K, y0 = b.y * K, w0 = b.w * K, h0 = b.h * K, x = x0 - w0 * (z - 1) / 2, y = y0 - h0 * (z - 1) / 2, w = w0 * z, h = h0 * z, fl = b.colour ? 'saturate(1.08)' : 'grayscale(1) contrast(1.2) brightness(.9)';
   let sw = im.width, sh = sw * h / w; if (sh > im.height) { sh = im.height; sw = sh * w / h; } const kept = (sw * sh) / (im.width * im.height);
-  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  g.save(); g.beginPath(); g.rect(x0, y0, w0, h0); g.clip();
   if (kept > .62) { const sx = (im.width - sw) / 2, sy = (im.height - sh) * (FOC[b.img] ?? .42); g.filter = fl; g.drawImage(im, sx, sy, sw, sh, x, y, w, h); }
   else { const sx = (im.width - sw) / 2, sy = (im.height - sh) / 2; g.filter = fl + ' blur(22px) brightness(.8)'; g.drawImage(im, sx, sy, sw, sh, x - 20, y - 20, w + 40, h + 40);   // the whole photo, a blurred copy fills the frame
     const s2 = Math.min(w / im.width, h / im.height), dw = im.width * s2, dh = im.height * s2; g.filter = fl; g.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh); }
@@ -48,10 +50,12 @@ function text(o, t) { if (t < (o.at ?? -1) - .02 || (o.until && t >= o.until - .
 function render(t) {
   g.setTransform(1, 0, 0, 1, 0, 0); t = Math.min(t, DUR - .01);
   let k = 0; SEG.forEach((s, j) => { if (t >= s.t0 - .01) k = j; }); const s = SEG[k];
-  g.fillStyle = s.black ? '#000' : '#fafafa'; g.fillRect(0, 0, W, H);
+  g.fillStyle = s.black ? '#000' : '#fafafa'; g.fillRect(0, 0, W, H); NOWT = t; SEG0 = s.t0;
+  const hit = Math.max(0, 1 - (t - s.t0) / .18); if (k > 0 && !s.black && hit > 0) g.translate((hash(Math.floor(t * 60)) - .5) * 18 * hit, (hash(Math.floor(t * 60) + 7) - .5) * 18 * hit);
   if (s.clip) { const f = CLIP[Math.min(CLIP.length - 1, Math.floor(t * 24))]; const [x, y, w, h] = s.clip; if (f) g.drawImage(f, x * K, y * K, w * K, h * K); }
   for (const b of s.box || []) if (t >= b.at - .01) photo(b);
   for (const o of s.txt || []) text(o, t);
+  g.setTransform(1, 0, 0, 1, 0, 0); if (k > 0 && hit > .5) { g.fillStyle = `rgba(255,255,255,${(hit - .5) * .5})`; g.fillRect(0, 0, W, H); }
 }
 await Promise.all([...loads, ...clipLoads]); await document.fonts.load('900 96px Rubik'); await document.fonts.load('500 40px Rubik');
 window.render = render; window.DUR = DUR; window.EV = [];
