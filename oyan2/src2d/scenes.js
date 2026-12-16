@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------- the edit — the same layout and cut times as the author's reference edit
 // (boxes measured from it, in its 576×1024 coordinates; ×1.875 to 1080×1920), with the author's own photos and our own words.
-const RED = '#e3262b', BLUE = '#1592e6', DARK = '#111', K = 1080 / 576;
+const RED = '#ff3b3b', BLUE = '#3fb4ff', DARK = '#fff', K = 1080 / 576;
 const B = (img, x, y, w, h, colour = 1, at = 0) => ({ img, x, y, w, h, colour, at });
 const T = (s, x, y, size, o = {}) => ({ s, x, y, size, ...o });   // o: col, at, align ('c' | 'l' | 'r'), font
 const SEG = [
@@ -27,7 +27,7 @@ const SEG = [
   { t0: 18.21, box: [B(6, 8, 355, 560, 317)] },
   { t0: 18.88, box: [B(12, 40, 448, 496, 395)] },
   { t0: 19.48, box: [B(3, 155, 127, 266, 199, 0), B(1, 81, 395, 414, 234, 0), B(5, 160, 700, 256, 192, 0)], txt: [T('Ultqa qyzmet', 288, 345, 22, { font: 'thin' }), T('Bilimnen emes', 288, 650, 22, { font: 'thin' }), T('Minezden.', 288, 915, 22, { font: 'thin' })] },
-  { t0: 20.28, txt: [T('Özge tildin bärin bil,', 288, 465, 32, { col: '#222' }), T('öz tilindi qurmette!', 288, 515, 32, { col: BLUE })] },
+  { t0: 20.28, txt: [T('Özge tildin bärin bil,', 288, 465, 32, { col: '#fff' }), T('öz tilindi qurmette!', 288, 515, 32, { col: BLUE })] },
   { t0: 22.55, black: true, txt: [T('Täuelsizdik küni', 288, 485, 36, { col: '#fff' }), T('qutty bolsyn!', 288, 537, 36, { col: '#5fc0ff' })] },
 ];
 const DUR = 27.86;
@@ -50,7 +50,7 @@ function text(o, t) { if (t < (o.at ?? -1) - .02 || (o.until && t >= o.until - .
 function render(t) {
   g.setTransform(1, 0, 0, 1, 0, 0); t = Math.min(t, DUR - .01);
   let k = 0; SEG.forEach((s, j) => { if (t >= s.t0 - .01) k = j; }); const s = SEG[k];
-  g.fillStyle = s.black ? '#000' : '#fafafa'; g.fillRect(0, 0, W, H); NOWT = t; SEG0 = s.t0;
+  g.fillStyle = '#050505'; g.fillRect(0, 0, W, H); NOWT = t; SEG0 = s.t0;
   const hit = 0; if (false) g.translate((hash(Math.floor(t * 60)) - .5) * 18 * hit, (hash(Math.floor(t * 60) + 7) - .5) * 18 * hit);
   if (s.clip) { const f = CLIP[Math.min(CLIP.length - 1, Math.floor(t * 24))]; const [x, y, w, h] = s.clip; if (f) g.drawImage(f, x * K, y * K, w * K, h * K); }
   for (const b of s.box || []) if (t >= b.at - .01) photo(b);
