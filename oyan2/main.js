@@ -100,6 +100,7 @@ const SEG = [
   S(25.38, [[16, 25.38, 1]], [['QAZAQSTANDA', 25.38, BLUE]], [['birinshi', 26.05, BLUE], ['orynda', 26.3, BLUE], ['QAZAQ', 26.6, BLUE], ['tyru', 26.95, BLUE], ['kerek.', 27.15, BLUE]]),
 ];
 const DUR = 27.86, BLACK = 27.45;
+const CLIP = []; const clipLoads = Array.from({ length: 60 }, (_, i) => new Promise(r => { const im = new Image(); im.onload = () => { CLIP[i] = im; r(); }; im.onerror = r; im.src = `clip/${String(i + 1).padStart(3, '0')}.jpg`; }));
 const IMG = {}; const loads = [...new Set(SEG.flatMap(s => s.boxes.map(b => b[0])))].map(n => new Promise(r => { const im = new Image(); im.onload = () => { IMG[n] = im; r(); }; im.onerror = r; im.src = `img/${String(n).padStart(2, '0')}.jpg`; }));
 const FOC = { 16: .88, 6: .3, 14: .5, 9: .4, 10: .55, 5: .3, 13: .5, 12: .3 };
 function box(n, x, y, w, h, colour, age) { const im = IMG[n]; if (!im) return; const z = 1 + .05 * clamp(age / 2.5, 0, 1), sw = im.width / z, sh = Math.min(im.height, sw * h / w), sx = (im.width - sw) / 2, sy = (im.height - sh) * (FOC[n] ?? .42);
@@ -117,17 +118,18 @@ function render(t) {
   if (t >= BLACK) { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.fillStyle = '#ccc'; g.font = '700 30px Rubik'; g.textAlign = 'center'; g.fillText('Täuelsizdik küni qutty bolsyn!', W / 2, 960); g.textAlign = 'left'; return; }
   g.fillStyle = '#f7f7f5'; g.fillRect(0, 0, W, H);
   let k = 0; SEG.forEach((s, j) => { if (t >= s.t0 - .02) k = j; }); const s = SEG[k];
-  const vis = s.boxes.filter(b => t >= b[1] - .02);
-  if (s.singles) { const b = vis[vis.length - 1]; if (b) { const [x, y, w, h] = LAY[1][0]; box(b[0], x, y, w, h, b[2], t - b[1]); } }
-  else { const L = LAY[s.boxes.length] || LAY[1]; s.boxes.forEach((b, i) => { if (!vis.includes(b)) return; const [x, y, w, h] = L[i]; box(b[0], x, y, w, h, b[2], t - b[1]);
-      if (b[3]) { g.save(); g.font = '800 46px Rubik'; g.fillStyle = '#222'; g.textAlign = 'center'; g.fillText(b[3], W / 2, y + h + 32); g.restore(); } }); }
+  const vis = s.boxes.filter(b => t >= b[1] - .02), b = vis[vis.length - 1];
+  if (b) { const age = t - b[1], sc = .42 + .58 * eo(Math.min(1, age / .45)) + .1 * Math.min(1, age / 2.2), BW = 860, BH = 800, w = BW * sc, h = BH * sc, x = (W - w) / 2, y = 985 - h / 2;   // grows from small to big
+    if (k === 0) { const f = CLIP[Math.min(CLIP.length - 1, Math.floor(t * 24))]; if (f) { const fh = 612 * (BW / 1096) * sc, fw = BW * sc; g.save(); g.filter = 'contrast(1.1)'; g.drawImage(f, (W - fw) / 2, 985 - fh / 2, fw, fh); g.filter = 'none'; g.restore(); } }
+    else box(b[0], x, y, w, h, b[2], age);
+    if (b[3]) { g.save(); g.font = '900 72px Rubik'; g.scale(.8, 1); g.fillStyle = '#111'; g.textAlign = 'center'; g.fillText(b[3], W / 2 / .8, 1500); g.restore(); } }
   const L1 = s.singles || s.boxes.length === 1 ? LAY[1][0] : LAY[3][0];
-  if (s.alash) { textRow(s.head, t, 600, 120); textRow(s.sub, t, 1400, 120); }
-  else { textRow(s.head, t, s.small ? 400 : 430, s.small ? 64 : 120); textRow(s.sub, t, s.quote ? 1880 - 20 : 1420, s.replace ? 120 : 88, { replace: s.replace }); }
+  if (s.alash) { textRow(s.head, t, 360, 120); textRow(s.sub, t, 1500, 120); }
+  else { textRow(s.head, t, s.small ? 300 : 360, s.small ? 64 : 120); textRow(s.sub, t, 1500, s.replace ? 120 : 88, { replace: s.replace }); }
   grain(t, .03);
   const d = t - s.t0; if (k > 0 && d >= 0 && d < .05) { g.fillStyle = 'rgba(0,0,0,.9)'; g.fillRect(0, 0, W, H); }   // a one-frame black blink on each new part
 }
-await Promise.all(loads); await document.fonts.load('900 96px Rubik');
+await Promise.all([...loads, ...clipLoads]); await document.fonts.load('900 96px Rubik');
 window.render = render; window.DUR = DUR; window.EV = [];
 window.SUBS_CUES = [{ t0: 0, t1: 2.6, text: 'Қазақстанда бірінші орында қазақ тұру керек.' }, { t0: 25.38, t1: 27.4, text: 'Қазақстанда бірінші орында қазақ тұру керек.' }];
 render(+(QS.get('t') ?? 5)); window.READY = true;
