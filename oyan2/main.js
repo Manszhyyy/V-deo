@@ -119,7 +119,9 @@ function render(t) {
   g.fillStyle = '#f7f7f5'; g.fillRect(0, 0, W, H);
   let k = 0; SEG.forEach((s, j) => { if (t >= s.t0 - .02) k = j; }); const s = SEG[k];
   const vis = s.boxes.filter(b => t >= b[1] - .02), b = vis[vis.length - 1];
-  if (b) { const age = t - b[1], sc = .42 + .58 * eo(Math.min(1, age / .45)) + .1 * Math.min(1, age / 2.2), BW = 860, BH = 800, w = BW * sc, h = BH * sc, x = (W - w) / 2, y = 985 - h / 2;   // grows from small to big
+  const nx = (() => { const i = s.boxes.indexOf(b), n2 = s.boxes[i + 1]; return n2 ? n2[1] : (SEG[k + 1] ? SEG[k + 1].t0 : BLACK); })();
+  if (b) { const age = t - b[1], life = Math.max(.3, nx - b[1]), sc = .3 + .7 * eio(clamp(age / life, 0, 1)),   // grows from 30% to 100% over its whole time on screen
+    BW = 860, BH = 800, w = BW * sc, h = BH * sc, x = (W - w) / 2, y = 985 - h / 2;   // grows from small to big
     if (k === 0) { const f = CLIP[Math.min(CLIP.length - 1, Math.floor(t * 24))]; if (f) { const fh = 612 * (BW / 1096) * sc, fw = BW * sc; g.save(); g.filter = 'contrast(1.1)'; g.drawImage(f, (W - fw) / 2, 985 - fh / 2, fw, fh); g.filter = 'none'; g.restore(); } }
     else box(b[0], x, y, w, h, b[2], age);
     if (b[3]) { g.save(); g.font = '900 72px Rubik'; g.scale(.8, 1); g.fillStyle = '#111'; g.textAlign = 'center'; g.fillText(b[3], W / 2 / .8, 1500); g.restore(); } }
