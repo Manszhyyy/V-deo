@@ -131,7 +131,7 @@ footer{padding:34px 0;color:var(--mut);font-size:14px;border-top:1px solid var(-
 <body>
 <div class="bar"><div class="wrap">
   <a class="logo" href="#"><svg viewBox="0 0 40 40" fill="none"><path d="M20 9c-3-3-10-3-11 4-1 6 2 9 3 14 1 4 2 8 4 8s2-6 4-6 2 6 4 6 3-4 4-8c1-5 4-8 3-14-1-7-8-7-11-4z" fill="#fff" stroke="#0f2629" stroke-width="2.4" stroke-linejoin="round"/><circle cx="27" cy="12" r="2.2" fill="#7fd8c4"/></svg>ІНЖУ</a>
-  <nav class="nav"><a href="#pick" data-i="n1">Цены</a><a href="#ba" data-i="n2">До / после</a><a href="#docs" data-i="n3">Врачи</a><a href="#ct" data-i="n4">Контакты</a></nav>
+  <nav class="nav"><a href="#pick" data-i="n1">Цены</a><a href="#svc" data-i="n2">Услуги</a><a href="#docs" data-i="n3">Врачи</a><a href="#ct" data-i="n4">Контакты</a></nav>
   <div class="lang"><button class="on" data-l="ru">RU</button><button data-l="kz">KZ</button></div>
   <a class="btn dark" href="#pick" data-i="b1">Записаться</a>
 </div></div>
@@ -141,7 +141,7 @@ footer{padding:34px 0;color:var(--mut);font-size:14px;border-top:1px solid var(-
     <div class="badge"><b data-i="bd1">0 ₸</b><span data-i="bd2">осмотр и план лечения</span></div>
     <h1><span class="ln"><span data-i="h1a">Лечим зубы так,</span></span><span class="ln"><span data-i="h1b">что <em>не страшно</em></span></span></h1>
     <p class="lead" data-i="lead">Лечение, чистка, имплантация и брекеты в Астане. Выберите, что беспокоит, — и сразу увидите цену.</p>
-    <div class="btns"><a class="btn dark" href="#pick" data-i="b2">Узнать цену</a><a class="btn line" href="#ba" data-i="b3">До / после</a></div>
+    <div class="btns"><a class="btn dark" href="#pick" data-i="b2">Узнать цену</a><a class="btn line" href="#docs" data-i="b3">Наши врачи</a></div>
     <div class="facts"><div><b>12</b><span data-i="f1">лет опыта врачей</span></div><div><b>2</b><span data-i="f2">года гарантии</span></div><div><b>9–21</b><span data-i="f3">без выходных</span></div></div>
   </div>
   <div class="toothbox" aria-hidden="true">
@@ -168,18 +168,6 @@ footer{padding:34px 0;color:var(--mut);font-size:14px;border-top:1px solid var(-
     <div class="opts" id="opts"></div>
     <div class="res" id="res"></div>
   </div>
-</div></section>
-
-<section class="sec" id="ba"><div class="wrap">
-  <div class="kick" data-i="k2">До / после</div>
-  <h2 data-i="h2b">Потяните — и <em>посмотрите</em></h2>
-  <div class="ba" id="baBox" style="--x:50%">
-    <svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice"><g id="smileB"></g></svg>
-    <svg class="after" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice"><g id="smileA"></g></svg>
-    <div class="handle"></div><span class="tg l" data-i="bef">До</span><span class="tg r" data-i="aft">После</span>
-    <input type="range" min="0" max="100" value="50" id="baR" aria-label="до и после">
-  </div>
-  <p class="note" data-i="bnote">Рисунок для примера. Фото работ врачей — на консультации.</p>
 </div></section>
 
 <section class="sec alt" id="svc"><div class="wrap">
@@ -246,52 +234,6 @@ function drawPick() {
     <a class="btn wa" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${L('Записаться в WhatsApp', 'WhatsApp арқылы жазылу')}</a></div>`;
 }
 $('#opts').onclick = e => { const b = e.target.closest('.opt'); if (!b) return; cur = b.dataset.v; drawPick(); };
-// before / after: one realistic smile drawn twice — the same even teeth, yellowish with stains / clean white
-function smile(after) {
-  const id = after ? 'a' : 'b', K = .00062, gum = x => 176 + K * (x - 400) ** 2;
-  const W = [62, 50, 45, 40, 37, 32], Hh = [98, 84, 92, 76, 70, 60];
-  const top = after ? ['#ffffff', '#f6f9fa', '#dfe8ee'] : ['#f4e7c2', '#e9d39c', '#d9c08a'];
-  let d = `<defs>
-    <linearGradient id="sk${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8c0a4"/><stop offset="1" stop-color="#d3a083"/></linearGradient>
-    <linearGradient id="t${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top[0]}"/><stop offset=".72" stop-color="${top[1]}"/><stop offset="1" stop-color="${top[2]}"/></linearGradient>
-    <linearGradient id="ts${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".18" stop-color="#000" stop-opacity="0"/><stop offset=".82" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
-    <linearGradient id="ul${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9545a"/><stop offset="1" stop-color="#a5434b"/></linearGradient>
-    <linearGradient id="ll${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b44c54"/><stop offset=".55" stop-color="#c9636a"/><stop offset="1" stop-color="#a8424a"/></linearGradient>
-    <radialGradient id="in${id}" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#3a1216"/><stop offset="1" stop-color="#1a0608"/></radialGradient>
-    <clipPath id="m${id}"><path d="M96 238 Q240 192 400 184 Q560 192 704 238 Q560 300 400 304 Q240 300 96 238 Z"/></clipPath></defs>`;
-  d += `<rect width="800" height="450" fill="url(#sk${id})"/>`;
-  d += `<path d="M96 238 Q240 192 400 184 Q560 192 704 238 Q560 300 400 304 Q240 300 96 238 Z" fill="url(#in${id})"/>`;
-  let teeth = '';
-  // one smooth arc for the biting edge of the upper teeth (parallel to the lower lip)
-  const edge = x => 292 - .00068 * (x - 400) ** 2;
-  // lower teeth (behind the upper row): equal, touching, their tops on one arc
-  for (const sd of [-1, 1]) { let x0 = 400; for (let i = 0; i < 6; i++) { const w = 34 - i * 1.5, x1 = x0 + sd * w, l = Math.min(x0, x1), cx = (x0 + x1) / 2, y = edge(cx) - 6;
-    teeth += `<rect x="${l}" y="${y}" width="${w}" height="70" rx="7" fill="url(#t${id})" stroke="${after ? '#cfd8dc' : '#c4a870'}" stroke-width="1"/><rect x="${l}" y="${y}" width="${w}" height="70" rx="7" fill="#000" opacity="${.06 + i * .05}"/>`; x0 = x1; } }
-  // upper gum
-  teeth += `<path d="M150 226 Q250 160 400 158 Q550 160 650 226 L650 196 Q550 140 400 140 Q250 140 150 196 Z" fill="#d9767c"/>`;
-  // upper teeth: from the centre outwards, touching, the biting edges on the arc, smaller and darker towards the corners
-  for (const sd of [-1, 1]) { let x0 = 400; W.forEach((w, i) => { const x1 = x0 + sd * w, l = Math.min(x0, x1), rgt = l + w, cx = (x0 + x1) / 2, t0 = gum(cx) - 14, bl = edge(l), br = edge(rgt), bc = edge(cx) + 2, r = 9;
-      teeth += `<path d="M${l} ${t0} L${rgt} ${t0} L${rgt} ${br - r} Q${rgt} ${br} ${rgt - r} ${br + .3} Q${cx} ${bc + 1} ${l + r} ${bl + .3} Q${l} ${bl} ${l} ${bl - r} Z" fill="url(#t${id})" stroke="${after ? '#c9d3d8' : '#c4a870'}" stroke-width="1.2"/>`;
-      teeth += `<path d="M${l} ${t0} L${rgt} ${t0} L${rgt} ${br - r} Q${rgt} ${br} ${rgt - r} ${br + .3} Q${cx} ${bc + 1} ${l + r} ${bl + .3} Q${l} ${bl} ${l} ${bl - r} Z" fill="url(#ts${id})" opacity=".9"/>`;
-      if (i) teeth += `<path d="M${l} ${t0} L${rgt} ${t0} L${rgt} ${br} L${l} ${bl} Z" fill="#000" opacity="${i * .045}"/>`;
-      if (i < 3) teeth += `<path d="M${cx - w * .16} ${gum(cx) + 14} Q${cx - w * .22} ${(gum(cx) + bc) / 2} ${cx - w * .1} ${bc - 18}" stroke="#fff" stroke-opacity="${after ? .85 - i * .2 : .4 - i * .1}" stroke-width="${w * .11}" fill="none" stroke-linecap="round"/>`;
-      if (!after) teeth += `<path d="M${l + 3} ${gum(cx) + 6} Q${cx} ${gum(cx) + 18} ${rgt - 3} ${gum(cx) + 6}" stroke="#b08a48" stroke-opacity=".45" stroke-width="7" fill="none"/>`;
-      x0 = x1; }); }
-  // the gum edge over the tooth tops (scalloped)
-  let ge = 'M118 214'; for (const sd of [-1, 1]) {} ge = ''; { let pts = [], x = 400 - W.reduce((a, b) => a + b, 0); const all = [...[...W].reverse(), ...W]; let xs = [x]; all.forEach(w => { x += w; xs.push(x); });
-    ge = `M${xs[0]} ${gum(xs[0]) - 30}`; for (let i = 0; i < all.length; i++) { const a = xs[i], b2 = xs[i + 1], c = (a + b2) / 2; ge += ` L${a} ${gum(a) + 4} Q${c} ${gum(c) - 12} ${b2} ${gum(b2) + 4}`; } ge += ` L${xs[xs.length - 1]} ${gum(xs[xs.length - 1]) - 30} L${xs[xs.length - 1]} 100 L${xs[0]} 100 Z`; }
-  teeth += `<path d="${ge}" fill="#d9767c"/><path d="${ge}" fill="none" stroke="#c2606a" stroke-width="2"/>`;
-  d += `<g clip-path="url(#m${id})">${teeth}</g>`;
-  // lips
-  d += `<path d="M96 238 Q180 200 300 168 Q350 152 400 166 Q450 152 500 168 Q620 200 704 238 Q560 192 400 184 Q240 192 96 238 Z" fill="url(#ul${id})"/>`;
-  d += `<path d="M96 238 Q240 300 400 304 Q560 300 704 238 Q620 360 400 384 Q180 360 96 238 Z" fill="url(#ll${id})"/>`;
-  d += `<path d="M300 344 Q400 362 500 344" stroke="#fff" stroke-opacity=".28" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M340 172 Q370 162 392 170" stroke="#fff" stroke-opacity=".22" stroke-width="5" fill="none" stroke-linecap="round"/>`;
-  if (after) d += `<path d="M452 214l6 15 15 6-15 6-6 15-6-15-15-6 15-6z" fill="#fff" opacity=".95"/>`;
-  return d;
-}
-$('#smileB').innerHTML = smile(false); $('#smileA').innerHTML = smile(true);
-$('#baR').addEventListener('input', e => $('#baBox').style.setProperty('--x', e.target.value + '%'));
-{ let t0 = null; const box = $('#baBox'); const io = new IntersectionObserver(([en]) => { if (!en.isIntersecting || t0 !== null) return; t0 = performance.now(); const go = now => { const k = Math.min(1, (now - t0) / 1600), v = 50 + Math.sin(k * Math.PI * 2) * 22 * (1 - k); box.style.setProperty('--x', v + '%'); $('#baR').value = v; if (k < 1) requestAnimationFrame(go); }; requestAnimationFrame(go); }, { threshold: .5 }); io.observe(box); }
 // services
 const SVC = [['Осмотр и план лечения', 'Тексеру және емдеу жоспары', 'врач, снимок, точная цена', 'дәрігер, сурет, нақты баға', '0 ₸'],
   ['Лечение кариеса', 'Кариес емдеу', 'с анестезией и пломбой', 'жансыздандыру және пломба', 'от 15 000 ₸'],
@@ -313,8 +255,8 @@ const FAQ = [['Будет больно?', 'Ауырта ма?', 'Нет. Пер�
   ['Есть рассрочка?', 'Бөліп төлеу бар ма?', 'Да, на имплантацию и брекеты — без переплаты.', 'Иә, имплант пен брекетке — үстеме ақысыз.'],
   ['С какого возраста можно ребёнку?', 'Баланы нешеде әкелуге болады?', 'С 2–3 лет. Первый визит — знакомство и игра, без лечения.', '2–3 жастан. Алғашқы келу — танысу және ойын, емдеусіз.']];
 function drawFaq() { $('#faql').innerHTML = FAQ.map((f, i) => `<details${i ? '' : ' open'}><summary>${L(f[0], f[1])}</summary><p>${L(f[2], f[3])}</p></details>`).join(''); }
-const KZ = { n1: 'Бағалар', n2: 'Дейін / кейін', n3: 'Дәрігерлер', n4: 'Байланыс', b1: 'Жазылу', bd1: '0 ₸', bd2: 'тексеру және емдеу жоспары', h1a: 'Тісті емдейміз,', h1b: '<em>қорықпайсыз</em>',
-  lead: 'Астанада тіс емдеу, тазалау, имплант және брекет. Не мазалайтынын таңдаңыз — бағасын бірден көресіз.', b2: 'Бағасын білу', b3: 'Дейін / кейін', f1: 'жыл тәжірибе', f2: 'жыл кепілдік', f3: 'демалыссыз',
+const KZ = { n1: 'Бағалар', n2: 'Қызметтер', n3: 'Дәрігерлер', n4: 'Байланыс', b1: 'Жазылу', bd1: '0 ₸', bd2: 'тексеру және емдеу жоспары', h1a: 'Тісті емдейміз,', h1b: '<em>қорықпайсыз</em>',
+  lead: 'Астанада тіс емдеу, тазалау, имплант және брекет. Не мазалайтынын таңдаңыз — бағасын бірден көресіз.', b2: 'Бағасын білу', b3: 'Біздің дәрігерлер', f1: 'жыл тәжірибе', f2: 'жыл кепілдік', f3: 'демалыссыз',
   ch1: 'Ауыртпай', ch2: '2 жыл кепілдік', ch3: 'Балалар қорықпайды', k1: '5 секундта баға', h2a: 'Сізді не <em>мазалайды?</em>', k2: 'Дейін / кейін', h2b: 'Тартып, <em>көріңіз</em>', bef: 'Дейін', aft: 'Кейін',
   bnote: 'Мысал ретіндегі сурет. Дәрігерлердің жұмыс фотолары — кеңес кезінде.', k3: 'Қызметтер мен бағалар', h2c: 'Бағалар <em>алдын ала</em>', k4: 'Дәрігерлер', h2d: 'Кім <em>емдейді</em>', k5: 'Қабылдау қалай өтеді',
   h2e: 'Үш қадам, <em>тосынсыйсыз</em>', s1: 'WhatsApp-қа жазасыз', s1p: 'Мәселені таңдайсыз — хабарлама дайын.', s2: 'Тегін тексеру', s2p: 'Дәрігер суретті көрсетіп, емдеу басталмай тұрып нақты бағаны айтады.',
@@ -328,7 +270,7 @@ function setLang(l) { lang = l; try { localStorage.setItem('inju-lang', l); } ca
 document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.l));
 setLang(lang);
 // reveal on scroll
-document.querySelectorAll('.sec .kick, .sec h2, .opts, .res, .ba, .st, .box, .faq details').forEach(el => el.classList.add('rv'));
+document.querySelectorAll('.sec .kick, .sec h2, .opts, .res, .st, .box, .faq details').forEach(el => el.classList.add('rv'));
 const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 }) : null;
 document.querySelectorAll('.rv').forEach(el => io ? io.observe(el) : el.classList.add('in'));
 }
