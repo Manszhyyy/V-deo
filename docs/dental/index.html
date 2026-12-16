@@ -102,6 +102,30 @@ h2{font-size:clamp(34px,5.2vw,58px);margin-bottom:30px}
 .doc{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:22px;display:flex;flex-direction:column;gap:10px}
 .av{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font:600 28px Fraunces,serif;color:#fff}
 .doc h3{font-size:24px}.doc p{color:var(--mut);font-size:15px}.doc .y{font-weight:800;color:var(--sea);font-size:14px}
+/* time slots in the price card */
+.slots{display:flex;flex-direction:column;gap:8px;position:relative;z-index:1}
+.slots small{color:#9fb4b4;font-size:13px}
+.sl{display:flex;flex-wrap:wrap;gap:6px}
+.sl button{background:#ffffff12;border:1px solid #ffffff26;color:#e2ecec;border-radius:10px;padding:7px 11px;font:700 13px Manrope;cursor:pointer;transition:background .2s,border-color .2s}
+.sl button.on{background:var(--mint);border-color:var(--mint);color:var(--ink)}
+.sl button b{display:block;font-weight:500;font-size:11px;opacity:.7}
+/* quiz */
+.quiz{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:28px;max-width:760px;box-shadow:0 20px 40px #0f26290d}
+.qbar{height:6px;border-radius:99px;background:var(--mint2);overflow:hidden;margin-bottom:22px}.qbar i{display:block;height:100%;background:var(--sea);transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.qn{font:800 13px Manrope;color:var(--mut);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.quiz h3{font-size:clamp(26px,4vw,36px);margin-bottom:22px}
+.qa{display:flex;gap:12px;flex-wrap:wrap}.qa .btn{min-width:120px}
+.quiz .big{font:500 clamp(44px,7vw,64px) Fraunces,serif;color:var(--sea);line-height:1}
+/* myths */
+.myths{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.myth{perspective:1000px;height:230px;cursor:pointer;background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit}
+.myth .in{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.myth.flip .in{transform:rotateY(180deg)}
+.myth .f,.myth .b{position:absolute;inset:0;border-radius:var(--r);padding:22px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;gap:10px}
+.myth .f{background:var(--paper);border:1px solid var(--line)}.myth .b{background:var(--ink);color:#fff;transform:rotateY(180deg)}
+.myth .tg{font:800 12px Manrope;letter-spacing:.14em;text-transform:uppercase}.myth .f .tg{color:var(--coral)}.myth .b .tg{color:var(--mint)}
+.myth p{font:500 20px/1.3 Fraunces,serif}.myth .b p{font:500 16px/1.5 Manrope;color:#d6e4e4}
+.myth small{margin-top:auto;color:var(--mut);font-size:13px}
 /* steps */
 .steps{display:grid;gap:14px;counter-reset:s}
 @media(min-width:900px){.steps{grid-template-columns:repeat(3,1fr)}}
@@ -131,7 +155,7 @@ footer{padding:34px 0;color:var(--mut);font-size:14px;border-top:1px solid var(-
 <body>
 <div class="bar"><div class="wrap">
   <a class="logo" href="#"><svg viewBox="0 0 40 40" fill="none"><path d="M20 9c-3-3-10-3-11 4-1 6 2 9 3 14 1 4 2 8 4 8s2-6 4-6 2 6 4 6 3-4 4-8c1-5 4-8 3-14-1-7-8-7-11-4z" fill="#fff" stroke="#0f2629" stroke-width="2.4" stroke-linejoin="round"/><circle cx="27" cy="12" r="2.2" fill="#7fd8c4"/></svg>ІНЖУ</a>
-  <nav class="nav"><a href="#pick" data-i="n1">Цены</a><a href="#svc" data-i="n2">Услуги</a><a href="#docs" data-i="n3">Врачи</a><a href="#ct" data-i="n4">Контакты</a></nav>
+  <nav class="nav"><a href="#pick" data-i="n1">Цены</a><a href="#quiz" data-i="n2">Тест</a><a href="#docs" data-i="n3">Врачи</a><a href="#ct" data-i="n4">Контакты</a></nav>
   <div class="lang"><button class="on" data-l="ru">RU</button><button data-l="kz">KZ</button></div>
   <a class="btn dark" href="#pick" data-i="b1">Записаться</a>
 </div></div>
@@ -170,19 +194,31 @@ footer{padding:34px 0;color:var(--mut);font-size:14px;border-top:1px solid var(-
   </div>
 </div></section>
 
+<section class="sec" id="quiz"><div class="wrap">
+  <div class="kick" data-i="k8">Тест за 30 секунд</div>
+  <h2 data-i="h2q">Пора ли вам <em>к стоматологу?</em></h2>
+  <div class="quiz" id="quizb"></div>
+</div></section>
+
 <section class="sec alt" id="svc"><div class="wrap">
   <div class="kick" data-i="k3">Услуги и цены</div>
   <h2 data-i="h2c">Честные цены <em>заранее</em></h2>
   <div class="svc" id="svcl"></div>
 </div></section>
 
-<section class="sec" id="docs"><div class="wrap">
+<section class="sec" id="myths"><div class="wrap">
+  <div class="kick" data-i="k9">Мифы о зубах</div>
+  <h2 data-i="h2m">Нажмите — и узнайте <em>правду</em></h2>
+  <div class="myths" id="mythl"></div>
+</div></section>
+
+<section class="sec alt" id="docs"><div class="wrap">
   <div class="kick" data-i="k4">Врачи</div>
   <h2 data-i="h2d">Кто будет <em>лечить</em></h2>
   <div class="docs" id="docl"></div>
 </div></section>
 
-<section class="sec alt"><div class="wrap">
+<section class="sec"><div class="wrap">
   <div class="kick" data-i="k5">Как проходит приём</div>
   <h2 data-i="h2e">Три шага <em>без сюрпризов</em></h2>
   <div class="steps">
@@ -192,13 +228,13 @@ footer{padding:34px 0;color:var(--mut);font-size:14px;border-top:1px solid var(-
   </div>
 </div></section>
 
-<section class="sec" id="faq"><div class="wrap">
+<section class="sec alt" id="faq"><div class="wrap">
   <div class="kick" data-i="k6">Вопросы</div>
   <h2 data-i="h2f">Часто <em>спрашивают</em></h2>
   <div class="faq" id="faql"></div>
 </div></section>
 
-<section class="sec alt" id="ct"><div class="wrap">
+<section class="sec" id="ct"><div class="wrap">
   <div class="kick" data-i="k7">Контакты</div>
   <h2 data-i="h2g">Ждём <em>вас</em></h2>
   <div class="ct">
@@ -225,15 +261,44 @@ const P = [
   ['kids', ['Ребёнку', 'Балаға'], ['первый визит, молочные зубы', 'алғашқы келу, сүт тістер'], ['Детский приём', 'Балалар қабылдауы'], 'от 6 000 ₸', ['30 минут', '30 минут'], [['Игра вместо страха', 'Қорқыныштың орнына ойын'], ['Детский врач', 'Балалар дәрігері'], ['Подарок после приёма', 'Қабылдаудан кейін сыйлық']]],
   ['urgent', ['Острая боль сейчас', 'Қатты ауырып тұр'], ['примем сегодня', 'бүгін қабылдаймыз'], ['Срочный приём', 'Шұғыл қабылдау'], 'от 10 000 ₸', ['сегодня', 'бүгін'], [['Снимем боль за 1 визит', 'Ауырсынуды бір келгенде басамыз'], ['Без очереди', 'Кезексіз'], ['Потом — спокойный план лечения', 'Кейін — емдеу жоспары']]],
 ];
-let cur = 'pain';
+let cur = 'pain', anim = true, D = 0, T = '';
+const H0 = 9, H1 = 20, dayDate = d => { const x = new Date(); x.setDate(x.getDate() + d); return x; }, openDays = () => (new Date().getHours() + 1 < H1 ? [0, 1, 2] : [1, 2, 3]);
+const dayName = d => d === 0 ? L('Сегодня', 'Бүгін') : d === 1 ? L('Завтра', 'Ертең') : dayDate(d).toLocaleDateString(lang === 'kz' ? 'kk-KZ' : 'ru-RU', { weekday: 'short' });
+function hours() { const from = D === 0 ? new Date().getHours() + 1 : H0, out = []; for (let h = Math.max(H0, from); h <= H1; h++) out.push(h + ':00'); return out; }
 function drawPick() {
   $('#opts').innerHTML = P.map(p => `<button class="opt${p[0] === cur ? ' on' : ''}" data-v="${p[0]}">${L(...p[1])}<small>${L(...p[2])}</small></button>`).join('');
   const p = P.find(x => x[0] === cur), price = lang === 'kz' ? p[4].replace(/^от (.+)$/, '$1-ден') : p[4];
-  const msg = L('Здравствуйте! Хочу записаться: ', 'Сәлеметсіз бе! Жазылғым келеді: ') + L(...p[3]) + ' (' + price + L('). Когда можно прийти?', '). Қашан келуге болады?');
-  $('#res').innerHTML = `<div class="fade" style="display:flex;flex-direction:column;gap:14px;height:100%"><div class="meta"><span>⏱ ${L(...p[5])}</span><span>${L('Цена примерная', 'Баға шамамен')}</span></div><h3>${L(...p[3])}</h3><div class="price">${price}</div><ul>${p[6].map(x => `<li>${L(...x)}</li>`).join('')}</ul>
-    <a class="btn wa" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${L('Записаться в WhatsApp', 'WhatsApp арқылы жазылу')}</a></div>`;
+  const msgOf = w => L('Здравствуйте! Хочу записаться: ', 'Сәлеметсіз бе! Жазылғым келеді: ') + L(...p[3]) + ' (' + price + ').' + (w || L(' Когда можно прийти?', ' Қашан келуге болады?'));
+  if (!openDays().includes(D)) D = openDays()[0];
+  const when = T ? ' ' + L('Удобно: ', 'Ыңғайлы уақыт: ') + dayName(D).toLowerCase() + ' ' + dayDate(D).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + L(' в ', ', сағат ') + T + L('.', '-де.') : '';
+  $('#res').innerHTML = `<div class="${anim ? 'fade' : ''}" style="display:flex;flex-direction:column;gap:14px;height:100%"><div class="meta"><span>⏱ ${L(...p[5])}</span><span>${L('Цена примерная', 'Баға шамамен')}</span></div><h3>${L(...p[3])}</h3><div class="price">${price}</div><ul>${p[6].map(x => `<li>${L(...x)}</li>`).join('')}</ul>
+    <div class="slots"><small>${L('Когда удобно прийти?', 'Қашан келу ыңғайлы?')}</small><div class="sl" id="dl">${openDays().map(d => `<button data-d="${d}" class="${d === D ? 'on' : ''}">${dayName(d)}<b>${dayDate(d).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })}</b></button>`).join('')}</div>
+      <div class="sl" id="tl">${hours().map(h => `<button data-t="${h}" class="${h === T ? 'on' : ''}">${h}</button>`).join('')}</div></div>
+    <a class="btn wa" href="https://wa.me/${WA}?text=${encodeURIComponent(msgOf(when))}" target="_blank" rel="noopener">${L('Записаться в WhatsApp', 'WhatsApp арқылы жазылу')}</a></div>`;
 }
-$('#opts').onclick = e => { const b = e.target.closest('.opt'); if (!b) return; cur = b.dataset.v; drawPick(); };
+$('#opts').onclick = e => { const b = e.target.closest('.opt'); if (!b) return; cur = b.dataset.v; anim = true; drawPick(); };
+$('#res').onclick = e => { const d = e.target.closest('[data-d]'), t = e.target.closest('[data-t]'); if (!d && !t) return; if (d) { D = +d.dataset.d; T = ''; } if (t) T = T === t.dataset.t ? '' : t.dataset.t; anim = false; drawPick(); anim = true; };
+// quiz: five yes/no questions → a result and a ready WhatsApp message
+const Q = [['Кровоточат дёсны, когда чистите зубы?', 'Тісіңізді тазалағанда қызыл иегіңіз қанай ма?'], ['Зубы реагируют на холодное или горячее?', 'Тістеріңіз суыққа немесе ыстыққа сезімтал ма?'],
+  ['Последний раз были у стоматолога больше года назад?', 'Тіс дәрігеріне соңғы рет бір жылдан астам уақыт бұрын бардыңыз ба?'], ['Есть тёмные пятна или налёт на зубах?', 'Тістеріңізде қара дақ немесе қақ бар ма?'], ['Бывает неприятный запах изо рта?', 'Ауыздан жағымсыз иіс шыға ма?']];
+let qi = 0, qy = 0;
+function drawQuiz() { const box = $('#quizb');
+  if (qi < Q.length) { box.innerHTML = `<div class="fade"><div class="qbar"><i style="width:${qi / Q.length * 100}%"></i></div><div class="qn">${L('Вопрос', 'Сұрақ')} ${qi + 1} / ${Q.length}</div><h3>${L(...Q[qi])}</h3>
+      <div class="qa"><button class="btn dark" data-a="1">${L('Да', 'Иә')}</button><button class="btn line" data-a="0">${L('Нет', 'Жоқ')}</button></div></div>`; return; }
+  const r = qy === 0 ? [L('Зубы в порядке!', 'Тістеріңіз сау!'), L('Приходите на профчистку раз в полгода — и всё останется так же.', 'Жарты жылда бір рет кәсіби тазалауға келіп тұрыңыз — сонда тісіңіз әрдайым сау болады.')]
+    : qy <= 2 ? [L('Пора на осмотр', 'Тексеру уақыты келді'), L('Похоже, нужна чистка и проверка. Осмотр у нас бесплатный.', 'Тісті тазалау және тексерілу қажет сияқты. Бізде тексерілу тегін.')]
+    : [L('Лучше не откладывать', 'Кейінге қалдырмаңыз'), L('Несколько признаков сразу — запишитесь на бесплатный осмотр, пока не стало больно.', 'Бірнеше белгі бар — ауырмай тұрып тегін тексеруге жазылыңыз.')];
+  const msg = L(`Здравствуйте! Прошёл тест на сайте: ${qy} из ${Q.length} «да». Хочу на бесплатный осмотр.`, `Сәлеметсіз бе! Сайттағы тестті өттім: ${Q.length} сұрақтың ${qy}-не «иә». Тегін тексеруге жазылғым келеді.`);
+  box.innerHTML = `<div class="fade"><div class="qbar"><i style="width:100%"></i></div><div class="big">${qy} / ${Q.length}</div><h3 style="margin:14px 0 8px">${r[0]}</h3><p style="color:var(--mut);margin-bottom:20px">${r[1]}</p>
+    <div class="qa"><a class="btn wa" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${L('Записаться бесплатно', 'Тегін жазылу')}</a><button class="btn line" data-r="1">${L('Пройти заново', 'Қайта өту')}</button></div></div>`; }
+$('#quizb').onclick = e => { const a = e.target.closest('[data-a]'), r = e.target.closest('[data-r]'); if (a) { qy += +a.dataset.a; qi++; drawQuiz(); } if (r) { qi = 0; qy = 0; drawQuiz(); } };
+// myths: tap a card to flip it
+const MY = [['Если зуб не болит — лечить не нужно.', 'Тіс ауырмаса — емдеудің керегі жоқ.', 'Кариес не болит, пока не дошёл до нерва. Тогда лечение дольше и дороже.', 'Кариес жүйкеге жеткенше ауырмайды. Ауыра бастағанда емдеу ұзағырақ әрі қымбатқа түседі.'],
+  ['Отбеливание портит эмаль.', 'Ағарту эмальді бұзады.', 'Профессиональное отбеливание у врача безопасно для эмали.', 'Дәрігердегі кәсіби ағарту эмаль үшін қауіпсіз.'],
+  ['Молочные зубы лечить не нужно — всё равно выпадут.', 'Сүт тістерін емдеудің керегі жоқ — бәрібір түседі.', 'Больной молочный зуб может повредить постоянный, который растёт под ним.', 'Ауру сүт тісі астынан өсіп келе жатқан тұрақты тісті зақымдауы мүмкін.'],
+  ['Чистка у стоматолога — это больно.', 'Тіс дәрігерінде тіс тазалату ауыртады.', 'Чистка ультразвуком почти не ощущается и занимает около часа.', 'Ультрадыбыспен тазалау дерлік ауыртпайды және шамамен бір сағатқа созылады.']];
+function drawMyths() { $('#mythl').innerHTML = MY.map(m => `<button class="myth"><div class="in"><div class="f"><span class="tg">${L('Миф', 'Миф')}</span><p>«${L(m[0], m[1])}»</p><small>${L('Нажмите, чтобы узнать правду ↻', 'Шындықты білу үшін басыңыз ↻')}</small></div><div class="b"><span class="tg">${L('Правда', 'Шындық')}</span><p>${L(m[2], m[3])}</p></div></div></button>`).join(''); }
+$('#mythl').onclick = e => { const c = e.target.closest('.myth'); if (c) c.classList.toggle('flip'); };
 // services
 const SVC = [['Осмотр и план лечения', 'Тексеру және емдеу жоспары', 'врач, снимок, точная цена', 'дәрігер, сурет, нақты баға', '0 ₸'],
   ['Лечение кариеса', 'Кариес емдеу', 'с анестезией и пломбой', 'жансыздандыру және пломба', 'от 15 000 ₸'],
@@ -255,7 +320,7 @@ const FAQ = [['Будет больно?', 'Ауырта ма?', 'Нет. Пер�
   ['Есть рассрочка?', 'Бөліп төлеу бар ма?', 'Да, на имплантацию и брекеты — без переплаты.', 'Иә, имплант пен брекетке — үстеме ақысыз.'],
   ['С какого возраста можно ребёнку?', 'Баланы нешеде әкелуге болады?', 'С 2–3 лет. Первый визит — знакомство и игра, без лечения.', '2–3 жастан. Алғашқы келу — танысу және ойын, емдеусіз.']];
 function drawFaq() { $('#faql').innerHTML = FAQ.map((f, i) => `<details${i ? '' : ' open'}><summary>${L(f[0], f[1])}</summary><p>${L(f[2], f[3])}</p></details>`).join(''); }
-const KZ = { n1: 'Бағалар', n2: 'Қызметтер', n3: 'Дәрігерлер', n4: 'Байланыс', b1: 'Жазылу', bd1: '0 ₸', bd2: 'тексеру және емдеу жоспары', h1a: 'Тісті емдейміз,', h1b: '<em>қорықпайсыз</em>',
+const KZ = { k8: '30 секундтық тест', h2q: 'Тіс дәрігеріне <em>бару керек пе?</em>', k9: 'Тістер туралы мифтер', h2m: 'Шындықты білу үшін <em>басыңыз</em>', n1: 'Бағалар', n2: 'Тест', n3: 'Дәрігерлер', n4: 'Байланыс', b1: 'Жазылу', bd1: '0 ₸', bd2: 'тексеру және емдеу жоспары', h1a: 'Тісті емдейміз,', h1b: '<em>қорықпайсыз</em>',
   lead: 'Астанада тіс емдеу, тазалау, имплант және брекет. Не мазалайтынын таңдаңыз — бағасын бірден көресіз.', b2: 'Бағасын білу', b3: 'Біздің дәрігерлер', f1: 'жыл тәжірибе', f2: 'жыл кепілдік', f3: 'демалыссыз',
   ch1: 'Ауыртпай', ch2: '2 жыл кепілдік', ch3: 'Балалар қорықпайды', k1: '5 секундта баға', h2a: 'Сізді не <em>мазалайды?</em>', k2: 'Дейін / кейін', h2b: 'Тартып, <em>көріңіз</em>', bef: 'Дейін', aft: 'Кейін',
   bnote: 'Мысал ретіндегі сурет. Дәрігерлердің жұмыс фотолары — кеңес кезінде.', k3: 'Қызметтер мен бағалар', h2c: 'Бағалар <em>алдын ала</em>', k4: 'Дәрігерлер', h2d: 'Кім <em>емдейді</em>', k5: 'Қабылдау қалай өтеді',
@@ -266,7 +331,7 @@ const KZ = { n1: 'Бағалар', n2: 'Қызметтер', n3: 'Дәрігер
 const RU = {}; document.querySelectorAll('[data-i]').forEach(el => { RU[el.dataset.i] = el.innerHTML; });
 function setLang(l) { lang = l; try { localStorage.setItem('inju-lang', l); } catch (e) {} document.documentElement.lang = l === 'kz' ? 'kk' : 'ru';
   document.querySelectorAll('[data-i]').forEach(el => { const v = l === 'kz' ? KZ[el.dataset.i] : RU[el.dataset.i]; if (v != null) el.innerHTML = v; });
-  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l)); drawPick(); drawSvc(); drawDocs(); drawFaq(); }
+  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l)); drawPick(); drawQuiz(); drawMyths(); drawSvc(); drawDocs(); drawFaq(); }
 document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.l));
 setLang(lang);
 // reveal on scroll
