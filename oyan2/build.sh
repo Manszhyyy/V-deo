@@ -14,7 +14,7 @@ node core/render/video.mjs "$HERE" --size 1080x1920 --q "ssaa=${SSAA:-1.5}" --fp
 ffmpeg -v error -y -i "$HERE/out/mix.wav" -af "loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000" -c:a pcm_s24le "$HERE/out/mix_lim.wav"
 ffmpeg -v error -y -i "$HERE/out/video.mp4" -i "$HERE/out/mix_lim.wav" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest "$HERE/$NAME.mp4"   # plain mux (mux.sh wants ffmpeg 7)
 # film grain makes the mux huge: re-encode to a phone-friendly size (GitHub limit is 100 MB)
-ffmpeg -v error -y -i "$HERE/$NAME.mp4" -c:v libx264 -preset slow -crf 24 -maxrate 9M -bufsize 18M -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart "$HERE/$NAME.small.mp4" && mv "$HERE/$NAME.small.mp4" "$HERE/$NAME.mp4"
+ffmpeg -v error -y -i "$HERE/$NAME.mp4" -c:v libx264 -preset slow -crf 18 -maxrate 16M -bufsize 32M -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart "$HERE/$NAME.small.mp4" && mv "$HERE/$NAME.small.mp4" "$HERE/$NAME.mp4"
 node -e "
   import('$LIB/core/render/page.mjs').then(async ({ openDemo, closeServer }) => {
     const { browser, page } = await openDemo('$HERE', { w: 1080, h: 1920 });

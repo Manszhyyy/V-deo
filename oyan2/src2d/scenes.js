@@ -27,16 +27,20 @@ const SEG = [
   { t0: 18.21, box: [B(6, 8, 355, 560, 317)] },
   { t0: 18.88, box: [B(12, 40, 448, 496, 395)] },
   { t0: 19.48, box: [B(3, 155, 127, 266, 199, 0), B(1, 81, 395, 414, 234, 0), B(5, 160, 700, 256, 192, 0)], txt: [T('Ultqa qyzmet', 288, 345, 22, { font: 'thin' }), T('Bilimnen emes', 288, 650, 22, { font: 'thin' }), T('Minezden.', 288, 915, 22, { font: 'thin' })] },
-  { t0: 20.28, txt: [T('Özge tildin bärin bil, öz tilindi qurmette!', 288, 480, 11, { font: 'thin', col: '#333' })] },
-  { t0: 22.55, black: true, txt: [T('Täuelsizdik küni qutty bolsyn!', 288, 512, 10, { font: 'thin', col: '#aaa' })] },
+  { t0: 20.28, txt: [T('Özge tildin bärin bil,', 288, 470, 26, { col: '#222' }), T('öz tilindi qurmette!', 288, 510, 26, { col: BLUE })] },
+  { t0: 22.55, black: true, txt: [T('Täuelsizdik küni', 288, 490, 30, { col: '#fff' }), T('qutty bolsyn!', 288, 532, 30, { col: '#5fc0ff' })] },
 ];
 const DUR = 27.86;
 const CLIP = []; const clipLoads = Array.from({ length: 60 }, (_, i) => new Promise(r => { const im = new Image(); im.onload = () => { CLIP[i] = im; r(); }; im.onerror = r; im.src = `clip/${String(i + 1).padStart(3, '0')}.jpg`; }));
-const IMG = {}; const loads = [...new Set(SEG.flatMap(s => (s.box || []).map(b => b.img)))].map(n => new Promise(r => { const im = new Image(); im.onload = () => { IMG[n] = im; r(); }; im.onerror = r; im.src = `img/${String(n).padStart(2, '0')}.jpg`; }));
+const IMG = {}; const loads = [...new Set(SEG.flatMap(s => (s.box || []).map(b => b.img)))].map(n => new Promise(r => { const im = new Image(); im.onload = () => { IMG[n] = im; r(); }; im.onerror = r; im.src = `imgfull/${String(n).padStart(2, '0')}.jpg`; }));
 const FOC = { 16: .82, 6: .3, 14: .5, 9: .4, 10: .55, 5: .3, 13: .5, 12: .3 };
-function photo(b) { const im = IMG[b.img]; if (!im) return; const x = b.x * K, y = b.y * K, w = b.w * K, h = b.h * K;
-  let sw = im.width, sh = sw * h / w; if (sh > im.height) { sh = im.height; sw = sh * w / h; } const sx = (im.width - sw) / 2, sy = (im.height - sh) * (FOC[b.img] ?? .42);
-  g.save(); g.filter = b.colour ? 'saturate(1.08)' : 'grayscale(1) contrast(1.2) brightness(.9)'; g.drawImage(im, sx, sy, sw, sh, x, y, w, h); g.filter = 'none'; g.restore(); }
+function photo(b) { const im = IMG[b.img]; if (!im) return; const x = b.x * K, y = b.y * K, w = b.w * K, h = b.h * K, fl = b.colour ? 'saturate(1.08)' : 'grayscale(1) contrast(1.2) brightness(.9)';
+  let sw = im.width, sh = sw * h / w; if (sh > im.height) { sh = im.height; sw = sh * w / h; } const kept = (sw * sh) / (im.width * im.height);
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  if (kept > .62) { const sx = (im.width - sw) / 2, sy = (im.height - sh) * (FOC[b.img] ?? .42); g.filter = fl; g.drawImage(im, sx, sy, sw, sh, x, y, w, h); }
+  else { const sx = (im.width - sw) / 2, sy = (im.height - sh) / 2; g.filter = fl + ' blur(22px) brightness(.8)'; g.drawImage(im, sx, sy, sw, sh, x - 20, y - 20, w + 40, h + 40);   // the whole photo, a blurred copy fills the frame
+    const s2 = Math.min(w / im.width, h / im.height), dw = im.width * s2, dh = im.height * s2; g.filter = fl; g.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh); }
+  g.filter = 'none'; g.restore(); }
 function text(o, t) { if (t < (o.at ?? -1) - .02 || (o.until && t >= o.until - .02)) return; g.save(); const sz = o.size * K;
   if (o.font === 'thin') { g.font = `500 ${sz}px Rubik`; } else { g.font = `900 ${sz}px Rubik`; }
   const SX = o.font === 'wide' ? 1.25 : o.font === 'thin' ? 1 : .72; g.fillStyle = o.col || DARK; g.textBaseline = 'middle'; const tw = g.measureText(o.s).width * SX;
