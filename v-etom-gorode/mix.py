@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""«В этом городе…» №1 — sound: the narrator (Charon), chiptune versions of three old public-domain tunes
+"""«В этом городе…» №1 — sound: the narrator (edge-tts ru-RU-DmitryNeural), our own trend-style beats in the dance gaps (drift phonk, trap, EDM house);
+for the sad ending and the A/B card, chiptune versions of three old public-domain tunes
 (Mozart's Rondo alla Turca, Grieg's In the Hall of the Mountain King, the folk song Korobeiniki) plus our own disco riff, synthesized here;
 a till 'ding', an error buzzer, a sad trombone, a fanfare and a 'dun-dun' sting. Music is ducked under the voice.
 Run: LIB=<library> $LIB/.venv/bin/python mix.py   (reads out/events.json written by core/render/events.mjs)"""
@@ -8,6 +9,7 @@ import numpy as np, soundfile as sf, soxr
 HERE = os.path.dirname(os.path.abspath(__file__)); LIB = os.environ['LIB']; sys.path.insert(0, LIB)
 from core.audio.sfx import SR, bp, lp, hp, add, limit, ding, noise
 E = json.load(open(os.path.join(HERE, 'out', 'events.json'))); EV = E['ev']; DUR = float(E['dur']); N = int(round(DUR * SR)) + SR
+NOMUSIC = os.environ.get('NOMUSIC') == '1'
 vo = np.zeros((N, 2), np.float32); mus = np.zeros((N, 2), np.float32); fx = np.zeros((N, 2), np.float32)
 T = lambda d: np.arange(int(d * SR)) / SR
 def env(d, a=.005, r=.08, s=.7):
@@ -68,6 +70,49 @@ def tune(name, d, bpm):
                 if groove in ('chip', 'four') and at + sb / 2 < d: x = hat() * .5; i0 = int((at + sb / 2) * SR); j = min(n, i0 + len(x)); dr[i0:j] += x[:j - i0]
     y = lp(out, 7000) * .35 + dr * .5
     f = int(.08 * SR); y[:f] *= np.linspace(0, 1, f); y[-f:] *= np.linspace(1, 0, f); return y
+
+# --- trend-style beats (our own compositions in today's TikTok styles: drift phonk, trap, EDM house)
+def cowbell(f, d):   # the phonk cowbell: two detuned squares, band-passed, fast decay
+    t = T(d); x = sum(np.sin(2 * np.pi * f * m * t) * g for m, g in ((1, 1), (1.48, .8), (2.5, .25))); return x * np.exp(-t / .11) * .3 * np.minimum(1, t / .002)
+def b808(f, d, glide=0.):
+    t = T(d); ff = f * (1 + glide * np.exp(-t * 12)); x = np.sin(2 * np.pi * np.cumsum(ff) / SR); return np.tanh(3.0 * x) * np.exp(-t / max(.25, d * .7)) * 1.5
+def clap(): t = T(.2); return bp(noise(.2), 900, 5000) * (np.exp(-t / .03) + .5 * np.exp(-np.maximum(0, t - .012) / .04)) * .6
+def ohat(): t = T(.22); return hp(noise(.22), 6000) * np.exp(-t / .07) * .35
+def saw(f, d): t = T(d); return sum(2 * ((f * k * t) % 1) - 1 for k in (1, 1.006, .994)) / 3
+def put(buf, x, at):
+    i0 = int(at * SR)
+    if i0 >= len(buf): return
+    j = min(len(buf), i0 + len(x)); buf[i0:j] += x[:j - i0]
+RIFF = {'disco': 'A4 C5 A4 E5 D5 C5 A4 G4', 'korob': 'E5 E5 D5 C5 E5 E5 G5 F#5', 'night': 'A4 A4 C5 A4 D5 C5 A4 E5'}
+def beat(name, d, bpm):
+    sb = 60 / bpm; n = int(d * SR); out = np.zeros(n); steps = int(d / (sb / 4)) + 1
+    style = {'disco': 'phonk', 'korob': 'phonk', 'night': 'phonk', 'turca': 'trap', 'cancan': 'edm', 'mont': 'edm', 'awk': 'awk'}[name]
+    for i in range(steps):   # 16th-note grid
+        at = i * sb / 4; q = i % 16
+        if style == 'phonk':
+            if q in (0, 6, 10): put(out, kick() * 1.1, at)
+            if q in (4, 12): put(out, clap(), at); put(out, snare() * .5, at)
+            if q % 2 == 0: put(out, hat() * (1 if q % 4 == 0 else .6), at)
+            if q % 2 == 0: nn = RIFF[name].split()[(i // 2) % 8]; put(out, cowbell(hz(nn), sb * .45), at)
+            if q == 0: put(out, b808(hz('A1'), sb * 3.5, .6), at)
+            if q == 8: put(out, b808(hz('F1' if (i // 16) % 2 else 'G1'), sb * 1.8, .4), at)
+        elif style == 'trap':
+            if q in (0, 10): put(out, b808(hz('C2' if (i // 16) % 2 else 'A1'), sb * 2.2, .5), at); put(out, kick() * .6, at)
+            if q == 8: put(out, clap(), at); put(out, snare() * .6, at)
+            if (i // 16) % 2 == 1 and q >= 12: put(out, hat() * .7, at); put(out, hat() * .5, at + sb / 8)   # hat roll
+            elif q % 2 == 0: put(out, hat() * .8, at)
+            if q in (0, 3, 6, 10, 12): nn = ['E5', 'C5', 'A4', 'G4', 'A4'][[0, 3, 6, 10, 12].index(q)]; put(out, (tri(hz(nn), sb * .5) * .6 + sq(hz(nn), sb * .5, .5) * .1) * env(sb * .5, .002, .05, .5), at)
+        elif style == 'edm':
+            if q % 4 == 0: put(out, kick() * 1.1, at)
+            if q % 4 == 2: put(out, ohat(), at)
+            if q in (4, 12): put(out, clap() * .8, at)
+            if q in (2, 6, 10, 14): ch = [['A3', 'C4', 'E4'], ['F3', 'A3', 'C4'], ['C4', 'E4', 'G4'], ['G3', 'B3', 'D4']][(i // 16) % 4]; put(out, lp(sum(saw(hz(c), sb * .4) for c in ch), 3500) * env(sb * .4, .003, .05, .6) * .35, at)
+            if q % 4 == 0: put(out, tri(hz(['A1', 'F1', 'C2', 'G1'][(i // 16) % 4]) * 2, sb * .9) * env(sb * .9, .005, .05, .8) * .5, at)
+        else:   # awk: a lonely, slightly wrong bloop beat
+            if q in (0, 9): put(out, kick() * .6, at)
+            if q in (5, 13): put(out, sq(hz('D#5') if q == 5 else hz('C#5'), .12, .5) * env(.12, .002, .04, .5) * .2, at)
+    lo = lp(out, 150); out = out + lo * .8   # more low end
+    out = np.tanh(out * 1.5) * .85; f = int(.04 * SR); out[:f] *= np.linspace(0, 1, f); out[-f:] *= np.linspace(1, 0, f); return out
 def trombone():
     out = []
     for k, (n, d) in enumerate([('A#3', .45), ('A3', .45), ('G#3', .45), ('G3', 1.5)]):
@@ -95,7 +140,10 @@ for e in EV:
         x, sr = sf.read(os.path.join(HERE, 'vo', e['id'] + '.wav'), dtype='float32')
         if sr != SR: x = soxr.resample(x, sr, SR)
         add(vo, x * 1.0, t, 1.0, 0)
-    elif ty == 'tune': add(mus, tune(e['name'], e['d'], e['bpm']) * (.55 if e['name'] in ('sad', 'lull') else .7), t, 1.0, 0)
+    elif ty == 'tune':
+        if NOMUSIC and e['name'] not in ('sad', 'lull'): continue
+        x = tune(e['name'], e['d'], e['bpm']) * .55 if e['name'] in ('sad', 'lull') else beat(e['name'], e['d'], e['bpm']) * 1.15
+        add(mus, x, t, 1.0, 0)
     elif ty == 'ding': add(fx, ding(1.0) * .7, t, 1.0, .2)
     elif ty == 'buzz': add(fx, buzz(), t, 1.0, 0)
     elif ty == 'trombone': add(fx, trombone(), t, 1.0, 0)
@@ -103,8 +151,8 @@ for e in EV:
     elif ty == 'sting': add(fx, sting() * .8, t, 1.0, 0)
     elif ty == 'roll': add(fx, roll(e['d']) * .6, t, 1.0, -.2)
 # duck the music under the voice (smooth)
-lev = np.abs(vo).max(1); k = int(.12 * SR); lev = np.convolve(lev, np.ones(k) / k, 'same'); duck = 1 - .5 * np.clip(lev / .05, 0, 1)
+lev = np.abs(vo).max(1); k = int(.12 * SR); lev = np.convolve(lev, np.ones(k) / k, 'same'); duck = 1 - .75 * np.clip(lev / .05, 0, 1)   # the trend format: the music steps back while the voice talks
 duck = np.convolve(duck, np.ones(k) / k, 'same')
 out = vo * 1.0 + mus * duck[:, None] + fx
 out = limit(out[:int(round(DUR * SR))], .9)
-sf.write(os.path.join(HERE, 'out', 'mix.wav'), out, SR); print('mix.wav', round(len(out) / SR, 2), 's')
+sf.write(os.path.join(HERE, 'out', 'mix_nomusic.wav' if NOMUSIC else 'mix.wav'), out, SR); print('mix.wav', round(len(out) / SR, 2), 's')

@@ -200,9 +200,10 @@ const vac = vacuum();
 const ALL = [cashier, guy, baba, mayor, me, barber, dentist, ...fans];
 
 // ================================================================ music map (the same table drives mix.py through window.EV)
-const TUNE = { disco: 128, turca: 132, cancan: 150, korob: 144, night: 160, sad: 84, lull: 120 };
-const MUS = [['disco', b0('hook') + .1, b1('hook') - .1], ['turca', b0('baba'), b1('baba')], ['cancan', b0('mayor'), b1('mayor')],
-  ['korob', b0('vac') + 2.2, b1('mont')], ['night', b0('night'), b1('night') + .3], ['sad', b0('mop') + .2, b1('mop')], ['lull', b0('ab'), DUR]];
+// dance windows (after each line) get loud music in a trend style; the names are our own beats made in mix.py
+const TUNE = { disco: 130, turca: 140, cancan: 126, korob: 145, mont: 126, night: 160, awk: 100, sad: 84, lull: 120 };
+const MUS = [['disco', WIN.hook.a, WIN.hook.b], ['turca', WIN.baba.a, WIN.baba.b], ['cancan', WIN.mayor.a, WIN.mayor.b], ['awk', WIN.me.a, WIN.me.b],
+  ['korob', WIN.vac.a, WIN.vac.b + .25], ['mont', WIN.mont.a, WIN.mont.b], ['night', WIN.night.a, WIN.night.b + .2], ['sad', WIN.mop.a - .3, WIN.mop.b], ['lull', WIN.ab.a - .5, DUR]];
 const musAt = (t) => { for (const [n, a, b] of MUS) if (t >= a && t < b) return { n, ph: (t - a) * TUNE[n] / 60 }; return null; };
 const phOf = (n, t) => { const m = MUS.find(x => x[0] === n); return Math.max(0, (t - m[1]) * TUNE[n] / 60); };
 
@@ -219,40 +220,40 @@ function act(t) {
   place(cashier, 1.25, -2.45, 0); dance(cashier, 'idle', 0, t); faceFor(cashier, t, 'smile'); matShow(-1, false); screenShow('pay', 0);
   const beatLit = (n) => Math.floor(phOf(n, t)) % 4;
   if (s === 'hook') {
-    place(guy, 0, 0, .25); const k = pay(t, b0(s) + .3, 2.6); dance(guy, k < 1 ? 'disco' : 'cheer', phOf('disco', t), t); faceFor(guy, t, k < 1 ? 'happy' : 'happy');
+    place(guy, 0, 0, .25); const k = pay(t, WIN[s].a, WIN[s].b - WIN[s].a - .35); dance(guy, t < WIN[s].a ? 'idle' : k < 1 ? 'disco' : 'cheer', phOf('disco', t), t); faceFor(guy, t, k < 1 ? 'happy' : 'happy');
     screenShow(k < 1 ? 'pay' : 'paid', k); matShow(k < 1 ? beatLit('disco') : -1, k >= 1); dance(cashier, k < 1 ? 'clap' : 'cheer', phOf('disco', t), t); faceFor(cashier, t, 'happy');
     fans.forEach((f, i) => { place(f, -3.4 + i * .9, .6 + (i % 2) * .5, .6); dance(f, 'idle', 0, t + i); faceFor(f, t, 'smile'); });
     cam(.9, 2.3, 6.6, .45, 1.15, -.9, u, .12); }
   else if (s === 'baba') {
-    place(baba, 0, 0, .15); const k = pay(t, b0(s) + .3, 4.2); dance(baba, k < 1 ? 'turca' : 'cheer', phOf('turca', t), t); faceFor(baba, t, k < 1 ? 'happy' : 'happy');
+    place(baba, 0, 0, .15); const k = pay(t, WIN[s].a, WIN[s].b - WIN[s].a - .35); dance(baba, t < WIN[s].a ? 'idle' : k < 1 ? 'turca' : 'cheer', phOf('turca', t), t); faceFor(baba, t, k < 1 ? 'happy' : 'happy');
     screenShow(k < 1 ? 'pay' : 'paid', k); matShow(k < 1 ? beatLit('turca') : -1, k >= 1); dance(cashier, 'clap', phOf('turca', t), t); faceFor(cashier, t, 'wow');
     cam(.7, 1.9, 5.2, .5, 1.1, -.8, u, .1); }
   else if (s === 'mayor') {
-    props.car.visible = true; place(mayor, .2, .2, -.1); const k = pay(t, b0(s) + .3, 4.4); dance(mayor, k < 1 ? 'cancan' : 'cheer', phOf('cancan', t), t); faceFor(mayor, t, 'happy');
+    props.car.visible = true; place(mayor, .2, .2, -.1); const k = pay(t, WIN[s].a, WIN[s].b - WIN[s].a - .35); dance(mayor, t < WIN[s].a ? 'idle' : k < 1 ? 'cancan' : 'cheer', phOf('cancan', t), t); faceFor(mayor, t, 'happy');
     screenShow(k < 1 ? 'pay' : 'paid', k); matShow(k < 1 ? beatLit('cancan') : -1, k >= 1); dance(cashier, 'clap', phOf('cancan', t), t); faceFor(cashier, t, 'wow');
     fans.forEach((f, i) => { place(f, 1.9 + i * .55, -.4 + i * .5, -1.1); dance(f, 'clap', phOf('cancan', t) + i * .3, t); faceFor(f, t, 'happy'); });
     cam(-.5, 2.0, 6.4, -.3, 1.0, -.8, u, .08); }
-  else if (s === 'me') { place(me, 0, 0, 0); dance(me, 'stiff', lt * 2.2, t); faceFor(me, t, 'wow'); screenShow('pay', clamp(lt * .03, 0, .03)); matShow(Math.floor(lt * 2) % 4, false); faceFor(cashier, t, 'sad'); cam(.5, 1.8, 4.6, .45, 1.1, -.8, u, .1); }
+  else if (s === 'me') { place(me, 0, 0, 0); dance(me, t < WIN[s].a - .8 ? 'idle' : 'stiff', phOf('awk', t) * 1.6, t); faceFor(me, t, 'wow'); screenShow('pay', clamp(lt * .03, 0, .03)); matShow(Math.floor(lt * 2) % 4, false); faceFor(cashier, t, 'sad'); cam(.5, 1.8, 4.6, .45, 1.1, -.8, u, .1); }
   else if (s === 'fail') { place(me, 0, 0, 0); dance(me, 'slump', 0, t); faceFor(me, t, 'sad'); screenShow('no'); matShow(-1, false); dance(cashier, 'idle', 0, t); faceFor(cashier, t, 'sad');
     cam(.6, 1.75, 2.6, .9, 1.4, -1.6, u, .15); }
-  else if (s === 'vac') { place(me, -.95, -1.3, .6); dance(me, 'shock', 0, t); faceFor(me, t, 'wow'); vac.root.visible = true; const a = clamp(lt / 2.0, 0, 1);
+  else if (s === 'vac') { place(me, -.95, -1.3, .6); dance(me, 'shock', 0, t); faceFor(me, t, 'wow'); vac.root.visible = true; const a = clamp(lt / Math.min(2.0, WIN.vac.a - b0('vac')), 0, 1);
     vac.root.position.set(lerp(-3.5, 0, eo(a)), 0, lerp(1.5, 0, eo(a))); vac.root.rotation.y = lerp(1.2, 0, eo(a)); vac.body.rotation.set(0, 0, 0); vac.body.position.y = 0; vacEyes(vac, a < 1 ? 'look' : 'happy', t);
-    if (lt > 2.2) { vacDance(phOf('korob', t)); matShow(beatLit('korob'), false); screenShow('pay', clamp((t - b0('vac') - 2.2) / 3.2, 0, 1)); }
+    if (t >= WIN.vac.a) { vacDance(phOf('korob', t)); matShow(beatLit('korob'), false); screenShow('pay', clamp((t - WIN.vac.a) / (WIN.vac.b - WIN.vac.a), 0, 1)); }
     faceFor(cashier, t, 'wow'); cam(.3, 1.6, 4.8, .1, .7, -.6, u, .12); }
-  else if (s === 'paid') { vac.root.visible = true; vac.root.position.set(0, 0, 0); vac.root.rotation.y = 0; const k = clamp((t - b0('vac') - 2.2) / 3.2, 0, 1);
-    vacDance(phOf('korob', t)); vacEyes(vac, 'happy', t); screenShow(k < 1 ? 'pay' : 'paid', k); matShow(k < 1 ? beatLit('korob') : -1, k >= 1);
+  else if (s === 'paid') { vac.root.visible = true; vac.root.position.set(0, 0, 0); vac.root.rotation.y = 0; const k = 1;
+    vacDance(phOf('korob', Math.min(t, WIN.vac.b + .2)) + Math.max(0, t - WIN.vac.b - .2) * 1.5); vacEyes(vac, 'happy', t); screenShow(k < 1 ? 'pay' : 'paid', k); matShow(k < 1 ? beatLit('korob') : -1, k >= 1);
     place(me, -1.4, -.5, .6); dance(me, k < 1 ? 'shock' : 'cheer', phOf('korob', t), t); faceFor(me, t, k < 1 ? 'wow' : 'happy'); dance(cashier, k < 1 ? 'clap' : 'cheer', phOf('korob', t), t); faceFor(cashier, t, 'happy');
     cam(.2, 1.15, 3.6, .35, .7, -.7, u, .1); }
   else if (s === 'mont') { const ws = WORDS.v8 || [], vt = VO.find(v => v.id === 'v8').t, cuts = [b0(s), ws[10] ? vt + ws[10].s - .1 : b0(s) + 3.5, ws[12] ? vt + ws[12].s - .1 : b0(s) + 5.2, b1(s)];
     const i = t < cuts[1] ? 0 : t < cuts[2] ? 1 : 2, lu = (t - cuts[i]) / (cuts[i + 1] - cuts[i]), key = ['ice', 'barber', 'dent'][i]; props[key].visible = true;
-    vac.root.visible = true; vac.root.position.set(0, 0, 0); vac.root.rotation.y = 0; vacDance(phOf('korob', t) * 1.2 + i); vacEyes(vac, 'happy', t); const k = clamp(lu * 1.25, 0, 1); screenShow(k < 1 ? 'pay' : 'paid', k); matShow(k < 1 ? beatLit('korob') : -1, k >= 1);
-    place(me, 1.5, -.3, -.5); dance(me, 'cheer', phOf('korob', t), t); faceFor(me, t, 'happy');
-    if (key === 'barber') { place(barber, -.6, -1.7, .2); dance(barber, 'clap', phOf('korob', t), t); faceFor(barber, t, 'wow'); }
-    if (key === 'dent') { place(dentist, -.55, -1.3, .3); dance(dentist, 'clap', phOf('korob', t), t); faceFor(dentist, t, 'wow'); }
+    vac.root.visible = true; vac.root.position.set(0, 0, 0); vac.root.rotation.y = 0; vacDance(t >= WIN.mont.a ? phOf('mont', t) : t * 1.2 + i); vacEyes(vac, 'happy', t); const k = clamp(lu * 1.25, 0, 1); screenShow(k < 1 ? 'pay' : 'paid', k); matShow(k < 1 ? beatLit('korob') : -1, k >= 1);
+    place(me, 1.5, -.3, -.5); dance(me, 'cheer', t * 2, t); faceFor(me, t, 'happy');
+    if (key === 'barber') { place(barber, -.6, -1.7, .2); dance(barber, 'clap', t * 2, t); faceFor(barber, t, 'wow'); }
+    if (key === 'dent') { place(dentist, -.55, -1.3, .3); dance(dentist, 'clap', t * 2, t); faceFor(dentist, t, 'wow'); }
     cam(.3 + i * .1, 1.7, 4.4, -.35, .75, -.8, lu, .1); }
   else if (s === 'night') { lightDay(.18); scene.background.set('#0b0d24'); disco.visible = true; ball.rotation.y = t * 1.2;
     spots.forEach((sp, i) => { sp.intensity = 60; sp.target.position.set(Math.sin(t * 1.5 + i * 2) * 1.5, 0, Math.cos(t * 1.3 + i) * 1.2); });
-    vac.root.visible = true; vac.root.position.set(0, 0, 0); vacDance(phOf('night', t) * 1.1); vacEyes(vac, 'happy', t); screenShow('pay', clamp(u * .95, 0, 1)); matShow(Math.floor(phOf('night', t)) % 4, false);
+    vac.root.visible = true; vac.root.position.set(0, 0, 0); vacDance(t >= WIN.night.a ? phOf('night', t) : t * 1.4); vacEyes(vac, 'happy', t); screenShow('pay', clamp(u * .95, 0, 1)); matShow(Math.floor(phOf('night', t)) % 4, false);
     dance(cashier, 'sleep', 0, t); faceFor(cashier, t, 'sleep'); place(me, -1.3, .8, .5); dance(me, 'sleep', 0, t); me.body.position.y = -.25; faceFor(me, t, 'sleep');
     cam(.4, 1.3 + u * .5, 4.2, .3, .7, -.6, u, .1); }
   else if (s === 'house') { vac.root.visible = true; vac.root.position.set(60, 0, 3.2); vac.root.rotation.y = 0; vacDance(t * 2); vacEyes(vac, 'happy', t);
@@ -299,8 +300,8 @@ function render(t) {
 // events for the mix: voice lines, tunes, payment dings, the sad trombone, the reveal sting
 const EV = []; for (const v of VO) EV.push({ t: +v.t.toFixed(3), type: 'vo', id: v.id });
 for (const [n, a, b] of MUS) EV.push({ t: +a.toFixed(3), type: 'tune', name: n, d: +(b - a).toFixed(3), bpm: TUNE[n] });
-for (const [s, a, d] of [['hook', .3, 2.6], ['baba', .3, 4.2], ['mayor', .3, 4.4]]) EV.push({ t: +(b0(s) + a + d).toFixed(3), type: 'ding' });
-EV.push({ t: +(b0('vac') + 2.2 + 3.2).toFixed(3), type: 'ding' }); { const ws = WORDS.v8 || [], vt = VO.find(v => v.id === 'v8').t, c = [b0('mont'), ws[10] ? vt + ws[10].s - .1 : b0('mont') + 3.5, ws[12] ? vt + ws[12].s - .1 : b0('mont') + 5.2, b1('mont')];
+for (const s of ['hook', 'baba', 'mayor']) EV.push({ t: +(WIN[s].b - .35).toFixed(3), type: 'ding' });
+EV.push({ t: +(b0('paid') + .02).toFixed(3), type: 'ding' }); { const ws = WORDS.v8 || [], vt = VO.find(v => v.id === 'v8').t, c = [b0('mont'), ws[10] ? vt + ws[10].s - .1 : b0('mont') + 3.5, ws[12] ? vt + ws[12].s - .1 : b0('mont') + 5.2, b1('mont')];
   for (let i = 0; i < 3; i++) EV.push({ t: +(c[i] + (c[i + 1] - c[i]) * .8).toFixed(3), type: 'ding' }); }
 EV.push({ t: +(b0('fail') + .1).toFixed(3), type: 'buzz' }, { t: +(b0('fail') + .35).toFixed(3), type: 'trombone' }, { t: +(b0('house') + .3).toFixed(3), type: 'fanfare' }, { t: +(b0('owner') + (b1('owner') - b0('owner')) * .45).toFixed(3), type: 'sting' });
 EV.push({ t: +b0('vac').toFixed(3), type: 'roll', d: 2.0 });
