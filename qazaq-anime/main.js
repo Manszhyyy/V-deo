@@ -4,59 +4,53 @@
 import { clamp, seg, ss, eio, eo, lerp, hash, TAU } from '/core/lib.js';
 const W = 1080, H = 1920, QS = new URLSearchParams(location.search);
 const cv = document.getElementById('ov'); const g = cv.getContext('2d');
-// ---------------------------------------------------------------- timing (155 BPM): a muffled open, a first hit, a build, the drop at beat 16
-const BPM = 155, BT = 60 / BPM, DROP = 16 * BT;
-// [image, beats, move]: move = zin (slow zoom in), zout, drift, shake, punch (hard zoom + shake + blur), slide, fadeover, pulse
-// athletes (a1 Шавкат, a2 Головкин, a3, a4, a5 — the author's photos redrawn in anime by FLUX Kontext) first; drawn heroes fill in if one is missing
-const PLAN = [['a1', 3, 'zin'], ['a3', 2, 'drift'], ['a2', 2, 'shake'], ['a5', 3, 'zout'], ['a4', 3, 'drift'], ['a2', 2, 'zin'], ['a3', 1, 'zin'],
-  ['a1', 2, 'punch'], ['a5', 2, 'slide'], ['a4', 2, 'fadeover'], ['a2', 2, 'pulse'], ['a3', 2, 'pulse'], ['a5', 2, 'drift'],
-  ['a4', 1, 'punch'], ['a2', 1, 'punch'], ['a3', 1, 'punch'], ['a1', 5, 'final']];
-const SH = []; { let t = 0; for (const [img, b, mv] of PLAN) { SH.push({ img, mv, t0: t, t1: t + b * BT }); t += b * BT; } }
-const DUR = +(SH[SH.length - 1].t1 + .4).toFixed(2);
-const IMG = {}; const IDS = [...new Set(PLAN.map(p => p[0]))];
-const loads = IDS.map(n => new Promise(r => { const im = new Image(); im.onload = () => { IMG[n] = im; r(); }; im.onerror = r; im.src = n.startsWith('a') ? `ath/${n}.png` : `img/${n}.png`; }));
-const pick = n => IMG[n] || IMG[n === 'a1' ? 'a5' : IDS.find(k => IMG[k])];   // a missing picture falls back to one we have
+// ---------------------------------------------------------------- the reference's own structure, frame by frame:
+// 0–5.33 s: one group shot, the camera slowly drifting along the faces; 5.33: a hard cut (the drop) to a big close-up;
+// then slow dissolves (double exposure) from portrait to portrait; an almost black-and-white, cold blue-grey look.
+const BPM = 135, BT = 60 / BPM, DROP = 12 * BT;   // 5.33 s, as in the reference
+const XF = .45;   // dissolve length
+// [image, length in seconds]; the first is the group, then the portraits after the drop
+const SEQ = [['a1', 1.4], ['a2', 1.75], ['a4', 1.6], ['a3', 1.6], ['a5', 1.9]];
+const SH = [{ img: 'group', t0: 0, t1: DROP }]; { let t = DROP; for (const [img, d] of SEQ) { SH.push({ img, t0: t, t1: t + d }); t += d; } }
+const DUR = +(SH[SH.length - 1].t1 + .2).toFixed(2);
+const IDS = ['a1', 'a2', 'a3', 'a4', 'a5']; const IMG = {};
+const loads = IDS.map(n => new Promise(r => { const im = new Image(); im.onload = () => { IMG[n] = im; r(); }; im.onerror = r; im.src = `ath/${n}.png`; }));
+const pick = n => IMG[n] || IMG[n === 'a1' ? 'a5' : IDS.find(k => IMG[k])];
+const FOC = { a1: [.5, .3], a2: [.6, .42], a3: [.5, .3], a4: [.5, .28], a5: [.45, .3] };   // where the face is (x, y as a share of the picture)
 // ---------------------------------------------------------------- drawing
-function cover(im, z, dx = 0, dy = 0, blur = 0, a = 1) { if (!im) return; const w = W * z, h = w * im.height / im.width, hh = Math.max(h, H * z), ww = hh * im.width / im.height;
-  g.save(); g.globalAlpha = a; g.filter = `${blur > .3 ? `blur(${blur}px) ` : ''}saturate(.72) contrast(1.18) brightness(1.02)`; g.drawImage(im, (W - ww) / 2 + dx, (H - hh) / 2 + dy, ww, hh); g.filter = 'none'; g.restore(); }
-const kickAt = t => { const ph = (t / BT) % 1; return Math.exp(-ph * 7); };   // 1 on each beat, fading
-function shot(s, t) {
-  const u = clamp((t - s.t0) / (s.t1 - s.t0), 0, 1), lt = t - s.t0, im = pick(s.img); let z = 1.06, dx = 0, dy = 0, blur = 0;
-  const shake = (k) => { dx += (hash(Math.floor(t * 40)) - .5) * 40 * k; dy += (hash(Math.floor(t * 40) + 9) - .5) * 40 * k; };
-  switch (s.mv) {
-    case 'zin': z = 1.04 + .1 * eio(u); break;
-    case 'zout': z = 1.2 - .14 * eo(u); break;
-    case 'drift': z = 1.1; dx = lerp(-40, 40, u); dy = Math.sin(u * 3) * 14; break;
-    case 'shake': z = 1.1; shake(.5 + .5 * kickAt(t)); break;
-    case 'punch': z = 1.5 - .4 * eo(clamp(lt / .25, 0, 1)) + .04 * u; blur = 10 * (1 - clamp(lt / .18, 0, 1)); shake(1.2 * Math.exp(-lt * 6) + .3 * kickAt(t)); break;
-    case 'slide': z = 1.1; dx = lt < .18 ? (1 - eo(lt / .18)) * W * .8 : 0; blur = lt < .18 ? 14 * (1 - lt / .18) : 0; break;
-    case 'pulse': z = 1.08 + .05 * kickAt(t); break;
-    case 'fadeover': z = 1.08 + .04 * u; break;
-    case 'final': z = 1.35 - .25 * eo(clamp(lt / .5, 0, 1)) + .03 * u; shake(.8 * Math.exp(-lt * 5)); break;
-  }
-  if (s.mv === 'fadeover') { const prev = SH[SH.indexOf(s) - 1]; cover(pick(prev.img), 1.12, 0, 0, 0, 1); cover(im, z, dx, dy, blur, clamp(lt / .3, 0, 1)); }
-  else cover(im, z, dx, dy, blur);
-}
+const LOOK = 'grayscale(.82) sepia(.12) hue-rotate(185deg) saturate(1.4) contrast(1.28) brightness(.98)';   // grey with a cold blue cast
+function face(n, cx, cy, h, a = 1) {   // draw a picture so that its face sits at (cx, cy), picture height h
+  const im = pick(n); if (!im || a <= 0) return; const [fx, fy] = FOC[n] || [.5, .3], w = h * im.width / im.height;
+  g.save(); g.globalAlpha = a; g.filter = LOOK; g.drawImage(im, cx - fx * w, cy - fy * h, w, h); g.filter = 'none'; g.restore(); }
+// the group: each face cut into a tall strip with soft sides, then the strips overlap in one row
+const STRIP = {}; function makeStrips() { for (const n of IDS) { const im = pick(n), [fx, fy] = FOC[n] || [.5, .3]; if (!im) continue; const c = document.createElement('canvas'); c.width = 620; c.height = 1500; const q = c.getContext('2d');
+    const h = 1500 * 1.25, w = h * im.width / im.height; q.filter = LOOK; q.drawImage(im, 310 - fx * w, 560 - fy * h, w, h); q.filter = 'none';
+    q.globalCompositeOperation = 'destination-in'; const m = q.createLinearGradient(0, 0, 620, 0); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(.22, '#000'); m.addColorStop(.78, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = m; q.fillRect(0, 0, 620, 1500);
+    const mv = q.createLinearGradient(0, 0, 0, 1500); mv.addColorStop(0, 'rgba(0,0,0,0)'); mv.addColorStop(.12, '#000'); mv.addColorStop(.8, '#000'); mv.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = mv; q.fillRect(0, 0, 620, 1500); STRIP[n] = c; } }
+function groupShot(t) {   // the row of faces; the camera drifts along it to the right and a little in (as in the reference)
+  const u = t / DROP, z = 1.0 + .08 * u, row = ['a3', 'a2', 'a5', 'a4', 'a1'], gap = 430, pan = lerp(0, gap * 2.2, eio(u));
+  g.save(); g.translate(540, 960); g.scale(z, z); g.translate(-540, -960);
+  row.forEach((n, i) => { const c = STRIP[n] || STRIP[IDS.find(k => STRIP[k])]; if (!c) return; const k = [.95, 1.05, .9, 1.0, 1.1][i], x = 120 + i * gap - pan, y = 960 + (i % 2 ? 60 : -40);
+    g.drawImage(c, x - 310 * k, y - 750 * k, 620 * k, 1500 * k); });
+  g.restore(); }
+function portrait(s, t, a = 1) { const u = clamp((t - s.t0) / (s.t1 - s.t0 + XF), 0, 1); face(s.img, 540, 760 - 30 * u, 2050 * (1.02 + .06 * u), a); }
 function grade(t) {
-  g.save(); g.globalCompositeOperation = 'soft-light'; g.fillStyle = 'rgba(40,80,140,.55)'; g.fillRect(0, 0, W, H); g.restore();   // cold blue-grey
-  const vg = g.createRadialGradient(W / 2, H * .45, H * .25, W / 2, H / 2, H * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.65)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
-  g.save(); g.globalAlpha = .09; for (let i = 0; i < 300; i++) { g.fillStyle = i % 2 ? '#fff' : '#000'; g.fillRect(hash(i + Math.floor(t * 24) * 13) * W, hash(i * 7 + Math.floor(t * 24)) * H, 3, 3); } g.restore(); }
-function bloom() { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .18; g.filter = 'blur(24px) brightness(1.2)'; g.drawImage(cv, 0, 0); g.filter = 'none'; g.restore(); }
-function title(t, s) { const lt = t - s.t0; if (lt < .35) return; const a = clamp((lt - .35) / .12, 0, 1), k = 1.6 - .6 * eo(a);
-  g.save(); g.translate(W / 2, H * .78); g.scale(k, k); g.globalAlpha = a; g.font = '900 220px Inter'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.lineWidth = 14; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText('QAZAQ', 0, 0); g.fillStyle = '#fff'; g.fillText('QAZAQ', 0, 0); g.restore(); }
+  g.save(); g.globalCompositeOperation = 'soft-light'; g.fillStyle = 'rgba(60,90,140,.6)'; g.fillRect(0, 0, W, H); g.restore();
+  const vg = g.createRadialGradient(W / 2, H * .42, H * .22, W / 2, H / 2, H * .72); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(2,4,8,.85)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .12; g.filter = 'blur(26px)'; g.drawImage(cv, 0, 0); g.filter = 'none'; g.restore();   // soft glow
+  g.save(); g.globalAlpha = .07; for (let i = 0; i < 260; i++) { g.fillStyle = i % 2 ? '#fff' : '#000'; g.fillRect(hash(i + Math.floor(t * 24) * 13) * W, hash(i * 7 + Math.floor(t * 24)) * H, 2, 2); } g.restore(); }
 function render(t) {
-  t = clamp(t, 0, DUR - .01); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-  const s = SH.find(x => t >= x.t0 && t < x.t1) || SH[SH.length - 1]; shot(s, t);
-  if (t < BT * 3) { g.fillStyle = `rgba(0,0,0,${.55 * (1 - t / (BT * 3))})`; g.fillRect(0, 0, W, H); }   // the muffled open is darker
-  bloom(); grade(t);
-  if (s.mv === 'final') title(t, s);
-  const lt = t - s.t0, big = Math.abs(s.t0 - DROP) < .01 || s.mv === 'final', fl = big ? .9 : (s.t0 > 0 ? .45 : 0);
-  if (lt < .1 && fl) { g.fillStyle = `rgba(255,255,255,${fl * (1 - lt / .1)})`; g.fillRect(0, 0, W, H); }
-  if (t > DUR - .5) { g.fillStyle = `rgba(0,0,0,${(t - (DUR - .5)) / .5})`; g.fillRect(0, 0, W, H); }
+  t = clamp(t, 0, DUR - .01); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#04060a'; g.fillRect(0, 0, W, H);
+  if (t < DROP) groupShot(t);
+  else { const i = SH.findIndex((x, k) => k > 0 && t >= x.t0 && t < x.t1), k = i < 0 ? SH.length - 1 : i, s = SH[k], nx = SH[k + 1];
+    portrait(s, t, 1);
+    if (nx && t > s.t1 - XF) portrait(nx, t, (t - (s.t1 - XF)) / XF);   // double-exposure dissolve into the next face
+  }
+  grade(t);
+  if (t > DUR - .45) { g.fillStyle = `rgba(0,0,0,${(t - (DUR - .45)) / .45})`; g.fillRect(0, 0, W, H); }
 }
-await Promise.all(loads); await document.fonts.load('900 220px Inter');
+await Promise.all(loads); makeStrips();
 window.render = render; window.DUR = DUR;
-window.EV = [{ t: 0, type: 'beat', bpm: BPM, drop: +DROP.toFixed(3), cuts: SH.map(s => +s.t0.toFixed(3)), final: +SH[SH.length - 1].t0.toFixed(3) }];
+window.EV = [{ t: 0, type: 'beat', bpm: BPM, drop: +DROP.toFixed(3), cuts: SH.map(s => +s.t0.toFixed(3)), final: +(DUR - .2).toFixed(3) }];
 window.SUBS_CUES = [];
-render(+(QS.get('t') ?? 6.5)); window.READY = true;
+render(+(QS.get('t') ?? 6)); window.READY = true;

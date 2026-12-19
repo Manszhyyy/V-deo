@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); LIB = os.environ['LIB']; sys.
 from core.audio.sfx import SR, bp, lp, hp, limit, noise
 E = json.load(open(os.path.join(HERE, 'out', 'events.json'))); DUR = float(E['dur']); ev = [e for e in E['ev'] if e['type'] == 'beat'][0]
 BPM, DROP, CUTS, FIN = ev['bpm'], ev['drop'], ev['cuts'], ev['final']; B = 60 / BPM
-N = int(DUR * SR) + SR; rng = np.random.default_rng(9)
+DB = int(round(DROP / B)); N = int(DUR * SR) + SR; rng = np.random.default_rng(9)
 T = lambda d: np.arange(int(round(d * SR))) / SR
 def buf(): return np.zeros(N)
 def put(b, x, at, gain=1.):
@@ -31,10 +31,10 @@ drums, bass, bell = buf(), buf(), buf()
 nbeats = int(FIN / B) + 1
 for k in range(nbeats):
     at = k * B; bar = k // 4; q = k % 4
-    put(drums, kick(), at, 1. if (q in (0, 2) or k >= 16) else 0.)
+    put(drums, kick(), at, 1. if (q in (0, 2) or k >= DB) else 0.)
     if q in (1, 3): put(drums, clap(), at, .9)
     put(drums, hat(), at); put(drums, hat(), at + B / 2, .7)
-    if k >= 16 and q == 3: [put(drums, hat(), at + B / 2 + i * B / 6, .6) for i in range(3)]   # rolls after the drop
+    if k >= DB and q == 3: [put(drums, hat(), at + B / 2 + i * B / 6, .6) for i in range(3)]   # rolls after the drop
     if q == 0: r = ROOT[bar % 4]; put(bass, b808(hz(r), 4 * B * .95, hz(r + (5 if bar % 2 else -2))), at)
     for s in range(2): put(bell, cowbell(hz(RIFF[(k * 2 + s) % 16])), at + s * B / 2, .9)
 # the muffled open (first 3 beats), the build gets brighter, then the drop
@@ -48,8 +48,8 @@ put(out, boom(), DROP, .9); put(out, hp(noise(1.2), 3000) * np.exp(-T(1.2) / .35
 put(out, boom(), cut1, .4)
 for c in CUTS[1:]: put(out, lp(noise(.15), 3000) * np.exp(-T(.15) / .03) * .25, c)   # a whoosh-tick on every cut
 # the final title: the beat stops, a boom and one last cowbell ring
-fi = int(FIN * SR) + int(.05 * SR); tail = out[fi:].copy(); out[fi:] = lp(tail, 300) * np.exp(-np.arange(len(tail)) / SR / .3)
-put(out, boom(), FIN + .35, 1.1); put(out, cowbell(hz(66), .9) * 1.2, FIN + .35)
+
+
 out = out[:int(DUR * SR)]; f = int(.5 * SR); out[-f:] *= np.linspace(1, 0, f)
 st = np.stack([out, np.roll(out, 240) * .97], 1); st = limit(np.tanh(st * 1.15) * .9, .9)
 sf.write(os.path.join(HERE, 'out', 'mix.wav'), st, SR); print('mix.wav', round(len(st) / SR, 2), 's')
