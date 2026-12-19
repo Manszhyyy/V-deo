@@ -10,7 +10,9 @@ const cv = document.getElementById('ov'); const g = cv.getContext('2d');
 const BPM = 135, BT = 60 / BPM, DROP = 12 * BT;   // 5.33 s, as in the reference
 const XF = .45;   // dissolve length
 // [image, length in seconds]; the first is the group, then the portraits after the drop
-const SEQ = [['a1', 1.4], ['a2', 1.75], ['a4', 1.6], ['a3', 1.6], ['a5', 1.9]];
+const HAVE = n => true; let SEQ = [['a1', 1.3], ['a5', 1.8], ['a2', 1.6], ['a4', 1.6], ['a3', 2.6]];   // the reference's lengths after the drop; nobody twice
+const OK = await Promise.all(['a1', 'a2', 'a3', 'a4', 'a5'].map(n => new Promise(r => { const im = new Image(); im.onload = () => r(n); im.onerror = () => r(null); im.src = `ath/${n}.png`; })));
+SEQ = SEQ.filter(([n]) => OK.includes(n));   // a picture that is not ready yet is left out, never replaced by a repeat
 const SH = [{ img: 'group', t0: 0, t1: DROP }]; { let t = DROP; for (const [img, d] of SEQ) { SH.push({ img, t0: t, t1: t + d }); t += d; } }
 const DUR = +(SH[SH.length - 1].t1 + .2).toFixed(2);
 const IDS = ['a1', 'a2', 'a3', 'a4', 'a5']; const IMG = {};
@@ -28,9 +30,9 @@ const STRIP = {}; function makeStrips() { for (const n of IDS) { const im = pick
     q.globalCompositeOperation = 'destination-in'; const m = q.createLinearGradient(0, 0, 620, 0); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(.22, '#000'); m.addColorStop(.78, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = m; q.fillRect(0, 0, 620, 1500);
     const mv = q.createLinearGradient(0, 0, 0, 1500); mv.addColorStop(0, 'rgba(0,0,0,0)'); mv.addColorStop(.12, '#000'); mv.addColorStop(.8, '#000'); mv.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = mv; q.fillRect(0, 0, 620, 1500); STRIP[n] = c; } }
 function groupShot(t) {   // the row of faces; the camera drifts along it to the right and a little in (as in the reference)
-  const u = t / DROP, z = 1.0 + .08 * u, row = ['a3', 'a2', 'a5', 'a4', 'a1'], gap = 430, pan = lerp(0, gap * 2.2, eio(u));
+  const u = t / DROP, z = 1.0 + .08 * u, row = ['a3', 'a2', 'a5', 'a4', 'a1'].filter(n => OK.includes(n)), gap = 430, pan = lerp(0, gap * 2.2, eio(u));
   g.save(); g.translate(540, 960); g.scale(z, z); g.translate(-540, -960);
-  row.forEach((n, i) => { const c = STRIP[n] || STRIP[IDS.find(k => STRIP[k])]; if (!c) return; const k = [.95, 1.05, .9, 1.0, 1.1][i], x = 120 + i * gap - pan, y = 960 + (i % 2 ? 60 : -40);
+  row.forEach((n, i) => { const c = STRIP[n]; if (!c) return; const k = [.95, 1.05, .9, 1.0, 1.1][i], x = 120 + i * gap - pan, y = 960 + (i % 2 ? 60 : -40);
     g.drawImage(c, x - 310 * k, y - 750 * k, 620 * k, 1500 * k); });
   g.restore(); }
 function portrait(s, t, a = 1) { const u = clamp((t - s.t0) / (s.t1 - s.t0 + XF), 0, 1); face(s.img, 540, 760 - 30 * u, 2050 * (1.02 + .06 * u), a); }
