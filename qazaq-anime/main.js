@@ -7,14 +7,15 @@ const cv = document.getElementById('ov'); const g = cv.getContext('2d');
 // ---------------------------------------------------------------- timing (155 BPM): a muffled open, a first hit, a build, the drop at beat 16
 const BPM = 155, BT = 60 / BPM, DROP = 16 * BT;
 // [image, beats, move]: move = zin (slow zoom in), zout, drift, shake, punch (hard zoom + shake + blur), slide, fadeover, pulse
-const PLAN = [['01', 3, 'zin'], ['03', 2, 'drift'], ['02', 2, 'shake'], ['10', 3, 'zout'], ['04', 3, 'drift'], ['08', 2, 'zin'], ['06', 1, 'zin'],
-  ['01', 2, 'punch'], ['07', 2, 'slide'], ['05', 2, 'fadeover'], ['02', 2, 'pulse'], ['03', 2, 'pulse'], ['09', 2, 'drift'],
-  ['04', 1, 'punch'], ['06', 1, 'punch'], ['01', 1, 'punch'], ['10', 5, 'final']];
+// athletes (a1 Шавкат, a2 Головкин, a3, a4, a5 — the author's photos redrawn in anime by FLUX Kontext) first; drawn heroes fill in if one is missing
+const PLAN = [['a1', 3, 'zin'], ['a3', 2, 'drift'], ['a2', 2, 'shake'], ['a5', 3, 'zout'], ['a4', 3, 'drift'], ['a2', 2, 'zin'], ['a3', 1, 'zin'],
+  ['a1', 2, 'punch'], ['a5', 2, 'slide'], ['a4', 2, 'fadeover'], ['a2', 2, 'pulse'], ['a3', 2, 'pulse'], ['a5', 2, 'drift'],
+  ['a4', 1, 'punch'], ['a2', 1, 'punch'], ['a3', 1, 'punch'], ['a1', 5, 'final']];
 const SH = []; { let t = 0; for (const [img, b, mv] of PLAN) { SH.push({ img, mv, t0: t, t1: t + b * BT }); t += b * BT; } }
 const DUR = +(SH[SH.length - 1].t1 + .4).toFixed(2);
 const IMG = {}; const IDS = [...new Set(PLAN.map(p => p[0]))];
-const loads = IDS.map(n => new Promise(r => { const im = new Image(); im.onload = () => { IMG[n] = im; r(); }; im.onerror = r; im.src = `img/${n}.png`; }));
-const pick = n => IMG[n] || IMG[IDS.find(k => IMG[k])];   // a missing picture falls back to one we have
+const loads = IDS.map(n => new Promise(r => { const im = new Image(); im.onload = () => { IMG[n] = im; r(); }; im.onerror = r; im.src = n.startsWith('a') ? `ath/${n}.png` : `img/${n}.png`; }));
+const pick = n => IMG[n] || IMG[n === 'a1' ? 'a5' : IDS.find(k => IMG[k])];   // a missing picture falls back to one we have
 // ---------------------------------------------------------------- drawing
 function cover(im, z, dx = 0, dy = 0, blur = 0, a = 1) { if (!im) return; const w = W * z, h = w * im.height / im.width, hh = Math.max(h, H * z), ww = hh * im.width / im.height;
   g.save(); g.globalAlpha = a; g.filter = `${blur > .3 ? `blur(${blur}px) ` : ''}saturate(.72) contrast(1.18) brightness(1.02)`; g.drawImage(im, (W - ww) / 2 + dx, (H - hh) / 2 + dy, ww, hh); g.filter = 'none'; g.restore(); }

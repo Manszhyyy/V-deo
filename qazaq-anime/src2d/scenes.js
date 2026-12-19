@@ -9,7 +9,7 @@ const SH = []; { let t = 0; for (const [img, b, mv] of PLAN) { SH.push({ img, mv
 const DUR = +(SH[SH.length - 1].t1 + .4).toFixed(2);
 const IMG = {}; const IDS = [...new Set(PLAN.map(p => p[0]))];
 const loads = IDS.map(n => new Promise(r => { const im = new Image(); im.onload = () => { IMG[n] = im; r(); }; im.onerror = r; im.src = n.startsWith('a') ? `ath/${n}.png` : `img/${n}.png`; }));
-const pick = n => IMG[n] || IMG[IDS.find(k => IMG[k])];   // a missing picture falls back to one we have
+const pick = n => IMG[n] || IMG[n === 'a1' ? 'a5' : IDS.find(k => IMG[k])];   // a missing picture falls back to one we have
 // ---------------------------------------------------------------- drawing
 function cover(im, z, dx = 0, dy = 0, blur = 0, a = 1) { if (!im) return; const w = W * z, h = w * im.height / im.width, hh = Math.max(h, H * z), ww = hh * im.width / im.height;
   g.save(); g.globalAlpha = a; g.filter = `${blur > .3 ? `blur(${blur}px) ` : ''}saturate(.72) contrast(1.18) brightness(1.02)`; g.drawImage(im, (W - ww) / 2 + dx, (H - hh) / 2 + dy, ww, hh); g.filter = 'none'; g.restore(); }
