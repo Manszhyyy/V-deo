@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """«Оян, қазақ!» edit — our own track (synthesized here, no samples, no one else's music) + the voices.
-Intro: room tone, phone typing clicks, a low uneasy drone, the comment voice (phone-ish); a glass crack and a riser.
+Opening: the girl's clip with its own audio, a low uneasy drone under it; a glitch hit and a riser into the drop.
 Drop: boom + blade, dark ethno-drill in D minor at 140 (808 with slides, half-time snare, hats with rolls, dombra riff, kobyz drone);
 the male voice on top with a hall, the music ducks under it. End: the beat falls out, drone + one dombra strum.
 Run: LIB=<library> $LIB/.venv/bin/python mix.py   (reads out/events.json)"""
@@ -9,7 +9,7 @@ import numpy as np, soundfile as sf
 HERE = os.path.dirname(os.path.abspath(__file__)); LIB = os.environ['LIB']; sys.path.insert(0, LIB)
 from core.audio.sfx import SR, bp, lp, hp, limit, noise
 E = json.load(open(os.path.join(HERE, 'out', 'events.json'))); DUR = float(E['dur']); ev = [e for e in E['ev'] if e['type'] == 'beat'][0]
-BPM, DROP, CUTS, END, VAT, CRACK = ev['bpm'], ev['drop'], ev['cuts'], ev['end'], ev['vo'], ev['crack']; B = 60 / BPM
+BPM, DROP, CUTS, END, VAT, CLIP = ev['bpm'], ev['drop'], ev['cuts'], ev['end'], ev['vo'], ev['clip']; B = 60 / BPM
 NOMUSIC = os.environ.get('NOMUSIC') == '1'
 N = int(DUR * SR) + SR; L = np.zeros(N); R = np.zeros(N); VL = np.zeros(N); rng = np.random.default_rng(7)
 T = lambda d: np.arange(int(round(d * SR))) / SR
@@ -47,13 +47,10 @@ def hall(x, wet=.22, dec=1.1):   # a simple convolution hall
     y = np.convolve(x, ir)[:len(x) + int(dec * SR)]; out = np.zeros(len(y)); out[:len(x)] = x; return out + y * wet
 D3, A3 = hz(50), hz(57)
 if not NOMUSIC:
-    # ---- intro: room tone, the drone, typing clicks while the comment is written
-    put(lp(noise(DROP), 500) * .02, 0, 1, -.2); put(lp(noise(DROP), 500)[::-1] * .02, 0, 1, .2)
-    put(bowed(hz(38), CRACK + .2, .003) * .12, 0, 1, 0); put(bowed(hz(45), CRACK - 2, .003) * .06, 2.0, 1, .2)
-    c1 = VAT['c1']; nclk = 52
-    for k in range(nclk): put(click(), c1 + k * (5.5 / nclk) + rng.uniform(-.02, .02), .5 + .3 * rng.random(), rng.uniform(-.3, .3))
-    put(crack(), CRACK, 1.0, 0); put(boom() * .5, CRACK, 1, 0)
-    rs = hp(noise(DROP - CRACK), 1800) * (T(DROP - CRACK) / (DROP - CRACK)) ** 2.5 * .4; put(rs, CRACK, 1, 0)
+    # ---- opening: a low uneasy drone under her words; a glitch and a short riser into the drop
+    put(bowed(hz(38), CLIP + .2, .003) * .09, 0, 1, 0); put(bowed(hz(45), CLIP - 3, .003) * .05, 3.0, 1, .2)
+    rs = hp(noise(1.2), 1800) * (T(1.2) / 1.2) ** 2.5 * .3; put(rs, DROP - 1.2, 1, 0)
+    put(crack() * .7, CLIP - .12, 1, 0)
     # ---- drop
     put(boom(), DROP, 1.15, 0)
     sw = T(.7); sword = sum(np.sin(2 * np.pi * f * sw * (1 + .25 * sw)) for f in (2300, 3170, 4410, 5900)) * np.exp(-sw / .22) * .07 + hp(noise(.7), 4000) * np.exp(-sw / .06) * .15
@@ -79,7 +76,7 @@ if not NOMUSIC:
     for k, m in enumerate([50, 57, 62, 65, 69]): put(pluck(hz(m), 2.8, .6), END + .05 + k * .03, .32, (k - 2) * .1)
     put(boom() * .6, END, 1, 0)
 # ---- voices: the comment as if from a phone; the poems deep, with a hall
-c = load('c1'); c = bp(c, 250, 6500) * 1.0; put(c, VAT['c1'], 1.0, bus=VL)
+c = load('girl'); f = int(.06 * SR); c[-f:] *= np.linspace(1, 0, f); put(c, 0, 1.15, bus=VL)
 for k in ('v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7'):
     x = load(k); x = x + lp(x, 220) * .6; x = np.tanh(x * 1.6) / 1.2; put(hall(x, .25 if k != 'v7' else .4, 1.4 if k == 'v7' else 1.0), VAT[k], 1.05, bus=VL)
 # duck the music under the voice
