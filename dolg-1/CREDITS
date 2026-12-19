@@ -1,3 +1,3 @@
-«Долг» · серия 1 — flat 2D crime-drama short (vertical 1080×1920), drawn on a 2D canvas: a teenager, his little sister, a missing father, a gang at the door. Fictional people only; no real brands, places or companies.
+«Долг» · серия 1 — flat 2D crime-drama short (vertical 1080×1920), drawn on a 2D canvas in the look of «Путь наверх»: a teenager, his little sister, a missing father, a gang at the door. Fictional people only; no real brands, places or companies.
 Narration: Gemini TTS, voice «Charon» (shifted a little younger); Шакал: Gemini TTS «Algieba» (lowered). Font: Rubik (SIL OFL 1.1, via @fontsource/rubik). Sound effects and drones are synthesized in mix.py.
 Render pipeline: Lemo-Opuscar (MIT) — events.mjs / video.mjs / srt.py.
