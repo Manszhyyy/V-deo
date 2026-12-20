@@ -7,7 +7,7 @@ LIB=${LIB:-/home/user/lemomo-ai/lemo-opuscar}; export LIB
 NAME=qazagym
 mkdir -p "$HERE/out"
 cd "$LIB"
-for c in intro ggg shav fans mol1 mol2 mol3 mol4 flag2 gggslow; do mkdir -p "$HERE/out/f/$c"; ffmpeg -v error -y -i "$HERE/clip/$c.mp4" -q:v 2 "$HERE/out/f/$c/%03d.jpg"; done
+for c in intro ggg shav fans mol1 mol2 mol3 mol4 flag2; do mkdir -p "$HERE/out/f/$c"; ffmpeg -v error -y -i "$HERE/clip/$c.mp4" -q:v 2 "$HERE/out/f/$c/%03d.jpg"; done
 node core/render/events.mjs "$HERE" --size 1080x1920 --out "$HERE/out/events.json"
 node core/render/video.mjs "$HERE" --size 1080x1920 --q "ssaa=${SSAA:-1.5}" --fps 30 --workers "${WORKERS:-4}" --out "$HERE/out/video.mp4"
 DUR=$(python3 -c "import json;print(json.load(open('$HERE/out/events.json'))['dur'])")
