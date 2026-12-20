@@ -1,4 +1,4 @@
-// «Қазағым, елім» — the layout of the author's first edit: a black background, pictures in frames (one, two side by side, or three stacked),
+// «Қазағым, елім» — the layout of the author's first edit: a black background, whole pictures (never cropped) one, two or three at a time,
 // the next one appears on the beat, plain cuts. The phrase and the song are from the author's reference; the clips and photos are the author's.
 import { clamp } from '/core/lib.js';
 const W = 1080, H = 1920, QS = new URLSearchParams(location.search);
@@ -6,14 +6,15 @@ const cv = document.getElementById('ov'); const g = cv.getContext('2d');
 const BPM = 95.31, BEAT = 60 / BPM, DROP = 1.833, VO_AT = .05, FPS = 30;
 const CLIPN = { intro: 59, ggg: 45, shav: 60, fans: 48, mol1: 48, mol2: 48, mol3: 48, mol4: 39, flag2: 33 };
 const PHOTOS = ['ggg_belts', 'janibek', 'team', 'lifter', 'olymp_boxer', 'medal_woman', 'hunter', 'warriors', 'woman_hist', 'leopard', 'eagle'];
-// layouts: boxes in 1080×1920; a box = [name, x, y, w, h, beat it appears]
-const FULL = n => [[n, 40, 420, 1000, 1080, 0]], TALL = n => [[n, 140, 310, 800, 1300, 0]];
-const STACK3 = (a, b, c) => [[a, 200, 300, 680, 420, 0], [b, 200, 750, 680, 420, 1], [c, 200, 1200, 680, 420, 2]];
-const STACK2 = (a, b) => [[a, 90, 330, 900, 610, 0], [b, 90, 970, 900, 610, 1]];
-const PAIR = (a, b) => [[a, 40, 560, 490, 800, 0], [b, 550, 560, 490, 800, 1]];
-const PLAN = [[FULL('ggg'), 2], [STACK3('ggg_belts', 'janibek', 'olymp_boxer'), 3], [TALL('shav'), 3], [FULL('fans'), 2], [PAIR('team', 'lifter'), 2], [TALL('mol1'), 2],
-  [STACK3('mol2', 'mol3', 'mol4'), 3], [STACK2('warriors', 'leopard'), 2], [STACK3('medal_woman', 'hunter', 'woman_hist'), 3], [TALL('eagle'), 1], [FULL('flag2'), 3]];
-const SH = []; { let t = DROP; for (const [boxes, b] of PLAN) { SH.push({ boxes, t0: t, t1: t + b * BEAT }); t += b * BEAT; } }
+// layouts: every picture keeps its own shape (nothing is cropped); the frame is sized to the picture and the group is centred on the screen
+// a shot = [type, names, beats]: 'one' a single picture, 'col' pictures stacked (each appears on its own beat), 'row' pictures side by side
+const PLAN = [['one', ['ggg'], 2], ['col', ['ggg_belts', 'janibek', 'olymp_boxer'], 3], ['one', ['shav'], 3], ['one', ['fans'], 2], ['col', ['team', 'lifter'], 2], ['one', ['mol1'], 2],
+  ['row', ['mol2', 'mol3'], 2], ['one', ['mol4'], 1], ['row', ['warriors', 'leopard'], 2], ['col', ['medal_woman', 'hunter', 'woman_hist'], 3], ['one', ['eagle'], 1], ['one', ['flag2'], 3]];
+const GAP = 18, MAXW = 1040, MAXH = 1440;
+function layout(type, ims) { const ar = ims.map(im => im ? im.width / im.height : 1);
+  if (type === 'row') { let h = Math.min(MAXH, (MAXW - GAP * (ims.length - 1)) / ar.reduce((s, a) => s + a, 0)); const tw = ar.reduce((s, a) => s + a * h, 0) + GAP * (ims.length - 1); let x = (W - tw) / 2; return ar.map(a => { const r = [x, (H - h) / 2, a * h, h]; x += a * h + GAP; return r; }); }
+  let w = MAXW; const th = () => ar.reduce((s, a) => s + w / a, 0) + GAP * (ims.length - 1); if (th() > MAXH) w *= (MAXH - GAP * (ims.length - 1)) / (th() - GAP * (ims.length - 1)); let y = (H - th()) / 2; return ar.map(a => { const r = [(W - w) / 2, y, w, w / a]; y += w / a + GAP; return r; }); }
+const SH = []; { let t = DROP; for (const [type, names, b] of PLAN) { SH.push({ type, names, t0: t, t1: t + b * BEAT }); t += b * BEAT; } }
 const DUR = +(SH[SH.length - 1].t1 + .3).toFixed(2);
 const IMG = {}, FR = {}, loads = [];
 const ld = (src, put) => loads.push(new Promise(r => { const im = new Image(); im.onload = () => { put(im); r(); }; im.onerror = r; im.src = src; }));
@@ -30,7 +31,7 @@ function render(t) {
     const im = frameOf('intro', t), h = W * im.height / im.width, y0 = (H - h) / 2; boxDraw(im, 0, y0, W, h);
     T('ҚАЗАҒЫМ', 540, y0 - 90, 120, '#35b8ff', app(t, VO_AT, .08)); T('ЕЛІМ', 540, y0 + h + 100, 120, '#35b8ff', app(t, VO_AT + .85, .08)); return; }
   const s = SH.find(x => t >= x.t0 && t < x.t1) || SH[SH.length - 1];
-  for (const [n, x, y, w, h, at] of s.boxes) { const t0 = s.t0 + at * BEAT; if (t < t0) continue; boxDraw(frameOf(n, t - t0), x, y, w, h); }
+  const R = layout(s.type, s.names.map(n => frameOf(n, 0))); s.names.forEach((n, i) => { const t0 = s.t0 + (s.type === 'one' ? 0 : i * (s.t1 - s.t0) / s.names.length); if (t < t0) return; const [x, y, w, h] = R[i]; boxDraw(frameOf(n, t - t0), x, y, w, h); });
   if (t > DUR - .5) { g.fillStyle = `rgba(0,0,0,${clamp((t - (DUR - .5)) / .4, 0, 1)})`; g.fillRect(0, 0, W, H); }
 }
 await Promise.all(loads); await document.fonts.load('900 96px Inter');
