@@ -3,9 +3,9 @@
 import { clamp, eo, eio, hash } from '/core/lib.js';
 const W = 1080, H = 1920, QS = new URLSearchParams(location.search);
 const cv = document.getElementById('ov'); const g = cv.getContext('2d');
-const BPM = 140, BEAT = 60 / BPM, DROP = 1.9, VO_AT = .05, FPS = 30;
+const BPM = 95.31, BEAT = 60 / BPM, DROP = 1.833, VO_AT = .05, FPS = 30;
 // [kind, name, beats]: kind 'clip' plays frames from out/f/<name>/, 'img' shows img/<name>.jpg
-const PLAN = [['clip', 'ggg', 3], ['clip', 'shav', 4], ['clip', 'fans', 3], ['clip', 'mol1', 3], ['clip', 'mol2', 3], ['clip', 'mol3', 2], ['clip', 'gggslow', 4], ['clip', 'mol4', 3], ['end', 'flag2', 5]];
+const PLAN = [['clip', 'ggg', 2], ['clip', 'shav', 3], ['clip', 'fans', 2], ['clip', 'mol1', 2], ['clip', 'mol2', 2], ['clip', 'mol3', 2], ['clip', 'gggslow', 3], ['clip', 'mol4', 2], ['end', 'flag2', 4]];   // the beat of the reference song (its own cuts every 0.63 s)
 const CLIPN = { intro: 59, ggg: 45, shav: 60, fans: 48, mol1: 48, mol2: 48, mol3: 48, mol4: 39, flag2: 33, gggslow: 99 };
 const SH = []; { let t = DROP; for (const [kind, name, b] of PLAN) { SH.push({ kind, name, t0: t, t1: t + b * BEAT }); t += b * BEAT; } }
 const DUR = +(SH[SH.length - 1].t1 + .3).toFixed(2);
