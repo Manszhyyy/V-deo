@@ -57,15 +57,14 @@ for b in range(nb):
     put(bowed(hz(r + 24), bar, .005) * .07, t0, 1, .2)
 for c in CUTS[1:]:
     if c < END and abs(c - DROP) > .1: put(lp(noise(.25), 2500) * np.exp(-T(.25) / .05) * .25, c, 1, 0)   # a short impact on every cut
-for name_t in (CUTS[2], CUTS[4], CUTS[7]): put(boom() * .6, name_t, 1, 0)   # bigger hits: the raised hand, the esports clips, the portraits
+for name_t in (CUTS[1], CUTS[3], CUTS[6]): put(boom() * .6, name_t, 1, 0)   # bigger hits: the raised hand, the esports clips, the portraits
 # ---- the end: drone + one strum, fade
 put(bowed(D3, DUR - END + .4) * .2, END, 1, 0); put(bowed(A3, DUR - END + .4, .004) * .12, END + .2, 1, 0)
 for k, m in enumerate([50, 57, 62, 65, 69]): put(pluck(hz(m), 2.5, .6), END + .05 + k * .03, .3, (k - 2) * .1)
 if os.environ.get('NOMUSIC') == '1': L[:] = 0; R[:] = 0
-vo, vsr = sf.read(os.path.join(HERE, 'vo', 'v1.wav')); vo = vo if vo.ndim == 1 else vo.mean(1)
+vo, vsr = sf.read(os.path.join(HERE, 'vo', 'phrase.wav')); vo = vo if vo.ndim == 1 else vo.mean(1)   # the phrase from the author's reference, as it is
 if vsr != SR: vo = np.interp(np.arange(int(len(vo) * SR / vsr)) / SR, np.arange(len(vo)) / vsr, vo)
-vo = vo + lp(vo, 200) * .5; tail = np.zeros(int(1.2 * SR)); vv = np.concatenate([vo, tail]); ir = noise(1.2) * np.exp(-T(1.2) / .25); ir = lp(ir, 3000); ir /= np.sqrt((ir ** 2).sum()); vv = vv + np.convolve(vv, ir)[:len(vv)] * .35
-put(np.tanh(vv * 1.4) * .9, ev['vo'], 1.1, 0)
+L[:int(DROP * SR)] *= .25; R[:int(DROP * SR)] *= .25; put(vo, 0, 1.0, 0)
 out = np.stack([L, R], 1)[:int(DUR * SR)]; f = int(.6 * SR); out[-f:] *= np.linspace(1, 0, f)[:, None]
 out = limit(np.tanh(out * 1.1) * .9, .9)
 sf.write(os.path.join(HERE, 'out', 'mix.wav'), out, SR); print('mix.wav', round(len(out) / SR, 2), 's')
