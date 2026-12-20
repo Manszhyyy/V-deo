@@ -36,7 +36,7 @@ function render(t) {
   let im = null, filt = GRADE; if (s.kind === 'img') im = IMG[s.name]; else { const fr = FR[s.name]; im = fr[clamp(Math.floor(lt * FPS), 0, fr.length - 1)] || fr.find(Boolean); }
   const z = s.kind === 'img' ? punch + .08 * lt : s.kind === 'end' ? 1.05 + .08 * eio(clamp(lt / (s.t1 - s.t0), 0, 1)) : punch;
   if (lt < .09) { band(im, z, ox - 18, oy, filt + ' hue-rotate(-40deg)', .55); band(im, z, ox + 18, oy, filt + ' hue-rotate(60deg)', .55); } else BAND = band(im, z, ox, oy, filt) || BAND;
-  if (s.kind === 'end') { const a = app(t, s.t0 + .2, .25); T('ҚАЗАҚСТАН', 540, BAND[0] - 110, 130, '#35b8ff', a, 1 + .25 * (1 - eo(a)));  }
+  if (s.kind === 'end') {   }
   if (lt < .08) { g.fillStyle = `rgba(255,255,255,${.55 * (1 - lt / .08)})`; g.fillRect(0, 0, W, H); }
   if (t > DUR - .6) { g.fillStyle = `rgba(0,0,0,${clamp((t - (DUR - .6)) / .5, 0, 1)})`; g.fillRect(0, 0, W, H); }
   grain(t);
