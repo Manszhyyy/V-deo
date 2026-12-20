@@ -6,7 +6,7 @@ const cv = document.getElementById('ov'); const g = cv.getContext('2d');
 const BPM = 140, BEAT = 60 / BPM, DROP = 1.9, VO_AT = .05, FPS = 30;
 // [kind, name, beats]: kind 'clip' plays frames from out/f/<name>/, 'img' shows img/<name>.jpg
 const PLAN = [['clip', 'ggg', 3], ['clip', 'shav', 4], ['clip', 'fans', 3], ['clip', 'mol1', 3], ['clip', 'mol2', 3], ['clip', 'mol3', 2], ['clip', 'gggslow', 4], ['clip', 'mol4', 3], ['end', 'flag2', 5]];
-const CLIPN = { ggg: 45, shav: 60, fans: 48, mol1: 48, mol2: 48, mol3: 48, mol4: 39, flag2: 33, gggslow: 99 };
+const CLIPN = { intro: 59, ggg: 45, shav: 60, fans: 48, mol1: 48, mol2: 48, mol3: 48, mol4: 39, flag2: 33, gggslow: 99 };
 const SH = []; { let t = DROP; for (const [kind, name, b] of PLAN) { SH.push({ kind, name, t0: t, t1: t + b * BEAT }); t += b * BEAT; } }
 const DUR = +(SH[SH.length - 1].t1 + .3).toFixed(2);
 const IMG = {}, FR = {}, loads = [];
@@ -21,9 +21,9 @@ const GRADE = 'contrast(1.15) saturate(1.15) brightness(1.02)', OLD = 'sepia(.7)
 function render(t) {
   t = clamp(t, 0, DUR - .01); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
   if (t < DROP) {   // the open: a hero of 1986 out of the dark, the phrase in two halves
-    cover(FR.shav[0], 1.1 + .12 * eio(t / DROP), 0, 0, 'grayscale(1) contrast(1.2) brightness(.5)', clamp(t / .3, 0, 1));
-    const sh = g.createLinearGradient(0, 0, 0, H); sh.addColorStop(0, 'rgba(0,0,0,.5)'); sh.addColorStop(.5, 'rgba(0,0,0,.1)'); sh.addColorStop(1, 'rgba(0,0,0,.6)'); g.fillStyle = sh; g.fillRect(0, 0, W, H);
-    const a1 = app(t, VO_AT, .15), a2 = app(t, VO_AT + .85, .15); T('ҚАЗАҒЫМ', 540, 600, 150, '#35b8ff', a1, 1 + .3 * (1 - eo(a1))); T('ЕЛІМ', 540, 1360, 170, '#ffd23a', a2, 1 + .3 * (1 - eo(a2)));
+    { const fr = FR.intro; cover(fr[clamp(Math.floor(t * FPS), 0, fr.length - 1)] || fr.find(Boolean), 1.02 + .06 * eio(t / DROP), 0, 0, 'contrast(1.1)'); }
+    const sh = g.createLinearGradient(0, 0, 0, H); sh.addColorStop(0, 'rgba(0,0,0,.35)'); sh.addColorStop(.5, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.45)'); g.fillStyle = sh; g.fillRect(0, 0, W, H);
+    const a1 = app(t, VO_AT, .15), a2 = app(t, VO_AT + .85, .15); T('ҚАЗАҒЫМ', 540, 330, 150, '#35b8ff', a1, 1 + .3 * (1 - eo(a1))); T('ЕЛІМ', 540, 1500, 170, '#ffd23a', a2, 1 + .3 * (1 - eo(a2)));
     if (t > DROP - .12) { g.fillStyle = `rgba(255,255,255,${(t - (DROP - .12)) / .12})`; g.fillRect(0, 0, W, H); }
     grain(t); return; }
   const s = SH.find(x => t >= x.t0 && t < x.t1) || SH[SH.length - 1], lt = t - s.t0, bt = (t - DROP) / BEAT, bf = bt - Math.floor(bt);

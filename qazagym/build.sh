@@ -9,7 +9,7 @@ PY=${PY:-$LIB/.venv/bin/python}
 NAME=qazagym
 mkdir -p "$HERE/out"
 cd "$LIB"
-for c in ggg shav fans mol1 mol2 mol3 mol4 flag2 gggslow; do mkdir -p "$HERE/out/f/$c"; ffmpeg -v error -y -i "$HERE/clip/$c.mp4" -q:v 2 "$HERE/out/f/$c/%03d.jpg"; done
+for c in intro ggg shav fans mol1 mol2 mol3 mol4 flag2 gggslow; do mkdir -p "$HERE/out/f/$c"; ffmpeg -v error -y -i "$HERE/clip/$c.mp4" -q:v 2 "$HERE/out/f/$c/%03d.jpg"; done
 node core/render/events.mjs "$HERE" --size 1080x1920 --out "$HERE/out/events.json"
 node core/render/video.mjs "$HERE" --size 1080x1920 --q "ssaa=${SSAA:-1.5}" --fps 30 --workers "${WORKERS:-4}" --out "$HERE/out/video.mp4"
 DROP=$("$PY" -c "import json;print([e for e in json.load(open('$HERE/out/events.json'))['ev'] if e['type']=='beat'][0]['drop'])")
