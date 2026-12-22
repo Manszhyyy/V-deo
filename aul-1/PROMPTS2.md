@@ -27,3 +27,23 @@ Vertical 9:16, a big festive yurt at night with a disco ball and colored lights.
 Советы:
 - Если лица в сценах не совпадают, сначала сделай картинку героя, а потом оживи её («из картинки в видео»).
 - Каждый промпт = одно видео на 8 секунд. Скидывай всё, что получится, я соберу из этого ролик.
+
+# Жёсткие сцены (вау-эффект)
+
+7. Аксакал прилетает на вертолёте
+Vertical 9:16, epic cinematic shot, steppe with white yurts and mountains at golden hour. A black luxury helicopter lands next to the yurts, the wind blows grass and dust everywhere, horses run away. The door opens and the old Kazakh aksakal with a long white beard, fox-fur hat and gold-embroidered black chapan steps out slowly wearing dark sunglasses, two young men roll out a red carpet in front of him. Slow motion, low camera angle, realistic faces and hands. Sound: loud helicopter rotor, wind, horses neighing. No text, no logos.
+
+8. Батыр дрифтит вокруг юрты
+Vertical 9:16, action movie style, dusty steppe at sunset. A low black sports supercar drifts in a perfect circle around a white yurt, huge clouds of dust, a herd of horses gallops alongside. Inside the car the Kazakh batyr in a steel helmet with a feather plume and chainmail holds the wheel with one hand and smiles. Fast dynamic camera, cinematic, realistic. Sound: roaring engine, screeching tires, horses galloping. No text, no logos.
+
+9. Батыр на реактивном ранце
+Vertical 9:16, epic wide shot, steppe with mountains at sunrise. The Kazakh batyr in a steel helmet with a feather plume and chainmail flies on a jetpack with fire and smoke from the nozzles, low over a running herd of horses, holding his bow in one hand. Camera follows him from the side, then he lands in front of the yurts and poses heroically. Realistic, cinematic, slow motion landing. Sound: jet roar, horses galloping, wind. No text.
+
+10. Золотая юрта
+Vertical 9:16, cinematic. The grandson in a tubeteika opens the wooden door of a yurt and freezes in shock: everything inside is made of gold — golden carpets, golden chests, a golden samovar — and banknotes slowly fall like snow from the roof opening (shanyrak). The old aksakal sits in the middle on a golden throne, counting money and laughing. Warm magical light, slow push-in, realistic faces. Sound: gentle magical shimmer, falling paper, aksakal's deep laugh. No text.
+
+11. Апа на байке с кумысом
+Vertical 9:16, action style, dirt road through the steppe at golden hour. The Kazakh grandmother in a white kimeshek headdress and dark embroidered vest rides a big black motorcycle very fast, lifts the front wheel in a wheelie, with a golden bucket of kumys tied behind her, not a drop spills. She smiles confidently into the camera. Camera on a fast tracking car, dust and sun flare, realistic. Sound: motorcycle roar, wind. No text, no logos.
+
+12. Беркут приносит деньги
+Vertical 9:16, epic slow motion, steppe at sunset. A huge golden eagle dives from the sky holding a thick stack of dollar banknotes in its claws and lands on the leather glove of the old aksakal with a long white beard and fox-fur hat. He takes the money, smiles and gives the eagle a nod. Wings spread wide, feathers detailed, cinematic, realistic. Sound: eagle cry, wing flaps, wind. No text.
