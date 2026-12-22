@@ -405,19 +405,21 @@ function scenery(fw, fh) { // things outside the playable area that give the pla
 // ------------------------------------------------------------------ soldiers (low-poly, lit, with shadows)
 const SM = {}; function sm(c, o = {}) { const k = c + JSON.stringify(o); return SM[k] || (SM[k] = MAT(Object.assign({ color: c }, o))); }
 function soldier(team) { const g = new THREE.Group(), T_ = team === 'T';
-  const C = T_ ? { top: 0x6b5a3a, vest: 0x3a3a2a, pants: 0x4a4232, band: 0xd83a2a, head: 0x1c1c1e } : { top: 0x1e3a66, vest: 0x5a6470, pants: 0x1a2a44, band: 0x3aa0ff, head: 0xd8a27a };
+  const C = T_ ? { top: 0xc8a468, vest: 0x5a4a2c, pants: 0x9a8058, band: 0xe8261a, head: 0x1c1c1e } : { top: 0x2c62c8, vest: 0x1c2a44, pants: 0x1e3a78, band: 0x48b4ff, head: 0xd8a27a };
   const B = (w, h, d, c, x, y, z, par = g) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), sm(c)); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
   const leg = (sx) => { const L = new THREE.Group(); L.position.set(sx * .13, .82, 0); B(.2, .44, .22, C.pants, 0, -.22, 0, L); const sh = new THREE.Group(); sh.position.y = -.44; L.add(sh); B(.18, .38, .2, C.pants, 0, -.19, 0, sh); B(.2, .1, .3, 0x141414, 0, -.38, .04, sh); B(.2, .12, .06, 0x2a2a2a, 0, 0, .11, sh); g.add(L); return [L, sh]; };
   const [lL, sL] = leg(-1), [lR, sR] = leg(1);
   B(.5, .56, .28, C.top, 0, 1.1, 0); B(.54, .4, .34, C.vest, 0, 1.12, 0); B(.14, .14, .06, 0x2a2a20, -.14, 1.04, .19); B(.14, .14, .06, 0x2a2a20, .14, 1.04, .19); B(.34, .36, .16, C.vest, 0, 1.12, -.24); B(.52, .08, .3, 0x1a1a1a, 0, .84, 0);
+  B(.56, .1, .36, C.band, 0, 1.24, 0); B(.3, .16, .02, C.band, 0, 1.12, -.33);
   const head = new THREE.Group(); head.position.y = 1.56; g.add(head); B(.26, .28, .26, C.head, 0, .06, 0, head); B(.1, .1, .1, C.head, 0, -.1, 0, head);
-  if (T_) { B(.2, .06, .02, 0xd8a27a, 0, .09, .135, head); B(.06, .03, .02, 0x111111, -.05, .09, .145, head); B(.06, .03, .02, 0x111111, .05, .09, .145, head); }
-  else { B(.32, .14, .32, 0x2a3a52, 0, .23, 0, head); B(.34, .04, .36, 0x22304a, 0, .16, .01, head); B(.24, .07, .03, 0x111820, 0, .09, .14, head); }
-  const arms = new THREE.Group(); arms.position.set(0, 1.3, 0); g.add(arms); B(.13, .13, .36, C.top, -.25, -.08, .12, arms); B(.13, .13, .36, C.top, .25, -.08, .12, arms); B(.08, .02, .14, C.band, .25, -.0, .0, arms);
+  if (T_) { B(.28, .06, .28, C.band, 0, .17, 0, head); B(.2, .06, .02, 0xd8a27a, 0, .09, .135, head); B(.06, .03, .02, 0x111111, -.05, .09, .145, head); B(.06, .03, .02, 0x111111, .05, .09, .145, head); }
+  else { B(.32, .14, .32, 0x2a5ab8, 0, .23, 0, head); B(.34, .04, .36, 0x1c3a7a, 0, .16, .01, head); B(.24, .07, .03, 0x111820, 0, .09, .14, head); }
+  const arms = new THREE.Group(); arms.position.set(0, 1.3, 0); g.add(arms); B(.13, .13, .36, C.top, -.25, -.08, .12, arms); B(.13, .13, .36, C.top, .25, -.08, .12, arms); B(.15, .06, .38, C.band, .25, -.0, .12, arms); B(.15, .06, .38, C.band, -.25, -.0, .12, arms);
   B(.11, .11, .3, C.top, -.12, -.12, .38, arms); B(.11, .11, .3, C.top, .14, -.12, .36, arms); B(.1, .1, .1, 0x1a1a1a, -.06, -.12, .52, arms); B(.1, .1, .1, 0x1a1a1a, .08, -.14, .5, arms);
   const gun = new THREE.Group(); gun.position.set(.03, -.1, .55); arms.add(gun); B(.07, .1, .66, 0x1e1e20, 0, 0, 0, gun); B(.04, .04, .3, 0x101010, 0, .02, .45, gun); B(.06, .16, .08, 0x1e1e20, 0, -.11, .12, gun); B(.06, .08, .22, 0x4a3420, 0, -.02, -.4, gun);
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(.42, 18), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: .22, depthWrite: false })); shadow.rotation.x = -Math.PI / 2; shadow.position.y = .02; g.add(shadow);
-  g.userData = { lL, lR, sL, sR, arms, head }; g.traverse(o => { if (o.isMesh) o.receiveShadow = false; }); return g; }
+  const tag = new THREE.Mesh(new THREE.OctahedronGeometry(.16), new THREE.MeshBasicMaterial({ color: T_ ? 0xff4a3a : 0x4ab4ff, depthTest: false, transparent: true, opacity: .9 })); tag.scale.y = 1.4; tag.position.y = 2.25; tag.renderOrder = 9; tag.visible = false; g.add(tag);
+  g.userData = { lL, lR, sL, sR, arms, head, tag }; g.traverse(o => { if (o.isMesh) o.receiveShadow = false; }); return g; }
 // the first-person gun with gloves and sleeves
 // ------------------------------------------------------------------ profile: rating, cases, skins (kept in this browser only; cases are earned by playing, never bought)
 const RAR = [{ n: 'Обычный', c: '#8a96a8', w: 0 }, { n: 'Армейский', c: '#4a7aff', w: 60 }, { n: 'Редкий', c: '#a04aff', w: 27 }, { n: 'Тайный', c: '#ff4ad8', w: 10 }, { n: 'Легендарный', c: '#ffc83a', w: 3 }];
@@ -482,7 +484,7 @@ function newRound() { clearRoundStuff(); roundNo++;
     if (!a.isMe || auto) botBuy(a); a.cur = a.w[1] ? 1 : 2; a.plan = a.team === 'T' ? site : ['A', 'A', 'B', 'B', 'mid'][i % 5]; });
   const Tb = agents.filter(a => a.team === 'T' && (!a.isMe || auto)); if (Tb.length > 2) Tb[Tb.length - 1].lurk = true;   // one attacker lurks in the middle
   if (me.isMe && !auto) { viewModel(wpKey(me)); setZoom(false); }
-  round = { st: 'freeze', t: FREEZE, site, phase: 'gather', liveT: 0, end: null, buyUntil: clock + FREEZE + BUYT, alert: null, planted: false }; $('banner').innerHTML = ''; $('buy').hidden = true; if (half && roundNo === HALF + 1) banner('СМЕНА СТОРОН', 'Ты теперь ' + (me.team === 'T' ? 'в атаке' : 'в защите'), 2500); }
+  round = { st: 'freeze', t: FREEZE, site, phase: 'gather', liveT: 0, end: null, buyUntil: clock + FREEZE + BUYT, alert: null, planted: false }; $('banner').innerHTML = ''; $('buy').hidden = true; if (half && roundNo === HALF + 1) banner('СМЕНА СТОРОН', 'Половина матча! Ты теперь за ' + (me.team === 'T' ? 'Рейдеров — ставишь бомбу' : 'Охрану — защищаешь точки'), 4500); }
 function banner(big, small, ms) { $('banner').innerHTML = `<span>${big}</span>${small ? `<small>${small}</small>` : ''}`; if (ms) setTimeout(() => { if (round && round.st !== 'over') $('banner').innerHTML = ''; }, ms); }
 const RLOG = []; function endRound(win, why, bonus = 3250) { if (round.st === 'over') return; RLOG.push([win, why, Math.round(ROUND - round.t)]); round.st = 'over'; round.t = 5; const lose = win === 'T' ? 'C' : 'T', wg = agents.find(a => a.team === win).grp; score[wg]++;
   lossStreak[win] = 0; lossStreak[lose]++; const lb = 1400 + 500 * Math.min(4, lossStreak[lose] - 1);
@@ -711,7 +713,7 @@ function render(dt) { let v = me; if (!me.alive || auto) { const mates = agents.
   if (vm) { const wk = WP[me.w[me.cur]] || {}, rl = me.reloadT > 0 && wk.reload ? Math.sin(Math.min(1, (wk.reload - me.reloadT) / wk.reload) * Math.PI) : 0; vm.visible = me.alive && v === me && !(zoomOn && wk.scoped);
     const ax = zoomOn ? -.19 : 0, sw = vm.userData.kind === 'knife' && clock < me.next ? Math.sin((me.next - clock) / .5 * Math.PI) : 0; vm.position.set(.19 + ax + Math.sin(me.bob) * .012 - sw * .1, -.19 + (zoomOn ? .07 : 0) + Math.abs(Math.cos(me.bob)) * .01 - rl * .12, -.32 + kick - sw * .15); vm.rotation.set(rl * .6, sw * .8, rl * .4); vm.userData.fl.material.opacity *= .45; }
   me.bob += me.speed * dt * 2.2; $('flashW').style.opacity = me.alive ? clamp(me.blindT / 1.6, 0, 1) : 0;
-  for (const a of agents) { if (!a.mesh) continue; a.mesh.visible = a !== v; const u = a.mesh.userData;
+  for (const a of agents) { if (!a.mesh) continue; a.mesh.visible = a !== v; const u = a.mesh.userData; if (u.tag) { u.tag.visible = a.alive && !a.isMe && me && a.team === me.team; u.tag.rotation.y += dt * 2; }
     if (!a.alive) { const k = a.dieT; a.mesh.rotation.set(0, a.dieDir || a.yaw, 0); a.mesh.rotateX(-Math.PI / 2 * Math.min(1, k * k * 1.2)); continue; }
     a.mesh.position.set(a.x, a.y - (a.crouch ? .38 : 0), a.z); a.mesh.rotation.set(0, a.yaw + Math.PI, 0); a.bob = (a.bob || 0) + a.speed * dt * 2.4; const sw = Math.sin(a.bob) * .7 * Math.min(1, a.speed / 3);
     if (a.crouch) { u.lL.rotation.x = u.lR.rotation.x = -1.1; u.sL.rotation.x = u.sR.rotation.x = 1.9; } else { u.lL.rotation.x = sw; u.lR.rotation.x = -sw; u.sL.rotation.x = Math.max(0, -sw) * 1.2; u.sR.rotation.x = Math.max(0, sw) * 1.2; }
