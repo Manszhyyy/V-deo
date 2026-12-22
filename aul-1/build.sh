@@ -21,10 +21,12 @@ for s in "$@"; do set -- $s
   C="$C[v$n][a$n]"; n=$((n+1)); done
 ffmpeg -v error -y $IN -filter_complex "$F${C}concat=n=$n:v=1:a=1[v][a]" -map "[v]" -map "[a]" \
   -c:v libx264 -crf 14 -preset slow -r 24 -g 24 -c:a aac -b:a 192k -movflags +faststart base.mp4
-# Музыка из примера (24.4 с) — склейка в одном такте: 0..22.5 + 1.937.. (период 8 тактов = 20.563 с), родной звук видео не используется (только музыка).
+# Музыка из примера: в его первых 12 с поверх песни звуки (скрежет, выстрелы, шины) — берём только чистый кусок
+# 12.51..22.796 (ровно 4 такта, период 10.286 с) и повторяем его по тактам. Родной звук видео не используется.
 D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 base.mp4)
-ffmpeg -v error -y -i base.mp4 -i "$MUS" -filter_complex \
- "[1:a]atrim=0:22.53,asetpts=PTS-STARTPTS[m1];[1:a]atrim=1.907:24.4,asetpts=PTS-STARTPTS[m2];\
-  [m1][m2]acrossfade=d=0.06:c1=tri:c2=tri,atrim=0:$D,afade=t=out:st=$(awk "BEGIN{print $D-1.3}"):d=1.3,loudnorm=I=-14:TP=-1.5[a]" \
+ffmpeg -v error -y -i "$MUS" -vn -af "atrim=12.51:22.796,asetpts=PTS-STARTPTS,afade=t=in:d=0.004,afade=t=out:st=10.28:d=0.006" -ar 48000 -ac 2 loop.wav
+ffmpeg -v error -y -i base.mp4 -stream_loop 3 -i loop.wav -filter_complex \
+ "[1:a]atrim=0:$D,afade=t=out:st=$(awk "BEGIN{print $D-1.3}"):d=1.3,loudnorm=I=-14:TP=-1.5[a]" \
  -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k -ar 48000 -movflags +faststart aul-1.mp4
+rm -f loop.wav
 rm -f base.mp4
