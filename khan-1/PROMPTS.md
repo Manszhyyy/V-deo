@@ -32,3 +32,18 @@ Shot 1: sea bay with skyscrapers behind. A bearded steppe warrior in full steel 
 Shot 2: roof of a skyscraper at dusk. A white felt yurt stands on the helipad, smoke rises from its top. A hotel manager in a suit waves his hands and argues. A 60-year-old Kazakh khan with a long thin grey beard, tall white felt hat with black trim and dark red velvet robe with fur collar calmly hands him a wooden bowl of white kumis. The manager drinks and his face twists from the sour taste.
 Shot 3: desert highway at sunrise, the city far behind. A long white open-top limousine drives away from the camera, loaded with rolled carpets and yurt poles, two warriors in helmets and one sheep sit in the back, a big sky-blue flag of Kazakhstan with a golden sun and eagle waves above the car. The khan sits in front and does not look back. The camera stands still and lets the car leave.
 Sound: real location sound only, engine, water, wind, flag flapping. No music, no dialogue, no subtitles, no logos.
+
+# v3 (v2 автору не понравился: герои вышли клоунами, а в примерах казахи всегда круче всех)
+Правила из примеров: казахи побеждают местную «звезду» (самурая, баскетболиста, робота) или показывают богатство; одни и те же герои; сцена = общий план → крупная деталь → реакция; вокруг толпа снимает на телефоны; в финале флаг. Без клоунады.
+
+Horizontal 16:9. Photorealistic scene from an expensive historical action movie, shot on 35mm film, handheld camera, muted brown and beige colors, dark shadows, dust in the air, film grain. The Kazakh heroes look powerful, rich and dangerous, never silly. Fast cuts, 6 shots, each about 1.5 seconds, real physical motion.
+Heroes: WARRIOR, a huge 40-year-old Kazakh man with a thick dark beard, old steel helmet with gold ornament and long black horsehair plume, heavy dark green velvet robe with brown fur collar. ELDER, a 75-year-old Kazakh man with a long white beard, big fluffy fox fur hat, beige embroidered robe.
+Scene 1, a desert road near Dubai, a crowd of young Arab men in white robes films everything on phones.
+Shot 1: wide shot, a black supercar with roaring engine and the WARRIOR on a black horse stand side by side at a start line.
+Shot 2: extreme close-up, horse hooves explode off the ground, sand flies into the camera.
+Shot 3: side tracking shot at full speed, the horse overtakes the supercar, the plume flies in the wind, the WARRIOR looks straight ahead, the driver looks at him in shock.
+Scene 2, sand dunes, the same crowd.
+Shot 4: a rich sheikh proudly holds a small falcon on his glove. The ELDER stands opposite, looks at the falcon, then calmly raises his empty leather glove. A giant shadow slides over the crowd.
+Shot 5: low angle, a gigantic golden eagle with fully open wings crashes down onto the ELDER's glove, wind and sand hit the people, the crowd steps back.
+Shot 6: extreme close-up of the ELDER's wrinkled face, he slowly smiles, one gold tooth shines.
+Sound: engine roar, heavy hooves, eagle scream, crowd shouting. No music, no subtitles, no logos.
