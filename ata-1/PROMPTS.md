@@ -16,13 +16,17 @@ SHOT 2 (2.5-6.5 s): medium close-up of the GRANDSON over the grandfather's shoul
 SHOT 3 (6.5-10 s): close-up of the GRANDFATHER, the giant red telephone blurred behind him. He looks at the grandson warmly, without anger, and says: "Я звонил тебе семнадцать раз."
 SOUND: wind, dry grass, a distant old telephone ringing that stops after his words.
 
+(Первое видео получилось: фразы сказаны верно, герои хорошие. Ниже герои описаны так, как вышли.)
+
 ## 2. Просто услышать голос
 
 Photorealistic cinematic drama, horizontal 16:9, shot on 35mm film, quiet and emotional. Soft overcast light, pale beige and grey colors, light fog, shallow depth of field, fine film grain, slow calm camera. Real skin, natural acting, real tears. No music, no subtitles, no text, no logos.
 
-PLACE: endless empty autumn steppe with pale feather grass moving in the wind, foggy horizon, nothing around. In the middle stands one old wooden table with two wooden chairs.
-GRANDSON: 22-year-old Kazakh man, short black hair, clean-shaven, tired eyes, black coat over a grey hoodie, sits on the left.
-GRANDFATHER: 78-year-old Kazakh man, deep kind wrinkles, short white beard, brown fluffy fur hat, old dark blue embroidered robe, sits on the right.
+These are the same two actors and the same place as in the previous video in this chat, keep their faces, voices and clothes exactly the same.
+
+PLACE: endless empty autumn steppe with pale feather grass moving in the wind, foggy horizon, nothing around. In the middle stands one simple light wooden table with two dark wooden chairs.
+GRANDSON: 22-year-old Kazakh man, short black hair with a straight fringe, light stubble and thin moustache, tired wet eyes, black wool coat over a grey hoodie, sits on the left.
+GRANDFATHER: 78-year-old Kazakh man, deep kind wrinkles, short grey-white beard and moustache, round curly brown fur hat, dark blue robe with a wide dark collar with silver ornament, checkered shirt under it, sits on the right.
 They speak Russian, calm and quiet, with exact lip sync.
 
 Exactly 3 shots with hard cuts, 10 seconds. Same two people, same clothes, same table, same steppe.
@@ -35,9 +39,11 @@ SOUND: wind, tablecloth flapping, quiet breathing.
 
 Photorealistic cinematic drama, horizontal 16:9, shot on 35mm film, quiet and emotional. Soft overcast light, pale beige and grey colors, light fog, shallow depth of field, fine film grain, slow calm camera. Real skin, natural acting, real tears. No music, no subtitles, no text, no logos.
 
-PLACE: endless empty autumn steppe with pale feather grass moving in the wind, foggy horizon, nothing around. In the middle stands one old wooden table with two wooden chairs.
-GRANDSON: 22-year-old Kazakh man, short black hair, clean-shaven, tired eyes, black coat over a grey hoodie, sits on the left.
-GRANDFATHER: 78-year-old Kazakh man, deep kind wrinkles, short white beard, brown fluffy fur hat, old dark blue embroidered robe, sits on the right.
+These are the same two actors and the same place as in the previous video in this chat, keep their faces, voices and clothes exactly the same.
+
+PLACE: endless empty autumn steppe with pale feather grass moving in the wind, foggy horizon, nothing around. In the middle stands one simple light wooden table with two dark wooden chairs.
+GRANDSON: 22-year-old Kazakh man, short black hair with a straight fringe, light stubble and thin moustache, tired wet eyes, black wool coat over a grey hoodie, sits on the left.
+GRANDFATHER: 78-year-old Kazakh man, deep kind wrinkles, short grey-white beard and moustache, round curly brown fur hat, dark blue robe with a wide dark collar with silver ornament, checkered shirt under it, sits on the right.
 They speak Russian, calm and quiet, with exact lip sync.
 
 Exactly 4 shots with hard cuts, 10 seconds. Same two people, same clothes, same table, same steppe, now golden evening light.
