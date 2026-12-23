@@ -1,0 +1,48 @@
+[note] WebGL runs on software rendering (ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftSh): 3D/CRT demos will be slow. macOS: LEMO_ANGLE=metal; Linux: needs GPU drivers. See core/README.md.
+events 116 dur 70.01 → /home/user/V-deo/mekka-1/out/events.json
+mix.wav 70.01s | voice -16.0 dB, beds -29.9 dB while speaking
+[note] WebGL runs on software rendering (ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftSh): 3D/CRT demos will be slow. macOS: LEMO_ANGLE=metal; Linux: needs GPU drivers. See core/README.md.
+w0 0/350  1s
+w2 0/350  1s
+w5 0/350  1s
+w1 0/350  1s
+w3 0/350  1s
+w4 0/350  1s
+w1 60/350  10s
+w2 60/350  12s
+w5 60/350  12s
+w0 60/350  14s
+w3 60/350  18s
+w4 60/350  23s
+w1 120/350  24s
+w5 120/350  25s
+w2 120/350  26s
+w0 120/350  29s
+w1 180/350  37s
+w4 120/350  37s
+w5 180/350  38s
+w3 120/350  38s
+w0 180/350  44s
+w2 180/350  46s
+w5 240/350  51s
+w1 240/350  51s
+w4 180/350  52s
+w3 180/350  54s
+w0 240/350  56s
+w5 300/350  63s
+w4 240/350  65s
+w1 300/350  65s
+w0 300/350  70s
+w2 240/350  70s
+w3 240/350  77s
+w4 300/350  80s
+w2 300/350  88s
+w3 300/350  95s
+done /home/user/V-deo/mekka-1/out/video.mp4 2100 frames 105s
+[note] WebGL runs on software rendering (ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftSh): 3D/CRT demos will be slow. macOS: LEMO_ANGLE=metal; Linux: needs GPU drivers. See core/README.md.
+/home/user/V-deo/mekka-1/subtitles_ru.srt 20 cues
+done
+
+real	2m41.565s
+user	6m30.891s
+sys	0m15.838s
