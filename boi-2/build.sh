@@ -1,5 +1,5 @@
 #!/bin/sh
-# Снеговик против Пряника: 1080x1920, 30 к/с → snegovik.mp4. Сначала: python tex.py out/tex; python heroes.py ../boi-1/out/ppl/ppl.json out/hero PYLIB (движения — boi-1/people.py)
+# Снеговик против Пряника: 1080x1920, 30 к/с → snegovik.mp4. Сначала: python tex.py out/tex; python heroes.py out/hero PYLIB (лепка, 25 с); python fight.py out/hero (постановка боя, меньше секунды)
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd); LIB=${LIB:-/home/user/lemomo-ai/lemo-opuscar}; export LIB; mkdir -p "$HERE/out"; cd "$LIB"
 node core/render/video.mjs "$HERE" --size 1080x1920 --fps 30 --workers "${WORKERS:-4}" --q ssaa="${SSAA:-1}" --out "$HERE/out/video.mp4"

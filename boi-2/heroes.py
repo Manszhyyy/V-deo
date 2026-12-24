@@ -1,7 +1,7 @@
-"""Снеговик (слева, проигрывает) и Пряник (справа, побеждает): лепка (SDF → сетка), скелет, движения того же боя, что в boi-1.
-python heroes.py PPL_JSON OUT_DIR PYLIB  → hero.json + hero.bin.  Поза покоя: руки вниз-в стороны, лицо по +z, левая сторона +x."""
+"""Снеговик и Пряник: лепка (SDF → сетка) и скелет. Движения боя — отдельно, в fight.py.
+python heroes.py OUT_DIR PYLIB  → mesh.json + mesh.bin.  Поза покоя: руки вниз-в стороны, лицо по +z, левая сторона +x."""
 import json, sys, numpy as np
-PJ, OUT, LIB = sys.argv[1:4]; sys.path.append(LIB); from skimage.measure import marching_cubes; from scipy.signal import savgol_filter
+OUT, LIB = sys.argv[1:3]; sys.path.append(LIB); from skimage.measure import marching_cubes
 nz = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-20); A = lambda *v: np.array(v, float); ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 BLOB, off = [], 0
 def put(a, t):
@@ -125,62 +125,4 @@ bz = faceat(CF, 0, [0.], [.738], 0)[0][2]; bt = [(ell((0, .738, bz + .012), (.02
 v, n, f, W = sculpt(bt, .0040, .006, None, .02, lambda D, X: D + .0035 * np.cos(np.arctan2(X[..., 1] - .738, np.abs(X[..., 0]) + 1e-4) * 9) * ss(.02, .05, np.abs(X[..., 0]))); MESH['cook']['bow'] = emit(v, n, f, W)
 MESH['cook']['eye'] = dict(c=[faceat(CF, 0, [s * .074], [.975], 0)[0].round(4).tolist() for s in (1, -1)]); MESH['cook']['brow'] = [faceat(CF, 0, s * np.linspace(.034, .112, 7), 1.046 + .014 * np.sin(np.linspace(.2, 2.8, 7)) - .0, .006).round(4).tolist() for s in (1, -1)]
 MESH['cook']['mouth'] = mouth(CF, 0, 0, .868, [(.078, .006, .030, .5), (.060, .070, .012, .45), (.082, .040, .026, .30)]); MESH['cook']['cheek'] = [faceat(CF, 0, [s * .128], [.905], 0)[0].round(4).tolist() for s in (1, -1)]
-# ================================================================ движения
-M = json.load(open(PJ)); P = np.array(M['P']); N = P.shape[1]; sg = lambda a, w=9: savgol_filter(a, w, 2, axis=0); Y = A(0, 1, 0)
-def frame(a, b): a = nz(a); b = nz(b - (b * a).sum(-1, keepdims=True) * a); return np.stack([a, b, np.cross(a, b)], -1)
-rep = lambda v: np.repeat(np.asarray(v, float)[None], N, 0)
-SCL = dict(snow=1.17, cook=1.32); SHIFT = dict(snow=A(.0, 0, 0), cook=A(-.10, 0, .02)); KO = 222.3; STAND = dict(snow=.35, cook=.40)
-def solve(who, w, add=None, tgt=()):   # add: сдвиг корня по кадрам; tgt: (кость 'wr0'/'an1', цель, окно)
-    R = RJ[who]; s = SCL[who]; q = P[w]; fs = 1 if w == 0 else -1; L = lambda a, b: np.linalg.norm(R[b] - R[a]) * s
-    Hc, Sc = q[:, 11:13].mean(1), q[:, 5:7].mean(1); em = q[:, 3:5].mean(1); up = nz(sg(nz(Sc - Hc), 7)); Lh, Ls = nz(sg(nz(q[:, 11] - q[:, 12]), 9)), nz(sg(nz(q[:, 5] - q[:, 6]), 9)); nd = nz(em - Sc); bend = ss(.25, 1.1, np.arccos(np.clip((nd * up).sum(1), -1, 1))); up3 = nz(sg(nz(up * (1 - .5 * bend)[:, None] + nd * (.15 + .45 * bend)[:, None]), 7)); Fp, Fc = frame(up, Lh), frame(up3, Ls); F0 = frame(rep(Y), rep(A(1, 0, 0))); J = {}
-    H = Hc * [1, 0, 1] + SHIFT[who]; J['hip'] = H.copy(); J['chest'] = H + up * L('hip', 'chest'); rot = lambda F, o: ((F @ np.swapaxes(F0, 1, 2)) @ (o * s))
-    for i, m in enumerate((A(1, 1, 1), A(-1, 1, 1))):
-        J[f'sh{i}'] = J['chest'] + rot(Fc, (R['sh'] - R['chest']) * m); u, f_ = nz(q[:, 7 + i] - q[:, 5 + i]), nz(q[:, 9 + i] - q[:, 7 + i]); J[f'el{i}'] = J[f'sh{i}'] + u * L('sh', 'el'); J[f'wr{i}'] = J[f'el{i}'] + f_ * L('el', 'wr')
-        J[f'th{i}'] = H + rot(Fp, (R['th'] - R['hip']) * m); pl = sg(ss(.42, .16, q[:, 15 + i, 1]) * ss(.45, .75, up[:, 1]), 9)[:, None] * STAND[who]; dt, dc = nz(q[:, 13 + i] - q[:, 11 + i]), nz(q[:, 15 + i] - q[:, 13 + i]); J[f'kn{i}'] = J[f'th{i}'] + nz(dt * (1 - pl) - Y * pl) * L('th', 'kn'); J[f'an{i}'] = J[f'kn{i}'] + nz(dc * (1 - pl) - Y * pl) * L('kn', 'an')
-    # на пол: ступни или то, что ниже
-    rad = dict(hip=.27 * s if who == 'snow' else .10, chest=.22 * s if who == 'snow' else .10); 
-    for k in J: rad.setdefault(k, R['an'][1] * s if k[:2] == 'an' else (.09 if who == 'snow' else .045))
-    y0 = np.max([rad[k] - J[k][:, 1] for k in J], 0); y0 = sg(y0, 7)
-    dy = rep(A(0, 0, 0)); dy[:, 1] = y0
-    if add is not None: dy = dy + add
-    for k in J: J[k] = J[k] + dy
-    def ik(a, b, c, T, l1, l2):   # сустав b так, чтобы c попал в T
-        d = T - J[a]; r = np.linalg.norm(d, axis=1); r2 = np.minimum(r, (l1 + l2) * .995); T = J[a] + nz(d) * r2[:, None]; x = (r2 ** 2 + l1 ** 2 - l2 ** 2) / (2 * r2); h = np.sqrt(np.maximum(0, l1 ** 2 - x ** 2)); pole = J[b] - J[a]; e = nz(d); pp = nz(pole - (pole * e).sum(1, keepdims=True) * e); J[b] = J[a] + e * x[:, None] + pp * h[:, None]; J[c] = T
-    # руки не проходят сквозь туловище
-    lo, hi = J['hip'] - up * .1 * s, J['chest'] + up3 * .10 * s
-    for i in (0, 1):
-        T = J[f'wr{i}'].copy(); t = np.clip(((T - lo) * (hi - lo)).sum(1) / ((hi - lo) ** 2).sum(1), 0, 1); c = lo + (hi - lo) * t[:, None]; d = T - c; r = np.linalg.norm(d, axis=1); need = (R['rt'] + R['ra'] + .02) * s; out = nz(d * [1, .4, 1] + rep(A(fs * .10, 0, .10))); push = np.maximum(0, need - r); push = sg(push, 9).clip(0); T = T + out * push[:, None]; E = J[f'el{i}']; te = np.clip(((E - lo) * (hi - lo)).sum(1) / ((hi - lo) ** 2).sum(1), 0, 1); ce = lo + (hi - lo) * te[:, None]; de = E - ce; pe = sg(np.maximum(0, (R['rt'] + .03) * s - np.linalg.norm(de, axis=1)), 9).clip(0); J[f'el{i}'] = E + nz(de) * pe[:, None]; ik(f'sh{i}', f'el{i}', f'wr{i}', T, L('sh', 'el'), L('el', 'wr'))
-    for k, G, win in tgt:
-        i = k[-1]; T = J[k] + (G - J[k]) * win[:, None]; ik(*((f'sh{i}', f'el{i}', k, T, L('sh', 'el'), L('el', 'wr')) if k[:2] == 'wr' else (f'th{i}', f'kn{i}', k, T, L('th', 'kn'), L('kn', 'an'))))
-    dx = np.clip((q[:, 0, 0] - em[:, 0]) / .1 * fs, .55, 1) * fs * (1 if who == 'snow' else .85); py = np.clip((q[:, 0, 1] - em[:, 1] + .02) / .12, -.7, .6); J['Zh'] = np.stack([dx, py * .7, (.62 if who == 'snow' else .85) * np.ones(N)], 1); J['Uh'] = nz(sg(nd * .55 + Y * .5, 9)); J['neck'] = J['chest'] + rot(Fc, R['neck'] - R['chest']); J['head'] = J['neck'] + nz(up3 * .6 + J['Uh'] * .4) * L('neck', 'head'); return J, (up, up3, Fp, Fc, F0, Lh, Ls, fs, s, R)
-def headm(J, G, look=None, k=.0):
-    Z_ = nz(J['Zh']); 
-    if look is not None: Z_ = nz(Z_ * (1 - k) + nz(look - J['head']) * k + .30 * k * A(0, 0, 1))
-    Z_ = nz(sg(Z_, 9)); return frame(Z_, J['Uh']), Z_
-def hp_(J, G, Fz, p): R, s = G[9], G[8]; F0 = frame(rep(A(0, 0, 1)), rep(Y)); return J['head'] + ((Fz @ np.swapaxes(F0, 1, 2)) @ ((A(*p) - R['head']) * s))
-JW, GWf = solve('snow', 0); JG, GGf = solve('cook', 1); g_ = lambda c, w: np.exp(-((np.arange(N) - c) / w) ** 2)
-def looks(JW, JG): FW, _ = headm(JW, GWf, JG['head'], .35); FG, _ = headm(JG, GGf, JW['head'], .45 * (1 - ss(232, 238, np.arange(N)))[:, None]); return FW, FG
-FW, FG = looks(JW, JG); chk = hp_(JW, GWf, FW, (-.060, 1.47, .205)); chk2 = hp_(JW, GWf, FW, (-.085, 1.455, .195)); knee = JW['kn0'] * .5 + JW['th0'] * .5
-ev = []   # удары: рывок корня + рука точно в цель
-for fr, k, G, sw, reach in ((22, None, chk, 3.2, .30), (222.3, 'wr0', chk2, 2.4, .30)):
-    i = int(round(fr)); k = k or min(('wr0', 'wr1'), key=lambda a: np.linalg.norm(JG[a][i] - G[i])); sh = JG['sh' + k[-1]]; d = G - sh; L_ = (np.linalg.norm(RJ['cook']['el'] - RJ['cook']['sh']) + np.linalg.norm(RJ['cook']['wr'] - RJ['cook']['el'])) * SCL['cook'] * .97 + .11; r = np.linalg.norm(d, axis=1); want = G + nz(A(.90, -.40 if fr > 100 else -.34, .12)) * L_; ev.append((k, G, fr, sw, want - sh)); print('удар', fr, k, 'не достаёт, м', round(float(max(0, r[i] - L_)), 2), 'высота цели', round(float(G[i, 1]), 2))
-add = sum(e[4][int(round(e[2]))][None] * np.exp(-(np.abs((np.arange(N) - e[2])) / (e[3] * (2.6 if True else 1))) ** 2)[:, None] for e in ev) + ss(225, 234, np.arange(N))[:, None] * A(-.42, .0, .64); JG, GGf = solve('cook', 1, add); FW, FG = looks(JW, JG)
-def aim(k, G): d = nz(G - JG['el' + k[-1]]); return G - d * .11
-tg = [(k, aim(k, G), g_(fr, sw)) for k, G, fr, sw, _ in ev]; kk = min(('an0', 'an1'), key=lambda a: np.linalg.norm(JG[a][88] - knee[88])); tg.append((kk, knee + A(.16, .0, .06), g_(88, 5) * .8)); JG, GGf = solve('cook', 1, add, tg); FW, FG = looks(JW, JG)
-for k, G, fr, sw, _ in ev: i = int(round(fr)); print('точность удара', fr, k, round(float(np.linalg.norm(JG[k][i] - G[i])), 3))
-ov = JG['head'] + A(-.10, .56, .10); JW, GWf = solve('snow', 0, None, [('wr0', ov + A(0, 0, -.16), np.where(np.arange(N) < 228, g_(228, 3.2), g_(228, 6)) * .9)])
-fr_ = np.arange(N); sn_ = (ss(223, 227.5, fr_) * (1 - ss(231, 240, fr_)))[:, None]; JW['Zh'] = JW['Zh'] + sn_ * A(-.95, .55, .95); JW['Uh'] = nz(JW['Uh'] + sn_ * A(-.35, 0, 0))   # голова волка отлетает от удара
-en_ = (ss(233, 239, fr_) * .92)[:, None]; JG['Zh'] = JG['Zh'] * (1 - en_) + A(-.22, -.04, 1.) * en_; JG['Uh'] = nz(JG['Uh'] * (1 - en_) + A(.10, 1, 0) * en_)   # победный взгляд в камеру
-FW, FG = looks(JW, JG)
-def mats(who, J, G, Fz):
-    up, up3, Fp, Fc, F0, Lh, Ls, fs, s, R = G; MA = np.zeros((N, NB, 3, 3)); MT = np.zeros((N, NB, 3)); m3 = lambda F, F_: (F @ np.swapaxes(F_, 1, 2)) * s
-    def setb(b, Mx, p, p0): MA[:, BI[b]] = Mx; MT[:, BI[b]] = p - Mx @ p0
-    setb('pelvis', m3(Fp, F0), J['hip'], R['hip']); Fm = frame(nz(up + up3), Lh * .5 + Ls * .5); setb('spine', m3(Fm, F0), (J['hip'] + J['chest']) / 2, (R['hip'] + R['chest']) / 2); setb('chest', m3(Fc, F0), J['chest'], R['chest']); H0 = frame(rep(A(0, 0, 1)), rep(Y)); setb('head', m3(Fz, H0), J['head'], R['head']); setb('jaw', m3(Fz, H0), J['head'], R['head']); setb('neck', (MA[:, BI['head']] + MA[:, BI['chest']]) / 2, J['neck'], R['neck'])
-    fwd = np.cross(Fc[:, :, 1], Fc[:, :, 0]); fwdp = np.cross(Fp[:, :, 1], Fp[:, :, 0]); z = rep(A(0, 0, 1))
-    bk = nz(-fwdp); tl = (MA[:, BI['pelvis']] @ R['tail']) + MT[:, BI['pelvis']]; t0 = R['tail2'] - R['tail']; t = np.arange(N) / 30; ang = .25 * np.sin(t * 5); dr = nz(bk * .75 + A(0, -.55, 0) + Lh * ang[:, None]); setb('tail1', m3(frame(dr, Lh), frame(rep(t0), rep(A(1, 0, 0)))), tl, R['tail']); t2 = (MA[:, BI['tail1']] @ R['tail2']) + MT[:, BI['tail1']]; dr2 = nz(bk * .8 + A(0, .15, 0) + Lh * (.4 * np.sin(t * 5 - .8))[:, None]); setb('tail2', m3(frame(dr2, Lh), frame(rep(A(0, -.06, -.28)), rep(A(1, 0, 0)))), t2, R['tail2'])
-    for i, sd_ in enumerate(('_l', '_r')):
-        m = A(1, 1, 1) if i == 0 else A(-1, 1, 1); r = {k: R[k] * m for k in ('sh', 'el', 'wr', 'th', 'kn', 'an')}; a, e, w_ = J[f'sh{i}'], J[f'el{i}'], J[f'wr{i}']; setb('clav' + sd_, MA[:, BI['chest']], a, r['sh']); u, f_ = nz(e - a), nz(w_ - e); c = np.cross(u, f_); sn = np.linalg.norm(c, axis=1); ref = np.cross(u, fwd * .5 + up * .6); h = nz(nz(c) * ss(.12, .45, sn)[:, None] + nz(ref) * (1 - ss(.12, .45, sn))[:, None] * .7); h = nz(sg(h, 9)); u0, f0 = r['el'] - r['sh'], r['wr'] - r['el']; setb('uarm' + sd_, m3(frame(u, h), frame(rep(u0), np.cross(rep(u0), z))), a, r['sh']); Mf = m3(frame(f_, h), frame(rep(f0), np.cross(rep(f0), z))); setb('farm' + sd_, Mf, e, r['el']); setb('hand' + sd_, Mf, w_, r['wr'])
-        a, k_, n_ = J[f'th{i}'], J[f'kn{i}'], J[f'an{i}']; t_, c_ = nz(k_ - a), nz(n_ - k_); out = Lh * (1 if i == 0 else -1); ref = np.cross(t_, -(fwdp * .8 + out * .45)); c = np.cross(t_, c_); sn = np.linalg.norm(c, axis=1); kk_ = ss(.15, .5, sn) * ((c * ref).sum(1) > 0); h = nz(sg(nz(nz(c) * kk_[:, None] + nz(ref) * (1 - kk_)[:, None]), 13)); t0_, c0 = r['kn'] - r['th'], r['an'] - r['kn']; setb('thigh' + sd_, m3(frame(t_, h), frame(rep(t0_), np.cross(rep(t0_), -z))), a, r['th']); setb('calf' + sd_, m3(frame(c_, h), frame(rep(c0), np.cross(rep(c0), -z))), k_, r['kn'])
-        ah = R['an'][1] * s; plant = (1 - ss(ah + .03, ah + .20, n_[:, 1])) * ss(.30, .70, up[:, 1]); ld = nz(fwdp * .75 + out * .35 + np.cross(h, c_) * .5); flat = nz(ld * [1, 0, 1]); hang = nz(ld - (ld * c_).sum(1)[:, None] * c_ + c_ * .45); d_ = nz(sg(flat * plant[:, None] + hang * (1 - plant)[:, None], 9)); upf = nz(-c_ * (1 - plant)[:, None] + Y * plant[:, None]); setb('foot' + sd_, m3(frame(d_, upf), frame(z, rep(Y))), n_, r['an'])
-    return dict(mat=put(np.concatenate([MA, MT[..., None]], -1), 'f4'), s=s, J={k: v.round(4).tolist() for k, v in J.items() if k not in ('Zh', 'Uh')}, up=up.round(4).tolist(), lat=(-Lh).round(4).tolist(), head=R['head'].tolist(), em=R['em'].tolist(), jaw=R['jaw'].tolist())
-OUTJ = dict(bones=BN, n=N, fps=30, hc=M['hc'], f=M['f'], yaw=M['yaw'], pit=M['pit'], snow=dict(mesh=MESH['snow'], **mats('snow', JW, GWf, FW)), cook=dict(mesh=MESH['cook'], **mats('cook', JG, GGf, FG))); json.dump(OUTJ, open(OUT + '/hero.json', 'w')); open(OUT + '/hero.bin', 'wb').write(b''.join(BLOB)); print('байт', off, {w: {k: m.get('n') for k, m in MESH[w].items() if isinstance(m, dict)} for w in MESH})
+json.dump(dict(bones=BN, mesh=MESH, rj={w: {k: (v.tolist() if isinstance(v, np.ndarray) else v) for k, v in r.items()} for w, r in RJ.items()}), open(OUT + '/mesh.json', 'w')); open(OUT + '/mesh.bin', 'wb').write(b''.join(BLOB)); print('байт', off)
