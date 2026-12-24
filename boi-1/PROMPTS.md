@@ -8,16 +8,15 @@ Gemini отказывается менять видео, где есть изв�
 2. `python track.py` → `track.npz`
 3. `python render.py` → `mn/%03d.jpg`, потом ffmpeg в mp4
 
-## Промпт: мышь против волка (побеждает красный)
+## Промпт: верблюд против барана (побеждает красный)
+Мышь с круглыми ушами и волка в спортивном костюме Gemini не пропустил («interests of third-party content providers»): похоже на чужих героев. Слова «animated movie» и героев из мультиков не использовать.
 ```
-Turn this animation of two mannequins into a finished 3D animated movie scene. Keep every movement, timing, punch, kick, step, fall and camera motion exactly as in the video. Only replace the two mannequins with characters and add a location.
+Use this video of two mannequins as the motion guide. Keep the same movements, timing and camera. Replace the mannequins with two realistic animals standing upright on two legs, and replace the grey floor with a real place.
 
-BLUE mannequin = a big shaggy grey wolf, yellow tracksuit with black stripes, gold chain, cocky face.
-RED mannequin = a grey mouse, huge round ears, long tail, oversized red hoodie, white sneakers, calm bored face.
+BLUE mannequin becomes a ram: thick curly cream wool, big spiral horns, plain dark blue tracksuit, angry look.
+RED mannequin becomes a camel: long neck, sleepy half-closed eyes, sandy fur, plain brown knitted sweater, grey trousers, completely calm.
 
-Location: old courtyard between apartment blocks, asphalt, rusty football goal, laundry on balconies, warm evening light. Pigeons watch from a bench.
+Place: a dusty steppe roadside at sunset, dry grass, an old wooden fence, a few sheep watching from behind it.
 
-Style: high-end 3D animated movie, detailed fur and fabric, expressive faces. The same characters in every frame. Original designs.
-
-AVOID: mannequins, grid floor, humans, text, logos, blood, extra limbs, slow motion, camera cuts.
+Look: photorealistic, natural light, real fur and wool, dust from every step, 35mm film.
 ```
