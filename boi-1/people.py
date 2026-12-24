@@ -2,7 +2,7 @@
 python people.py MH_DIR TRACK_DIR OUT_DIR    MH_DIR: распакованные anny (PyPI) в a/ и makehuman-data (npm) в nd/;  пишет ppl.json + ppl.bin + текстуры"""
 import gzip, json, os, sys, numpy as np
 from scipy.signal import savgol_filter
-MH, TR, OUT = sys.argv[1:4]; FIST, HEAD = 1., (1.08, 1.08); B = MH + '/a/anny/data/mpfb2/'; D = MH + '/nd/package/public/data/'; FU = MH + '/a/anny/data/faceunits01/targets/faceunits/'
+MH, TR, OUT = sys.argv[1:4]; FIST, HEAD, RT = 1., (1.08, 1.08), (.165, .175); B = MH + '/a/anny/data/mpfb2/'; D = MH + '/nd/package/public/data/'; FU = MH + '/a/anny/data/faceunits01/targets/faceunits/'
 # ---------- основа
 V0, VT, F, FT, G = [], [], [], [], {}; cur = None
 for l in open(B + '3dobjs/base.obj'):
@@ -69,7 +69,20 @@ def lift(L, AH):   # L[w]: длины костей (плечо, предпл, б
             D[:, kn] = m0 + sg(grid[C.argmin(1)], 13)
             D[:, el] = D[:, sh] - g * sg(miss(Lu, np.linalg.norm(pt(el, D[:, sh]) - pt(sh, D[:, sh]), axis=1)), 9) * .92
             dx = K[o][:, 0, 0] - K[w][:, sh, 0]; pr = np.clip((K[w][:, wr, 0] - K[w][:, sh, 0]) / np.where(np.abs(dx) < 40, 40 * near, dx), 0, 1); m = sg(miss(Lf, np.linalg.norm(pt(wr, D[:, el]) - pt(el, D[:, el]), axis=1)), 9); a1 = D[:, el] + g * m; e = ss(.5, .95, pr); D[:, wr] = a1 + (np.clip(root[o], D[:, el] - m - .10, D[:, el] + m + .10) - a1) * e
-        D = sg(D, 9)
+        D = sg(D, 9); hc_, sc_ = (pt(11, D[:, 11]) + pt(12, D[:, 12])) / 2, (pt(5, D[:, 5]) + pt(6, D[:, 6])) / 2; ax_ = nz(sc_ - hc_); ln_ = np.linalg.norm(sc_ - hc_, axis=1); lo_, hi_ = hc_ - ax_ * .12, sc_ + ax_ * .30
+        def need(j, rad):   # на сколько подвинуть к камере, чтобы выйти из туловища
+            sh = np.zeros(N); done = np.zeros(N, bool)
+            for st in np.arange(0, .62, .01):
+                q = pt(j, D[:, j] - st); t = np.clip(((q - lo_) * (hi_ - lo_)).sum(1) / ((hi_ - lo_) ** 2).sum(1), 0, 1); dd = np.linalg.norm(q - lo_ - (hi_ - lo_) * t[:, None], axis=1); ok = (dd >= rad) & ~done; sh[ok] = st; done |= ok
+            return sh
+        KC = Z['K'][w, :242, :, 2]
+        for s, (sh, el, wr) in enumerate(((5, 7, 9), (6, 8, 10))):
+            g = near * (1 if s else -1); hid = sg((KC[:, wr] < .30).astype(float), 15) > .5
+            for j, rad, ref in ((wr, RT[w] + .075, wr), (el, RT[w] + .03, el)):
+                sh_ = need(j, rad); sh_[hid] = 0
+                if j == el and g < 0: sh_ *= .35
+                from scipy.ndimage import maximum_filter1d
+                D[:, j] -= np.clip(sg(maximum_filter1d(sh_, 5), 11), 0, None)
         for j in range(17):
             P[w][:, j] = pt(j, D[:, j]); lim = AH[w] if j > 14 else .10 if j > 4 else .15; low = P[w][:, j, 1] < lim; t = (HC - lim) / -np.minimum(r[:, j, 1], -1e-3); P[w][low, j] = (np.array([0, HC, 0]) + r[:, j] * t[:, None])[low]
     return P
@@ -93,8 +106,8 @@ for ci, C in enumerate(CH):
         if ci == 1 and tag == 'top': C['chest'] = [[float(y), float(P[(np.abs(P[:, 0]) < .055) & (np.abs(P[:, 1] - y) < .02)][:, 2].max())] for y in (J['neck_01'][1] - .035, J['neck_01'][1] - .075, J['neck_01'][1] - .125)]; uu = px['uv'][px['uq']]; k = ~((uu[..., 0] < .775) & (uu[..., 1] > .455)).any(1); px['q'], px['uq'] = px['q'][k], px['uq'][k]; P = P + normals(P, quads(px['q'])) * .0055
         M[tag] = dict(emit(P, carry(px, W), px['q'], px['uq'], px['uv'], {k: carry(px, d) for k, d in mo.items()} if tag in ('mus', 'brow', 'hair') else {}), tex=p + '/' + str(px['map'].get('mapDiffuse')), nrm=p + '/' + str(px['map'].get('mapNormal')))
     for tag, p in (('eyes', 'eyes/HighPolyEyes'), ('lash', 'eyelashes/Eyelashes01'), ('teeth', 'teeth/Teeth_Base')): px = proxy(p); M[tag] = dict(emit(fit(px, V, .1), carry(px, W), px['q'], px['uq'], px['uv'], {k: carry(px, d) for k, d in mo.items()} if tag != 'eyes' else {}), tex=p + '/' + str(px['map'].get('mapDiffuse')))
-    dl |= (ci == 1) & (W[:, BI['thigh_l']] + W[:, BI['thigh_r']] + W[:, BI['pelvis']] > .35); dl &= ~((V[:, 1] > J['neck_01'][1] - .06) & (np.abs(V[:, 0]) < .10)); keep = ~dl[F].all(1); hw = W[:, [BI[b] for b in BN if b.startswith(('hand', 'index', 'middle', 'ring', 'pinky', 'thumb'))]].sum(1)
-    M['skin'] = emit(V, W, F[keep], FT[keep], VT, mo)
+    dl |= (ci == 1) & (W[:, BI['thigh_l']] + W[:, BI['thigh_r']] + W[:, BI['pelvis']] > .35); dl &= ~((V[:, 1] > J['neck_01'][1] - .025) & (np.abs(V[:, 0]) < .066)); keep = ~dl[F].all(1); hw = W[:, [BI[b] for b in BN if b.startswith(('hand', 'index', 'middle', 'ring', 'pinky', 'thumb'))]].sum(1)
+    Vs = V - normals(V, quads(F)) * (.009 * ss(J['neck_01'][1] + .045, J['neck_01'][1] - .005, V[:, 1]) * (W[:, BI['head']] < .3))[:, None]; M['skin'] = emit(Vs, W, F[keep], FT[keep], VT, mo)
     # перчатки: те же кисти, чуть толще; пальцы от средней фаланги открыты
     tip = W[:, [BI[b] for b in BN if b[:-2].endswith('_03')]].sum(1) + W[:, [BI[b] for b in BN if b[:-2].endswith('_02')]].sum(1); wr = {s: J['hand_' + s] for s in 'lr'}; gl = np.zeros(NV, bool)
     for s in 'lr': ax = nz(J['middle_01_' + s] - wr[s]); al = (V - wr[s]) @ ax; near_ = np.linalg.norm(V - wr[s], axis=1) < .24; gl |= near_ & (al > -.075) & (tip < .45) & ((V[:, 0] > 0) == (s == 'l'))
@@ -136,7 +149,8 @@ for w in (0, 1):
     def setb(b, A, t): MA[:, BI[b]] = A; MT[:, BI[b]] = t
     ap = lambda b, p: (MA[:, BI[b]] @ p) + MT[:, BI[b]]
     Hc, Sc = q[:, [11, 12]].mean(1), q[:, [5, 6]].mean(1); Hc0, Sc0 = (J['thigh_l'] + J['thigh_r']) / 2, (J['upperarm_l'] + J['upperarm_r']) / 2; up = nz(Sc - Hc); rt = np.linalg.norm(Sc - Hc, axis=1) / dist(Hc0, Sc0) / s; rt = np.clip(sg(rt, 9), .8, 1.25); up0 = nz(Sc0 - Hc0); Lh, Ls = smooth_dir(q[:, 11] - q[:, 12], one), smooth_dir(q[:, 5] - q[:, 6], one); Fp, Fc = frame(up, Lh), frame(up, Ls); F00 = frame(up0, np.array([1., 0, 0])); St = np.zeros((N, 1, 3)); St[:, 0] = np.stack([s * rt, s * one, s * one], 1)
-    for b, k in (('Root', 0), ('pelvis', 0), ('spine_01', .25), ('spine_02', .6), ('spine_03', 1)): setb(b, *aff(slerp(Fp, Fc, k), F00, St, Hc, Hc0))
+    for b, k in (('Root', 0), ('pelvis', 0), ('spine_01', .25), ('spine_02', .6)): setb(b, *aff(slerp(Fp, Fc, k), F00, St, Hc, Hc0))
+    em_h = q[:, [3, 4]].mean(1); nd = nz(em_h - Sc); bend = ss(.25, 1.1, np.arccos(np.clip((nd * up).sum(1), -1, 1))); up3 = nz(up * (1 - .62 * bend)[:, None] + nd * (.18 + .62 * bend)[:, None]); up3 = nz(sg(up3, 7)); Fc = frame(up3, Ls); setb('spine_03', *aff(Fc, F00, St, Sc, Sc0)); m2 = nz(up + up3 * .8); a2 = MA[:, BI['spine_02']], MT[:, BI['spine_02']]; mid0 = J['spine_03']; p_ = .5 * ((a2[0] @ mid0) + a2[1]) + .5 * ap('spine_03', mid0); setb('spine_02', *aff(frame(m2, Ls * .5 + Lh * .5), F00, St, p_, mid0))
     fwd = np.cross(Fc[:, :, 1], Fc[:, :, 0]); fwdp = np.cross(Fp[:, :, 1], Fp[:, :, 0]); Zf = np.array([0, 0, 1.])
     def seg(b, a0, b0, h0, a, bb, h, stretch=True, sc=s): r = np.linalg.norm(bb - a, axis=1) / dist(a0, b0) / sc if stretch else one; S = np.zeros((N, 1, 3)); S[:, 0] = np.stack([sc * r, sc * one, sc * one], 1); setb(b, *aff(frame(bb - a, h), frame(b0 - a0, h0), S, a, a0)); return r
     for si, sd in enumerate('lr'):
