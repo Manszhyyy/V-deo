@@ -1,5 +1,5 @@
 #!/bin/sh
-# Апа против аты: 1080x1920, 30 к/с → apa-ata.mp4.  motion.json уже готов (pose.py → track.py → lift.py). Сверка с боем: ?cam=orig, --size 1280x720
+# Апа против аты: 1080x1920, 30 к/с → apa-ata.mp4.  Люди: people.py, textures.py, crowd.py → out/ppl (модели MakeHuman: PyPI anny + npm makehuman-data, в репозиторий не кладём). Сверка с боем: ?cam=orig, --size 1280x720
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd); LIB=${LIB:-/home/user/lemomo-ai/lemo-opuscar}; export LIB; mkdir -p "$HERE/out"; cd "$LIB"
 node core/render/video.mjs "$HERE" --size 1080x1920 --fps 30 --workers "${WORKERS:-4}" --q ssaa="${SSAA:-1}" --out "$HERE/out/video.mp4"
