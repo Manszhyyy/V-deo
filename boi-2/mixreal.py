@@ -3,7 +3,7 @@ import os, sys, numpy as np, soundfile as sf
 sys.path.insert(0, os.environ.get('LIB', '/home/user/lemomo-ai/lemo-opuscar')); from core.audio.sfx import SR, bp, lp, hp, noise, norm, whoosh, limit
 _n = noise; noise = lambda d: _n(d + .01)[:int(d * SR)]
 T1, T2 = 482 / 60, 13.75; D = T1 + T2; n = int(D * SR); n = len(noise(D)); t = np.arange(n) / SR; L, R = np.zeros(n), np.zeros(n); rng = np.random.default_rng(7); at = lambda u: T1 + (u / 1.17 if u < 9.65 * 1.17 else 9.65 + u - 9.65 * 1.17)   # как Ub(x) в main.js
-MUS = os.environ.get('MUSIC', '1') != '0'   # MUSIC=0 — без мелодии и бубенчиков
+MUS = os.environ.get('MUSIC', '1') == '1'   # MUSIC=1 — Jingle Bells, 0 — только удары, phonk — свой фонк
 def put(x, at, g=1., pan=0.): i = max(0, int(at * SR)); x = x[:max(0, n - i)]; L[i:i + len(x)] += x * g * np.cos((pan + 1) * np.pi / 4) * 1.41; R[i:i + len(x)] += x * g * np.sin((pan + 1) * np.pi / 4) * 1.41
 T = lambda d: np.arange(int(d * SR)) / SR; sm = lambda a, b, x: (lambda u: u * u * (3 - 2 * u))(np.clip((x - a) / (b - a), 0, 1))
 def thud(v=1., lowf=58): q = T(.42); return norm(np.sin(2 * np.pi * np.cumsum(lowf + 130 * np.exp(-q * 32)) / SR) * np.exp(-q / .085) * 1.3 + bp(noise(.42), 160, 900) * np.exp(-q / .040) * 1.0 + bp(noise(.42), 1200, 6500) * np.exp(-q / .055) * .42) * v
@@ -43,4 +43,6 @@ for i in range(3): put(giggle(.10, 500 + 40 * (i % 2)), at(12.7) + i * .15, .10,
 put(box(3136, .5), at(13.3), .07, .3); q = T(.42); put(np.sin(2 * np.pi * np.cumsum(1500 - 900 * q / .42) / SR) * np.sin(np.pi * q / .42) ** .7, UBK - .44, .085)
 put(clang(1.1), UBK, .85); put(thud(.6, 70), UBK, .45); put(poof(.5), UBK, .14)
 for d_, v in ((.13, .22), (.26, .13), (.39, .07)): put(clang(.5, 1.06), UBK + d_, v)
+if os.environ.get('MUSIC') == 'phonk':   # свой фонк: дроп на ударе в челюсть, тишина перед подмигиванием
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from phonk import phonk; P = phonk(D + .01, UH, at(13.15), SR)[:, :n]; fx = np.stack([L, R]); fx = fx / np.abs(fx).max(); g = np.where(t < UH - .05, .95, np.where(t < at(13.15), .55, 1.5)); L, R = P * 1.0 + fx * g
 x = np.stack([L, R], 1); x *= (1 - sm(D - .25, D, t))[:, None]; x = np.stack([limit(x[:, k] / np.abs(x).max() * 1.3, .92) for k in (0, 1)], 1); sf.write(sys.argv[1], x, SR); print('длина', round(len(x) / SR, 2))
