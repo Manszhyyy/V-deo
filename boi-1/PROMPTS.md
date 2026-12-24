@@ -24,3 +24,33 @@ Sound: loud heavy punch impacts, wind, sheep bleating at the knockout. No music,
 ```
 
 Результат в Gemini (горизонтальный вариант): прошёл без отказа, вышло хорошо; середина была пустая, поэтому сделан вертикальный вариант без неё.
+
+## Вывод после 2 попыток с манекенами
+Gemini берёт движения из манекенов очень примерно: удар ногой пропал, в середине стоят, вертикальный кадр обрезал бойцов. Образец (Маша и Медведь) — это тот же бой в двух планах: 6 с общий (камера сбоку на уровне груди, близко, едет за бойцами) и 13 с крупный замедленный нокаут из-за плеча победителя. Поэтому дальше без манекенов: текст с двумя планами.
+
+## Промпт: бабушка против деда, два плана (в Gemini не проверен)
+Новый чат, «Создать видео», ничего не прикреплять.
+```
+A 10-second photorealistic comedy clip that looks exactly like a real live TV broadcast of a professional MMA fight. Two shots with one hard cut. Horizontal 16:9, both fighters always in the middle of the frame.
+
+FIGHTERS (invented people, same faces and clothes in both shots):
+GRANDMA, Kazakh, about 70, short, round and heavy, white headscarf tied under the chin, burgundy knitted cardigan, long floral house dress, thick beige wool socks, black galoshes. Stone-cold serious face the whole time.
+GRANDPA, Kazakh, about 75, tall and skinny, big grey moustache, flat cap, white sleeveless undershirt, brown trousers pulled up high with suspenders, checked slippers. Cocky grin.
+
+PLACE: a real MMA cage in a dark packed arena, bright white lights from above, plain light-grey canvas, black mesh fence, blurred crowd with phone flashes.
+
+SHOT 1, 0 to 5 seconds, normal speed. TV cameraman inside the cage, side view, Grandpa on the left, Grandma on the right, camera at chest height, only 3 metres away, long lens, slightly shaky handheld, always sliding sideways to follow them. Both are seen in profile from head to feet and fill almost the full height of the frame. They stand within arm's reach of each other and never stop moving: bouncing, feinting, stepping in and out.
+0-1s: Grandpa throws a fast jab, Grandma ducks under it.
+1-2s: Grandma snaps a hard low kick into his thigh, his leg buckles.
+2-3s: they trade quick punches, both heads jerk, the cap slips sideways.
+3-5s: Grandpa charges forward with a wild swinging punch, Grandma leans back and starts her left hook.
+
+HARD CUT.
+
+SHOT 2, 5 to 10 seconds, extreme slow motion replay. Tight close-up from the chest up, camera just behind Grandma's shoulder, facing Grandpa, slowly drifting around them. Her fist lands on his cheek: the cheek ripples, lips and moustache fly sideways, eyes cross, the cap flies off, drops of sweat hang in the light. His eyes roll up, he goes limp and slides down out of the bottom of the frame. The camera stays on Grandma: she calmly lowers her hands, fixes her headscarf and turns away.
+
+Heavy realistic body weight, muscles and loose skin react to every hit, motion blur on fast punches.
+SOUND: roaring arena, sharp glove impacts, in slow motion one deep booming hit and a long low crowd "ooooh". No music, no commentary.
+
+No blood, no logos, no text on screen, no referee.
+```
