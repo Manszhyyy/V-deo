@@ -13,7 +13,7 @@ def line(n, *ids, pre=.10, post=.16, mn=0, gap=.12):
     global t; a = t + pre
     for i in ids: a = say(i, a) + gap
     shot(n, max(mn, a - gap + post - t))
-line('camp', 'v05', pre=.35, post=.1); line('brother', 'v06', post=.25); line('rule', 'v07'); line('scrape', 'v08'); line('shadow', 'v09'); line('voice', 'v10', 'bro', gap=.10, post=.35); line('slash', 'v11', post=.25); line('stare', 'v12', post=.45); line('hush', 'v13', pre=.35, post=.05); line('step', 'v14', post=.45); line('grab', 'v15', post=.55); line('spark', 'v16', post=.15); line('bucket', 'v17', pre=.05, post=.05); line('sink', 'v18', post=.25); line('silence', 'v19', pre=.45, post=.75); line('morning', 'v20', post=.2); line('loop', 'v21', post=.05); line('again', 'v22', post=.2); line('end', 'v23', pre=.15, post=1.7)
+line('camp', 'v05', pre=.35, post=.1, mn=2.3833); line('brother', 'v06', post=.25); line('rule', 'v07'); line('scrape', 'v08'); line('shadow', 'v09'); line('voice', 'v10', 'bro', gap=.10, post=.35); line('slash', 'v11', post=.25); line('stare', 'v12', post=.45); line('hush', 'v13', pre=.35, post=.05); line('step', 'v14', post=.45); line('grab', 'v15', post=.55); line('spark', 'v16', post=.15); line('bucket', 'v17', pre=.05, post=.05); line('sink', 'v18', post=.25); line('silence', 'v19', pre=.45, post=.75); line('morning', 'v20', post=.2); line('loop', 'v21', post=.05); line('again', 'v22', post=.2); line('end', 'v23', pre=.15, post=1.7)
 RED = {'жезтырнак', 'охотиться', 'полночь', 'никому', 'звон', 'медь', 'тень', 'когти', 'режут', 'раз', 'два', 'три', 'прямо', 'замолчал', 'искру', 'огня', 'снова', 'не', 'отпускает', 'открой', 'час'}; BLUE = {'леший', 'защитит', 'корнями', 'корни', 'деревья', 'ведро', 'спас', 'домой', 'гаснет'}
 import re; C = []
 for v in V:
