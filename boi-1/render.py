@@ -1,6 +1,13 @@
 import numpy as np, cv2, sys
 from concurrent.futures import ProcessPoolExecutor
-Z = np.load('track.npz'); K, H = Z['K'], Z['H']; N = K.shape[1]; S = 1.25; W, Ht = 1280, 720; L = np.array([-.45, -.7, .55]); L /= np.linalg.norm(L)
+Z = np.load('track.npz'); K, H = Z['K'], Z['H']; N = K.shape[1]; V = 'v' in sys.argv[1:]; S, W, Ht = (1.46, 1080, 1920) if V else (1.25, 1280, 720); L = np.array([-.45, -.7, .55]); L /= np.linalg.norm(L)
+def cam(i): h = H[i]; z = np.hypot(h[0, 0], h[1, 0]); c = h @ [512, 288, 1]; return np.array([[z, 0, c[0] - z * 512], [0, z, c[1] - z * 288], [0, 0, 1]])
+CAM = np.array([np.diag([S, S, 1]) @ cam(i) for i in range(N)]); PT = K[..., :2] * S; OUT = 'mv' if V else 'mn'
+if V:   # вертикаль: мировые координаты, стойка без действия вырезана плавным переходом, камера держит обоих
+    T = np.array([cam(i) for i in range(N)]); w3 = (K[..., :2] - T[None, :, None, :2, 2]) / T[None, :, None, 0, 0, None]; A, B, Q = [int(v) for v in sys.argv[2:5]]; e = np.linspace(0, 1, Q + 2)[1:-1]; e = (e * e * (3 - 2 * e))[None, :, None, None]
+    w3 = np.concatenate([w3[:, :A], w3[:, A:A + Q] * (1 - e) + w3[:, B:B + Q] * e, w3[:, B + Q:242], np.repeat(w3[:, 241:242], 14, 1)], 1); K = w3; N = K.shape[1]
+    cx = (w3[..., 0].min((0, 2)) + w3[..., 0].max((0, 2))) / 2; pad = 30; ker = np.hanning(2 * pad + 1); ker /= ker.sum(); cx = np.convolve(np.pad(cx, pad, mode='edge'), ker, 'valid'); spread = (w3[..., 0].max((0, 2)) - cx).max(), (cx - w3[..., 0].min((0, 2))).max(); S = 1080 / (2 * max(spread) + 70); print('кадров', N, 'масштаб', round(S, 2))
+    CAM = np.array([[[S, 0, 540 - S * c], [0, S, 1330 - S * 540], [0, 0, 1]] for c in cx]); PT = w3 * S + CAM[None, :, None, :2, 2]
 COL = [(205, 120, 45), (60, 60, 215)]   # BGR: синий, красный
 yy, xx = np.mgrid[0:Ht, 0:W].astype(np.float32)
 def cap(img, a, b, ra, rb, col):   # объёмная капсула со светом
@@ -16,10 +23,10 @@ def bg():
     for z in range(1, 40): y = int(vy + (hz - vy) * 12 / (12 - z * .55)) if 12 - z * .55 > .6 else 9999; (y < 1500) and cv2.line(B, (0, y), (3000, y), (150, 150, 150), 2, cv2.LINE_AA)
     return B
 BG = bg(); OFF = np.array([[1, 0, -860], [0, 1, -390], [0, 0, 1.]])   # холст -> кадр 1
-def unit(w): k = K[w]; t = np.linalg.norm((k[:, 5, :2] + k[:, 6, :2]) / 2 - (k[:, 11, :2] + k[:, 12, :2]) / 2, axis=1); return np.percentile(t, 80) * S / 2.2
+def unit(w): k = PT[w]; t = np.linalg.norm((k[:, 5] + k[:, 6]) / 2 - (k[:, 11] + k[:, 12]) / 2, axis=1); return np.percentile(t, 80) / 2.2
 U = [unit(0), unit(1)]
 def body(img, w, i):
-    k = K[w, i, :, :2] * S; u = U[w]; c = COL[w]; dk = tuple(v * .8 for v in c); wh = (225, 225, 225); near = 0 if w == 1 else 1   # ближняя к камере сторона
+    k = PT[w, i]; u = U[w]; c = COL[w]; dk = tuple(v * .8 for v in c); wh = (225, 225, 225); near = 0 if w == 1 else 1   # ближняя к камере сторона
     sh, hp = (k[5] + k[6]) / 2, (k[11] + k[12]) / 2; up = sh - hp; up /= max(np.linalg.norm(up), 1); hd = k[:5].mean(0); hd = sh + (hd - sh) / max(np.linalg.norm(hd - sh), 1) * u * .95; fwd = 1 if w == 0 else -1
     def leg(s):
         h, n, a = k[11 + s], k[13 + s], k[15 + s]; cap(img, h, n, .40 * u, .27 * u, c if s == near else dk); cap(img, n, a, .26 * u, .15 * u, c if s == near else dk)
@@ -30,14 +37,14 @@ def body(img, w, i):
     cap(img, hp - up * .05 * u, hp + up * .5 * u, .46 * u, .46 * u, c); cap(img, k[11], k[12], .34 * u, .34 * u, c); cap(img, hp + up * .5 * u, sh - up * .35 * u, .48 * u, .60 * u, c); cap(img, k[5], k[6], .27 * u, .27 * u, c); cap(img, sh, hd, .19 * u, .19 * u, dk)
     ax = (hd - sh) / max(np.linalg.norm(hd - sh), 1); cap(img, hd - ax * .12 * u, hd + ax * .18 * u, .38 * u, .42 * u, c); arm(near)
 def frame(i):
-    h = H[i]; z = np.hypot(h[0, 0], h[1, 0]); c0 = h @ [512, 288, 1]; T = np.array([[z, 0, c0[0] - z * 512], [0, z, c0[1] - z * 288], [0, 0, 1]]); M = np.diag([S, S, 1]) @ T @ OFF; img = cv2.warpAffine(BG, M[:2], (W, Ht), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
+    M = CAM[i] @ OFF; img = cv2.warpAffine(BG, M[:2], (W, Ht), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
     sd = np.zeros((Ht, W), np.float32)
     for w in (0, 1):   # тень
-        k = K[w, i, :, :2] * S; y = np.percentile(k[[15, 16], 1], 100) if k[[5, 6], 1].mean() < k[[15, 16], 1].max() - 90 else k[:, 1].max(); y += .15 * U[w]; x0, x1 = k[:, 0].min(), k[:, 0].max(); cv2.ellipse(sd, (int((x0 + x1) / 2), int(y)), (int(max((x1 - x0) * .55, U[w] * 1.2)), int(.38 * U[w])), 0, 0, 360, 1, -1)
+        k = PT[w, i]; y = np.percentile(k[[15, 16], 1], 100) if k[[5, 6], 1].mean() < k[[15, 16], 1].max() - 90 else k[:, 1].max(); y += .15 * U[w]; x0, x1 = k[:, 0].min(), k[:, 0].max(); cv2.ellipse(sd, (int((x0 + x1) / 2), int(y)), (int(max((x1 - x0) * .55, U[w] * 1.2)), int(.38 * U[w])), 0, 0, 360, 1, -1)
     img *= 1 - .38 * cv2.GaussianBlur(sd, (0, 0), 12)[..., None]
     for w in ORD[i]: body(img, w, i)
-    cv2.imwrite(f'mn/{i + 1:03d}.jpg', np.clip(img, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 96])
+    cv2.imwrite(f'{OUT}/{i + 1:03d}.jpg', np.clip(img, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 96])
 ft = K[:, :, [15, 16], 1].max(2); df = np.convolve(np.pad(ft[1] - ft[0], 7, mode='edge'), np.ones(15) / 15, 'valid'); ORD = [(0, 1) if v > 0 else (1, 0) for v in df]
 if __name__ == '__main__':
-    import os; os.makedirs('mn', exist_ok=True)
+    import os; os.makedirs(OUT, exist_ok=True)
     with ProcessPoolExecutor(4) as p: list(p.map(frame, range(N)))
