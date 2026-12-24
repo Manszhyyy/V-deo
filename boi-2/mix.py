@@ -4,6 +4,7 @@ sys.path.insert(0, os.environ.get('LIB', '/home/user/lemomo-ai/lemo-opuscar')); 
 import json; MV = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out/hero/move.json'))); HITS, KO = MV['hits'], MV['ko']; acc = 0
 for h in HITS: h['r'] = h['t'] + acc; acc += h['hold']
 UE, UB, T1, T2 = 4.5, 6.1, MV['dur'] + acc - .25, 6.9; real = lambda T: T + sum(h['hold'] for h in HITS if h['t'] < T - 1e-6); D = T1 + T2; n = int(D * SR); t = np.arange(n) / SR; L, R = np.zeros(n), np.zeros(n); rng = np.random.default_rng(7)
+MUS = os.environ.get('MUSIC', '1') != '0'   # MUSIC=0 — без мелодии и бубенчиков
 def put(x, at, g=1., pan=0.): i = max(0, int(at * SR)); x = x[:max(0, n - i)]; L[i:i + len(x)] += x * g * np.cos((pan + 1) * np.pi / 4) * 1.41; R[i:i + len(x)] += x * g * np.sin((pan + 1) * np.pi / 4) * 1.41
 T = lambda d: np.arange(int(d * SR)) / SR; sm = lambda a, b, x: (lambda u: u * u * (3 - 2 * u))(np.clip((x - a) / (b - a), 0, 1))
 S = [(0, 5.46), (.95, 5.735), (2.0, 5.85), (2.9, 6.25), (3.8, 6.90), (UE, 7.5)]   # как в main.js: rep(u)
@@ -25,8 +26,10 @@ def giggle(d=.10, f0=520): q = T(d); return norm(voice(f0 * (1 + .25 * np.sin(np
 w = bp(noise(D), 180, 900) * .8 + bp(noise(D), 900, 2600) * .18; slow = lp(noise(D), .5); slow = slow / np.abs(slow).max(); rep = sm(T1 - .02, T1 + .15, t) * (1 - sm(T1 + 3.4, T1 + 4.3, t)); amb = norm(w) * (.050 + .035 * slow); amb = amb * (1 - .75 * rep) + norm(lp(w, 260)) * .10 * rep; L += amb; R += np.roll(amb, int(.017 * SR))
 # шкатулка: припев ровно до нокаута
 Bt = KR / 16.25; N_ = dict(C=1046.5, D=1174.7, E=1318.5, F=1396.9, G=1568.); t0 = KR - 16 * Bt
-for b, k in ((0, 'E'), (1, 'E'), (2, 'E'), (4, 'E'), (5, 'E'), (6, 'E'), (8, 'E'), (9, 'G'), (10, 'C'), (11.5, 'D'), (12, 'E')): put(box(N_[k]), t0 + b * Bt, .115, .15); put(box(N_[k] / 2, 1.4), t0 + b * Bt, .06, -.2)
-for i in range(32): put(sleigh(), t0 + i * Bt / 2, .050 if i % 2 == 0 else .026, .3 * (-1) ** i)
+if MUS:
+    for b, k in ((0, 'E'), (1, 'E'), (2, 'E'), (4, 'E'), (5, 'E'), (6, 'E'), (8, 'E'), (9, 'G'), (10, 'C'), (11.5, 'D'), (12, 'E')): put(box(N_[k]), t0 + b * Bt, .115, .15); put(box(N_[k] / 2, 1.4), t0 + b * Bt, .06, -.2)
+if MUS:
+    for i in range(32): put(sleigh(), t0 + i * Bt / 2, .050 if i % 2 == 0 else .026, .3 * (-1) ** i)
 # бой: взмах → удар → снег или крошки
 def tock(): q = T(.12); return norm(np.sin(2 * np.pi * 640 * q) * np.exp(-q / .016) + .6 * np.sin(2 * np.pi * 1130 * q) * np.exp(-q / .010) + bp(noise(.12), 1500, 6000) * np.exp(-q / .012) * .8)
 def smack(): q = T(.20); return norm(bp(noise(.20), 900, 5200) * np.exp(-q / .013) + bp(noise(.20), 200, 900) * np.exp(-q / .035) * .7)
@@ -47,7 +50,8 @@ q = T(1.0); put(np.sin(2 * np.pi * np.cumsum(95 - 60 * q) / SR) * np.exp(-q / .5
 for a in np.arange(.35, uh - .25, .62): q = T(.3); b = np.sin(2 * np.pi * 48 * q) * np.exp(-q / .06); put(b, T1 + a, .32); put(b, T1 + a + .17, .20)
 q = T(2.0); boom = np.sin(2 * np.pi * np.cumsum(34 + 60 * np.exp(-q * 7)) / SR) * np.exp(-q / .55) + lp(noise(2.), 500) * np.exp(-q / .25) * .8; put(norm(boom), RH, .80); put(poof(1.8), RH, .42); put(clang(1.8, .55), RH + .02, .13, -.3); g = oof(1.3, 62) * 1.; put(g, RH + .12, .24, -.1); put(thud(1, 38), RF, .62); put(poof(1.2), RF, .34)
 # концовка: шкатулка доигрывает, подмигивание, ведро
-for i, k in enumerate('GGFDC'): put(box(N_[k], 1.3), T1 + 3.95 + i * .37, .13, .15); put(box(N_[k] / 2, 1.5), T1 + 3.95 + i * .37, .065, -.2)
+if MUS:
+    for i, k in enumerate('GGFDC'): put(box(N_[k], 1.3), T1 + 3.95 + i * .37, .13, .15); put(box(N_[k] / 2, 1.5), T1 + 3.95 + i * .37, .065, -.2)
 for i in range(3): put(giggle(.10, 500 + 40 * (i % 2)), T1 + 4.40 + i * .15, .10, .05)
 put(box(3136, .5), T1 + 5.20, .07, .3); q = T(.42); put(np.sin(2 * np.pi * np.cumsum(1500 - 900 * q / .42) / SR) * np.sin(np.pi * q / .42) ** .7, T1 + UB - .44, .085, 0)   # свист падения
 put(clang(1.5), T1 + UB, .85); put(thud(.6, 70), T1 + UB, .45); put(poof(.5), T1 + UB, .14)
