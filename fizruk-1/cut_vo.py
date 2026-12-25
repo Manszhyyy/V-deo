@@ -15,11 +15,11 @@ def tidy(y):   # края до настоящей тишины, длинные �
         else: i += 1
     out.append(y[last:]); return np.concatenate([fade(np.concatenate(out)), np.zeros(int(.04 * SR))])
 Y = {k: tidy(x[max(0, int(a * 100) - 14) * 240:min(len(E), int(b * 100) + 16) * 240]) for k, (a, b) in CUT.items()}
-RAW = dict(v02=('fix', 7.7, 9.7), v08=('fix', 11.1, 13.8), x1=('box', 0, 2.85), x2=('box', 4.55, 5.75), x3=('box', 6.1, 11.4), x4=('begi', 0, 9), f1=('fiz', 0, 2.95), f2=('fiz', 4.1, 8.3), f3=('fiz', 9.5, 12.4), b1=('kid', .15, 2.9), b2=('kid', 7.1, 8.7))   # реплики из отдельных записей
+RAW = dict(v02=('t1', 4.75, 6.9), v08=('t2', 4.15, 7.0), x1=('box', 0, 2.85), x2=('box', 4.55, 5.75), x3=('box', 6.1, 11.4), x4=('begi', 0, 9), f1=('fiz', 0, 2.95), f2=('fiz', 4.1, 8.3), f3=('fiz', 9.5, 12.4), b1=('kid2', .15, 1.98), b2=('kid2', 2.33, 3.95))   # реплики из отдельных записей
 for k, (f, a, b) in RAW.items(): z, _ = sf.read(f'vo/raw_{f}.wav'); Y[k] = tidy(z[int(a * SR):int(b * SR)])
 import subprocess, sys; sys.path.insert(0, '../.claude/skills/neiro-vybor-series/scripts')
 def ff(y, af): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', '24000', '-ac', '1', '-i', '-', '-af', af, '-f', 'f32le', '-'], input=y.astype('f4').tobytes(), capture_output=True).stdout, 'f4').astype(float)
-for k, q, v in (('b1', 1.08, 1.08), ('b2', 1.08, 1.08), ('x1', .90, 1.05), ('x2', .90, 1.05), ('x3', .92, 1.22), ('x4', .92, 1.), ('v02', 1., 1.18), ('f1', .97, 1.08), ('f2', .97, 1.12), ('f3', .97, 1.08)): Y[k] = fade(ff(Y[k], f'asetrate={int(24000 * q)},aresample=24000,atempo={v / q:.4f}'))   # мальчик выше, боксёр ниже
+for k, q, v in (('x1', .90, 1.05), ('x2', .90, 1.05), ('x3', .92, 1.22), ('x4', .92, 1.), ('v02', 1., 1.08), ('f1', .97, 1.08), ('f2', .97, 1.12), ('f3', .97, 1.08)): Y[k] = fade(ff(Y[k], f'asetrate={int(24000 * q)},aresample=24000,atempo={v / q:.4f}'))   # боксёр ниже; мальчик (raw_kid2) уже обработан: Achird, форманты ×1.2, высота ~298 Гц
 from faster_whisper import WhisperModel
 m = WhisperModel('small', compute_type='int8')
 for k, y in Y.items():
