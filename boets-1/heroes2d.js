@@ -1,0 +1,1 @@
+../kosmar-1/heroes2d.js
