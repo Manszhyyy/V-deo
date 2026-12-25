@@ -2,3 +2,5 @@ out/
 *.mp4
 vo/all.wav
 __pycache__/
+vo/all_l.wav
+vo/old/

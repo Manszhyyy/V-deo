@@ -1,5 +1,5 @@
 #!/bin/sh
-# «Кто на тебя охотится?» · серия 2 → ohota-2.mp4 (1080x1920, 30 к/с). Один раз: лепка — for n in pos aid zeus thor med mino anub drac dad; do $PY geroi.py out/hero PYLIB $n; done; мальчик — из ohota-1/out/hero/boy.*
+# «Кто на тебя охотится?» · серия 2 → ohota-2.mp4 (1080x1920, 30 к/с). Один раз: лепка — for n in pos aid zeus thor med mino anub drac dad kid; do $PY geroi.py out/hero PYLIB $n; done; голос: TTS_MODEL=… OUT=all_l $PY tools/tts.py all; $PY cut_vo.py
 # Рулетка рисуется отдельно от истории: она в 5 раз тяжелее, так все 4 процесса заняты поровну.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd); LIB=${LIB:-/home/user/lemomo-ai/lemo-opuscar}; PY=$LIB/.venv/bin/python; cd "$HERE"; $PY timeline.py; $PY mix.py out/mix.wav

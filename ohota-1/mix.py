@@ -74,7 +74,7 @@ for q in (1.15, .55): add(heart(), B('end') - q, .40)
 vo = np.zeros(N)
 for v in TL['vo']:
     x, sr = sf.read(f"vo/{v['id']}.wav"); x = resample_poly(x, SR // sr, 1); x = nrm(hp(x, 70)) 
-    if v['id'] == 'bro': t = np.arange(len(x)); x = nrm(x + .55 * np.interp(t * .84, t, x) * (t * .84 < len(x)) + .30 * np.roll(x, int(.021 * SR))); x *= .85
+    if v['id'] == 'bro': import subprocess; y = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af', f'asetrate={int(SR * .80)},aresample={SR},atempo=1.25', '-f', 'f32le', '-'], input=x.astype('f4').tobytes(), capture_output=True).stdout, 'f4')[:len(x)]; x = .85 * nrm(nrm(x[:len(y)]) + .55 * nrm(y))   # второй голос ниже, но в том же темпе
     x = np.tanh(1.5 * x) / np.tanh(1.5); i = int(v['a'] * SR); vo[i:i + len(x)] += x[:N - i] * (1.12 if v['id'] in ('v02', 'v04', 'v12') else 1)
 ir = ns(.9) * ex(.9, 6.5); ir = bp(ir, 300, 4500); ir /= np.sqrt((ir ** 2).sum()); wet = fftconvolve(vo, ir)[:N]; env = np.convolve(np.abs(vo), np.ones(4800) / 4800, 'same'); env = np.clip(env / .10, 0, 1); duck = 1 - .45 * env
 fxr = np.stack([fftconvolve(X[0], ir)[:N], fftconvolve(X[1], np.roll(ir, 331))[:N]]); M = (X * .62 + fxr * .10) * duck + D * (1 - .30 * env) + vo * .95 + wet * .07; M = np.tanh(M * 1.05); sf.write(sys.argv[1], M.T, SR); print('звук', round(N / SR, 1), 'с, пик', round(float(np.abs(M).max()), 2))
