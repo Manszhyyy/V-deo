@@ -7,13 +7,13 @@ def load(f):
     r = subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-vf', 'fps=30', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], capture_output=True).stdout; return np.frombuffer(r, 'u1').reshape(-1, 1280, 720, 3)
 CL = {k: load(k + '.mp4') for k in ('zapravka', 'trevor')}
 # (клип, с какой секунды, длина на экране, скорость, зум от, зум до, центр y, стиль): c — цвет, b — чёрно-белый удар, k — чёрный экран
-S = [('zapravka', .35, 2.95, 1, 1.0, 1.05, .5, 'c'), ('zapravka', 3.35, .95, 1, 1.05, 1.16, .42, 'c'), ('zapravka', 6.45, 3.05, 1, 1.0, 1.10, .45, 'c'), (None, 0, 1.25, 1, 1, 1, .5, 'k'),
+S = [('zapravka', 3.2, 2.0, 1, 1.0, 1.14, .42, 'c'), ('zapravka', 6.45, 3.05, 1, 1.0, 1.10, .45, 'c'), (None, 0, 1.25, 1, 1, 1, .5, 'k'),
      ('trevor', .3, 3.7, 1, 1.0, 1.06, .5, 'c'), ('trevor', 4.02, 3.75, 1, 1.0, 1.12, .45, 'c')]
-B = .48; DROP = [('trevor', 7.9, 1, 1.25, 1.45, .42), ('trevor', .55, 1, 1.35, 1.5, .55), ('zapravka', 3.5, 1, 1.15, 1.35, .40), ('trevor', 2.5, .6, 1.1, 1.25, .45), ('trevor', 8.6, 1, 1.7, 1.95, .38), ('trevor', 3.0, .7, 1.5, 1.35, .75), ('zapravka', 2.2, .8, 1.3, 1.4, .45), ('trevor', 9.1, .7, 2.3, 2.6, .36)]
+B = .48; DROP = [('trevor', 7.9, 1, 1.25, 1.45, .42), ('trevor', .55, 1, 1.35, 1.5, .55), ('zapravka', 3.5, 1, 1.15, 1.35, .40), ('trevor', 2.5, .6, 1.1, 1.25, .45), ('trevor', 8.6, 1, 1.7, 1.95, .38), ('trevor', 3.0, .7, 1.5, 1.35, .75), ('trevor', 1.7, .8, 1.3, 1.45, .40), ('trevor', 9.1, .7, 2.3, 2.6, .36)]
 S += [(c, a, B, v, z0, z1, y, 'b') for c, a, v, z0, z1, y in DROP] + [('trevor', 2.15, 2.9, .55, 1.0, 1.35, .42, 'b')]
-T = [0]; [T.append(round(T[-1] + s[2], 3)) for s in S]; DUR = T[-1]; D0 = T[6]
+T = [0]; [T.append(round(T[-1] + s[2], 3)) for s in S]; DUR = T[-1]; D0 = T[5]   # начало (фото троих) — отдельно, nachalo.py
 at = lambda i, src: T[i] + (src - S[i][1]) / S[i][3]   # время слова в готовом ролике
-TX = [(at(0, 1.55), at(0, 2.6), 'НАМ НУЖЕН', None), (at(0, 2.6), T[1] + .6, 'ТРЕВОР', (40, 40, 255)), (at(2, 6.9), at(2, 7.78), 'УЕЗЖАЙТЕ', None), (at(2, 7.8), at(2, 8.44), 'ПОКА ОН ВАС', None), (at(2, 8.44), T[3], 'НЕ НАШЁЛ', (40, 40, 255)), (T[3] + .12, T[4] - .08, 'ТОЙ ЖЕ НОЧЬЮ', (255, 150, 60)), (at(5, 6.2), at(5, 6.88), 'КТО МЕНЯ', None), (at(5, 6.88), T[6], 'ИСКАЛ?', (40, 40, 255)), (T[-2] + .25, DUR - .25, 'ТРЕВОР', (40, 40, 255))]
+TX = [(at(1, 6.9), at(1, 7.78), 'УЕЗЖАЙТЕ', None), (at(1, 7.8), at(1, 8.44), 'ПОКА ОН ВАС', None), (at(1, 8.44), T[2], 'НЕ НАШЁЛ', (40, 40, 255)), (T[2] + .12, T[3] - .08, 'ТОЙ ЖЕ НОЧЬЮ', (255, 150, 60)), (at(4, 6.2), at(4, 6.88), 'КТО МЕНЯ', None), (at(4, 6.88), T[5], 'ИСКАЛ?', (40, 40, 255)), (T[-2] + .25, DUR - .25, 'ТРЕВОР', (40, 40, 255))]
 def words(s, col, size=104, mx=960):
     f = ImageFont.truetype(F, size); d = ImageDraw.Draw(Image.new('L', (8, 8)))
     while d.textlength(s, font=f) > mx: size -= 4; f = ImageFont.truetype(F, size)
@@ -36,9 +36,7 @@ def frame(t):
     im *= VG; im += cv2.resize(NZ[int(t * 30) % 5], (W, H))[..., None] * (7 if st == 'b' else 3)
     for a_, b_, A, G, C, gl in TXI:
         if a_ <= t < b_: e = min(1, (t - a_) / .12); put(im, 960 if S[i][7] in 'kb' else 1330, A, G, C, gl, 1 + .25 * (1 - e) ** 2, min(1, e * 1.5) * min(1, (b_ - t) / .08))
-    if t < 2.5: al = min(1, t / .15 + .3) * min(1, (2.5 - t) / .2); put(im, 330, *TT[0], False, 1, al); put(im, 450, *TT[1], True, 1, al)
     put(im, 1735, *FN, False, 1, .55)
-    if st == 'c' and i == 3: pass
     if t > DUR - .12: im *= max(0, (DUR - t) / .12)
     if abs(t - D0) < .06: im = im * .3 + 178
     return np.clip(im, 0, 255).astype('u1')

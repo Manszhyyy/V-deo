@@ -1,4 +1,6 @@
 *.mp4
+*.jpg
+*.wav
 out/
 fonts/
-*.jpg
+shag2/
