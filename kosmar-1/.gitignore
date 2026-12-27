@@ -1,0 +1,5 @@
+out/
+*.mp4
+vo/all*.wav
+vo/old/
+vo/v2old/
