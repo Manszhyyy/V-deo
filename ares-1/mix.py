@@ -22,28 +22,34 @@ def sword(d=1.1, f=1900): return nrm(sum(tone(f * k, d, 5 + 2 * k, (1, .3)) / k 
 def uh(k=1.): return nrm(np.concatenate([lp(np.sin(2 * np.pi * np.cumsum(np.linspace(350, 390, int(.16 * SR)) * k) / SR) * np.hanning(int(.16 * SR)), 900), np.zeros(int(.09 * SR)), lp(np.sin(2 * np.pi * np.cumsum(np.linspace(400, 320, int(.42 * SR)) * k) / SR) * np.hanning(int(.42 * SR)), 900)]))   # уханье совы
 # сердце в такт пульсу на экране
 P = TL['puls']; q = P[0][0]; ph = 0.
-while q < A('mif'):
+while q < A('mif0'):
     v = float(np.interp(q, [a for a, _ in P], [b for _, b in P])); ph += v / 60 * .005
     if ph >= 1: ph -= 1; add(heart(), q, .30 + .34 * np.clip((v - 80) / 100, 0, 1) if q < A('kop') else .24)
     q += .005
 q = A('cardH'); bed(drone, q, B('cardH'), .15, .3, .2, f=37); add(braam(37, 2.4), w('v03', 4) - .05, .5); [add(heart(), w('v03', 3) + i * .55 * .92 ** i, .55) for i in range(6)]; add(sword(1.2, 1500), q + .1, .18); bed(rumble, q, B('cardH'), .16, .2, .2)
 q = A('cardP'); add(metal(.8, 300, 5), w('v06', 0), .5); add(sword(1.0, 2100), w('v06', 1), .26); add(uh(), w('v06', 2) + .30, .40); [add(tone(f, 1.4, 2.4, (1, .2)), q + i * .12, .06, (-1) ** i * .3) for i, f in enumerate((523, 659, 784))]
-q = A('hram'); bed(crickets, q, q + 1.2, .06, .1, .5); bed(wind, q, B('serd'), .10, .3, .2); [add(boom(1.3, 90, 24), q + .95 * i, .55 + .15 * i) for i in range(3)]; [add(crack(3, .3, 700), q + .95 * i + .1, .10, r.uniform(-.5, .5)) for i in range(3)]
-q = A('serd'); bed(drone, q, B('serd'), .15, .2, .1, f=35); bed(whisp, q, B('serd'), .05, .4, .1)
-z = w('v09', 1); add(braam(37, 3.0), z, 1.0); add(boom(2.2, 110, 22), z, 1.); bed(rumble, z, B('ispug'), .22, .2, .2); z = V['a1']; add(whoosh(.35, 150, 2400, False), z - .4, .6); add(braam(31, 3.6), z - .08, .75); add(sting(2.2, (220, 233, 311, 330)), z - .08, .30); bed(drone, z, B('ruka'), .15, .2, .2, f=33)
+q = A('mech'); bed(crickets, q, q + 2.4, .06, .1, .5); bed(wind, q, B('mech'), .10, .3, .2); [add(thud(), q + .15 + i * .39, .16) for i in range(4)]; z = w('v08', 3); add(sword(1.8, 1350), z, .55); add(boom(2.0, 120, 24), z, 1.); add(braam(37, 2.4), z + .05, .8); bed(rumble, z, B('kto'), .22, .1, .2)
+q = A('kto'); add(whoosh(.35, 150, 2400, False), q - .05, .6); add(boom(1.6, 110, 24), q + .22, .9); bed(drone, q, B('kto'), .15, .1, .1, f=33)
+q = A('pry'); bed(drone, q, B('pry'), .15, .2, .1, f=35); bed(whisp, q, B('pry'), .05, .4, .1); [add(boom(1.2, 90, 24), q + .3 + .95 * i, .5 + .12 * i) for i in range(4)]
+z = V['a1']; add(whoosh(.3, 150, 2400, False), z - .3, .6); add(braam(31, 3.6), z - .08, .75); add(sting(2.2, (220, 233, 311, 330)), z - .08, .30); bed(drone, z, B('ruka'), .15, .2, .2, f=33)
 q = A('ruka'); bed(rumble, q, B('ruka'), .26, .2, .05); [add(boom(1.0, 100, 26), q + .8 * i, .7) for i in range(4)]; add(sword(1.6, 1250), q + .5, .34); add(sweep(700, 90, 2.4, 1) * np.linspace(.2, 1, int(2.4 * SR)), q + .3, .10)
 b = A('kop', .30); add(whoosh(.30, 6000, 700, False), b - .30, .8); add(boom(2.2, 170, 24), b, 1.3); add(crack(14, .9, 420), b, .8); add(sword(1.8, 1700), b, .55); add(braam(58, 1.8), b, .5); add(glass(1.2), b + .04, .22)
 q = A('af'); bed(wind, q, B('af'), .08, .1, .2); add(flap(4), q, .30, -.3); add(uh(), q + .02, .16, -.3); bed(drone, q, B('af'), .07, .2, .2, f=55)
 q = A('mad'); add(boom(1.4, 120, 26), q, .9); add(braam(33, 2.4), q, .7); bed(rumble, q, B('mad'), .26, .1, .1); add(roar(1.2), w('a2', 2) + .5, .30); add(sword(1.3, 1100), q + .15, .30)
 q = A('um'); bed(crickets, q, B('um'), .05, .2, .2)
+q = A('dysh'); bed(crickets, q, B('vyd'), .05, .2, .3); bed(wind, q, B('dysh'), .05, .2, .2)
+q = w('v10', 1); add(bp(ns(1.3), 500, 2600) * np.sin(np.pi * T(1.3) / 1.3) ** 1.5, q + .1, .16); [add(tone(f, 1.8, 2.0, (1, .2)), q + .2 + i * .22, .08, (-1) ** i * .3) for i, f in enumerate((392, 494, 587, 784))]
+q = A('gde'); add(boom(1.4, 110, 26), q, .8); add(braam(33, 1.8), q, .45); [add(bloop(520 + 90 * i, .09), q + .17 + .15 * i, .22) for i in range(3)]; add(creak(.4, 120), q + 1.1, .2)
 q = A('sova'); bed(wind, q, B('sova'), .08, .1, .1); [add(creak(.22, 150 + 14 * i), q + .15 + i * .196, .34) for i in range(6)]; [add(thud(), q + .18 + i * .196, .16) for i in range(6)]; add(uh(1.1), q + .02, .30, -.3); add(sweep(1500, 260, .55, 1.4), q + 1.32, .26, .2)
 h = A('udar'); add(roar(.8), h, .55); bed(rumble, h, h + .6, .35, .02, .05); add(whoosh(.55, 300, 5000, False), h + .05, .8); b = h + .62; add(punch(.5), b, 1.3); add(metal(1.6, 260, 3.2), b, 1.0); add(boom(2.0, 180, 24), b, 1.2); add(crack(10, .5, 600), b, .7); [add(tone(f, .25, 14), b + .5 + i * .14, .12, (-1) ** i * .4) for i, f in enumerate((1568, 1760, 1568, 1976, 1568, 1760))]; z = b + 1.5; add(boom(2.4, 130, 20), z, 1.4); add(metal(1.2, 190, 4), z, .8); add(crack(20, 1.0, 300), z, .7); [add(metal(.5, 500 + 160 * i, 9), z + .15 + i * .13, .20, r.uniform(-.5, .5)) for i in range(5)]
-q = A('lezh'); bed(crickets, q, B('lezh'), .06, .2, .2); add(flap(3), q, .30, -.2); add(uh(), q + 1.25, .42, -.3)
-q = A('mif'); add(boom(.8, 130, 44), q, .5); [add(tone(f, .7, 5, (1, .5, .3, .15)), q + i * .30, .13, (-1) ** i * .25) for i, f in enumerate((294, 349, 440, 392, 349, 330, 294))]; [add(sword(.5, 1700 + 200 * (i % 2)), q + .30 + i * .628, .14) for i in range(3)]; add(boom(1.2, 140, 34), w('v11', 5), .9); add(bloop(700, .1), w('v11', 5) + .02, .3)
-e = A('end'); add(sword(1.6, 1400), e, .4); add(boom(1.2, 130, 34), e, .7); add(boom(.8, 110, 40), w('v12', 0), .5); add(tone(1318, .8, 5), w('v12', 2), .18); add(bloop(620, .12), w('v12', 3), .3); bed(drone, e, TL['dur'], .10, .2, .5, f=41)
+q = A('ura'); bed(crickets, q, B('ura'), .06, .2, .2); add(flap(3), q, .30, -.2); add(uh(), q + 1.5, .36, -.3); [add(tone(f, .8, 5, (1, .3)), V['b2'] + i * .09, .10, (-1) ** i * .3) for i, f in enumerate((523, 659, 784, 1047))]
+q = A('mif0'); add(boom(.8, 130, 44), q, .5); [add(tone(f, .7, 5, (1, .5, .3, .15)), q + i * .30, .13, (-1) ** i * .25) for i, f in enumerate((294, 349, 440, 392, 349, 330, 294, 294, 349, 440, 392, 349, 330, 294)) if q + i * .3 < A('end') - .5]
+z = w('v12', 5); add(whoosh(.25, 600, 4000, False), z - .1, .4); add(sword(.9, 1900), z + .14, .30); add(boom(1.0, 140, 36), z + .2, .8); add(bloop(700, .1), z + .22, .3)
+z = w('v13', 3); add(whoosh(.35, 300, 3000, False), z - .3, .4); add(punch(.6), z + .12, .8); add(boom(1.2, 140, 34), z + .15, .9); add(bloop(900, .1), z + .17, .3); add(thud(), z + .5, .4)
+e = A('end'); add(sword(1.6, 1400), e, .4); add(boom(1.2, 130, 34), e, .7); add(boom(.8, 110, 40), w('v14', 0), .5); add(tone(1318, .8, 5), w('v14', 2), .18); add(bloop(620, .12), w('v14', 3), .3); bed(drone, e, TL['dur'], .10, .2, .5, f=41)
 vo = np.zeros(N)
 for v_ in TL['vo']:
-    x, sr = sf.read(f"vo/{v_['id']}.wav"); x = nrm(hp(resample_poly(x, SR // sr, 1), 65)); g = 1.25 if v_['id'] == 'f2' else 1.
+    x, sr = sf.read(f"vo/{v_['id']}.wav"); x = nrm(hp(resample_poly(x, SR // sr, 1), 65)); g = 1.15 if v_['id'][0] == 'f' else 1.
     e_ = np.sqrt((x[np.abs(x) > .05] ** 2).mean()); x = np.tanh(x * (.30 * g / e_)); i = int(v_['a'] * SR); vo[i:i + len(x)] += x[:N - i]
 ir = ns(.8) * ex(.8, 6.5); ir = bp(ir, 300, 4200); ir /= np.sqrt((ir ** 2).sum()); wet = fftconvolve(vo, ir)[:N]; env = np.convolve(np.abs(vo), np.ones(4800) / 4800, 'same'); env = np.clip(env / .10, 0, 1); duck = 1 - .55 * env
 fxr = np.stack([fftconvolve(X[0], ir)[:N], fftconvolve(X[1], np.roll(ir, 331))[:N]]); M_ = (X * .56 + fxr * .11) * duck + D * (1 - .32 * env) + vo * .92 + wet * .05; M_ = np.tanh(M_ * 1.05); sf.write(sys.argv[1], M_.T, SR); print('звук', round(N / SR, 1), 'с, пик', round(float(np.abs(M_).max()), 2))

@@ -1,5 +1,5 @@
 #!/bin/sh
-# «Арес против Афины» → ares.mp4 (1080x1920, 30 к/с). Голос один раз: sh golosa.sh; $PY cut_vo.py 1.10; $PY pauzy.py
+# «Арес против Афины» → ares.mp4 (1080x1920, 30 к/с). Голос один раз: sh golosa.sh; $PY cut_vo.py 1.10; $PY pauzy.py; bash golosa2.sh; $PY cut2.py 1.10; $PY pauzy.py
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd); LIB=${LIB:-/home/user/lemomo-ai/lemo-opuscar}; PY=$LIB/.venv/bin/python; cd "$HERE"; $PY timeline.py; $PY mix.py out/mix.wav
 ffmpeg -v error -y -i out/mix.wav -af highpass=f=28,lowpass=f=17500,volume=${VOL:--1.5}dB,alimiter=limit=0.63:attack=5:release=80:level=disabled -ar 48000 out/mixn.wav
