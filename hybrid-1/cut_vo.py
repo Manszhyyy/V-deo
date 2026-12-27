@@ -1,7 +1,7 @@
 """Нарезка: vo/raw*.wav -> vo/<id>.wav, dur.json, words.json. Отрезки найдены по паузам и проверены whisper'ом (два дубля рассказчика выкинуты)."""
 import json, re, subprocess, numpy as np, soundfile as sf
 NAR = dict(v01=(0, 1.33), v02=(2.24, 4.0), v03=(7.46, 9.77), v05=(14.35, 15.81), v06=(16.65, 18.04), v07=(21.08, 23.83),
-           v08=(24.71, 26.14), v09=(26.97, 28.31), v10=(29.06, 30.43), v11=(31.22, 33.15), v12=(34.01, 35.72))
+           v08=(24.71, 26.14), v09=(26.97, 28.31), v10=(29.06, 30.43), v11=(31.22, 33.15))
 MON = 'asetrate=19200,aresample=24000,atempo=1.35,aecho=0.8:0.7:70|160|290:0.4|0.28|0.18'
 HER = dict(m1=('mon', 0.3, 5.35, MON, 'Не считай… мои… глаза…'), d1=('ded', 0.3, 2.82, 'asetrate=22800,aresample=24000', 'А ну, замри!'),
            s1=('sos', 0.34, 3.29, 'asetrate=22400,aresample=24000,atempo=1.08', 'Я сказал: тихо!'), ma1=('mom', 0.36, 2.08, 'anull', 'Ты почему не спишь?!'),
@@ -29,6 +29,7 @@ def save(id, y, sr, text):
 x, sr = sf.read('vo/raw.wav')
 for k, (a, b) in NAR.items(): save(k, x[max(0, int((a - .03) * sr)):int((b + .08) * sr)], sr, L[k])
 x, sr = sf.read('vo/raw2.wav')  # новые строки: охотников двое
+x3, _ = sf.read('vo/raw3.wav'); save('v12', x3[:int(2.85 * sr)], sr, L['v12'])
 x0, _ = sf.read('vo/raw.wav')  # v04 = «Эль Сильбон. И Длинный Рой.» (raw2) + «Теперь это одно.» (raw)
 save('v04', np.concatenate([x[int(2.17 * sr):int(5.73 * sr)], np.zeros(int(.2 * sr)), x0[int(11.82 * sr):int(13.55 * sr)]]), sr, L['v04'])
 for k, (f, a, b, af, tx) in HER.items():
