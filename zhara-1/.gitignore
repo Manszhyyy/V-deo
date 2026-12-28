@@ -1,0 +1,5 @@
+out/
+kadr/
+*.mp4
+*.jpg
+vo/raw*.wav
