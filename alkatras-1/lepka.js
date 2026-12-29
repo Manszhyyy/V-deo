@@ -98,3 +98,4 @@ export function beton(col, { sc = .55, amp = .9, bump = .012, roughness = .88, s
       vec4 b1 = textureGrad(uB, uv_, ux, uy), b2 = textureGrad(uB, uv_ * .23 + .31, ux * .23, uy * .23); diffuseColor.rgb *= 1. + ${amp.toFixed(2)} * ((b1.r - .5) * 1.1 + (b2.r - .5) * 1.3); gB_ = b1.g;`)
       .replace('#include <normal_fragment_maps>', `{ float e = 1. / 700.; float hx = textureGrad(uB, uv_ + vec2(e, 0.), ux, uy).g - gB_, hy = textureGrad(uB, uv_ + vec2(0., e), ux, uy).g - gB_; vec3 gr = ax_ == 1 ? vec3(hx, 0., hy) : ax_ == 0 ? vec3(0., hy, hx) : vec3(hx, hy, 0.); vec3 wn = normalize(vWN); gr -= wn * dot(gr, wn); vec3 nw = normalize(wn - gr * ${(bump / (1 / 700) * sc).toFixed(4)}); normal = normalize((viewMatrix * vec4(nw, 0.)).xyz) * faceDirection; }`); }; return m;
 }
+export { smin, smax, seg, ell };
