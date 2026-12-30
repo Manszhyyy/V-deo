@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Біл — знай заранее</title>
+<meta name="description" content="Проверка на мошенников, калькулятор кредита, профессии будущего и бесплатные разборы задач. Бесплатно и без регистрации.">
+<style>
+:root{--bg:#f6f3ec;--ink:#17202a;--mute:#5d6873;--card:#fff;--line:#e4ddd0;--acc:#0e7c66;--acc2:#e85d3f;--warn:#d99a00;--r:18px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:inherit}
+.wrap{max-width:960px;margin:0 auto;padding:0 18px}
+header{padding:28px 0 8px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:26px;letter-spacing:-.5px}
+.logo b{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--ink);color:#fff;font-size:22px}
+.hero{padding:26px 0 18px}
+.hero h1{font-size:clamp(30px,6vw,52px);line-height:1.05;letter-spacing:-1.5px;max-width:720px}
+.hero h1 em{font-style:normal;color:var(--acc)}
+.hero p{color:var(--mute);margin-top:12px;max-width:600px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+nav.tabs button{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:10px 16px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;color:var(--ink)}
+nav.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+section.tool{display:none;padding:12px 0 60px}
+section.tool.on{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2{font-size:30px;letter-spacing:-.8px;line-height:1.15}
+.sub{color:var(--mute);margin:6px 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.grid{display:grid;gap:14px}
+@media(min-width:760px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}}
+textarea,input,select{width:100%;font:inherit;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:#fffdf9;color:var(--ink)}
+textarea{min-height:130px;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--acc)}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin:12px 0 6px}
+.btn{display:inline-block;border:0;border-radius:12px;background:var(--acc);color:#fff;font:inherit;font-weight:700;padding:13px 20px;cursor:pointer;margin-top:14px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{border:1px dashed var(--line);background:transparent;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--mute)}
+.meter{height:14px;border-radius:99px;background:#eee7da;overflow:hidden;margin:12px 0}
+.meter i{display:block;height:100%;width:0;border-radius:99px;transition:width .6s ease,background .3s}
+.verdict{font-size:24px;font-weight:800;letter-spacing:-.5px}
+ul.why{margin:10px 0 0 0;list-style:none}
+ul.why li{padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+ul.why li:first-child{border-top:0}
+.big{font-size:clamp(30px,6vw,44px);font-weight:800;letter-spacing:-1px;line-height:1.1}
+.red{color:var(--acc2)}.green{color:var(--acc)}
+.small{font-size:14px;color:var(--mute)}
+.bar2{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:14px 0 6px;font-size:13px;font-weight:700;color:#fff}
+.bar2 div{display:grid;place-items:center;transition:flex .6s ease;white-space:nowrap;overflow:hidden}
+.prof{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.prof button{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:14px 10px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;text-align:center}
+.prof button span{display:block;font-size:28px;margin-bottom:4px}
+.prof button.on{border-color:var(--acc);background:#e8f4f0}
+.lesson{cursor:pointer}
+.lesson h3{font-size:18px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:#eee7da;color:var(--mute);margin-bottom:8px}
+.ex{background:#f7f3ea;border-radius:12px;padding:12px 14px;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:15px;white-space:pre-wrap}
+.ans{display:flex;gap:8px;margin-top:8px}.ans input{flex:1}.ans .btn{margin:0}
+.ok{color:var(--acc);font-weight:700}.no{color:var(--acc2);font-weight:700}
+.note{border-left:4px solid var(--warn);background:#fff8e6;padding:12px 14px;border-radius:10px;font-size:15px;margin-top:14px}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:14px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo"><b>Б</b>Біл</div></header>
+<div class="hero">
+  <h1>Знай заранее — и тебя не <em>обманут</em>, не <em>загонят в долги</em> и не <em>оставят без работы</em>.</h1>
+  <p>Четыре бесплатных инструмента. Без регистрации, ничего не сохраняем.</p>
+</div>
+
+<nav class="tabs">
+  <button data-t="scam" class="on">🛡️ Развод или нет?</button>
+  <button data-t="credit">💸 Сколько переплатишь</button>
+  <button data-t="jobs">🤖 Профессия в 2035</button>
+  <button data-t="learn">📚 Школьник — школьнику</button>
+</nav>
+
+<!-- 1. SCAM -->
+<section class="tool on" id="scam">
+  <h2>Развод или нет?</h2>
+  <p class="sub">Вставь сообщение, которое тебе прислали (SMS, WhatsApp, Telegram). Мы проверим его на признаки мошенников.</p>
+  <div class="grid g2">
+    <div class="card">
+      <label for="msg">Текст сообщения</label>
+      <textarea id="msg" placeholder="Например: «Здравствуйте, это служба безопасности банка. По вашей карте подозрительная операция, назовите код из SMS»"></textarea>
+      <div class="chips" id="samples">
+        <button>Пример: «банк»</button><button>Пример: «мама»</button><button>Пример: «работа»</button><button>Пример: «приз»</button>
+      </div>
+      <button class="btn" id="checkBtn">Проверить</button>
+    </div>
+    <div class="card" id="scamOut">
+      <div class="small">Результат появится здесь</div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3 style="font-size:20px;margin-bottom:6px">5 правил, которые спасают от 90% разводов</h3>
+    <ul class="why">
+      <li>🔒 <b>Код из SMS не нужен никому.</b> Ни банку, ни полиции, ни «службе безопасности».</li>
+      <li>📞 <b>Звонят «из банка» — положи трубку</b> и перезвони сам по номеру на обороте карты.</li>
+      <li>⏰ <b>«Срочно» — главный признак обмана.</b> Мошенник торопит, чтобы ты не успел подумать.</li>
+      <li>👪 <b>«Мама, я с нового номера, скинь денег»</b> — позвони на старый номер или голосом.</li>
+      <li>🎁 <b>Выиграл приз, но надо оплатить доставку</b> — это не приз. Это развод.</li>
+    </ul>
+    <p class="small" style="margin-top:10px">Уже перевёл деньги? Сразу звони в банк (номер на карте), чтобы заблокировать карту, и в полицию — <b>102</b>.</p>
+  </div>
+</section>
+
+<!-- 2. CREDIT -->
+<section class="tool" id="credit">
+  <h2>Сколько ты реально заплатишь</h2>
+  <p class="sub">Кредит или рассрочка с процентом? Посчитай переплату до того, как подписать.</p>
+  <div class="grid g2">
+    <div class="card">
+      <label for="cAmt">Что покупаешь и за сколько, ₸</label>
+      <input id="cAmt" type="number" inputmode="numeric" value="300000" min="1000" step="1000">
+      <label for="cRate">Годовая ставка, % (смотри «ГЭСВ» в договоре)</label>
+      <input id="cRate" type="number" inputmode="decimal" value="35" min="0" max="200" step="0.5">
+      <label for="cMon">Срок, месяцев</label>
+      <select id="cMon"><option>3</option><option>6</option><option selected>12</option><option>24</option><option>36</option><option>60</option></select>
+    </div>
+    <div class="card">
+      <div class="small">Ты заплатишь в итоге</div>
+      <div class="big" id="cTotal">—</div>
+      <div class="bar2"><div id="bBase" style="background:var(--acc);flex:1">цена</div><div id="bOver" style="background:var(--acc2);flex:0">переплата</div></div>
+      <ul class="why">
+        <li>Платёж в месяц: <b id="cPay">—</b></li>
+        <li>Переплата банку: <b class="red" id="cOver">—</b></li>
+        <li id="cSave"></li>
+      </ul>
+    </div>
+  </div>
+  <div class="note">💡 Смотри не на «маленький платёж в месяц», а на <b>итоговую сумму</b>. В рекламе пишут ставку от 0%, а в договоре — ГЭСВ (настоящая ставка со всеми комиссиями). Рассрочка 0% без комиссий — переплаты нет.</div>
+</section>
+
+<!-- 3. JOBS -->
+<section class="tool" id="jobs">
+  <h2>Твоя профессия в 2035 году</h2>
+  <p class="sub">Выбери профессию мечты — покажем, что в ней возьмёт на себя ИИ, а что останется людям, и чему учиться уже сейчас.</p>
+  <div class="prof" id="profList"></div>
+  <div class="card hidden" id="jobOut" style="margin-top:14px"></div>
+  <p class="small" style="margin-top:12px">Оценки примерные: никто точно не знает будущее. Но тренд понятный: ИИ берёт рутину, а людям остаётся общение, ответственность и работа руками.</p>
+</section>
+
+<!-- 4. LEARN -->
+<section class="tool" id="learn">
+  <h2>Школьник — школьнику</h2>
+  <p class="sub">Короткие разборы тем, которые часто не понимают. Объясняем просто, как другу. Внизу каждой темы — задача на проверку.</p>
+  <div class="grid g2" id="lessons"></div>
+  <div class="card" style="margin-top:14px">
+    <h3 style="font-size:20px">Хорошо объясняешь какую-то тему?</h3>
+    <p class="small" style="margin-top:6px">Скоро здесь можно будет добавить свой разбор — для ребят из сёл и других школ. Бесплатно, на русском и казахском.</p>
+  </div>
+</section>
+
+<footer>Біл · бесплатный школьный проект из Астаны · ничего не сохраняем, всё считается прямо в твоём браузере</footer>
+</div>
+
+<script>
+// ---------- tabs ----------
+const tabs=[...document.querySelectorAll('nav.tabs button')];
+tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.tool').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));
+  history.replaceState(null,'','#'+b.dataset.t)});
+const h=location.hash.slice(1);if(h){const b=tabs.find(x=>x.dataset.t===h);b&&b.click()}
+const fmt=n=>Math.round(n).toLocaleString('ru-RU')+' ₸';
+
+// ---------- 1. scam checker ----------
+const RULES=[
+ [/код\w*\s*(из|в|с)?\s*(смс|sms|сообщени)|назов\w* код|продиктуй\w* код|скажи\w* код|cvv|cvc|три цифры на обороте|срок действия карты/i,40,'Просят код из SMS или данные карты. Это <b>100% мошенники</b> — настоящий банк никогда не просит.'],
+ [/служб\w* безопасност|отдел\w* безопасност|сотрудник\w* банка|финмониторинг|центральн\w* банк|нацбанк/i,25,'Представляются «службой безопасности» или банком — любимая схема мошенников.'],
+ [/подозрительн\w* (операц|перевод|вход)|карт\w* (заблокир|будет заблокир)|счёт\w* (заблокир|арестов)|оформ\w* кредит на ваше имя|на вас оформ/i,25,'Пугают блокировкой карты или чужим кредитом — чтобы ты запаниковал.'],
+ [/безопасн\w* сч[её]т|резервн\w* сч[её]т|переведите (все )?деньги|перевед\w* на (защищ|безопас)/i,35,'Просят перевести деньги на «безопасный счёт». Таких счетов не бывает.'],
+ [/срочно|немедленно|в течение (часа|\d+ мин)|прямо сейчас|последн\w* шанс|осталось \d+ (мин|час)/i,15,'Торопят: «срочно», «прямо сейчас». Мошенник не даёт подумать.'],
+ [/(мам|пап|сын|доч|брат|сестр)\w*.{0,40}(нов\w* номер|телефон сломал|разбил телефон)|это я,? с нового|попал\w* в (беду|аварию|полицию)|сбил\w* человека/i,35,'«Родственник с нового номера» или «попал в беду» — позвони ему на старый номер.'],
+ [/(скинь|переведи|займи|одолжи|кинь|отправь)\w*.{0,30}(\d|денег|деньги|тысяч|тг|тенге|₸)/i,15,'Просят перевести деньги.'],
+ [/выиграл\w*|приз\w*|розыгрыш|подар(ок|ки) от|вы стали победител|бесплатн\w* (айфон|iphone|телефон)/i,20,'«Ты выиграл приз» — а ты нигде не участвовал.'],
+ [/оплат\w* (доставк|комисси|налог|пошлин)|комисси\w* за (получени|вывод)|страховк\w* посылки/i,30,'Просят оплатить «доставку» или «комиссию», чтобы получить приз или деньги.'],
+ [/(доход|заработ\w*|прибыл\w*)\s*(от|до)?\s*\d[\d\s]*(%|процент|₸|тг|тенге|\$|долл)?.{0,20}(в день|в неделю|за день|ежедневно)|пассивн\w* доход|гарантирован\w* (доход|прибыл)|удвои\w* (деньги|вклад)|криптобот|арбитраж/i,30,'Обещают большой доход без усилий. Так работают пирамиды.'],
+ [/работ\w* (на дому|из дома|без опыта)|лёгк\w* (деньги|заработок)|легк\w* (деньги|заработок)|курьер\w*.{0,30}(закладк|клад)|нужно (просто )?забрать и отвезти/i,25,'«Лёгкая работа без опыта» часто оказывается обманом или преступлением (например, закладки).'],
+ [/(предоплат|залог|оплат\w* (обучени|регистрац|стартов))/i,15,'Просят заплатить вперёд за работу, обучение или регистрацию.'],
+ [/https?:\/\/|www\.|bit\.ly|tinyurl|clck\.ru|t\.me\/|\.(xyz|top|click|online|site|shop|icu)\b/i,15,'Есть ссылка. Не открывай: она может украсть данные. Заходи в банк только через официальное приложение.'],
+ [/перейд\w* по ссылке|нажм\w* на ссылку|авторизуйтесь|подтверд\w* (данные|личность|карту)|введите данные/i,20,'Просят перейти по ссылке и ввести данные — так воруют пароли.'],
+ [/никому не говори|не сообщай\w* (родным|никому)|это тайна|не клади трубку/i,30,'Просят никому не рассказывать — чтобы никто тебя не остановил.'],
+ [/удал[её]н\w* доступ|скача\w* (приложени|программ)|anydesk|teamviewer|rustdesk|демонстрац\w* экрана/i,35,'Просят скачать программу или показать экран — так забирают доступ к телефону.'],
+ [/полици\w*.{0,30}(дело|подозрева)|вы (подозреваетесь|соучастник)|следовател/i,25,'«Звонят из полиции» и пугают делом — полиция так не работает.'],
+];
+const SAMPLES=[
+ 'Здравствуйте, это служба безопасности банка. По вашей карте подозрительная операция. Чтобы отменить, срочно назовите код из SMS.',
+ 'Мам привет, это я с нового номера, телефон разбил. Скинь пожалуйста 20 000 тенге, очень срочно, потом объясню',
+ 'Работа на дому без опыта! Доход от 50 000 тг в день. Нужна только предоплата за обучение 5000. Пиши t.me/rabota_easy',
+ 'Поздравляем! Вы выиграли iPhone 17 в нашем розыгрыше! Чтобы получить приз, оплатите доставку 3 990 ₸ по ссылке bit.ly/priz-kz',
+];
+document.querySelectorAll('#samples button').forEach((b,i)=>b.onclick=()=>{msg.value=SAMPLES[i];check()});
+function check(){
+  const t=msg.value.trim(),out=document.getElementById('scamOut');
+  if(t.length<5){out.innerHTML='<div class="small">Вставь текст сообщения целиком.</div>';return}
+  let s=0;const why=[];
+  RULES.forEach(([re,w,txt])=>{const r=new RegExp(re.source.replace(/\\w/g,'[\\p{L}\\d_]'),'iu');if(r.test(t)){s+=w;why.push(txt)}});
+  s=Math.min(98,s);
+  let v,col,adv;
+  if(s>=60){v='🚨 Почти точно мошенники';col='var(--acc2)';adv='Ничего не отвечай, не переходи по ссылкам, не переводи деньги. Заблокируй номер и предупреди родных.'}
+  else if(s>=30){v='⚠️ Очень похоже на развод';col='var(--warn)';adv='Не спеши. Проверь сам: позвони человеку или в банк по официальному номеру.'}
+  else if(s>0){v='🤔 Есть подозрительные признаки';col='#c7b200';adv='Скорее всего не страшно, но будь внимателен и не сообщай коды и данные карты.'}
+  else{v='✅ Явных признаков обмана нет';col='var(--acc)';adv='Но это не гарантия. Если просят деньги или коды — всё равно проверь.'}
+  out.innerHTML=`<div class="small">Похоже на мошенников</div><div class="big" style="color:${col}">${s}%</div>
+   <div class="meter"><i style="background:${col}"></i></div><div class="verdict">${v}</div>
+   <p style="margin-top:8px">${adv}</p>${why.length?'<ul class="why">'+why.map(w=>'<li>• '+w+'</li>').join('')+'</ul>':''}`;
+  requestAnimationFrame(()=>out.querySelector('.meter i').style.width=Math.max(4,s)+'%');if(innerWidth<760)out.scrollIntoView({behavior:'smooth',block:'start'});
+}
+checkBtn.onclick=check;
+
+// ---------- 2. credit ----------
+function calc(){
+  const P=+cAmt.value||0,r=(+cRate.value||0)/1200,n=+cMon.value;
+  const pay=r?P*r/(1-Math.pow(1+r,-n)):P/n,total=pay*n,over=total-P;
+  cTotal.textContent=fmt(total);cPay.textContent=fmt(pay);cOver.textContent=fmt(over)+(P?` (+${Math.round(over/P*100)}%)`:'');
+  bBase.style.flex=P;bOver.style.flex=over;bOver.textContent=over/total>.12?'переплата':'';
+  const m=Math.ceil(P/pay);
+  cSave.innerHTML=over>0?`Если откладывать те же <b>${fmt(pay)}</b> в месяц, накопишь на покупку за <b class="green">${m} мес.</b> вместо ${n} — и сэкономишь <b class="green">${fmt(over)}</b>.`:'Переплаты нет 👍';
+}
+[cAmt,cRate,cMon].forEach(e=>e.oninput=calc);calc();
+
+// ---------- 3. jobs ----------
+const JOBS=[
+ ['💻','Программист',45,'Писать типовой код, искать ошибки, писать тесты','Понимать, что на самом деле нужно людям, проектировать системы, отвечать за результат','Английский, математика, логика, учиться работать вместе с ИИ, а не против него'],
+ ['🎨','Дизайнер',50,'Рисовать простые баннеры, иконки, варианты макетов','Вкус, идея, понимание клиента и бренда, выбор лучшего из 100 вариантов','Насмотренность, психология, работа с нейросетями (Midjourney, Figma AI)'],
+ ['🩺','Врач',20,'Расшифровка анализов и снимков, подсказки по диагнозу','Осмотр, разговор с пациентом, операции, решение и ответственность','Биология, химия, английский (новые исследования выходят на нём)'],
+ ['👩‍🏫','Учитель',25,'Проверка тестов, подготовка заданий и презентаций','Мотивировать, объяснять живому ребёнку, воспитывать, замечать, кому плохо','Психология, умение выступать, использовать ИИ как помощника на уроке'],
+ ['📊','Бухгалтер',65,'Отчёты, проводки, сверки, расчёт налогов','Сложные случаи, консультации бизнеса, ответственность перед налоговой','Финансы + анализ данных — переходи в «финансового консультанта»'],
+ ['🚕','Водитель',50,'Простые маршруты в городах — беспилотники уже ездят','Сложные дороги, грузы, село, обслуживание машин','Права + ремонт техники, логистика, управление парком машин'],
+ ['📱','Блогер',30,'Монтаж, субтитры, идеи, даже картинка и голос','Личность, честность, своя история, доверие аудитории','Сторителлинг, монтаж, ИИ-инструменты, своя тема, в которой ты разбираешься'],
+ ['⚖️','Юрист',45,'Поиск законов, типовые договоры и документы','Суд, переговоры, защита человека, сложные решения','Право + английский + умение спорить и выступать'],
+ ['🔧','Электрик / мастер',10,'Почти ничего — роботы пока плохо работают в квартирах','Ремонт, монтаж, работа руками в любых условиях','Профессия будет в дефиците и с высокой зарплатой. Плюс — умные дома и солнечные панели'],
+ ['🌐','Переводчик',70,'Переводы текстов, субтитры, простые документы','Синхронный перевод на важных встречах, художественные книги, проверка за ИИ','Два-три языка + отрасль (медицина, право, IT)'],
+ ['👨‍🍳','Повар',15,'Заказ продуктов, расчёт меню и себестоимости','Вкус, творчество, работа на кухне руками','Своё кафе или бренд, соцсети, управление'],
+ ['📣','Маркетолог',55,'Тексты, картинки для рекламы, отчёты, настройка рекламы','Стратегия, понимание людей, креативные идеи, ответственность за продажи','Аналитика, психология, ИИ-инструменты для рекламы'],
+];
+const pl=document.getElementById('profList'),jo=document.getElementById('jobOut');
+JOBS.forEach((j,i)=>{const b=document.createElement('button');b.innerHTML=`<span>${j[0]}</span>${j[1]}`;
+  b.onclick=()=>{pl.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));showJob(i)};pl.appendChild(b)});
+function showJob(i){const [e,n,p,ai,hu,learn]=JOBS[i];
+  const risk=p>=60?['Высокий риск — профессия сильно изменится','var(--acc2)']:p>=35?['Средний риск — работа изменится, но останется','var(--warn)']:['Низкий риск — профессия останется нужной','var(--acc)'];
+  jo.classList.remove('hidden');
+  jo.innerHTML=`<div class="small">${e} ${n} в 2035 году</div><div class="big" style="color:${risk[1]}">~${p}% задач</div>
+   <div class="small">может взять на себя ИИ · <b style="color:${risk[1]}">${risk[0]}</b></div>
+   <div class="bar2"><div style="background:var(--acc2);flex:${p}">ИИ</div><div style="background:var(--acc);flex:${100-p}">человек</div></div>
+   <ul class="why"><li>🤖 <b>Сделает ИИ:</b> ${ai}</li><li>🧑 <b>Останется людям:</b> ${hu}</li><li>🎯 <b>Учи уже сейчас:</b> ${learn}</li></ul>`;
+  jo.scrollIntoView({behavior:'smooth',block:'nearest'})}
+
+// ---------- 4. lessons ----------
+const LES=[
+ ['Математика · 5–6 класс','Дроби: как сложить ½ и ⅓','Нельзя складывать дроби с разными «кусками». Сначала режем пиццу на одинаковые куски — приводим к общему знаменателю.','½ = 3/6   (×3)\n⅓ = 2/6   (×2)\n3/6 + 2/6 = 5/6','Сложи ¼ + ½ (ответ дробью, например 3/4)',['3/4']],
+ ['Математика · 6 класс','Проценты за 10 секунд','Процент — это сотая часть. 1% от числа = число ÷ 100. Дальше просто умножаем.','20% от 3 500 ₸:\n1% = 35\n20% = 35 × 20 = 700 ₸','Сколько будет 15% от 2 000?',['300']],
+ ['Алгебра · 7 класс','Уравнения: перенос через «=»','Число перепрыгивает через знак «=» и меняет знак на противоположный. Цель — оставить x один.','3x + 5 = 20\n3x = 20 − 5\n3x = 15\nx = 5','Реши: 2x − 4 = 10. x = ?',['7']],
+ ['Физика · 7 класс','Скорость, время, расстояние','Запомни треугольник: S = v × t. Закрой то, что ищешь, — и увидишь формулу.','Едешь 60 км/ч 3 часа:\nS = 60 × 3 = 180 км','Расстояние 240 км, скорость 80 км/ч. Сколько часов в пути?',['3']],
+ ['Геометрия · 8 класс','Теорема Пифагора','В прямоугольном треугольнике: квадрат длинной стороны (гипотенузы) = сумма квадратов двух других.','a = 3, b = 4\nc² = 9 + 16 = 25\nc = 5','Катеты 6 и 8. Найди гипотенузу.',['10']],
+ ['Английский · 5–7 класс','Present Simple: когда нужна -s','Если делает он/она/оно (he, she, it) — к глаголу добавляем -s. С I, you, we, they — без -s.','I play → She plays\nThey go → He goes','Вставь глагол: She ___ (like) pizza.',['likes']],
+];
+const ls=document.getElementById('lessons');
+LES.forEach(([tag,title,txt,ex,q,ok],i)=>{const d=document.createElement('div');d.className='card';
+  d.innerHTML=`<span class="tag">${tag}</span><h3>${title}</h3><p style="margin-top:6px;font-size:15px">${txt}</p><div class="ex">${ex}</div>
+  <div class="small"><b>Проверь себя:</b> ${q}</div><div class="ans"><input placeholder="Ответ"><button class="btn">✓</button></div><div class="res small" style="margin-top:6px"></div>`;
+  const inp=d.querySelector('input'),res=d.querySelector('.res'),go=()=>{const a=inp.value.trim().toLowerCase().replace(/\s/g,'');
+    if(!a)return;res.innerHTML=ok.includes(a)?'<span class="ok">Верно! 🔥</span>':'<span class="no">Пока нет — посмотри пример выше и попробуй ещё.</span>'};
+  d.querySelector('.btn').onclick=go;inp.onkeydown=e=>e.key==='Enter'&&go();ls.appendChild(d)});
+</script>
+</body>
+</html>
