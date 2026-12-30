@@ -8,7 +8,7 @@ for n, k in (('ban1', 1.), ('ban2', 1.2)):
         u = int(14 * (1 - (1 - z / d) ** 2.4) + .5)
         if u != last: last = u; add(knock(.8 * k), a + z, .42); add(whoosh(.10, 500, 2500), a + z, .2)
     hit(a + d, .9); add(crack(26, 1.0, 2400), a + d, .8); add(metal(.8, 2500, 7), a + d, .2)
-trev(0, B('ban2'), .15, .125); trev(A('kartaT'), B('kartaT'), .20, .15); [add(hiss(), A('kartaT') + .4 + k * .7, .2, (-1) ** k * .5) for k in range(3)]; add(boom(1.4, 110, 26), A('kartaT'), .9)
+zhut(0, B('ban1'), .42); trev(0, B('ban1'), .10, .25); domb(A('ban2'), B('ban2'), .15, .14); zhut(A('kartaT'), B('kartaT'), .50); trev(A('kartaT'), B('kartaT'), .13, .25); [add(heart(), A('kartaT') + .5 + k * .8, .5) for k in range(6)]; add(horn(2.0, 55), A('kartaT') + .1, .25); [add(hiss(), A('kartaT') + .4 + k * .7, .2, (-1) ** k * .5) for k in range(3)]; add(boom(1.4, 110, 26), A('kartaT'), .9)
 domb(A('kartaK'), B('kartaK'), .15, .15); add(boom(1.2, 130, 30), A('kartaK'), .8); add(buzz(.3), wd('v03', 2), .25); tada(wd('v03', 6), .15)
 happy(A('pesok'), B('pesok'), .12, .17); add(birds(2.2), A('pesok') + .1, .08); [add(crack(4, .2, 1800), A('pesok') + .1 + k * .2, .25) for k in range(4)]; klju(wd('v04', 4)); add(pops(.8), wd('v04', 7) + .25, .4)
 zhut(A('tartar'), A('otdai') + .5, .36); [add(metal(.5, 420 + 60 * k, 8), A('tartar') + .3 + k * .6, .22) for k in range(4)]; klju(A('tartar') + .1, .25); hit(wd('v05', 7) - .1, .6)
