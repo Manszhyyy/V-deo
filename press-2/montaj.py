@@ -1,0 +1,29 @@
+"""Звук автора (out/z/full.wav) → 3 длинных куска почти без склеек, «бип», рты только на словах, кадры, русские субтитры. python montaj.py"""
+import json, numpy as np, soundfile as sf
+from scipy.signal import butter, sosfiltfilt
+X, SR = sf.read('out/z/full.wav'); X = X.mean(1) if X.ndim > 1 else X; A, B, C = 129., 173.5, 374.5
+KUS = [(A + 3.45, A + 19.95), (B + 1.95, B + 9.55), (B + 15.75, B + 18.2), (C + 2.85, C + 34.14)]   # что берём из записи
+VST, KON = 1.3, 2.2; XF = .30
+# кто говорит, слова (начало, конец в записи): рот открыт только здесь
+G = [('eddie', A, [(3.62, 3.95), (4.0, 4.80), (4.82, 5.15), (5.55, 5.86), (5.88, 6.26), (6.50, 7.05), (7.08, 7.55), (7.96, 8.56)]), ('zhur', A, [(9.14, 11.6)]), ('conor', A, [(11.92, 13.38), (13.76, 15.12), (15.28, 16.5), (16.52, 17.34), (17.55, 19.42)]),
+ ('eddie', B, [(2.60, 3.0), (3.02, 3.84)]), ('conor', B, [(5.30, 5.52), (5.56, 5.98), (6.02, 6.60), (6.66, 7.0), (7.05, 7.38), (7.40, 7.92), (7.95, 8.32), (8.36, 9.0)]), ('eddie', B, [(16.02, 17.0), (17.04, 17.95)]),
+ ('zhur', C, [(3.02, 5.74)]), ('jeremy', C, [(7.16, 7.62), (8.24, 8.80), (8.86, 9.98), (10.0, 10.4), (10.52, 12.5), (13.32, 14.95), (15.04, 15.94), (15.98, 16.95)]), ('conor', C, [(18.38, 20.3), (21.36, 22.58)]), ('jeremy', C, [(23.68, 25.04)]), ('conor', C, [(25.07, 26.62), (28.46, 29.8), (29.9, 32.1), (33.14, 34.1)])]
+BIP = [(A + 16.42, A + 17.0), (C + 16.10, C + 16.62), (C + 19.10, C + 19.58), (C + 21.60, C + 22.05), (C + 25.32, C + 25.88)]
+SUB = [('eddie', A + 3.62, A + 5.2, 'Да он слабый!'), ('eddie', A + 5.3, A + 8.7, 'Это лёгкие деньги. Лёгкие деньги!'), ('zhur', A + 9.1, A + 11.7, 'До боя пояс останется у вас?'), ('conor', A + 11.9, A + 13.6, 'Один пояс повешу на это плечо.'), ('conor', A + 13.72, A + 15.2, 'Второй на другое плечо.'), ('conor', A + 15.28, A + 17.45, 'И вам понадобится целая армия,'), ('conor', A + 17.5, A + 19.6, 'чтобы их у меня забрать!'),
+ ('eddie', B + 2.6, B + 4.6, 'Сними свои дурацкие очки!'), ('conor', B + 5.3, B + 6.62, 'Да? Заставь меня!'), ('conor', B + 6.66, B + 7.9, 'Заставь меня!'), ('conor', B + 7.95, B + 9.3, 'Заставь меня!'), ('eddie', B + 16.0, B + 18.1, 'Спасибо! Сам снял.'),
+ ('zhur', C + 3.0, C + 5.95, 'Кто из бойцов на сцене самый опасный для вас?'), ('jeremy', C + 7.15, C + 8.2, 'Вот он я!'), ('jeremy', C + 8.24, C + 10.45, 'Самый сильный удар в этом весе!'), ('jeremy', C + 10.5, C + 12.7, 'Самый настоящий. Вот здесь!'), ('jeremy', C + 13.3, C + 14.98, 'Он просто останавливает бой.'), ('jeremy', C + 15.02, C + 17.2, 'А когда бью я, люди не шевелятся!'), ('conor', C + 18.38, C + 20.7, 'А это вообще кто такой?'), ('conor', C + 21.34, C + 23.0, 'Кто это?'), ('jeremy', C + 23.66, C + 25.04, 'Ты прекрасно знаешь, кто я!'), ('conor', C + 25.06, C + 27.0, 'Да кто это такой?'), ('conor', C + 28.44, C + 29.84, 'О боже…'), ('conor', C + 29.88, C + 32.15, 'Не знаю. Вот заберу у него пояс…'), ('zal', C + 32.18, C + 33.1, 'Лепрекон!'), ('conor', C + 33.12, C + 34.4, 'О, смешно.')]
+KADR = [('kon', A + 3.45), ('zhur1', A + 8.95), ('duo1', A + 11.78), ('obsh', A + 17.45), ('duo2', B + 1.95), ('eddi', B + 15.75), ('zhur2', C + 2.85), ('jer', C + 6.55), ('duo3', C + 13.05), ('kto', C + 18.05), ('duo4', C + 20.75), ('konm', C + 28.0)]
+out = []; L = VST; M = []   # M: (начало в записи, конец, сдвиг)
+for a, b in KUS: M.append((a, b, L - a)); L += b - a - XF
+L += XF; DUR = L + KON; f = lambda s: next(s + d for a, b, d in M if a - .001 <= s <= b + .5); y = np.zeros(int((DUR + .1) * SR)); g = int(XF * SR); fon = X[int((B + 10.2) * SR):int((B + 13.6) * SR)] * .55
+for a, b, d in M: x = X[int(a * SR):int(b * SR)].copy(); x[:g] *= np.sin(np.linspace(0, np.pi / 2, g)); x[-g:] *= np.cos(np.linspace(0, np.pi / 2, g)); i = int((a + d) * SR); y[i:i + len(x)] += x
+x = fon[:int((VST + .3) * SR)].copy(); x *= np.interp(np.arange(len(x)) / SR, [0, .5, VST - .1, VST + .3], [0, .8, .8, 0]); y[:len(x)] += x; x = fon[:int((KON + .25) * SR)].copy(); i = int((L - .25) * SR); x = x[:len(y) - i]; x *= np.interp(np.arange(len(x)) / SR, [0, .25, 1.4, KON + .2], [0, 1., .8, 0]); y[i:i + len(x)] += x
+bips = []
+for p, q in BIP: i, j = int(f(p) * SR), int(f(q) * SR); t = np.arange(j - i) / SR; k = np.minimum(1, np.minimum(t, t[::-1]) / .008); y[i:j] = y[i:j] * (1 - k) + .13 * np.sin(2 * np.pi * 1000 * t) * k; bips.append([round(f(p), 3), round(f(q), 3)])
+# рот: громкость речи на 30 кадров в секунду, вне слов закрыт
+z = np.abs(sosfiltfilt(butter(2, [250, 3000], 'bandpass', fs=SR, output='sos'), y)); h = SR // 30; n = int(DUR * 30) + 2; e = np.array([np.sqrt((z[max(0, int((i - .5) * h)):int((i + .7) * h) + 1] ** 2).mean() + 1e-12) for i in range(n)]); rot = {k: np.zeros(n) for k in ('eddie', 'conor', 'jeremy', 'zhur')}
+for k, o, ws in G:
+    for a, b in ws:
+        i, j = round(f(o + a) * 30), round(f(o + b) * 30) + 1; v = e[i:j]; lo, hi = np.percentile(v, 12), np.percentile(v, 88); w = np.clip((v - lo) / (hi - lo + 1e-9), 0, 1); w = .16 + .84 * w ** .85; w[-1] *= .4; rot[k][i:j] = np.maximum(rot[k][i:j], w)
+sf.write('out/golos.wav', y, SR); K = [('vst', 0.)] + [(n_, f(s)) for n_, s in KADR] + [('fin', L - .12)]
+json.dump(dict(dur=round(DUR, 3), shots=[dict(n=a, a=round(t, 3), b=round(K[i + 1][1] if i + 1 < len(K) else DUR, 3)) for i, (a, t) in enumerate(K)], sub=[[k, round(f(a), 3), round(f(min(b, max(z_[1] for z_ in M if z_[0] - .01 <= a <= z_[1]))), 3), s] for k, a, b, s in SUB], rot={k: [round(float(v), 2) for v in w] for k, w in rot.items()}, bips=bips, vo=[], w={}, ticks=[], src=dict(a11=f(A + 12.55), a14=f(A + 14.3), ruki=f(A + 15.9), sn=f(B + 7.75), jer=f(C + 7.1), kto=f(C + 18.3)), smeh=[[f(C + 20.3), f(C + 23.6)], [f(C + 26.6), f(C + 28.4)]]), open('out/tl.json', 'w'), ensure_ascii=False); open('out/lips.json', 'w').write('{}'); print('длина', round(DUR, 1), [(a, round(t, 1)) for a, t in K])
