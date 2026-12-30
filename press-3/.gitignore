@@ -3,3 +3,4 @@ out/
 *.jpg
 vo/raw*.wav
 img/
+__pycache__/
