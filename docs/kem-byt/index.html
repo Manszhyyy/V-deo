@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кем быть 2035 — что ИИ заберёт у твоей профессии</title>
+<meta name="description" content="Выбери профессию мечты и узнай, что в ней сделает ИИ, а что останется людям. Бесплатно.">
+<meta name="theme-color" content="#0e8f74">
+<style>
+:root{--bg:#f6f3ec;--ink:#14191f;--mute:#5d6873;--card:#fff;--line:#e4ddd0;--acc:#0e8f74;--soft:#e2f4ee;--red:#e5484d;--warn:#d99a00;--r:20px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:900px;margin:0 auto;padding:0 18px}
+header{padding:22px 0 0;display:flex;justify-content:space-between;align-items:center}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;letter-spacing:-.5px;white-space:nowrap}
+@media(max-width:440px){.logo{font-size:18px}.nick{font-size:12px;padding:5px 9px}}
+.logo b{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--acc);color:#fff;font-size:20px;transform:rotate(-6deg)}
+.nick{font-size:14px;font-weight:700;color:var(--acc);background:var(--soft);padding:6px 12px;border-radius:99px}
+.hero{padding:34px 0 22px}
+.hero h1{font-size:clamp(34px,7vw,60px);line-height:1;letter-spacing:-2px;max-width:760px}
+.hero h1 em{font-style:normal;color:var(--acc)}
+.hero p{color:var(--mute);margin-top:14px;max-width:560px;font-size:18px}
+h2{font-size:26px;letter-spacing:-.6px;line-height:1.15}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.grid{display:grid;gap:14px}
+@media(min-width:760px){.g2{grid-template-columns:1fr 1fr}}
+textarea,input,select{width:100%;font:inherit;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:#fffdf9;color:var(--ink)}
+textarea{min-height:130px;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--acc)}
+label{display:block;font-size:14px;font-weight:700;color:var(--mute);margin:12px 0 6px}
+.btn{display:inline-block;border:0;border-radius:14px;background:var(--acc);color:#fff;font:inherit;font-weight:800;padding:14px 22px;cursor:pointer;margin-top:14px;transition:transform .15s}
+.btn:active{transform:scale(.96)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{border:1px dashed var(--line);background:transparent;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--mute)}
+.meter{height:14px;border-radius:99px;background:#eee7da;overflow:hidden;margin:12px 0}
+.meter i{display:block;height:100%;width:0;border-radius:99px;transition:width .6s ease}
+.verdict{font-size:24px;font-weight:900;letter-spacing:-.5px}
+ul.why{list-style:none;margin-top:10px}
+ul.why li{padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+ul.why li:first-child{border-top:0}
+.big{font-size:clamp(32px,7vw,48px);font-weight:900;letter-spacing:-1.5px;line-height:1.05}
+.small{font-size:14px;color:var(--mute)}
+.bar2{display:flex;height:34px;border-radius:12px;overflow:hidden;margin:14px 0 6px;font-size:13px;font-weight:800;color:#fff}
+.bar2 div{display:grid;place-items:center;transition:flex .6s ease;white-space:nowrap;overflow:hidden}
+.note{border-left:4px solid var(--warn);background:#fff8e6;padding:12px 14px;border-radius:12px;font-size:15px;margin-top:14px}
+.sec{padding:10px 0 30px}
+.sec>h2{margin-bottom:12px}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mute);font-size:14px;margin-top:20px}
+.hidden{display:none}
+.fade{animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.prof{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.prof button{border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:14px 10px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;text-align:center;color:var(--ink)}
+.prof button span{display:block;font-size:30px;margin-bottom:4px}
+.prof button.on{border-color:var(--acc);background:var(--soft)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo"><b>?</b>Кем быть 2035</div><span class="nick">@kem_byt_2035</span></header>
+<div class="hero"><h1>ИИ заберёт твою работу? <em>Проверь.</em></h1><p>Выбери, кем хочешь стать. Покажем, что в 2035 году будет делать ИИ, а что — ты. И чему учиться уже сейчас.</p></div>
+
+<div class="sec"><div class="prof" id="profList"></div>
+<div class="card hidden" id="jobOut" style="margin-top:14px"></div>
+<p class="small" style="margin-top:12px">Цифры примерные: будущее никто точно не знает. Но тренд понятный: ИИ берёт скучную рутину, а людям остаются общение, ответственность и работа руками.</p></div>
+<div class="sec">
+  <h2>Короче, что делать уже сейчас</h2>
+  <div class="card"><ul class="why">
+    <li>🤝 <b>Не бойся ИИ, а пользуйся им.</b> Работу заберёт не ИИ, а человек, который умеет с ним работать.</li>
+    <li>🇬🇧 <b>Английский.</b> Все новые инструменты и знания выходят сначала на нём.</li>
+    <li>🗣️ <b>Умение общаться и объяснять.</b> Это ИИ пока не умеет нормально.</li>
+    <li>🛠️ <b>Делай свои проекты:</b> сайт, канал, игру, бизнес. Это круче любого диплома.</li>
+  </ul></div>
+</div>
+<footer>Кем быть 2035 · бесплатно, без регистрации · ничего не сохраняем, всё считается прямо в твоём телефоне · @kem_byt_2035</footer>
+</div>
+<script>
+const fmt=n=>Math.round(n).toLocaleString('ru-RU')+' ₸';
+const RX=re=>new RegExp(re.source.replace(/\\w/g,'[\\p{L}\\d_]'),'iu');
+
+const JOBS=[
+ ['💻','Программист',45,'Типовой код, поиск ошибок, тесты','Понять, что реально нужно людям, придумать систему и отвечать за неё','Английский, математика, логика + кодить вместе с ИИ'],
+ ['🎨','Дизайнер',50,'Простые баннеры, иконки, кучу вариантов макета','Вкус, идея, понять клиента, выбрать лучшее из 100 вариантов','Насмотренность, психология, нейросети для дизайна'],
+ ['🩺','Врач',20,'Расшифровка анализов и снимков, подсказки по диагнозу','Осмотр, разговор с пациентом, операции, ответственность','Биология, химия, английский'],
+ ['👩‍🏫','Учитель',25,'Проверка тестов, задания, презентации','Объяснить живому человеку, замотивировать, заметить, что кому-то плохо','Психология, выступления, ИИ как помощник'],
+ ['📊','Бухгалтер',65,'Отчёты, расчёты, налоги','Сложные случаи и советы бизнесу','Финансы + анализ данных → стать финансовым консультантом'],
+ ['🚕','Водитель',50,'Простые маршруты по городу — беспилотники уже ездят','Сложные дороги, грузы, село, ремонт','Права + ремонт техники, логистика'],
+ ['📱','Блогер',30,'Монтаж, субтитры, идеи, даже голос и картинка','Твоя личность, твоя история, доверие подписчиков','Сторителлинг, монтаж, ИИ-инструменты, своя тема'],
+ ['⚖️','Юрист',45,'Поиск законов, типовые договоры','Суд, переговоры, защита человека','Право, английский, умение спорить'],
+ ['🔧','Электрик / мастер',10,'Почти ничего — роботы пока плохо работают в квартирах','Ремонт и монтаж руками','Будет дефицит мастеров и хорошие зарплаты + умные дома и солнечные панели'],
+ ['🌐','Переводчик',70,'Переводы текстов и субтитров','Синхронный перевод на важных встречах, книги, проверка за ИИ','2–3 языка + своя сфера (медицина, IT, право)'],
+ ['👨‍🍳','Повар',15,'Закупки, расчёт меню','Вкус, творчество, работа на кухне','Своё кафе, соцсети, управление'],
+ ['📣','Маркетолог',55,'Тексты, картинки для рекламы, отчёты','Стратегия, понимание людей, крутые идеи','Аналитика, психология, ИИ для рекламы'],
+ ['🎮','Геймдизайнер',35,'Текстуры, простые уровни, озвучка','Придумать, почему в игру интересно играть','Движки (Unity, Roblox Studio), математика, сторителлинг'],
+ ['🏋️','Тренер',15,'Планы тренировок и питания','Показать, поправить технику, замотивировать вживую','Спорт, биология, свой блог'],
+];
+JOBS.forEach((j,i)=>{const b=document.createElement('button');b.innerHTML=`<span>${j[0]}</span>${j[1]}`;
+  b.onclick=()=>{profList.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));show(i)};profList.appendChild(b)});
+function show(i){const [e,n,p,ai,hu,learn]=JOBS[i];
+  const risk=p>=60?['Профессия сильно изменится','var(--red)']:p>=35?['Изменится, но останется','var(--warn)']:['Будет нужна — спокойно','#1f9d6b'];
+  jobOut.classList.remove('hidden');
+  jobOut.innerHTML=`<div class="fade"><div class="small">${e} ${n} в 2035 году</div><div class="big" style="color:${risk[1]}">~${p}% работы</div>
+   <div class="small">может делать ИИ · <b style="color:${risk[1]}">${risk[0]}</b></div>
+   <div class="bar2"><div style="background:var(--red);flex:${p}">ИИ 🤖</div><div style="background:var(--acc);flex:${100-p}">ты 🧑</div></div>
+   <ul class="why"><li>🤖 <b>ИИ будет делать:</b> ${ai}</li><li>🧑 <b>Останется тебе:</b> ${hu}</li><li>🎯 <b>Учи уже сейчас:</b> ${learn}</li></ul></div>`;
+  jobOut.scrollIntoView({behavior:'smooth',block:'nearest'})}
+
+</script>
+</body>
+</html>

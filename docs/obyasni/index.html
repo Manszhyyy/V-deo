@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Объясни как другу — школьные темы простыми словами</title>
+<meta name="description" content="Сложные школьные темы объясняют школьники, просто и без занудства. Бесплатно.">
+<meta name="theme-color" content="#f08c00">
+<style>
+:root{--bg:#f6f3ec;--ink:#14191f;--mute:#5d6873;--card:#fff;--line:#e4ddd0;--acc:#f08c00;--soft:#fff1db;--red:#e5484d;--warn:#d99a00;--r:20px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:900px;margin:0 auto;padding:0 18px}
+header{padding:22px 0 0;display:flex;justify-content:space-between;align-items:center}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;letter-spacing:-.5px;white-space:nowrap}
+@media(max-width:440px){.logo{font-size:18px}.nick{font-size:12px;padding:5px 9px}}
+.logo b{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--acc);color:#fff;font-size:20px;transform:rotate(-6deg)}
+.nick{font-size:14px;font-weight:700;color:var(--acc);background:var(--soft);padding:6px 12px;border-radius:99px}
+.hero{padding:34px 0 22px}
+.hero h1{font-size:clamp(34px,7vw,60px);line-height:1;letter-spacing:-2px;max-width:760px}
+.hero h1 em{font-style:normal;color:var(--acc)}
+.hero p{color:var(--mute);margin-top:14px;max-width:560px;font-size:18px}
+h2{font-size:26px;letter-spacing:-.6px;line-height:1.15}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.grid{display:grid;gap:14px}
+@media(min-width:760px){.g2{grid-template-columns:1fr 1fr}}
+textarea,input,select{width:100%;font:inherit;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:#fffdf9;color:var(--ink)}
+textarea{min-height:130px;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--acc)}
+label{display:block;font-size:14px;font-weight:700;color:var(--mute);margin:12px 0 6px}
+.btn{display:inline-block;border:0;border-radius:14px;background:var(--acc);color:#fff;font:inherit;font-weight:800;padding:14px 22px;cursor:pointer;margin-top:14px;transition:transform .15s}
+.btn:active{transform:scale(.96)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{border:1px dashed var(--line);background:transparent;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--mute)}
+.meter{height:14px;border-radius:99px;background:#eee7da;overflow:hidden;margin:12px 0}
+.meter i{display:block;height:100%;width:0;border-radius:99px;transition:width .6s ease}
+.verdict{font-size:24px;font-weight:900;letter-spacing:-.5px}
+ul.why{list-style:none;margin-top:10px}
+ul.why li{padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+ul.why li:first-child{border-top:0}
+.big{font-size:clamp(32px,7vw,48px);font-weight:900;letter-spacing:-1.5px;line-height:1.05}
+.small{font-size:14px;color:var(--mute)}
+.bar2{display:flex;height:34px;border-radius:12px;overflow:hidden;margin:14px 0 6px;font-size:13px;font-weight:800;color:#fff}
+.bar2 div{display:grid;place-items:center;transition:flex .6s ease;white-space:nowrap;overflow:hidden}
+.note{border-left:4px solid var(--warn);background:#fff8e6;padding:12px 14px;border-radius:12px;font-size:15px;margin-top:14px}
+.sec{padding:10px 0 30px}
+.sec>h2{margin-bottom:12px}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mute);font-size:14px;margin-top:20px}
+.hidden{display:none}
+.fade{animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.lesson h3,.card h3{font-size:19px}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--acc);margin-bottom:8px}
+.ex{background:#f7f3ea;border-radius:12px;padding:12px 14px;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:15px;white-space:pre-wrap}
+.ans{display:flex;gap:8px;margin-top:8px}.ans input{flex:1}.ans .btn{margin:0}
+.ok{color:#1f9d6b;font-weight:800}.no{color:var(--red);font-weight:800}
+#filter button.on{background:var(--acc);color:#fff;border-style:solid;border-color:var(--acc)}
+#filter button{font-size:15px;padding:8px 14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo"><b>💡</b>Объясни как другу</div><span class="nick">@obyasni_kak_drugu</span></header>
+<div class="hero"><h1>Учитель объяснил, а ты не понял? <em>Норм.</em> Объясним как другу.</h1><p>Короткие разборы без занудства. Прочитал за минуту, решил задачку, понял. Всё.</p></div>
+
+<div class="chips sec" id="filter" style="padding-bottom:6px"></div>
+<div class="grid g2" id="lessons"></div>
+<div class="sec" style="margin-top:20px">
+  <div class="card"><h2>Шаришь в какой-то теме? 🧠</h2>
+  <p style="margin-top:8px">Скоро тут можно будет добавить свой разбор, для ребят из сёл и других школ. На русском и казахском. Объяснять — лучший способ понять самому.</p></div>
+</div>
+<footer>Объясни как другу · бесплатно, без регистрации · ничего не сохраняем, всё считается прямо в твоём телефоне · @obyasni_kak_drugu</footer>
+</div>
+<script>
+const fmt=n=>Math.round(n).toLocaleString('ru-RU')+' ₸';
+const RX=re=>new RegExp(re.source.replace(/\\w/g,'[\\p{L}\\d_]'),'iu');
+
+const LES=[
+ ['Математика','5–6 класс','Дроби: как сложить ½ и ⅓','Короче: складывать можно только одинаковые куски. Представь две пиццы: одна порезана на 2, другая на 3. Перережем обе на 6 кусков — и всё изи.','½ = 3/6   (×3)\n⅓ = 2/6   (×2)\n3/6 + 2/6 = 5/6','Сложи ¼ + ½ (ответ дробью, например 3/4)',['3/4']],
+ ['Математика','6 класс','Проценты за 10 секунд','Процент — это просто 1/100. Лайфхак: найди 1% (раздели на 100), а потом умножь на сколько надо.','Скидка 20% на худи за 3 500 ₸:\n1% = 35\n20% = 35 × 20 = 700 ₸\nХуди за 2 800 ₸ 🔥','Сколько будет 15% от 2 000?',['300']],
+ ['Алгебра','7 класс','Уравнения: перекинь через «=»','Цель — оставить x одного. Число перепрыгивает через «=» и меняет знак: был плюс — стал минус. Как будто переходит в другую команду.','3x + 5 = 20\n3x = 20 − 5\n3x = 15\nx = 5','Реши: 2x − 4 = 10. x = ?',['7']],
+ ['Физика','7 класс','Скорость, время, путь','Запомни одну штуку: S = v × t. Хочешь найти что-то одно — закрой его пальцем в треугольнике, остальное и есть формула.','Едешь 60 км/ч 3 часа:\nS = 60 × 3 = 180 км\n\nt = S ÷ v,  v = S ÷ t','240 км, скорость 80 км/ч. Сколько часов ехать?',['3']],
+ ['Геометрия','8 класс','Пифагор без боли','Только для треугольника с прямым углом. Длинная сторона в квадрате = сумма квадратов двух коротких. Самый частый ответ на контрольных: 3, 4, 5.','a = 3, b = 4\nc² = 3² + 4² = 9 + 16 = 25\nc = 5','Катеты 6 и 8. Найди гипотенузу.',['10']],
+ ['Английский','5–7 класс','Когда нужна -s','Если делает he, she или it — к глаголу добавь -s. С I, you, we, they — без -s. Всё, это всё правило.','I play → She plays\nThey watch → He watches','Вставь: She ___ (like) pizza.',['likes']],
+ ['Химия','8 класс','Что такое моль','Моль — это просто «пачка» частиц, как «дюжина» = 12 штук. Только в пачке 6 × 10²³ штук. Масса 1 моля = число из таблицы Менделеева в граммах.','Вода H₂O:\nH = 1, O = 16\n1 + 1 + 16 = 18\n1 моль воды = 18 г','Сколько граммов в 2 моль воды?',['36','36г']],
+ ['Информатика','7–8 класс','Двоичная система','Компьютер знает только 0 и 1. Каждая цифра справа налево стоит 1, 2, 4, 8, 16… Где стоит 1 — складываешь.','1011 =\n8·1 + 4·0 + 2·1 + 1·1\n= 8 + 2 + 1 = 11','Сколько будет 110 в обычной системе?',['6']],
+];
+const subs=['Все',...new Set(LES.map(l=>l[0]))];
+subs.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s;if(!i)b.classList.add('on');
+  b.onclick=()=>{filter.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+    lessons.querySelectorAll('.card').forEach(c=>c.style.display=(s==='Все'||c.dataset.s===s)?'':'none')};filter.appendChild(b)});
+LES.forEach(([sub,cls,title,txt,ex,q,ok])=>{const d=document.createElement('div');d.className='card';d.dataset.s=sub;
+  d.innerHTML=`<span class="tag">${sub} · ${cls}</span><h3>${title}</h3><p style="margin-top:6px;font-size:15px">${txt}</p><div class="ex">${ex}</div>
+  <div class="small"><b>Проверь себя:</b> ${q}</div><div class="ans"><input placeholder="Ответ"><button class="btn">✓</button></div><div class="res small" style="margin-top:6px"></div>`;
+  const inp=d.querySelector('input'),res=d.querySelector('.res'),go=()=>{const a=inp.value.trim().toLowerCase().replace(/\s/g,'');
+    if(!a)return;res.innerHTML=ok.includes(a)?'<span class="ok">Изи! Ты понял 🔥</span>':'<span class="no">Почти. Глянь пример выше и попробуй ещё 💪</span>'};
+  d.querySelector('.btn').onclick=go;inp.onkeydown=e=>e.key==='Enter'&&go();lessons.appendChild(d)});
+
+</script>
+</body>
+</html>
