@@ -1,0 +1,5 @@
+out/
+*.mp4
+*.jpg
+img/
+__pycache__/
