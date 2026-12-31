@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Объясни как другу — школьные темы по шагам</title>
+<meta name="description" content="Дроби, деление, проценты, уравнения — по шагам и с картинками. Бесплатно, без регистрации.">
+<meta name="theme-color" content="#ffd23f">
+<style>
+:root{--bg:#fff7e0;--ink:#111;--y:#ffd23f;--p:#ff7eb6;--b:#4dabf7;--g:#51cf66;--o:#ff922b;--v:#9775fa}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:18px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);
+ background-image:radial-gradient(#e9dcb4 1.2px,transparent 1.2px);background-size:22px 22px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 60px}
+.box{background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink)}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.logo{font-weight:900;font-size:20px;display:flex;gap:8px;align-items:center}
+.logo b{background:var(--y);border:3px solid var(--ink);border-radius:10px;padding:2px 8px;transform:rotate(-4deg);display:inline-block}
+.nick{font-weight:800;font-size:13px;background:var(--p);border:2px solid var(--ink);border-radius:99px;padding:4px 10px}
+.hero{padding:18px 0 26px}
+.hero h1{font-size:clamp(36px,8vw,64px);line-height:1;font-weight:900;letter-spacing:-2px}
+.hero h1 span{background:var(--y);padding:0 8px;border:3px solid var(--ink);border-radius:12px;display:inline-block;transform:rotate(-2deg);box-shadow:4px 4px 0 var(--ink)}
+.hero p{margin-top:16px;font-size:19px;max-width:520px}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.topic{cursor:pointer;padding:16px;text-align:left;font:inherit;color:var(--ink);transition:transform .12s,box-shadow .12s}
+.topic:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+.topic:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.topic .em{font-size:34px;display:block}
+.topic b{display:block;font-size:18px;line-height:1.2;margin-top:6px}
+.topic small{font-size:13px;font-weight:700;opacity:.7}
+h2.sec{font-size:24px;font-weight:900;margin:30px 0 12px}
+/* lesson */
+#lesson{display:none;padding:20px}
+#lesson.on{display:block;animation:pop .3s ease}
+@keyframes pop{from{transform:scale(.97);opacity:0}to{transform:none;opacity:1}}
+.lhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.back{font:inherit;font-weight:800;font-size:15px;background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:6px 12px;cursor:pointer}
+.dots{display:flex;gap:6px}.dots i{width:12px;height:12px;border-radius:99px;border:2px solid var(--ink);background:#fff}.dots i.on{background:var(--ink)}
+.ltitle{font-size:28px;font-weight:900;line-height:1.1;margin:14px 0 4px}
+.step{min-height:300px;padding:10px 0}
+.step p{font-size:20px;margin:10px 0}
+.step .say{background:var(--y);border:3px solid var(--ink);border-radius:14px;padding:12px 16px;font-weight:700;margin:12px 0}
+.vis{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:center;margin:16px 0;font-size:34px;font-weight:900}
+.vis figure{text-align:center;font-size:18px;font-weight:800}
+.vis figure figcaption{margin-top:4px}
+.math{font-family:ui-monospace,Menlo,monospace;font-size:24px;font-weight:800;background:#f4f1ff;border:3px dashed var(--ink);border-radius:14px;padding:14px 18px;margin:12px 0;white-space:pre;overflow-x:auto;line-height:1.5}
+.hl{background:var(--p);border-radius:6px;padding:0 4px}
+.hl2{background:var(--g);border-radius:6px;padding:0 4px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.btn{font:inherit;font-weight:900;font-size:18px;border:3px solid var(--ink);border-radius:14px;padding:12px 22px;cursor:pointer;background:var(--g);box-shadow:4px 4px 0 var(--ink);color:var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.ghost{background:#fff}
+.btn:disabled{opacity:.3}
+.quiz input{font:inherit;font-size:22px;font-weight:800;border:3px solid var(--ink);border-radius:14px;padding:10px 14px;width:150px;text-align:center}
+.quiz .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.res{font-weight:900;font-size:20px;margin-top:12px;min-height:30px}
+.candy{display:inline-block;width:26px;height:26px;border-radius:99px;border:2.5px solid var(--ink);margin:3px}
+.group{border:3px solid var(--ink);border-radius:16px;padding:8px;background:#fff;display:flex;flex-wrap:wrap;width:110px;justify-content:center}
+.group small{width:100%;text-align:center;font-size:14px}
+@media(max-width:440px){.logo{font-size:16px}.nick{font-size:11px}.math{font-size:20px}}
+footer{margin-top:40px;font-size:14px;font-weight:700;opacity:.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo"><b>💡</b>Объясни как другу</div><span class="nick">@obyasni_kak_drugu</span></header>
+
+<div id="home">
+  <div class="hero">
+    <h1>Не понял на уроке? <span>Норм.</span></h1>
+    <p>Разбираем по шагам и с картинками. Жми на тему, листай шаги, в конце задачка. Всё.</p>
+  </div>
+  <h2 class="sec">🍕 Начни с этого</h2>
+  <div class="topics" id="t1"></div>
+  <h2 class="sec">📚 Остальное</h2>
+  <div class="topics" id="t2"></div>
+</div>
+
+<div id="lesson" class="box">
+  <div class="lhead"><button class="back" id="back">← Все темы</button><div class="dots" id="dots"></div></div>
+  <div class="ltitle" id="ltitle"></div>
+  <div class="step" id="step"></div>
+  <div class="nav"><button class="btn ghost" id="prev">← Назад</button><button class="btn" id="next">Дальше →</button></div>
+</div>
+
+<footer>Объясни как другу · бесплатно, без регистрации · @obyasni_kak_drugu</footer>
+</div>
+
+<script>
+// ---------- pictures ----------
+const COL=['#ff7eb6','#4dabf7','#51cf66','#ff922b','#9775fa','#ffd23f'];
+function pie(n,k,c='#ff922b',size=120,lbl){ // circle cut in n parts, k coloured
+  const r=size/2-4,cx=size/2,cy=size/2;let s='';
+  for(let i=0;i<n;i++){const a0=-Math.PI/2+i*2*Math.PI/n,a1=a0+2*Math.PI/n;
+    const x0=cx+r*Math.cos(a0),y0=cy+r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1);
+    const d=n===1?`M${cx} ${cy-r}A${r} ${r} 0 1 1 ${cx-.01} ${cy-r}Z`:`M${cx} ${cy}L${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}Z`;
+    s+=`<path d="${d}" fill="${i<k?c:'#fff'}" stroke="#111" stroke-width="3" stroke-linejoin="round"/>`}
+  return `<figure><svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${s}</svg>${lbl?`<figcaption>${lbl}</figcaption>`:''}</figure>`}
+function bar(n,k,c='#4dabf7',w=260,lbl){let s='';const cw=(w-6)/n;
+  for(let i=0;i<n;i++)s+=`<rect x="${3+i*cw}" y="3" width="${cw}" height="44" fill="${i<k?c:'#fff'}" stroke="#111" stroke-width="3"/>`;
+  return `<figure><svg width="${w}" height="50">${s}</svg>${lbl?`<figcaption>${lbl}</figcaption>`:''}</figure>`}
+const candies=(n,c='#ff7eb6')=>Array.from({length:n},()=>`<span class="candy" style="background:${c}"></span>`).join('');
+const groups=(g,per,names)=>`<div class="vis">${Array.from({length:g},(_,i)=>`<div class="group">${candies(per,COL[i%6])}<small>${names?names[i]:'друг '+(i+1)}</small></div>`).join('')}</div>`;
+const V=(...x)=>`<div class="vis">${x.join('')}</div>`;
+const Q=(q,ok)=>({q,ok});
+
+// ---------- lessons ----------
+const L=[
+{id:'drob',em:'🍕',t:'Что такое дробь',c:'5 класс',main:1,steps:[
+ `<p>Дробь — это <b>кусочек чего-то целого</b>. Проще всего представить пиццу.</p>${V(pie(1,1,'#ff922b',130,'целая пицца'))}`,
+ `<p>Режем пиццу на <b>4 равных куска</b>. Съели <b>3</b>.</p>${V(pie(4,3,'#ff922b',130,'съели 3 из 4'))}<div class="say">Это и есть дробь ¾ — «три четвёртых»</div>`,
+ `<p>У дроби два числа:</p><div class="math">  <span class="hl">3</span>   ← сколько кусков <b>взяли</b>
+  ─
+  <span class="hl2">4</span>   ← на сколько кусков <b>резали</b></div><div class="say">Низ — на сколько резали. Верх — сколько взяли.</div>`,
+ `<p>Ещё примеры:</p>${V(pie(2,1,'#4dabf7',100,'½ — половина'),pie(3,1,'#51cf66',100,'⅓ — треть'),pie(8,5,'#ff7eb6',100,'5/8'))}<p>Чем на <b>больше</b> кусков режешь, тем <b>меньше</b> каждый кусок. Поэтому ⅛ меньше, чем ½.</p>`,
+],quiz:[Q(`Пиццу разрезали на 6 кусков, съели 5. Какая это дробь? <div class="vis">${pie(6,5,'#ff922b',110)}</div>`,['5/6'])]},
+
+{id:'slozh',em:'➕',t:'Как складывать дроби',c:'5–6 класс',main:1,steps:[
+ `<p>Если куски <b>одинаковые</b> — всё изи: просто складываешь верх.</p>${V(pie(5,1,'#4dabf7',100,'1/5'),'+',pie(5,2,'#4dabf7',100,'2/5'),'=',pie(5,3,'#4dabf7',100,'3/5'))}<div class="say">1/5 + 2/5 = 3/5. Низ не трогаем!</div>`,
+ `<p>А если куски <b>разные</b>? Например ½ + ⅓.</p>${V(pie(2,1,'#ff922b',110,'½'),'+',pie(3,1,'#51cf66',110,'⅓'))}<p>Куски разного размера — сложить нельзя. Сначала надо порезать обе пиццы <b>одинаково</b>.</p>`,
+ `<p>Режем обе пиццы на <b>6</b> кусков (6 делится и на 2, и на 3).</p>${V(pie(6,3,'#ff922b',110,'½ = 3/6'),pie(6,2,'#51cf66',110,'⅓ = 2/6'))}<div class="math">½ = <span class="hl">3</span>/6  (×3)
+⅓ = <span class="hl">2</span>/6  (×2)</div><p>Верх и низ умножаем на одно и то же число — дробь не меняется, просто куски мельче.</p>`,
+ `<p>Теперь куски одинаковые — складываем верх:</p><div class="math">3/6 + 2/6 = <span class="hl2">5/6</span></div>${V(pie(6,5,'#9775fa',130,'5/6'))}<div class="say">Правило: сделай низ одинаковым → сложи верх.</div>`,
+],quiz:[Q(`Сложи ¼ + ½ (подсказка: ½ = 2/4). Ответ дробью, например 3/4`,['3/4']),Q(`Сложи 1/3 + 1/6 (подсказка: 1/3 = 2/6). Ответ дробью`,['3/6','1/2'])]},
+
+{id:'del',em:'🍬',t:'Деление — это просто',c:'3–5 класс',main:1,steps:[
+ `<p>Делить — значит <b>раздать поровну</b>.</p><p>У тебя <b>12 конфет</b> и <b>3 друга</b>.</p><div class="vis" style="max-width:340px;margin:16px auto">${candies(12)}</div>`,
+ `<p>Раздаём по одной каждому, по кругу, пока конфеты не кончатся:</p>${groups(3,4)}<div class="say">Каждому досталось 4. Значит 12 ÷ 3 = 4</div>`,
+ `<p>Проверка всегда через умножение:</p><div class="math">4 × 3 = 12  ✓</div><p>Если умножение даёт исходное число — ты поделил правильно.</p>`,
+ `<p>А если <b>не делится</b> ровно? 14 конфет на 3 друга:</p>${groups(3,4)}<div class="vis">${candies(2,'#ccc')}</div><div class="say">Каждому по 4, и 2 конфеты остались. 14 ÷ 3 = 4 (остаток 2)</div>`,
+],quiz:[Q(`20 конфет раздали 4 друзьям поровну. Сколько у каждого?`,['5']),Q(`Сколько будет 18 ÷ 6?`,['3'])]},
+
+{id:'stolb',em:'🧮',t:'Деление столбиком',c:'4–5 класс',main:1,steps:[
+ `<p>Большие числа делим <b>по кусочкам</b>, слева направо. Пример: <b>84 ÷ 4</b>.</p><div class="math"> 84 │ 4
+    ├────
+    │ ?</div><p>Слева — что делим, справа — на сколько.</p>`,
+ `<p><b>Шаг 1.</b> Берём первую цифру: <span class="hl">8</span>. Сколько раз 4 влезает в 8? <b>2 раза</b>.</p><div class="math"> <span class="hl">8</span>4 │ 4
+−8  ├────
+ 0  │ <span class="hl2">2</span></div><p>Пишем 2 в ответ. 2 × 4 = 8, вычитаем: 8 − 8 = 0.</p>`,
+ `<p><b>Шаг 2.</b> Сносим следующую цифру: <span class="hl">4</span>. Сколько раз 4 влезает в 4? <b>1 раз</b>.</p><div class="math"> 8<span class="hl">4</span> │ 4
+−8  ├────
+  <span class="hl">4</span> │ 2<span class="hl2">1</span>
+ −4
+  0</div><div class="say">Ответ: 84 ÷ 4 = 21. Проверка: 21 × 4 = 84 ✓</div>`,
+ `<p>Запомни порядок, он всегда один:</p><div class="math">1. Сколько раз влезает?
+2. Умножь
+3. Вычти
+4. Снеси следующую цифру</div><p>Повторяй, пока цифры не кончатся.</p>`,
+],quiz:[Q(`Посчитай столбиком: 96 ÷ 3`,['32']),Q(`Посчитай: 75 ÷ 5`,['15'])]},
+
+{id:'proc',em:'💯',t:'Проценты за 10 секунд',c:'6 класс',steps:[
+ `<p>Процент — это <b>одна сотая</b>. Представь полоску из 100 клеточек: 1 клетка = 1%.</p>${V(bar(10,3,'#51cf66',300,'30% — 3 полоски из 10'))}`,
+ `<p>Лайфхак: <b>найди 1%</b> (раздели на 100) и умножь.</p><div class="math">Худи 3 500 ₸, скидка 20%
+1%  = 3500 ÷ 100 = 35
+20% = 35 × 20   = <span class="hl">700 ₸</span></div><div class="say">Худи будет стоить 3 500 − 700 = 2 800 ₸ 🔥</div>`,
+],quiz:[Q(`Сколько будет 15% от 2 000?`,['300'])]},
+
+{id:'urav',em:'⚖️',t:'Уравнения',c:'6–7 класс',steps:[
+ `<p>Уравнение — это <b>весы</b>. Слева и справа одинаково. Цель — оставить <b>x</b> одного.</p><div class="math">3x + 5 = 20</div>`,
+ `<p>Число перепрыгивает через «=» и <b>меняет знак</b>: был плюс — стал минус.</p><div class="math">3x <span class="hl">+ 5</span> = 20
+3x = 20 <span class="hl">− 5</span>
+3x = 15</div>`,
+ `<p>Осталось 3x = 15. Значит x = 15 ÷ 3.</p><div class="math">x = <span class="hl2">5</span></div><div class="say">Проверка: 3 × 5 + 5 = 20 ✓</div>`,
+],quiz:[Q(`Реши: 2x − 4 = 10. x = ?`,['7'])]},
+
+{id:'skor',em:'🚗',t:'Скорость, время, путь',c:'5–7 класс',steps:[
+ `<p>Одна формула на всё: <b>путь = скорость × время</b>.</p><div class="math">S = v × t</div><p>Едешь 60 км/ч 3 часа → 60 × 3 = <b>180 км</b>.</p>`,
+ `<p>Ищешь время или скорость — дели:</p><div class="math">t = S ÷ v
+v = S ÷ t</div><div class="say">240 км со скоростью 80 км/ч → 240 ÷ 80 = 3 часа</div>`,
+],quiz:[Q(`Проехал 150 км за 3 часа. Какая скорость (км/ч)?`,['50'])]},
+
+{id:'pif',em:'📐',t:'Теорема Пифагора',c:'8 класс',steps:[
+ `<p>Только для треугольника с <b>прямым углом</b>. Длинная сторона в квадрате = сумма квадратов двух коротких.</p><div class="math">c² = a² + b²</div>`,
+ `<div class="math">a = 3, b = 4
+c² = 9 + 16 = 25
+c  = <span class="hl2">5</span></div><div class="say">Самый частый ответ на контрольных: 3, 4, 5 😉</div>`,
+],quiz:[Q(`Короткие стороны 6 и 8. Найди длинную.`,['10'])]},
+
+{id:'eng',em:'🇬🇧',t:'Английский: когда -s',c:'5–7 класс',steps:[
+ `<p>Если делает <b>he, she, it</b> (он, она, оно) — добавь к глаголу <b>-s</b>.</p><div class="math">I play     → She play<span class="hl">s</span>
+They watch → He watch<span class="hl">es</span></div><div class="say">С I, you, we, they — без -s. Это всё правило.</div>`,
+],quiz:[Q(`Вставь: She ___ (like) pizza.`,['likes'])]},
+
+{id:'bin',em:'💻',t:'Двоичная система',c:'7–8 класс',steps:[
+ `<p>Компьютер знает только <b>0 и 1</b>. Каждая цифра справа налево «стоит» 1, 2, 4, 8, 16…</p><div class="math">цифра:  1  0  1  1
+стоит:  8  4  2  1</div>`,
+ `<p>Где стоит 1 — складываешь:</p><div class="math">1011 = 8 + 2 + 1 = <span class="hl2">11</span></div>`,
+],quiz:[Q(`Сколько будет 110 в обычной системе?`,['6'])]},
+];
+
+// ---------- UI ----------
+const colOf=i=>COL[i%COL.length];
+L.forEach((l,i)=>{const b=document.createElement('button');b.className='box topic';b.style.background=l.main?colOf(i):'#fff';
+  b.innerHTML=`<span class="em">${l.em}</span><b>${l.t}</b><small>${l.c} · ${l.steps.length} шага + задача</small>`;
+  b.onclick=()=>open(i);(l.main?t1:t2).appendChild(b)});
+let cur=null,si=0;
+function open(i){cur=L[i];si=0;home.style.display='none';lesson.classList.add('on');ltitle.textContent=cur.em+' '+cur.t;draw();scrollTo({top:0});history.replaceState(null,'','#'+cur.id)}
+function total(){return cur.steps.length+1}
+function draw(){
+  dots.innerHTML=Array.from({length:total()},(_,k)=>`<i class="${k<=si?'on':''}"></i>`).join('');
+  if(si<cur.steps.length){step.innerHTML=cur.steps[si];next.textContent=si===cur.steps.length-1?'К задаче 🎯':'Дальше →';next.disabled=false}
+  else{step.innerHTML=`<p style="font-weight:900;font-size:24px">🎯 Проверь себя</p>`+cur.quiz.map((q,k)=>`<div class="quiz" style="margin-top:18px"><p>${q.q}</p><div class="row"><input data-k="${k}" placeholder="?"><button class="btn" data-k="${k}">✓</button></div><div class="res" id="r${k}"></div></div>`).join('');
+    step.querySelectorAll('button').forEach(b=>b.onclick=()=>chk(+b.dataset.k));
+    step.querySelectorAll('input').forEach(n=>n.onkeydown=e=>e.key==='Enter'&&chk(+n.dataset.k));
+    next.textContent='Другая тема';next.disabled=false}
+  prev.disabled=si===0;
+  step.animate([{opacity:0,transform:'translateX(12px)'},{opacity:1,transform:'none'}],{duration:250});
+}
+function chk(k){const n=step.querySelector(`input[data-k="${k}"]`),a=n.value.trim().toLowerCase().replace(/\s/g,'').replace(',','.');if(!a)return;
+  const ok=cur.quiz[k].ok.includes(a);document.getElementById('r'+k).innerHTML=ok?'✅ Изи! Ты понял 🔥':'❌ Почти. Нажми «Назад» и глянь пример ещё раз 💪';}
+next.onclick=()=>{if(si<cur.steps.length){si++;draw()}else close()};
+prev.onclick=()=>{if(si>0){si--;draw()}};
+function close(){lesson.classList.remove('on');home.style.display='';history.replaceState(null,'',location.pathname);scrollTo({top:0})}
+back.onclick=close;
+const h=location.hash.slice(1),hi=L.findIndex(l=>l.id===h);if(hi>=0)open(hi);
+</script>
+</body>
+</html>

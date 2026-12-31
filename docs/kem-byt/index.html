@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кем быть 2035 — что ИИ заберёт у твоей профессии</title>
+<meta name="description" content="Выбери профессию мечты и узнай, что в 2035 году будет делать ИИ, а что ты. Плюс тест: какая профессия тебе подходит.">
+<meta name="theme-color" content="#0b0d12">
+<style>
+:root{--bg:#0b0d12;--card:#151922;--line:#262c3a;--ink:#f2f4f8;--mute:#8b93a7;--lime:#c6ff3d;--pink:#ff4d8d;--cyan:#3de0ff;--amber:#ffb23d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:-20% -20% auto auto;width:70vmax;height:70vmax;background:radial-gradient(circle,rgba(198,255,61,.12),transparent 60%);pointer-events:none}
+.wrap{max-width:920px;margin:0 auto;padding:0 18px 60px;position:relative}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+.logo{font-weight:900;font-size:19px;letter-spacing:-.3px}.logo i{font-style:normal;color:var(--lime)}
+.nick{font-size:13px;font-weight:700;color:var(--lime);border:1px solid rgba(198,255,61,.4);border-radius:99px;padding:5px 11px}
+.hero{padding:34px 0 30px}
+.kicker{font-size:13px;font-weight:800;letter-spacing:2px;color:var(--lime);text-transform:uppercase}
+.hero h1{font-size:clamp(40px,9vw,78px);line-height:.95;font-weight:900;letter-spacing:-3px;margin-top:10px}
+.hero h1 .g{background:linear-gradient(90deg,var(--lime),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mute);font-size:19px;margin-top:16px;max-width:540px}
+.tabs{display:flex;gap:8px;margin:6px 0 18px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;width:max-content;max-width:100%}
+.tabs button{font:inherit;font-weight:800;font-size:15px;border:0;border-radius:12px;padding:10px 16px;background:transparent;color:var(--mute);cursor:pointer}
+.tabs button.on{background:var(--lime);color:#000}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.job{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 12px;cursor:pointer;text-align:left;transition:transform .15s,border-color .15s}
+.job:hover{transform:translateY(-3px);border-color:var(--lime)}
+.job .e{font-size:32px;display:block}
+.job b{display:block;margin-top:8px;font-size:16px}
+.job small{display:block;font-size:12px;font-weight:700;margin-top:4px}
+.job.on{border-color:var(--lime);box-shadow:0 0 0 2px var(--lime) inset}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+#out{margin-top:16px}
+.res{display:grid;gap:18px;align-items:center}
+@media(min-width:720px){.res{grid-template-columns:220px 1fr}}
+.ring{position:relative;width:200px;height:200px;margin:0 auto}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .num b{font-size:48px;font-weight:900;letter-spacing:-2px;line-height:1}
+.ring .num small{font-size:13px;color:var(--mute);display:block}
+.rtitle{font-size:28px;font-weight:900;letter-spacing:-.8px;line-height:1.1}
+.badge{display:inline-block;font-size:13px;font-weight:800;border-radius:99px;padding:4px 10px;margin-top:8px}
+.rows{display:grid;gap:10px;margin-top:16px}
+@media(min-width:720px){.rows{grid-template-columns:repeat(3,1fr)}}
+.rows div{background:#0f1218;border:1px solid var(--line);border-radius:16px;padding:14px;font-size:15px}
+.rows div h4{font-size:13px;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.salary{margin-top:12px;font-size:15px;color:var(--mute)}
+/* quiz */
+.qq{font-size:24px;font-weight:900;letter-spacing:-.5px;line-height:1.2}
+.qn{font-size:13px;font-weight:800;color:var(--lime);letter-spacing:1px}
+.opts{display:grid;gap:10px;margin-top:16px}
+@media(min-width:720px){.opts{grid-template-columns:1fr 1fr}}
+.opts button{font:inherit;text-align:left;color:var(--ink);background:#0f1218;border:1px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;font-weight:700}
+.opts button:hover{border-color:var(--lime)}
+.prog{height:6px;background:var(--line);border-radius:99px;margin:14px 0 18px;overflow:hidden}.prog i{display:block;height:100%;background:var(--lime);transition:width .3s}
+.btn{font:inherit;font-weight:900;border:0;border-radius:14px;padding:13px 20px;background:var(--lime);color:#000;cursor:pointer;margin-top:16px}
+.tips{display:grid;gap:10px;margin-top:10px}
+@media(min-width:720px){.tips{grid-template-columns:1fr 1fr}}
+.tips div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;font-size:15px}
+.tips b{display:block;font-size:17px;margin-bottom:4px}
+h2{font-size:26px;font-weight:900;letter-spacing:-.6px;margin:40px 0 4px}
+.note{color:var(--mute);font-size:13px;margin-top:12px}
+.hidden{display:none}
+.fade{animation:f .4s ease}@keyframes f{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+footer{margin-top:40px;color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">кем быть <i>2035</i></div><span class="nick">@kem_byt_2035</span></header>
+<div class="hero">
+  <div class="kicker">⚡ Профессии и ИИ</div>
+  <h1>ИИ заберёт твою работу? <span class="g">Проверь.</span></h1>
+  <p>Выбери профессию мечты или пройди тест из 5 вопросов. Покажем, что будет делать ИИ, а что ты, и чему учиться уже сейчас.</p>
+</div>
+
+<div class="tabs"><button class="on" data-v="pick">🎯 Выбрать профессию</button><button data-v="quiz">🧪 Тест: кем мне быть?</button></div>
+
+<div id="pick">
+  <div class="grid" id="jobs"></div>
+  <div id="out"></div>
+</div>
+
+<div id="quiz" class="hidden"><div class="card" id="qbox"></div></div>
+
+<h2>Короче, что делать уже сейчас</h2>
+<div class="tips">
+  <div><b>🤝 Дружи с ИИ</b>Работу заберёт не ИИ, а человек, который умеет с ним работать.</div>
+  <div><b>🇬🇧 Английский</b>Все новые инструменты и знания сначала выходят на нём.</div>
+  <div><b>🗣️ Умей объяснять</b>Общаться, договариваться, выступать — ИИ это пока плохо умеет.</div>
+  <div><b>🛠️ Делай свои проекты</b>Сайт, канал, игра, маленький бизнес — это круче любой пятёрки.</div>
+</div>
+<p class="note">Цифры примерные: будущее никто точно не знает. Но тренд понятный — ИИ берёт скучную рутину, людям остаются общение, ответственность и работа руками.</p>
+<footer>Кем быть 2035 · бесплатно, без регистрации · @kem_byt_2035</footer>
+</div>
+
+<script>
+// [emoji, name, AI%, AI does, you do, learn, tags]
+const J=[
+ ['💻','Программист',45,'Типовой код, поиск ошибок, тесты','Понять, что реально нужно людям, придумать систему и отвечать за неё','Английский, математика, логика + кодить вместе с ИИ','comp think make'],
+ ['🎨','Дизайнер',50,'Баннеры, иконки, сотни вариантов макета','Вкус, идея, понять клиента и выбрать лучшее','Насмотренность, психология, нейросети для дизайна','art comp'],
+ ['🩺','Врач',20,'Расшифровка анализов и снимков, подсказки','Осмотр, разговор с пациентом, операции, ответственность','Биология, химия, английский','people help science'],
+ ['👩‍🏫','Учитель',25,'Проверка тестов, задания, презентации','Объяснить живому человеку, замотивировать, заметить, что кому-то плохо','Психология, выступления, ИИ как помощник','people help talk'],
+ ['📊','Бухгалтер',65,'Отчёты, расчёты, налоги','Сложные случаи и советы бизнесу','Финансы + анализ данных → финансовый консультант','think money'],
+ ['🚕','Водитель',50,'Простые маршруты — беспилотники уже ездят','Сложные дороги, грузы, село, ремонт','Права + ремонт техники, логистика','hands'],
+ ['📱','Блогер',30,'Монтаж, субтитры, идеи, даже голос и картинка','Твоя личность, история, доверие подписчиков','Сторителлинг, монтаж, ИИ-инструменты, своя тема','talk art comp'],
+ ['⚖️','Юрист',45,'Поиск законов, типовые договоры','Суд, переговоры, защита человека','Право, английский, умение спорить','talk think'],
+ ['🔧','Электрик / мастер',10,'Почти ничего — роботы плохо работают в квартирах','Ремонт и монтаж руками','Мастеров не хватает → хорошие зарплаты. Плюс умные дома и солнечные панели','hands make'],
+ ['🌐','Переводчик',70,'Переводы текстов и субтитров','Синхрон на важных встречах, книги, проверка за ИИ','2–3 языка + своя сфера (медицина, IT, право)','talk'],
+ ['👨‍🍳','Повар',15,'Закупки, расчёт меню','Вкус, творчество, работа на кухне','Своё кафе, соцсети, управление','hands art make'],
+ ['📣','Маркетолог',55,'Тексты, картинки для рекламы, отчёты','Стратегия, понимание людей, крутые идеи','Аналитика, психология, ИИ для рекламы','talk money art'],
+ ['🎮','Геймдизайнер',35,'Текстуры, простые уровни, озвучка','Придумать, почему в игру интересно играть','Движки (Unity, Roblox Studio), математика, сторителлинг','art comp make'],
+ ['🏋️','Тренер',15,'Планы тренировок и питания','Показать, поправить технику, замотивировать вживую','Спорт, биология, свой блог','people hands help'],
+ ['🧑‍🔬','Учёный / инженер',25,'Расчёты, поиск статей, моделирование','Ставить вопросы, ставить опыты, изобретать','Физика, математика, английский, программирование','science think make'],
+ ['💼','Предприниматель',20,'Сайты, реклама, отчёты, поддержка клиентов','Идея, риск, команда, договориться с людьми','Деньги, продажи, ИИ-инструменты, начать с маленького проекта','money people talk'],
+];
+const col=p=>p>=60?'#ff4d8d':p>=35?'#ffb23d':'#c6ff3d';
+const lab=p=>p>=60?'Профессия сильно изменится':p>=35?'Изменится, но останется':'Будет нужна — спокойно';
+J.forEach((j,i)=>{const b=document.createElement('button');b.className='job';
+  b.innerHTML=`<span class="e">${j[0]}</span><b>${j[1]}</b><small style="color:${col(j[2])}">ИИ: ~${j[2]}%</small>`;
+  b.onclick=()=>{document.querySelectorAll('.job').forEach(x=>x.classList.toggle('on',x===b));show(i,out)};jobs.appendChild(b)});
+function show(i,el,extra=''){const [e,n,p,ai,you,learn]=J[i],c=col(p),R=88,L=2*Math.PI*R;
+  el.innerHTML=`<div class="card fade">${extra}<div class="res"><div class="ring"><svg width="200" height="200"><circle cx="100" cy="100" r="${R}" fill="none" stroke="#262c3a" stroke-width="16"/>
+   <circle id="arc" cx="100" cy="100" r="${R}" fill="none" stroke="${c}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L}" style="transition:stroke-dashoffset 1s ease"/></svg>
+   <div class="num"><div><b style="color:${c}">${p}%</b><small>работы сделает ИИ</small></div></div></div>
+   <div><div class="rtitle">${e} ${n} в 2035</div><span class="badge" style="background:${c}22;color:${c}">${lab(p)}</span>
+   <div class="rows"><div><h4 style="color:#ff4d8d">🤖 ИИ</h4>${ai}</div><div><h4 style="color:#c6ff3d">🧑 Ты</h4>${you}</div><div><h4 style="color:#3de0ff">🎯 Учи сейчас</h4>${learn}</div></div></div></div></div>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelector('#arc').style.strokeDashoffset=L*(1-p/100)));
+  el.scrollIntoView({behavior:'smooth',block:'nearest'})}
+
+// tabs
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  pick.classList.toggle('hidden',b.dataset.v!=='pick');quiz.classList.toggle('hidden',b.dataset.v!=='quiz');if(b.dataset.v==='quiz')startQ()});
+
+// quiz
+const QS=[
+ ['Что тебе больше нравится на перемене?',[['Общаться с друзьями','people talk'],['Сидеть в телефоне / играть','comp'],['Рисовать, снимать, придумывать','art'],['Что-то чинить или делать руками','hands make']]],
+ ['Какой предмет заходит лучше всего?',[['Математика / информатика','think comp'],['Биология / химия / физика','science'],['Рисование / музыка','art'],['Физра / труды','hands']]],
+ ['Друг попросил помочь. Что выберешь?',[['Объяснить ему тему','talk help'],['Собрать ему комп или починить телефон','hands comp'],['Придумать ему крутой ник и аватарку','art'],['Помочь заработать на продаже вещей','money']]],
+ ['Что для тебя важнее в работе?',[['Помогать людям','help people'],['Много зарабатывать','money'],['Делать что-то новое','make science'],['Быть известным','talk art']]],
+ ['Как ты решаешь сложную задачу?',[['Разбираю по шагам, логикой','think'],['Пробую руками, пока не получится','hands make'],['Ищу необычную идею','art'],['Спрашиваю и обсуждаю с другими','talk people']]],
+];
+let qi=0,score={};
+function startQ(){qi=0;score={};qbox.className='card';drawQ()}
+function drawQ(){if(qi>=QS.length)return endQ();const [q,o]=QS[qi];
+  qbox.innerHTML=`<div class="fade"><div class="qn">ВОПРОС ${qi+1} ИЗ ${QS.length}</div><div class="prog"><i style="width:${qi/QS.length*100}%"></i></div><div class="qq">${q}</div>
+  <div class="opts">${o.map((x,k)=>`<button data-k="${k}">${x[0]}</button>`).join('')}</div></div>`;
+  qbox.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{o[+b.dataset.k][1].split(' ').forEach(t=>score[t]=(score[t]||0)+1);qi++;drawQ()})}
+function endQ(){const ranked=J.map((j,i)=>[i,j[6].split(' ').reduce((s,t)=>s+(score[t]||0),0)-j[2]/200]).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const [best,...rest]=ranked.map(r=>r[0]);
+  qbox.innerHTML='';qbox.className='';const holder=document.createElement('div');qbox.appendChild(holder);
+  show(best,holder,`<div class="qn" style="margin-bottom:10px">ТЕБЕ ПОДХОДИТ 👇</div>`);
+  const more=document.createElement('div');more.className='fade';more.style.marginTop='16px';
+  more.innerHTML=`<p style="color:var(--mute)">Ещё подойдут: ${rest.map(i=>`<b style="color:var(--ink)">${J[i][0]} ${J[i][1]}</b>`).join(' и ')}</p><button class="btn" id="again">Пройти ещё раз</button>`;
+  qbox.appendChild(more);again.onclick=startQ}
+</script>
+</body>
+</html>
