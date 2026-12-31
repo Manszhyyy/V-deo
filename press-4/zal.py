@@ -101,24 +101,40 @@ def po_okt(R, n, sx=1.16):
         while s > L[i]: s -= L[i]; i += 1
         a, b = p[i], p[(i + 1) % 8]; u = s / L[i]; o.append((a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, math.atan2(b[1] - a[1], b[0] - a[0])))
     return o
-def poyas8(obod, flag=0, y=0., z=0., kam='#eaf6ff'):   # красивый пояс: кожа, эмаль, золотые лучи, серебро, камни
-    g = mat('#ffc02e', .16, 1.); g2 = mat('#c98a12', .24, 1.); se = mat('#eef2fa', .12, 1.); L = mat('#17171d', .42); em = mat(obod, .18, .1); bl = mat('#0c0c12', .25, .3); K = mat(kam, .04, .1, .55); Z = lambda P: [(a, b + z) for a, b in P]
-    for d in (-1, 1):
-        box(d * 3.55, y + .55, z, 2.6, .24, 1.9, L, .12, (0, 0, d * -.42)); [box(d * 3.55, y + .41, z + q, 2.6, .05, .05, mat('#8a8e9a', .5, .4), 0, (0, 0, d * -.42)) for q in (-.80, .80)]
-        poli([(d * (3.35 + a), b + z) for a, b in ((-.42, -.86), (.42, -.70), (.42, .70), (-.42, .86))][::d], y + .02, .3, g, .06); poli([(d * (3.35 + a), b + z) for a, b in ((-.30, -.68), (.30, -.55), (.30, .55), (-.30, .68))][::d], y - .03, .1, bl, .03); star(d * 3.35, z, .36, y - .12, .12, em); star(d * 3.35, z, .17, y - .17, .08, g)
-    poli(Z(okt(2.42)), y, .34, L, .09); [box(a, y - .02, b + z, .10, .03, .035, mat('#9aa0ac', .5, .3), 0, (0, -t, 0)) for a, b, t in po_okt(2.33, 120)]
-    poli(Z(okt(2.22)), y - .10, .2, em, .05); poli(Z(okt(2.06)), y - .17, .2, g, .06)
-    for a, b, t in po_okt(1.80, 84): box(a, y - .20, b + z, .05, .10, .34, g, .015, (0, -t, 0))
-    poli(Z(okt(1.58)), y - .26, .2, se, .05); poli(Z(okt(1.42)), y - .30, .2, bl, .04)
-    [sph(a, y - .34, b + z, .072, K) for a, b, t in po_okt(1.50, 52)]
-    poli(Z(okt(1.36)), y - .36, .2, g2, .05); [box(a * .5, y - .38, b * .5 + z, .035, .05, 1.0, g, .01, (0, math.pi / 2 - math.atan2(b, a), 0)) for a, b, t in po_okt(1.30, 40)]
-    star(0, z + .86, .30, y - .50, .16, g); star(0, z - .86, .30, y - .50, .16, g); [sph(d * (.42 + .22 * i), y - .44, z + e * (.88 - .10 * i), .075, K) for d in (-1, 1) for e in (-1, 1) for i in range(3)]
+def kolco(R1, y1, R2, y2, M, z=0., n=1, h=0., sx=1.16, gl=False):   # наклонная грань восьмиугольника: у каждой стороны свой блик; n — рёбра, h — их высота
+    me = bpy.data.meshes.new('k'); v = []; f = []; a, b = okt(R1, sx), okt(R2, sx)
+    for i in range(8):
+        p, q_, r, s_ = a[i], a[(i + 1) % 8], b[(i + 1) % 8], b[i]; L = math.dist(b[i], b[(i + 1) % 8]); m = max(1, round(n * L)) * 2 if n > 1 else 1
+        for t in range(m):
+            u, w = t / m, (t + 1) / m; e, g = (h if t % 2 else 0), (h if (t + 1) % 2 else 0); I = len(v); lp = lambda A, B_, c: (A[0] + (B_[0] - A[0]) * c, A[1] + (B_[1] - A[1]) * c); A1, A2, B2, B1 = lp(p, q_, u), lp(p, q_, w), lp(s_, r, w), lp(s_, r, u)
+            v += [(A1[0], y1 - e, A1[1] + z), (A2[0], y1 - g, A2[1] + z), (B2[0], y2 - g, B2[1] + z), (B1[0], y2 - e, B1[1] + z)]; f.append((I, I + 1, I + 2, I + 3))
+    me.from_pydata(v, [], f); me.update(); o = bpy.data.objects.new('k', me); bpy.context.collection.objects.link(o); o.data.materials.append(M); return o
+def kamen(x, y, z, r, M): bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=r, location=(x, y, z), rotation=(x * 7, z * 5, x + z)); o = bpy.context.object; o.scale = (1, .75, 1); o.data.materials.append(M); return o
+def kozha():
+    M = mat('#101014', .38, .0); n = M.node_tree.nodes
+    if 'kz' not in n: t = n.new('ShaderNodeTexVoronoi'); t.name = 'kz'; t.inputs['Scale'].default_value = 9; b = n.new('ShaderNodeBump'); b.inputs['Strength'].default_value = .35; b.inputs['Distance'].default_value = .03; M.node_tree.links.new(t.outputs['Distance'], b.inputs['Height']); M.node_tree.links.new(b.outputs[0], n['Principled BSDF'].inputs['Normal']); c = n.new('ShaderNodeTexCoord'); M.node_tree.links.new(c.outputs['Object'], t.inputs['Vector'])
+    return M
+def poyas8(obod, flag=0, y=0., z=0., kam='#ffffff'):   # пояс: чёрная кожа, цветная эмаль, наклонные золотые грани с рёбрами, серебро, камни
+    g = mat('#ffb627', .13, 1.); gt = mat('#ffba2e', .17, 1.); se = mat('#f4f7ff', .08, 1.); L = kozha(); em = mat(obod, .12, .25); bl = mat('#08080c', .12, .6); K = mat(kam, .02, .85, .12); Z = lambda P: [(a, b + z) for a, b in P]
+    for d in (-1, 1):   # ремень уходит назад, на нём боковые пластины
+        for i in range(9): a = .10 + i * .13; box(d * (2.55 + 2.35 * math.sin(a)), y + .25 + 2.35 * (1 - math.cos(a)), z, .36, .20, 1.86 - .05 * i, L, .06, (0, 0, d * a))
+        a = .42; px, py = d * (2.62 + 2.35 * math.sin(a)), y - .02 + 2.35 * (1 - math.cos(a)); box(px, py, z, .98, .16, 1.60, g, .10, (0, 0, d * a)); box(px - d * .03, py - .09, z, .80, .10, 1.36, bl, .06, (0, 0, d * a)); star(px - d * .06, z, .40, py - .24, .12, em); star(px - d * .07, z, .22, py - .32, .10, g); [box(px - d * .05, py - .16, z + q, .58, .06, .06, g, .02, (0, 0, d * a)) for q in (-.52, .52)]
+    poli(Z(okt(2.46)), y, .34, L, .12); [box(a, y - .03, b + z, .085, .03, .03, mat('#8d93a0', .4, .5), 0, (0, -t, 0)) for a, b, t in po_okt(2.36, 132)]
+    kolco(2.24, y - .02, 2.12, y - .20, em, z); poli(Z(okt(2.12)), y - .20, .2, em, .02); kolco(2.06, y - .21, 1.98, y - .34, g, z); kolco(1.98, y - .34, 1.60, y - .20, gt, z, 9, .06); poli(Z(okt(1.62)), y - .19, .15, bl, .01)
+    kolco(1.60, y - .20, 1.52, y - .40, se, z); kolco(1.52, y - .40, 1.36, y - .40, se, z); kolco(1.36, y - .40, 1.28, y - .24, se, z); [kamen(a, y - .43, b + z, .066, K) for a, b, t in po_okt(1.44, 62)]
+    kolco(1.28, y - .24, .30, y - .46, g, z, 7, .045); poli(Z(okt(.32)), y - .46, .1, g, .02)
+    for e in (-1, 1): star(0, z + e * .82, .27, y - .56, .16, se); star(0, z + e * .82, .15, y - .62, .10, g); [kamen(d * (.36 + .19 * i), y - .50, z + e * (.86 - .09 * i), .070, K) for d in (-1, 1) for i in range(3)]
     if flag:
-        box(-.80, y - .50, z, 1.66, .18, .80, mat('#1c3fae', .2, .2), .05); box(.84, y - .50, z, 1.66, .18, .80, mat('#d8202e', .2, .2), .05); [box(.84, y - .60, z + q, 1.60, .04, .10, mat('#f4f4f8', .3), .01) for q in (-.24, 0, .24)]; [star(-1.45 + .27 * i, z + (.24 if i % 2 else -.24), .10, y - .62, .05, mat('#ffffff', .2, 0, .4)) for i in range(6)]
-    else: box(0, y - .50, z, 3.30, .18, .80, bl, .05)
-    [box(0, y - .53, z + q, 3.42, .2, .09, g, .03) for q in (-.42, .42)]; t_ = txt('ЧЕМПИОН', 0, y - .64, z, .66, mat('#0a0a10', .3), .03, 2.95); t_.data.offset = .05; txt('ЧЕМПИОН', 0, y - .70, z, .66, mat('#fffaf0', .3, .1, .55), .06, 2.95)
-def svetp(): area(-7, -9, 9, 5, 900, (1, .96, .9)); area(8, -8, 6, 4, 520, (.8, .88, 1)); area(0, -10, -6, 6, 260, (1, .85, .7)); area(-9, -3, -1, 3, 420, (1, 1, 1)); area(9, -2, 2, 3, 420, (1, .95, .85)); area(0, 5, 9, 6, 700, (1, 1, 1))
-def predp(n, f, w, hh, zc, k, el, sm=72): s = start(sm, True, (.35, .38, .5), .35); f(); svetp(); cam(s, w, hh, zc, w * k, el=el); go(s, n)
+        box(-.80, y - .56, z, 1.62, .22, .78, mat('#1a3fc0', .12, .35), .05); box(.82, y - .56, z, 1.62, .22, .78, mat('#d81a2a', .12, .35), .05); [box(.82, y - .68, z + q, 1.56, .03, .09, mat('#f8f8fb', .25), .01) for q in (-.25, 0, .25)]; [star(-1.42 + .30 * i, z + (.25 if i % 2 else -.25), .085, y - .69, .03, mat('#ffffff', .2, 0, .3)) for i in range(5)]
+    else: box(0, y - .56, z, 3.24, .22, .78, bl, .05)
+    [box(0, y - .60, z + q, 3.36, .24, .085, se, .035) for q in (-.42, .42)]; t_ = txt('ЧЕМПИОН', 0, y - .70, z, .66, mat('#050508', .15, .5), .04, 2.9); t_.data.offset = .035; txt('ЧЕМПИОН', 0, y - .77, z, .66, mat('#ffffff', .10, .9, .12) if flag else mat('#fff6dc', .18, .5, .30), .06, 2.9)
+def panel(ax, az, sx, sz, p, c=(1, 1, 1), d=16):   # отражатель вокруг пояса: камера его не видит, золото видит
+    from mathutils import Vector as V
+    a, b = math.radians(ax), math.radians(az); P_ = V((d * math.sin(a) * math.cos(b), -d * math.cos(a) * math.cos(b), d * math.sin(b))); M = bpy.data.materials.new('p'); M.use_nodes = True; n = M.node_tree.nodes; e = n.new('ShaderNodeEmission'); e.inputs[0].default_value = (*c, 1); e.inputs[1].default_value = p; M.node_tree.links.new(e.outputs[0], n['Material Output'].inputs[0]); bpy.ops.mesh.primitive_plane_add(size=1, location=P_); o = bpy.context.object; o.scale = (sx, sz, 1); o.rotation_euler = (-P_).to_track_quat('Z', 'Y').to_euler(); o.data.materials.append(M); o.visible_camera = False
+def svetp():
+    for ax, az, sx, sz, p, c in ((0, 52, 9, 5, 5.5, (1, .97, .92)), (-48, 34, 4, 6, 4.0, (1, .95, .86)), (50, 30, 3, 7, 2.6, (.86, .92, 1)), (-62, -6, 2.4, 9, 3.2, (1, 1, 1)), (60, -12, 5, 3, 1.6, (1, .86, .7)), (-34, -40, 6, 2.5, 1.5, (1, .8, .6)), (22, -48, 5, 2, 2.2, (1, .92, .85)), (18, 22, 1.2, 7, 2.6, (1, 1, 1)), (-16, 14, 1.0, 5, 2.0, (1, 1, 1)), (8, -18, 6, .8, 1.4, (1, .95, .9))): panel(ax, az, sx, sz, p * 1.75, c)
+    area(0, -14, 5, 9, 900, (1, .97, .93)); area(-10, -9, -4, 6, 420, (1, .93, .85))
+def predp(n, f, w, hh, zc, k, el, sm=80): s = start(sm, True, (.05, .05, .07), .6); s.cycles.max_bounces = 7; f(); svetp(); cam(s, w, hh, zc, w * k, el=el); go(s, n)
 def tumba():
     B = mat('#101017', .32, .2); W = mat('#cfc4ff', .3, 0, 7); sv = mat('#ffffff', .4, 0, 2.2); O = lambda R, sy: [(R * math.cos(math.pi / 8 + i * math.pi / 4), sy * R * math.sin(math.pi / 8 + i * math.pi / 4)) for i in range(8)]
     def plita8(R, z0, h, M, sy=.72, bev=.05): me = bpy.data.meshes.new('o'); p = O(R, sy); me.from_pydata([(a, b + 1.4, z0) for a, b in p] + [(a, b + 1.4, z0 + h) for a, b in p], [], [list(range(8))[::-1], list(range(8, 16))] + [[i, (i + 1) % 8, 8 + (i + 1) % 8, 8 + i] for i in range(8)]); me.update(); o = bpy.data.objects.new('o', me); bpy.context.collection.objects.link(o); o.data.materials.append(M); m = o.modifiers.new('b', 'BEVEL'); m.width = bev; m.segments = 3; m.limit_method = 'ANGLE'
@@ -136,7 +152,7 @@ def kudri():   # светлые кудри
         if zz < .72 and abs(x) < 1.15: continue
         if abs(x) < .95 and zz < .86: continue
         r_ = rn.uniform(.075, .14); tor(x, rn.uniform(-.75, .4), zz, r_, r_ * .5, mat(rn.choice(C_), .6), (rn.uniform(.6, 2.5), rn.uniform(0, 3), rn.uniform(0, 3)))
-P.update(poyasz=lambda: predp('poyasz', lambda: poyas8('#17171d'), 10.2, 5.4, 0, 150, 6), poyasg=lambda: predp('poyasg', lambda: poyas8('#c8182a', 0, 0, 0, '#ff6a70'), 10.2, 5.4, 0, 150, 6), tumba=lambda: predp('tumba', tumba, 9., 16., -2.2, 120, 20, 64), kudri=lambda: predmet('kudri', kudri, 4.4, 4.2, .9, 0))
+P.update(proba=lambda: predp('proba', lambda: poyas8('#d0121f', 1), 10.2, 5.4, 0, 84, 6, 40), poyasz=lambda: predp('poyasz', lambda: poyas8('#20222c'), 10.2, 5.4, 0, 105, 6, 56), poyasg=lambda: predp('poyasg', lambda: poyas8('#d0121f', 0), 10.2, 5.4, 0, 105, 6, 56), tumba=lambda: predp('tumba', tumba, 9., 16., -2.2, 120, 20, 64), kudri=lambda: predmet('kudri', kudri, 4.4, 4.2, .9, 0))
 P.update({k: (lambda k=k, c=c: predmet(k, lambda: boroda2(c), 3.2, 2.6, -.3, 0)) for k, c in dict(b_ryzh='#b0622a', b_temn='#3a2418', b_chern='#17110f', b_rus='#8a6238').items()})
 P.update(kozlin=lambda: predmet('kozlin', lambda: kozlin('#17110f'), 3.2, 2.6, -.3, 0), aviator=lambda: predmet('aviator', aviator, 3.2, 1.4, 0, 0), shlyapa=lambda: predmet('shlyapa', shlyapa, 6., 2.6, .75, .35), d_rus=lambda: predmet('d_rus', lambda: dlin('#a87848'), 3.8, 5.8, -.8, 0), d_temn=lambda: predmet('d_temn', lambda: dlin('#2a1c18'), 3.8, 5.8, -.8, 0), ruchnoy=lambda: predmet('ruchnoy', ruchnoy, 1.4, 2.8, -.2, 0))
 for n in sys.argv[1:]: P[n]()

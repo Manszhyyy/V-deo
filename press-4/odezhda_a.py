@@ -57,6 +57,8 @@ def bok(n):   # вид сбоку для «лоб в лоб»
     if c.get('vol'): k = f.mean(2) / 52.; o = np.where(vol[..., None], B3(c['vol']) * np.clip(.42 + .55 * k, 0, 1.6)[..., None], o)
     else:
         sk = np.zeros((h, w), 'u1'); cv2.fillPoly(sk, [np.array([(468, 300), (463, 190), (470, 140), (500, 108), (570, 94), (670, 98), (722, 122), (744, 170), (744, 300)])], 1); src = cv2.GaussianBlur(np.where((koz & (Y > 235) & (Y < 262))[..., None], f, 0).sum(0) / np.maximum((koz & (Y > 235) & (Y < 262)).sum(0), 1)[:, None], (1, 41), 0); src[:480] = src[480]; src[700:] = src[700]; fil = np.repeat(src[None], h, 0) * B3(c['sk']) * (1 + .10 * np.clip((250 - Y) / 150, 0, 1))[..., None]; vd = cv2.GaussianBlur(cv2.dilate((vol | (sk > 0) & ~koz).astype('u1'), np.ones((9, 9), 'u1')).astype('f4'), (0, 0), 3)[..., None] * (Y < 300)[..., None]; o = o * (1 - vd) + fil * vd; M = np.where((Y < 300) & (Y >= 0), sk | ((M > 0) & koz & (Y > 150)).astype('u1'), M).astype('u1'); hd = (M > 0) & (Y < 396)
+    if c.get('ezh'):   # короткая стрижка сбоку
+        ln = np.interp(X, [460, 560, 640, 676, 700, 744], [140, 140, 150, 205, 262, 285]); e = (np.clip((ln - Y) / 5 + .5, 0, 1) * hd * (.86 + .06 * shum(h, w, 7)))[..., None]; o = o * (1 - e) + B3(c['ezh']) * (.75 + .4 * o.mean(2, keepdims=True) / 200) * e
     if c.get('shet'): o2 = shetina(o, 0, c['shet'], 1, c.get('gust')); o = np.where((hd & (~vol if c.get('vol') else hd))[..., None], o2, o)
     if c.get('bandana'): e = (np.clip((152 - .06 * (X - 600) - Y) / 2, 0, 1) * hd)[..., None]; o = o * (1 - e) + flag(X, Y, 610) * (.75 + .4 * np.sin(np.clip((X - 455) / 295, 0, 1) * 3.14))[..., None] * e
     # одежда
@@ -70,4 +72,4 @@ def bok(n):   # вид сбоку для «лоб в лоб»
     def zapb(m, nm, y0, y1): al = cv2.GaussianBlur(cv2.erode(m, np.ones((3, 3), 'u1')).astype('f4') * 255, (0, 0), 1.); cv2.imwrite(f'img/{n}_{nm}.png', np.dstack([np.clip(o, 0, 255), al])[y0:y1].astype('u1'))
     zapb((M * (Y < 398)).astype('u1'), 'gb', 0, 420); zapb((M * (Y > 384)).astype('u1'), 'tb', 380, 870); return n + ' сбоку'
 if __name__ == '__main__':
-    with Pool(4) as p: a = p.map_async(perednie, list(N)); print(a.get(), p.map(bok, ['dzhosh', 'pereira']))
+    with Pool(4) as p: a = p.map_async(perednie, list(N)); print(a.get(), p.map(bok, ['dzhosh', 'pereira', 'shon', 'iliya', 'dzhastin', 'siril']))
