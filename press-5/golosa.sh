@@ -1,4 +1,0 @@
-# Голоса: Gemini TTS gemini-3.8-flash-tts, свои голоса, не копия настоящих людей. Конор Algenib одним дублем, Дана Orus (gemini-3.1, ниже на 12%), фотограф Puck
-PY=/home/user/lemomo-ai/lemo-opuscar/.venv/bin/python; R=../fizruk-1/tools/ru.py; A=gemini-3.8-flash-tts
-$PY $R $A Algenib vo/K38a.wav "" "[mocking, quietly] Дыши, пацан. Вдох поглубже! [pause] [shouting angrily] Рот закрой, Али! [pause] [shouting] Я про тебя тоже много чего знаю! Помолчи, пацан! [pause] [smug] Дай мне сфоткаться! [pause] [shouting angrily] Никогда не говори обо мне! Следи за собой, а то быстро отсюда вылетишь! [pause] [smug, showing off] Так, погоди. Дай встану в позу. Мой пояс! И мой костюм! [pause] [shouting triumphantly] Не лезь на короля! Никогда не лезь на короля!"
-$PY $R $A Puck vo/f1.wav "" "[shouting from the crowd, hurried] Конор! Один кадр! Сюда, пожалуйста!"
