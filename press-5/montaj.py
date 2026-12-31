@@ -1,20 +1,17 @@
-"""Звук автора (img/face.wav = m4a с UFC 229) → куски, бип с тишиной под ним, рот на словах, русские субтитры. python montaj.py"""
+"""Новые голоса → раскладка по кадрам, бип, рты, подписи. python montaj.py"""
 import json, os, numpy as np, soundfile as sf
-from scipy.signal import butter, sosfiltfilt
-X, SR = sf.read('img/face.wav'); X = X.mean(1) if X.ndim > 1 else X; T = lambda a, b: X[int(a * SR):int(b * SR)].copy()
-# (имя кадра, начало и конец в записи, начало в ролике)
-KUS = [('dyshi', 46.30, 47.80, 1.55), ('ali', 51.34, 52.36, 3.50), ('kid', 60.86, 63.98, 5.95), ('poza', 73.16, 75.82, 9.10)]; BIP = (4.50, 5.85); DUR = 13.4
-KADR = [('f2f', 0.), ('ali', 3.38), ('bip', 4.50), ('kid', 5.88), ('habib', 8.28), ('poza', 9.05), ('fin', 11.75)]
-y = np.zeros(int(DUR * SR) + SR); fon = T(28.0, 40.0); fon = np.concatenate([fon, fon[::-1]]); fon = fon[:len(y)] if len(fon) >= len(y) else np.pad(fon, (0, len(y) - len(fon))); g = .06 / (np.sqrt((fon ** 2).mean()) + 1e-9); y += np.clip(fon * g * .55, -.5, .5)
-g_ = int(.05 * SR); f = {}; voi = np.zeros_like(y); W = {'dyshi': [(46.38, 46.98), (47.02, 47.50)], 'ali': [(51.42, 52.30)], 'kid': [(60.96, 62.6), (62.80, 63.86)], 'poza': [(73.26, 73.74), (73.76, 74.44), (74.46, 74.92), (74.94, 75.72)]}
-for n, a, b, z in KUS:
-    x = T(a, b); r = np.sqrt((x ** 2).mean()); m = np.convolve(x ** 2, np.ones(SR // 6) / (SR // 6), 'same') ** .5; x = np.tanh(x / m.max() * .30 * 1.5) / 1.3; x[:g_] *= np.linspace(0, 1, g_); x[-g_:] *= np.linspace(1, 0, g_); i = int(z * SR); k = np.ones(len(y)); k[i:i + len(x)] = .25; y *= np.convolve(k, np.ones(g_) / g_, 'same'); y[i:i + len(x)] += x; voi[i:i + len(x)] += x; f[n] = z - a
-# бип: под ним голоса нет совсем
-i, j = int(BIP[0] * SR), int(BIP[1] * SR); t = np.arange(j - i) / SR; k = np.minimum(1, np.minimum(t, t[::-1]) / .008); y[i:j] = y[i:j] * (1 - .8 * k) + .15 * np.sin(2 * np.pi * 1000 * t) * k
-z = np.abs(sosfiltfilt(butter(2, [250, 3000], 'bandpass', fs=SR, output='sos'), voi)); h = SR // 30; n = int(DUR * 30) + 2; e = np.array([np.sqrt((z[max(0, int((q - .5) * h)):int((q + .7) * h) + 1] ** 2).mean() + 1e-12) for q in range(n)]); rot = np.zeros(n)
-for nm, ws in W.items():
-    for a, b in ws: p, q = round((a + f[nm]) * 30), round((b + f[nm]) * 30) + 1; v = e[p:q]; lo, hi = np.percentile(v, 12), np.percentile(v, 90); w = .18 + .82 * np.clip((v - lo) / (hi - lo + 1e-9), 0, 1) ** .85; w[-1] *= .4; rot[p:q] = w
-p, q = round(BIP[0] * 30), round(BIP[1] * 30); rot[p:q] = [.35 + .6 * abs(np.sin(u * 1.15)) for u in range(q - p)]
-s = lambda nm, a, b, x: ['konor', round(a + f[nm], 3), round(b + f[nm], 3), x]
-SUB = [s('dyshi', 46.36, 47.0, 'Дыши, пацан.'), s('dyshi', 47.0, 48.12, 'Вдох поглубже.'), s('ali', 51.38, 52.48, 'Рот закрой, Али!'), s('kid', 60.92, 62.7, 'Помолчи, пацан!'), s('kid', 62.75, 63.18, 'Дай мне сфоткаться!'), s('poza', 73.2, 73.75, 'Так, погоди…'), s('poza', 73.75, 74.45, 'Встану в позу.'), s('poza', 74.45, 74.93, 'Мой пояс.'), s('poza', 74.93, 75.80, 'Мой костюм!'), ['habib', 8.42, 9.02, '. . .'], ['habib', 12.35, 13.3, '. . .']]
-os.makedirs('out', exist_ok=True); sf.write('out/golos.wav', y[:int(DUR * SR)], SR); json.dump(dict(dur=DUR, shots=[dict(n=a, a=t, b=KADR[i + 1][1] if i + 1 < len(KADR) else DUR) for i, (a, t) in enumerate(KADR)], sub=SUB, rot=[round(float(v), 2) for v in rot], bip=BIP, belt=round(74.6 + f['poza'], 3), suit=round(75.12 + f['poza'], 3), vo=[], w={}, ticks=[]), open('out/tl.json', 'w'), ensure_ascii=False); open('out/lips.json', 'w').write('{}'); print(SUB)
+from scipy.signal import resample_poly
+SR = 48000; DUR = 34.4
+def L(n, k=1.): x, sr = sf.read(f'vo/{n}.flac'); return resample_poly(x, int(SR * k), sr) if k == 1 else np.interp(np.arange(0, len(x) * SR / sr / k) * k * sr / SR, np.arange(len(x)), x)
+V = {'k': L('konor'), 'd': L('dana', .88), 'f': L('foto')}
+# голос, начало и конец в записи, начало в ролике
+KUS = [('d', .22, 3.36, 2.75), ('k', .80, 3.90, 6.00), ('k', 4.92, 6.12, 9.20), ('k', 7.10, 10.44, 11.85), ('k', 11.70, 13.14, 16.05), ('f', 0., 2.1, 17.45), ('k', 14.08, 18.36, 19.60), ('k', 19.04, 24.16, 24.05), ('k', 24.82, 27.80, 29.55)]; BIP = (10.36, 11.72)
+KADR = [('vyhod', 0.), ('ruki', 2.6), ('k1', 5.9), ('k2', 9.1), ('bip', 10.36), ('k3', 11.75), ('hab', 15.2), ('k4', 15.98), ('foto', 17.4), ('k5', 19.5), ('k6', 23.95), ('k7', 29.45), ('morg', 32.5)]
+y = np.zeros(int(DUR * SR) + SR); n = int(DUR * 30) + 2; rot = {k: np.zeros(n) for k in 'kdf'}; D = []
+for v, a, b, z in KUS:
+    x = V[v][int(a * SR):int(b * SR)].copy(); m = np.sqrt(np.convolve(x ** 2, np.ones(SR // 5) / (SR // 5), 'same')).max(); x = np.tanh(x / m * .26 * 1.4) / 1.25; g = int(.015 * SR); x[:g] *= np.linspace(0, 1, g); x[-g:] *= np.linspace(1, 0, g); i = int(z * SR); y[i:i + len(x)] += x; D.append((v, a, b, z - a))
+    h = SR // 30; e = np.array([np.sqrt((x[max(0, q * h - h // 2):q * h + h] ** 2).mean() + 1e-12) for q in range(len(x) // h)]); e = np.clip((e - .012) / (np.percentile(e, 92) - .012), 0, 1) ** .8; e[e < .10] = 0; p = round(z * 30); rot[v][p:p + len(e)] = np.maximum(rot[v][p:p + len(e)], .15 * (e > 0) + .85 * e)
+i, j = int(BIP[0] * SR), int(BIP[1] * SR); t = np.arange(j - i) / SR; k = np.minimum(1, np.minimum(t, t[::-1]) / .008); y[i:j] += .11 * np.sin(2 * np.pi * 1000 * t) * k; p, q = round(BIP[0] * 30), round(BIP[1] * 30); rot['k'][p:q] = [.35 + .6 * abs(np.sin(u * 1.15)) for u in range(q - p)]
+f = lambda v, s: next(s + d for w, a, b, d in D if w == v and a - .02 <= s <= b + .02); s = lambda v, a, b, x: [v, round(f(v, a) - .04, 3), round(f(v, a) + b - a, 3), x]
+SUB = [s('d', .22, 2.9, 'Только не трогайте друг друга!'), s('d', 2.9, 3.6, 'Пожалуйста…'), s('k', .86, 2.2, 'Дыши, пацан.'), s('k', 2.3, 3.98, 'Вдох поглубже!'), s('k', 4.98, 6.1, 'Рот закрой, Али!'), s('k', 7.16, 9.0, 'Я про тебя тоже много чего знаю!'), s('k', 9.1, 10.5, 'Помолчи, пацан!'), ['h', 15.3, 15.95, '. . .'], s('k', 11.76, 13.1, 'Дай мне сфоткаться!'), s('f', 0., 1.05, 'Конор! Один кадр!'), s('f', 1.05, 2.0, 'Сюда, пожалуйста!'), s('k', 14.14, 15.72, 'Никогда не говори обо мне!'), s('k', 15.8, 16.8, 'Следи за собой,'), s('k', 16.86, 18.3, 'а то быстро отсюда вылетишь!'), s('k', 19.1, 20.1, 'Так, погоди…'), s('k', 20.2, 21.3, 'Дай встану в позу.'), s('k', 21.56, 22.42, 'Мой пояс!'), s('k', 22.45, 24.1, 'И мой костюм!'), s('k', 24.88, 26.05, 'Не лезь на короля!'), s('k', 26.22, 27.8, 'Никогда не лезь на короля!'), ['h', 33.42, 34.3, '*моргнул*']]
+os.makedirs('out', exist_ok=True); sf.write('out/golos.wav', y[:int(DUR * SR)], SR); json.dump(dict(dur=DUR, shots=[dict(n=a, a=t, b=KADR[i + 1][1] if i + 1 < len(KADR) else DUR) for i, (a, t) in enumerate(KADR)], sub=SUB, rot={k: [round(float(v), 2) for v in w] for k, w in rot.items()}, bip=BIP, belt=round(f('k', 21.62), 3), suit=round(f('k', 23.05), 3), paz=round(f('k', 9.1), 3), sled=round(f('k', 15.75), 3), morg=33.4, vo=[], w={}, ticks=[]), open('out/tl.json', 'w'), ensure_ascii=False); open('out/lips.json', 'w').write('{}'); print([(x[1], x[3]) for x in SUB])
