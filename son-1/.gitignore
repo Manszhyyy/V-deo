@@ -1,0 +1,6 @@
+out/
+*.mp4
+*.jpg
+vo/raw*.wav
+img/
+__pycache__/
