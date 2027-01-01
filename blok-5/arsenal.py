@@ -64,11 +64,13 @@ def bron(kas=0):
 def kit():
     g = pus(None); B_ = gr('kb', (44, 70, 120), .6, .7, 6); G = gr('kg', (26, 28, 34), .7, .8, 10); M_ = gr('gM', (170, 172, 176), .3, .8, 8, .9); R_ = gr('kr', (200, 60, 44), .5); bl(B_, 0, 0, -.12, .52, .20, .30, g, .05); bl(G, 0, 0, .20, .53, .21, .03, g, .012); [bl(M_, x, -.21, .17, .05, .02, .06, g, .012) for x in (-.30, .30)]; [bl(G, x, 0, .30, .03, .04, .08, g, .015) for x in (-.16, .16)]; bl(G, 0, 0, .385, .20, .045, .028, g, .015); bl(mat('ke', (255, 154, 46), .5, e=.5), 0, -.205, -.12, .10, .01, .10, g, .03)
     [(cil(R_, g, (d * .05 + .02, -.27, -.30), (d * .12 + .02, -.27, -.02), .030), cil(M_, g, (-d * .01 + .02, -.27, .02), (-d * .05 + .02, -.27, .17), .020)) for d in (-1, 1)]; put(sq(.045, .03, .045, 1, 1), M_, (.02, -.285, .0), par=g)
-SHIR = dict(hush=(.10, 2.5), jet=(-.10, 2.2), snap=(-.15, 2.6), twin=(.05, 2.9), brick=(.0, 2.3), rock=(.10, 2.4), whisper=(.20, 3.4), hive=(-.05, 2.9), buzz=(-.10, 2.5), stump=(.15, 2.6), mammoth=(.40, 4.4), ghost=(.45, 4.2), prism=(.15, 3.4), swift=(.40, 4.2), fury=(.35, 4.0), scrap=(.30, 3.7), lynx=(.45, 4.5), zap5=(.05, 1.9))
+def nozh5():
+    import osmotr as O; P_.SKIN = 'lava'; O.nozh(None); P_.SKIN = None
+SHIR = dict(nozh=(.28, 2.1), hush=(.10, 2.5), jet=(-.10, 2.2), snap=(-.15, 2.6), twin=(.05, 2.9), brick=(.0, 2.3), rock=(.10, 2.4), whisper=(.20, 3.4), hive=(-.05, 2.9), buzz=(-.10, 2.5), stump=(.15, 2.6), mammoth=(.40, 4.4), ghost=(.45, 4.2), prism=(.15, 3.4), swift=(.40, 4.2), fury=(.35, 4.0), scrap=(.30, 3.7), lynx=(.45, 4.5), zap5=(.05, 1.9))
 SHT = dict(boom=boom, flash=flash, fog=fog, fire=fire, trick=trick, bron=bron, kaska=lambda: bron(1), kit=kit)
 def ikonka(n):
     s, c = nachalo(((170, 176, 200), (110, 118, 150)), 1.35); st = n in SHT; osn(s, 440 if st else 720, 440 if st else 300); s.cycles.samples = 10; s.render.threads = int(os.environ.get('NT', 1)); s.render.film_transparent = True; s.render.image_settings.color_mode = 'RGBA'; P_.SKIN = None
-    SHT[n]() if st else (ORU[n][0](None, 'a' + n, *({'grom': ((150, 84, 48),)}.get(n, ()))) if n in ORU else globals()[n]())
+    SHT[n]() if st else (ORU[n][0](None, 'a' + n, *({'grom': ((150, 84, 48),)}.get(n, ()))) if n in ORU else globals()['nozh5' if n == 'nozh' else n]())
     svet((-3, -5, 6), (0, 0, 0), 900, 1.2, (1, .95, .9)); svet((5, -4, 1), (0, 0, 0), 380, 2, (.7, .82, 1)); svet((1, 3, 4), (0, 0, 0), 800, 1, (.8, .88, 1)); c.data.sensor_fit = 'HORIZONTAL'; c.data.sensor_width = 36
     if st: kam(c, (-2.6, -11.4, 3.0), (0, 0, .10 if n != 'kaska' else .16), foc=12, lens=36 * 12 / (1.62 if n in ('boom', 'flash', 'fog', 'fire', 'trick') else 1.9), f=9)
     else: x, w = SHIR.get(n) or (ORU[n][1], ORU[n][2] * 1.02); zc = -.22 if n in ('iskra', 'hush', 'jet', 'snap', 'brick', 'rock', 'zap5') else -.20 if n == 'twin' else -.14; w = max(w, 2.75 if zc < -.2 or n == 'twin' else 0); kam(c, (x - 2.0, -12, 1.5), (x, 0, zc), foc=12, lens=36 * 12 / (w * 1.02), f=9)

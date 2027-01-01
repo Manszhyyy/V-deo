@@ -46,3 +46,4 @@
 - Оружие, названия и расположение свои; по ролям покрывает список автора. 23 пушки, 5 гранат, шокер, жилет, каска, набор сапёра.
 - Спецназ: VOLT HUSH TWIN BRICK ROCK · RUSH WHISPER HIVE BLAST TITAN · RAPTOR GHOST PRISM HAWK SWIFT. Террорист: JET SNAP TWIN BRICK ROCK · BUZZ RUSH HIVE STUMP MAMMOTH · FURY SCRAP PRISM HAWK LYNX.
 - Сборка: `arsenal.py` (иконки), `arsenal.py ko ja` (бойцы), `node nabor.cjs`.
+- Общий экран пополам (спецназ | террорист): `nabor2.html` → `out/nabor_oba.png`; данные оружия в `nabor_dannye.js`.
