@@ -1,54 +1,37 @@
-# «Ты заметил убийство» — серия 1 «Не та запись»
+# «Ты заметил убийство» — серия 1 «Шторы»
 
-## Мир сериала
-- **Где:** Астана, январь, −25. Спальный район: панельная девятиэтажка, двор-колодец, парковка под одним жёлтым фонарём, снег, пар изо рта. Квартира Тимура — 7 этаж, окно прямо на парковку.
-- **Другие места:** школа, круглосуточный магазин «24/7» через дорогу (его камера смотрит на дом), торговый центр, полицейский участок.
-- **Стиль:** реалистичный ночной триллер. Холодный синий свет с улицы + тёплая лампа в комнате. Много «экранов»: переписка, галерея, видео с зумом, глазок двери, запись с камеры. Тишина, гул холодильника, хруст снега.
-- **Как делаем:** сцены — ИИ-видео (Gemini Veo / Higgsfield Kling) по моим промптам. Экраны телефона, надписи, звук, монтаж и озвучку делаю я.
-- **Голос:** рассказчик Charon (спокойный, низкий) + короткие реплики героев.
+Мир и нити сериала — в `STORY.md`. Коротко: старая пятиэтажка, окно Тимура (4 этаж) смотрит в тёмный переулок с гаражами и одним мигающим фонарём. Зима, ночь. Мама на ночной смене.
 
-## Герои
-- **Тимур**, 16 — худой, тёмные волосы, серое худи, наушники на шее. Ночами играет в телефон.
-- **Мужчина в куртке** — ~40, чёрная куртка с капюшоном, щетина, шрам над бровью. Тот, кого видно на видео.
-- **Второй** — стоит в тени, лица не видно, только силуэт в длинном пальто. Главный злодей.
-- **Макс** — лучший друг (серия 2+). **Мама** — голос по телефону. **Женщина-свидетель** — серия 3.
+**Стиль:** реалистичный ночной триллер. Холодный синий свет, один жёлтый мигающий фонарь, снег. Много экранов телефона. Тишина, гул, хруст снега.
+**Как делаем:** сцены — ИИ-видео (Gemini / Higgsfield) по промптам ниже. Экраны телефона, надписи, звук, голос рассказчика Charon и монтаж — делаю я.
 
-## Что добавлено, чтобы было страшнее и залетало
-1. **Пасхалка:** в серии 1 второй мужчина уже стоит в глубине двора — полсекунды, почти незаметно. В серии 2 это раскрывается. В описании: «Кто заметил второго? 👀».
-2. **Время на экране:** 23:47, 23:49, 23:52 — как отсчёт.
-3. **Красный огонёк** мелькает на потолке комнаты в серии 1 (один кадр). Зрители поймут только в финале.
-4. **Крючок А/Б** в конце серий 1–3.
-
----
-
-## Сценарий серии 1 (~75 секунд)
+## Сценарий (~75 секунд)
 
 | # | Время | Кадр | Текст / звук |
 |---|---|---|---|
-| 1 | 0–3 | Чёрный экран, белые буквы печатаются | Надпись: «ТЫ ЗАМЕТИЛ УБИЙСТВО». Звук: стук клавиш, гул. |
-| 2 | 3–8 | Тимур на подоконнике в темноте, лицо в свете телефона, за окном снег | Рассказчик: «Двадцать три сорок семь. Тимур, как всегда, не спал». Надпись в углу: 23:47 |
-| 3 | 8–13 | Вид из окна сверху: парковка, фонарь, двое мужчин у машины машут руками | Рассказчик: «Во дворе кто-то ругался». Звук: приглушённые крики через стекло. |
-| 4 | 13–17 | Крупно: один толкает другого, тот падает в снег и не двигается | Звук: глухой удар. Тишина. |
-| 5 | 17–21 | Мужчина в куртке резко оглядывается по сторонам | Рассказчик: «Он не проверил, жив ли тот. Он проверил, видел ли кто-нибудь». |
-| 6 | 21–26 | Экран телефона: камера, зум на двор, красная точка записи | Звук: «бип» начала записи. Надпись: 23:49. **Пасхалка:** в глубине кадра у гаражей стоит силуэт в пальто. |
-| 7 | 26–30 | Мужчина медленно поднимает голову и смотрит прямо в камеру / окно | Звук: резкий удар музыки. |
-| 8 | 30–33 | Тимур падает с подоконника на пол, прячется под окном | Тяжёлое дыхание. **Один кадр:** на потолке мигает красная точка. |
-| 9 | 33–39 | Экран: SMS с неизвестного номера «Удали видео.» | Звук: вибрация. Рассказчик: «Через минуту. С номера, которого нет в контактах». |
-| 10 | 39–45 | Галерея: Тимур открывает запись, зум на лицо — щетина, шрам | Рассказчик: «Лицо было видно идеально». |
-| 11 | 45–50 | Тёмный коридор квартиры. Звонок в дверь | Звук: звонок. Тимур (шёпотом): «Кто там?» |
-| 12 | 50–55 | Из-за двери | Мужской голос, спокойно: «Полиция. Нужно задать пару вопросов». |
-| 13 | 55–62 | Вид через глазок: «рыбий глаз», на площадке стоит ТОТ САМЫЙ мужчина, смотрит прямо в глазок | Звук: тишина, потом удар. Надпись: 23:52 |
-| 14 | 62–70 | Карточки выбора | «А — открыть дверь. Б — не открывать и звонить 102». Надпись: «ПИШИ А ИЛИ Б 👇» |
+| 1 | 0–3 | Чёрный экран, буквы печатаются | «ТЫ ЗАМЕТИЛ УБИЙСТВО». Гул. |
+| 2 | 3–8 | Тёмная комната, Тимур в худи встаёт с кровати и идёт к окну закрыть шторы | Рассказчик: «Мама была на смене. Тимур собирался спать. Оставалось только закрыть шторы». Надпись: 23:47 |
+| 3 | 8–13 | Его рука на шторе. Он замирает. Вид из окна вниз: тёмный переулок, гаражи, мигающий фонарь, двое мужчин спорят у старой машины | Рассказчик: «Но в переулке кто-то был». Приглушённые крики. |
+| 4 | 13–17 | Один толкает другого, тот падает в снег и не двигается | Глухой удар. Тишина. |
+| 5 | 17–21 | Мужчина в куртке оглядывается по сторонам | Рассказчик: «Он не проверил, жив ли тот. Он проверил, видел ли кто-нибудь». |
+| 6 | 21–26 | Экран телефона: запись, зум в переулок | «Бип» записи. 23:49. **Пасхалка:** у гаражей в глубине — силуэт в пальто. **И:** в доме напротив гаснет одно окно. |
+| 7 | 26–30 | Мужчина медленно поднимает голову — смотрит прямо в окно | Удар музыки. |
+| 8 | 30–33 | Тимур резко задёргивает штору и падает на пол | Тяжёлое дыхание. **Один кадр:** на потолке мигает красная точка. |
+| 9 | 33–39 | Экран: SMS с неизвестного номера «Удали видео.» | Вибрация. Рассказчик: «Через минуту. С номера, которого нет в контактах». |
+| 10 | 39–45 | Галерея: зум на лицо — щетина, шрам над бровью | Рассказчик: «Лицо было видно идеально». |
+| 11 | 45–50 | Тёмная прихожая, старая дверь с глазком. Звонок | Тимур шёпотом: «Кто там?» |
+| 12 | 50–55 | — | Голос за дверью: «Полиция. Нужно задать пару вопросов». |
+| 13 | 55–62 | Вид через глазок: облезлая площадка, мигающая лампочка, тот самый мужчина смотрит прямо в глазок | Тишина → удар. 23:52 |
+| 14 | 62–70 | Две карточки | «А — открыть. Б — не открывать». «ПИШИ А ИЛИ Б 👇» |
 | 15 | 70–75 | Чёрный экран | «Серия 2 — завтра». |
 
-## Промпты для Gemini / Higgsfield (каждый — отдельное видео, 9:16)
-Общий хвост ко всем: `Realistic cinematic night thriller, vertical 9:16, cold blue streetlight, snowy Central Asian city courtyard with nine-story panel buildings, film grain.`
+## Промпты для Gemini / Higgsfield (каждый — отдельное видео)
+Допиши в конец каждого: `Realistic cinematic night thriller, vertical 9:16, old five-story Soviet panel building, dark snowy back alley with old garages and one flickering yellow streetlight, cold blue light, film grain.`
 
-- **Сцена 2:** `A 16-year-old boy with dark hair in a grey hoodie sits on a windowsill in a dark bedroom at night, face lit only by his phone screen, snow falling outside the window. Quiet, tense.`
-- **Сцена 3–4:** `High angle view from a 7th floor window at night: two men argue loudly next to a parked car under a single yellow streetlight in a snowy courtyard. One man in a black hooded jacket shoves the other, who falls into the snow and stays still.`
-- **Сцена 5 + 7:** `A man in his 40s in a black hooded jacket, stubble, small scar above the eyebrow, stands over a man lying in the snow, looks around nervously, then slowly raises his head and stares straight up at the camera. Night, yellow streetlight, snow.`
-- **Сцена 8:** `A teenage boy in a grey hoodie quickly drops from the windowsill to the floor and hides below the window in a dark bedroom, breathing heavily, holding his phone to his chest.`
-- **Сцена 11:** `Dark narrow apartment hallway at night, a teenage boy in a grey hoodie slowly walks to the front door and hesitates, the doorbell rings.`
-- **Сцена 13:** `Fisheye peephole view of a dim apartment stairwell landing: a man in a black hooded jacket with stubble stands very close to the door and stares directly into the peephole. Creepy, still.`
-
-Экраны телефона (SMS, галерея, запись, время), глазок-рамку, выбор А/Б и звук делаю я.
+- **Сцена 2:** `A 16-year-old boy with dark hair in a grey hoodie gets up from his bed in a dark old-apartment bedroom and walks to the window to close the curtains. Quiet, sleepy, night.`
+- **Сцена 3:** `Close-up of a teenage boy's hand on an old curtain, he freezes and looks down through the window, his face lit by a flickering streetlight from outside.`
+- **Сцена 3–4:** `High angle view from a 4th floor window at night down into a dark narrow alley behind an old building: two men argue next to an old rusty car under one flickering yellow streetlight. One man in a black hooded jacket shoves the other, who falls into the snow and stays still.`
+- **Сцена 5 + 7:** `A man in his 40s in a black hooded jacket, stubble, small scar above the eyebrow, stands in a dark snowy alley over a man lying in the snow, looks around nervously, then slowly raises his head and stares straight up at the camera.`
+- **Сцена 8:** `A teenage boy in a grey hoodie quickly pulls the curtains shut and drops to the floor below the window in a dark bedroom, breathing heavily, holding his phone to his chest.`
+- **Сцена 11:** `Dark narrow hallway of an old apartment, worn wooden front door with a peephole, a teenage boy in a grey hoodie slowly walks to the door and hesitates as the doorbell rings.`
+- **Сцена 13:** `Fisheye peephole view of a shabby old stairwell landing with peeling paint and a flickering bare light bulb: a man in a black hooded jacket with stubble stands very close to the door and stares directly into the peephole. Creepy and still.`
