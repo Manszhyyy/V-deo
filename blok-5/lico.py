@@ -1,6 +1,6 @@
 """Одна большая картинка от первого лица 1920×1080. python lico.py fon | python lico.py grom-chrome …  → out/L_*.png, потом lico.cjs"""
 import sys; import pushki as P_, port; from pushki import *; import boitsy6 as B6; from boitsy6 import tk
-FIN = dict(chrome=(.07, 1., 0), gold=(.30, .75, .18), neon=(.3, .2, 1.1), lava=(.5, 0, .8), galaxy=(.16, .25, .25), toxic=(.16, 0, .25), graf=(.38, 0, 0), tetr=(.6, 0, 0), inei=(.18, 0, 0), ryba=(.4, 0, 0))   # гладкость, металл, свечение
+FIN = dict(chrome=(.07, 1., 0), gold=(.20, 1., .05), neon=(.3, .2, 1.1), lava=(.5, 0, .8), galaxy=(.16, .25, .25), toxic=(.16, 0, .25), graf=(.38, 0, 0), tetr=(.6, 0, 0), inei=(.18, 0, 0), ryba=(.4, 0, 0))   # гладкость, металл, свечение
 def sk(P):
     if not P_.SKIN: return P
     n = P_.SKIN; r, m, e = FIN[n]; k = 'sk' + n

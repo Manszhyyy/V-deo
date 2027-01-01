@@ -37,3 +37,7 @@
 - Новые скины: Chrome, Neon, Gold, Toxic, Graffiti, Galaxy. Старые: Lava, Frost (Иней), Тетрадка, Рыбка.
 - Старых роботов больше не использовать: только квадратные бойцы из `boitsy6.py`.
 - Сборка: `skiny2.py` → `lico.py fon` → `lico_fon.py` → `lico.py grom-chrome …` → `node lico.cjs grom-chrome …` → `out/LICO_*.png`.
+
+## Осмотр оружия (видео от первого лица)
+- По клавише F: пистолет VOLT Gold, винтовка RAPTOR Neon, свой нож FANG Lava (кольцо на ручке, крутится на пальце).
+- Сборка: `osmotr.py <iskra|ritm|nozh> video` → `node osmotr.cjs` → `osmotr_sbor.py` → `out/osmotr.mp4`. Позы: `python osmotr.py ritm kadr 32 62`.
