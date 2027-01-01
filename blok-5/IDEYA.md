@@ -41,3 +41,8 @@
 ## Осмотр оружия (видео от первого лица)
 - По клавише F: пистолет VOLT Gold, винтовка RAPTOR Neon, свой нож FANG Lava (кольцо на ручке, крутится на пальце).
 - Сборка: `osmotr.py <iskra|ritm|nozh> video` → `node osmotr.cjs` → `osmotr_sbor.py` → `out/osmotr.mp4`. Позы: `python osmotr.py ritm kadr 32 62`.
+
+## Снаряжение (экран `out/nabor_ko.png`, `out/nabor_ja.png`)
+- Оружие, названия и расположение свои; по ролям покрывает список автора. 23 пушки, 5 гранат, шокер, жилет, каска, набор сапёра.
+- Спецназ: VOLT HUSH TWIN BRICK ROCK · RUSH WHISPER HIVE BLAST TITAN · RAPTOR GHOST PRISM HAWK SWIFT. Террорист: JET SNAP TWIN BRICK ROCK · BUZZ RUSH HIVE STUMP MAMMOTH · FURY SCRAP PRISM HAWK LYNX.
+- Сборка: `arsenal.py` (иконки), `arsenal.py ko ja` (бойцы), `node nabor.cjs`.
