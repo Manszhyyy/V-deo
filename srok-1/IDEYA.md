@@ -8,4 +8,4 @@
 Каждая 60–75 с, обрывается на самом интересном, счётчик «Осталось 3 дня». Без пошлости и мата.
 Кадр: `etik.py` → `kadr.py`.
 
-Проба 2D готова: `tri-dnya-proba.mp4`, 20,7 с (`golosa.py` → `zvuk.py` → `build.sh`, рисунок в `film.js`). Голоса: Йогурт Puck, Тушёнка Leda, Кетчуп Algenib.
+Проба 2D готова: `tri-dnya-proba.mp4`, 19,2 с (`golosa.py` → `zvuk.py` → `build.sh`, рисунок в `film.js`). Первая озвучка автору не понравилась. Вторая: Йогурт Fenrir, Тушёнка Zephyr, Кетчуп Algieba (`proby.py` → `golosa.py`). Запасной путь: ElevenLabs через vidIQ, 3 кредита за пробу, только с согласия автора.
