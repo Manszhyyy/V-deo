@@ -60,7 +60,7 @@ def kl(im, a, x, y, k=1., al=1., ro=0.):   # наложить RGBA по цент
 def tabl(n, hp, c, w):
     k = ('T', n, round(hp, 2), c, w)
     if k not in CA:
-        h = 46; z = min(58, int(w * .30)); f = font(z); tw = int(f.getlength(n)) + 30; WW = max(w, tw) + 20; im = Image.new('RGBA', (WW * 2, (h + z + 30) * 2)); d = ImageDraw.Draw(im); f2 = font(z * 2); d.text((WW, (z * .6 + 6) * 2), n, font=f2, fill=(255, 255, 255), stroke_width=14, stroke_fill=(14, 14, 22), anchor='mm'); x0 = (WW - w) // 2 * 2; y0 = (z + 18) * 2; d.rounded_rectangle((x0, y0, x0 + w * 2, y0 + h * 1.5), 24, fill=(14, 14, 22)); d.rounded_rectangle((x0 + 12, y0 + 12, x0 + w * 2 - 12, y0 + h * 1.5 - 12), 16, fill=(74, 30, 36))
+        h = 46; z = min(96, int(w * .29)); f = font(z); tw = int(f.getlength(n)) + 30; WW = max(w, tw) + 20; im = Image.new('RGBA', (WW * 2, (h + z + 30) * 2)); d = ImageDraw.Draw(im); f2 = font(z * 2); d.text((WW, (z * .6 + 6) * 2), n, font=f2, fill=(255, 255, 255), stroke_width=14, stroke_fill=(14, 14, 22), anchor='mm'); x0 = (WW - w) // 2 * 2; y0 = (z + 18) * 2; d.rounded_rectangle((x0, y0, x0 + w * 2, y0 + h * 1.5), 24, fill=(14, 14, 22)); d.rounded_rectangle((x0 + 12, y0 + 12, x0 + w * 2 - 12, y0 + h * 1.5 - 12), 16, fill=(74, 30, 36))
         if hp > .015: xx = x0 + 12 + (w * 2 - 24) * hp; d.rounded_rectangle((x0 + 12, y0 + 12, max(x0 + 40, xx), y0 + h * 1.5 - 12), 16, fill=c); d.rounded_rectangle((x0 + 20, y0 + 18, max(x0 + 34, xx - 8), y0 + 28), 5, fill=tuple(min(255, v + 60) for v in c))
         CA[k] = np.asarray(im.resize((WW, h + z + 30), Image.LANCZOS)).astype(np.float32)
     return CA[k]
@@ -78,14 +78,14 @@ def kadr(t):
         v = t - q
         if 0 <= v < .5: e = s * math.exp(-v * 9); dx += e * math.sin(v * 95 + q); dy += e * math.cos(v * 83 + q * 3); ro += e * .0009 * math.sin(v * 70); z *= 1 + e * .0016
     z = max(z, 1 + 2 * max(abs(dx) / W, abs(dy) / H) + abs(ro) * 1.8); k = z * W / 1188; px, py = cx * W, cy * H; co, si = k * math.cos(ro), k * math.sin(ro); A = np.float32([[co, -si, 0], [si, co, 0]]); q = A[:, :2] @ np.float32([cx * 1188, cy * 2112]); A[0, 2] = px - q[0] + dx; A[1, 2] = py - q[1] + dy; im = cv2.warpAffine(im0, A, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
-    if VG is None: Y, X = np.mgrid[:H, :W]; VG = (1 - .26 * np.clip((((X / W - .5) / .75) ** 2 + ((Y / H - .48) / .72) ** 2), 0, 1) ** 1.5)[..., None].astype(np.float32)
+    if VG is None: Y, X = np.mgrid[:H, :W]; VG = (1 - .16 * np.clip((((X / W - .5) / .75) ** 2 + ((Y / H - .48) / .72) ** 2), 0, 1) ** 1.5)[..., None].astype(np.float32)
     im *= VG; an = AN.get(n, {}).get(str(i), {}); pos = lambda q: (A @ np.float32([an[q][0] * 1188, an[q][1] * 2112, 1]), an[q][2] * 1920 * z)
     U = ur(n, t); M_ = []
     for q, (s, hp, c) in U.items():
         if q not in an: continue
-        (x, y), sc = pos(q); w = int(cl(sc * 1.9, 190, 400)) // 6 * 6; pp = 1.
+        (x, y), sc = pos(q); x -= 190 * (n == 'z1'); w = int(cl(sc * 2.7, 260, 470) * (.66 if n == 'g2' else .8 if n in ('a1', 'a2', 'a3', 't1', 't3') else 1)) // 6 * 6; pp = 1.
         for zz in (a + .08, 15.5, 27.54, 32.74 if q == 'm0' else 33.18 if q == 'm2' else 33.74, 38.46, 42.36, 42.94, 43.62, 53.2): pp += .35 * math.exp(-max(0, t - zz) * 12) * (0 <= t - zz < .5) * (zz < a + .1 or n in ('m1', 'b2', 'g2', 'w3', 'u1', 'v4'))
-        T_ = tabl(s, hp, c, w); hw = T_.shape[1] / 2; M_.append([T_, cl(x, hw + 24, W - hw - 24), cl(y - 20, 235, 1200), min(pp, 1.5), q])
+        T_ = tabl(s, hp, c, w); hw = T_.shape[1] / 2; M_.append([T_, cl(x, hw + 24, W - hw - 24), cl(y - (60 if n != 'b2' else -60), 290, 1200), min(pp, 1.5), q])
     if len(M_) == 2 and abs(M_[0][1] - M_[1][1]) < (M_[0][0].shape[1] + M_[1][0].shape[1]) / 2 and abs(M_[0][2] - M_[1][2]) < 110: l, r_ = sorted(M_, key=lambda e: e[1]); d = (l[0].shape[1] + r_[0].shape[1]) / 2 - (r_[1] - l[1]); l[1] -= d / 2; r_[1] += d / 2; l[1] = max(l[1], l[0].shape[1] / 2 + 12); r_[1] = min(r_[1], W - r_[0].shape[1] / 2 - 12)
     for T_, x, y, pp, q in M_:
         if n == 'u2':
@@ -94,7 +94,7 @@ def kadr(t):
         else: kl(im, T_, x, y, pp)
     for q, nn, an_, s, c, zz in UD:
         v = t - q
-        if nn == n and 0 <= v < 1.0 and an_ in an: (x, y), sc = pos(an_); kl(im, nad(s, zz, c), cl(x + (60 if s != 'ПОБЕДА!' else -40), 220, W - 260), max(330, y - 40 - 170 * (1 - math.exp(-v * 5))) + 190, .4 + .6 * spr(v, 4, .35), cl((1.0 - v) * 4))
+        if nn == n and 0 <= v < 1.0 and an_ in an: (x, y), sc = pos(an_); kl(im, nad(s, zz, c), cl(x + (60 if s != 'ПОБЕДА!' else -40), 220, W - 260), max(330, y - 40 - 120 * (1 - math.exp(-v * 5))) + (250 if nn != 'm3' else -60), .4 + .6 * spr(v, 4, .35), cl((1.0 - v) * 4))
     for q, s in VS:
         v = t - q
         if 0 <= v < .22: e = s * (1 - v / .22) ** 2; im = im * (1 - e) + np.float32((255, 255, 255)) * e
