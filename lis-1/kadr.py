@@ -17,7 +17,7 @@ def polozh(T, yb, dx, cx):
     s = np.zeros((H, W), 'f4'); cv2.ellipse(s, (cx, yb - 8), (230, 36), 0, 0, 360, 1, -1); a *= (1 - .62 * BL(s, 15))[..., None]; t = np.roll(np.roll(BL(A[..., 0], 20), 46, 1), 14, 0); a *= (1 - .34 * t * (Y < P - 150))[..., None]; a = a * (1 - A) + c
 polozh(spr('tih', 822, 940, P + 14, 0), P + 14, 40, 822); polozh(spr('lis', 318, 980, P + 50, 0), P + 50, 0, 262)
 dy = BL((r.random((H, W)) > .9994).astype('f4'), 1.6) * 2.6; a += (dy * (.15 + luch))[..., None] * np.float32([170, 190, 205]); a *= (1 - .68 * np.clip(((X / W - .5) / .76) ** 2 + ((Y / H - .5) / .72) ** 2, 0, 1) ** 1.35)[..., None]; a += r.normal(0, 3.2, (H, W, 1)); im = Image.fromarray(np.clip(a, 0, 255).astype('u1')[..., ::-1]); d = ImageDraw.Draw(im)
-def tab(cx, y, s): w = 318; d.rounded_rectangle((cx - w / 2, y, cx + w / 2, y + 108), 9, fill=(240, 240, 242)); d.rectangle((cx - w / 2 + 4, y + 93, cx + w / 2 - 4, y + 106), fill=(190, 30, 42)); d.text((cx, y + 46), s, font=F(66), fill=(18, 18, 24), anchor='mm')
-tab(262, 1572, 'ЛИС'); tab(818, 1572, 'ТИХИЙ')
+def tab(cx, y, s): w = 470; d.rounded_rectangle((cx - w / 2, y, cx + w / 2, y + 108), 9, fill=(240, 240, 242)); d.rectangle((cx - w / 2 + 4, y + 93, cx + w / 2 - 4, y + 106), fill=(190, 30, 42)); d.text((cx, y + 46), s, font=F(66), fill=(18, 18, 24), anchor='mm')
+tab(265, 1572, 'МЕНТАЛИСТ'); tab(815, 1572, 'ФОТОГРАФ')
 for y, s, c in ((300, 'ОН ЧИТАЕТ ВСЕХ', (244, 244, 246)), (402, 'КРОМЕ ОДНОГО', (226, 48, 56))): d.text((540, y), s, font=F(92), fill=c, stroke_width=10, stroke_fill=(8, 7, 10), anchor='mm')
 im.save('out/kadr.jpg', quality=93)
