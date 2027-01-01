@@ -1,0 +1,2 @@
+// node lico.cjs grom-chrome ritm-neon …  → out/LICO_*.png
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();for(const n of process.argv.slice(2)){const p=await b.newPage({viewport:{width:1920,height:1080}});p.on('pageerror',e=>console.log(n,e.message));await p.goto('file://'+process.cwd()+'/lico.html#'+n);await p.evaluate(()=>document.fonts.ready);await p.waitForLoadState('networkidle');await p.screenshot({path:`out/LICO_${n.replace('-','_')}.png`});await p.close()}await b.close()})()

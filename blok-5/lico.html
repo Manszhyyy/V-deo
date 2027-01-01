@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:R;src:url(file:///tmp/rubik.ttf)}
+*{margin:0;box-sizing:border-box}body{width:1920px;height:1080px;overflow:hidden;background:#111;font-family:R;color:#fff;position:relative;text-shadow:0 2px 8px #000a}
+img{position:absolute;inset:0;width:1920px;height:1080px}#v{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,#0000 58%,#0007 100%),linear-gradient(#0000 82%,#0006)}
+.a{position:absolute}#pr i{position:absolute;background:#7dffb0;box-shadow:0 0 3px #000}
+#im{left:56px;top:48px}#im small{display:block;font-size:26px;color:#ffd9a8;letter-spacing:1px}#im b{display:block;font-size:84px;line-height:1;font-weight:400}#im u{display:inline-block;text-decoration:none;margin-top:14px;padding:8px 20px;border-radius:8px;font-size:32px;color:#14100a;text-shadow:none}
+#hp{left:56px;bottom:44px;font-size:60px;display:flex;align-items:baseline;gap:40px}#hp small{font-size:22px;color:#cfd6e6;margin-right:12px}
+#am{right:44px;bottom:36px;font-size:72px;line-height:1;background:#0b0d14c8;border-radius:14px;padding:14px 26px}#am small{font-size:34px;color:#cfd6e6}
+#sc{left:50%;top:36px;transform:translateX(-50%);display:flex;align-items:center;gap:26px;font-size:44px}#sc b{font-weight:400;color:#6cc0ff}#sc i{font-style:normal;color:#ffb04a}#sc span{background:#0b0d14b0;border-radius:10px;padding:6px 24px}
+</style><body><img id="f" src="out/L_fon2.png"><img id="g"><div id="v"></div>
+<div class="a" id="pr"></div><div class="a" id="im"><small></small><b></b><u></u></div>
+<div class="a" id="sc"><b>7</b><span>1:24</span><i>5</i></div>
+<div class="a" id="hp"><div><small>ЖИЗНЬ</small>100</div><div><small>БРОНЯ</small>85</div></div><div class="a" id="am"></div>
+<script>
+const O={iskra:['ПИСТОЛЕТ','VOLT','12','/ 48'],shmel:['АВТОМАТ','RUSH','30','/ 120'],ritm:['ВИНТОВКА','RAPTOR','30','/ 90'],shtorm:['ПУЛЕМЁТ','TITAN','80','/ 160'],luch:['СНАЙПЕРКА','HAWK','5','/ 20'],grom:['ДРОБОВИК','BLAST','7','/ 28']};
+const S={chrome:['CHROME','#dfe8f5'],neon:['NEON','#ff4fc0'],gold:['GOLD','#ffc94a'],toxic:['TOXIC','#a4f03a'],graf:['GRAFFITI','#ff6f8e'],galaxy:['GALAXY','#b58cff'],lava:['LAVA','#ff9838'],inei:['FROST','#a8e0ff']};
+const [n,s]=location.hash.slice(1).split('-'),o=O[n],k=S[s],q=x=>document.querySelector(x);
+q('#g').src=`out/L_${n}_${s}.png`;q('#im small').textContent=o[0];q('#im b').textContent=o[1];q('#im u').textContent='скин '+k[0];q('#im u').style.background=k[1];q('#am').innerHTML=o[2]+' <small>'+o[3]+'</small>';
+q('#pr').innerHTML=[[-22,-1.5,13,3],[9,-1.5,13,3],[-1.5,-22,3,13],[-1.5,9,3,13]].map(([x,y,w,h])=>`<i style="left:${960+x}px;top:${540+y}px;width:${w}px;height:${h}px"></i>`).join('');
+</script>
