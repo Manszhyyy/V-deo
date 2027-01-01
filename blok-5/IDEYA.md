@@ -48,3 +48,4 @@
 - Сборка: `arsenal.py` (иконки), `arsenal.py ko ja` (бойцы), `node nabor.cjs`.
 - Общий экран пополам (спецназ | террорист): `nabor2.html` → `out/nabor_oba.png`; данные оружия в `nabor_dannye.js`.
 - Нажимающийся экран снаряжения: `nabor-igra/` (одна команда сразу, тап по слоту → чем заменить со сравнением, «Вернуть»). Проверка: `node nabor-igra.cjs`.
+- Закупка перед раундом: `lico.py sbor` → `zakup.html` → `out/zakup.png`; экран снаряжения в игре: `out/v_igre.png` (`node zakup.cjs`).
