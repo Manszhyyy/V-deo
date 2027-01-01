@@ -13,7 +13,7 @@ P_.sk = sk
 def nebo(s, k):   # отражения берём из самой картинки порта
     N = s.world.node_tree.nodes; L = s.world.node_tree.links; t = N.new('ShaderNodeTexEnvironment'); t.image = bpy.data.images.load(os.path.abspath('out/L_fon.png')); L.new(t.outputs[0], N['Background'].inputs[0]); N['Background'].inputs[1].default_value = k
 def fon():
-    port.agent = lambda *a, **k: (B6.boets6('ja', (.9, 7.5, 0), .10, 0), B6.boets6('jb', (8.9, 17, 0), -.35, 0)); o0 = port.osn; z0 = port.zap; k0 = port.kam
+    port.agent = lambda *a, **k: (B6.boets6('ja', (-1.9, 8.5, 0), .16, 0), B6.boets6('jb', (8.9, 17, 0), -.35, 0)); o0 = port.osn; z0 = port.zap; k0 = port.kam
     def osn2(s, x, y): o0(s, 1920, 1080); s.cycles.samples = 20; s.view_settings.exposure = 1.25
     def kam2(c, *a, **k): svet((-30, -40, 30), (0, 20, 0), 1.9, .06, (1, .80, .62), 'SUN'); k0(c, (1.2, -7.5, 4.4), (2.2, 20, 4.9), foc=26, lens=30, f=4)
     s0 = port.svet; port.svet = lambda l, *a, **k: None if l[1] in (-7, 3.5, 4) else s0(l, *a, **k); port.osn = osn2; port.kam = kam2; port.zap = lambda s, n: z0(s, 'L_fon'); port.main()
@@ -34,7 +34,7 @@ def lico(n, sn):
     else:
         lx = dict(ritm=.92, shtorm=1.06, shmel=.95, luch=.85, grom=1.06)[n]; zl = -.15; b(GL, lx, .03, zl - .03, .23, .135, .060, .045); [palec(lx - .165 + i * .11, -.135, zl + .07, .048, .035, .10) for i in range(4)]; b(GL, lx - .02, .150, zl + .10, .15, .042, .050, .03, (0, -.1, 0)); b(GR, lx - .02, .193, zl + .10, .10, .006, .030, .004, (0, -.1, 0)); [b(SH, lx - .13 + i * .035, .1935, zl + .135, .010, .003, .003, .001, (0, -.1, 0)) for i in range(7)]; b(GR, lx - .05, .168, zl - .02, .13, .012, .05, .01); rukav((lx - .06, .12, zl - .09), (lx - 1.55, .95, -1.75))
     svet((-2, 4, 4.5), (.5, 0, 0), 300, 1, (1, .90, .78)); svet((-2, -3, 3), (.5, 0, 0), 130, 1.5, (.7, .82, 1)); svet((3, 2, 4), (.5, 0, 0), 190, 1, (1, .75, .5))
-    a, t, l = ((-1.42, .30, .50), (3.2, .26, -.34), 30) if pist else ((-1.28, .50, .54), (3.4, .46, -.36), 27); kam(c, a, t, foc=1.9, lens=l, f=6); zap(s, f'L_{n}_{sn}')
+    a, t, l = ((-1.42, .30, .50), (3.2, .26, -.34), 30) if pist else ((-1.28, .50, .54), (3.4, .46, -.36), 27); kam(c, a, t, foc=1.9, lens=l * (.68 if pist else .76), f=8); c.data.shift_x, c.data.shift_y = (-.10, .07) if pist else (-.07, .06); zap(s, f'L_{n}_{sn}')
 if __name__ == '__main__':
     if sys.argv[1] == 'fon': fon()
     else: [lico(*q.split('-')) for q in sys.argv[1:]]
