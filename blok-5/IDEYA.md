@@ -47,3 +47,4 @@
 - Спецназ: VOLT HUSH TWIN BRICK ROCK · RUSH WHISPER HIVE BLAST TITAN · RAPTOR GHOST PRISM HAWK SWIFT. Террорист: JET SNAP TWIN BRICK ROCK · BUZZ RUSH HIVE STUMP MAMMOTH · FURY SCRAP PRISM HAWK LYNX.
 - Сборка: `arsenal.py` (иконки), `arsenal.py ko ja` (бойцы), `node nabor.cjs`.
 - Общий экран пополам (спецназ | террорист): `nabor2.html` → `out/nabor_oba.png`; данные оружия в `nabor_dannye.js`.
+- Нажимающийся экран снаряжения: `nabor-igra/` (одна команда сразу, тап по слоту → чем заменить со сравнением, «Вернуть»). Проверка: `node nabor-igra.cjs`.
