@@ -1,0 +1,5 @@
+"""Дымка, свечение ламп, дождь, цвет: out/port.png → out/port2.png"""
+import cv2, numpy as np; a = cv2.imread('out/port.png').astype(np.float32); H, W = a.shape[:2]; Y, X = np.mgrid[:H, :W].astype(np.float32); g = np.random.default_rng(4)
+b = np.clip(a - 175, 0, None) * 1.9; gl = sum(cv2.GaussianBlur(b, (0, 0), s) * k for s, k in ((5, .5), (18, .6), (55, .8), (120, .7))); hz = np.exp(-((Y / H - .60) / .17) ** 2)[..., None] * np.float32((96, 120, 190)) * .30; a = 255 - (255 - a) * (1 - np.clip(hz, 0, 255) / 255) * (1 - np.clip(gl, 0, 250) / 255)
+r = np.zeros((H, W), np.float32); [cv2.line(r, (int(x), int(y)), (int(x - l * .12), int(y + l)), float(v), 1, cv2.LINE_AA) for x, y, l, v in zip(g.uniform(0, W, 420), g.uniform(-40, H, 420), g.uniform(18, 60, 420), g.uniform(.08, .32, 420))]; a += r[..., None] * 120
+v = 1 - .42 * np.clip(((X / W - .5) / .62) ** 2 + ((Y / H - .48) / .74) ** 2, 0, 1) ** 1.5; a = (a * v[..., None] - 128) * 1.08 + 130; cv2.imwrite('out/port2.png', np.clip(a + g.normal(0, 1.6, (H, W, 1)), 0, 255).astype('u1'))
