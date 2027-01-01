@@ -1,0 +1,1 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1560,height:720},deviceScaleFactor:1.5});await p.goto('file://'+process.cwd()+'/lobbi.html');await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:'out/lobbi.png'});await b.close()})()
