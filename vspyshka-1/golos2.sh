@@ -1,0 +1,9 @@
+#!/bin/sh
+# продолжение серии тем же голосом (Alnilam), тремя кусками → out/s2.wav … s4.wav
+cd "$(dirname "$0")"; PY=${PY:-/home/user/lemomo-ai/lemo-opuscar/.venv/bin/python}
+P='[real man talking quietly to a friend at night about something that scared him, low natural speaking voice, NOT a whisper, NOT an announcer, no theatrics, brisk steady pace with short pauses, fear slowly growing]'
+g() { for m in gemini-3.8-flash-tts gemini-3.1-flash-tts-preview gemini-3.8-flash-tts; do GEMINI_API_KEY=dummy timeout 80 $PY ../fizruk-1/tools/ru.py $m Alnilam vo/s$1.wav "" "$P $2" 2>&1 | tail -1 | cut -c1-80; [ -s vo/s$1.wav ] && break; sleep 12; done; ffmpeg -v error -y -i vo/s$1.wav -af "silenceremove=start_periods=1:start_threshold=-45dB,silenceremove=stop_periods=-1:stop_duration=0.34:stop_threshold=-42dB,atempo=1.06,highpass=f=60,equalizer=f=140:t=q:w=1:g=2,equalizer=f=3200:t=q:w=1.2:g=1.5,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120,loudnorm=I=-15:TP=-1.5" -ar 48000 -ac 1 out/s$1.wav; }
+g 2 'На пальце кольцо с зелёным камнем. А хозяин квартиры жил один. Значит, снимал тот, кто его забрал. Переворачиваю фото. На обороте время: девять вечера. Но соседка видела его живым в десять. Понимаешь? Сначала его вырезали. И только потом он пропал.' &
+sleep 1; g 3 'Кофе ещё тёплый. Дверь закрыта изнутри. Окно тоже. Свечу под кресло... там что-то лежит. Это он. Тот самый, вырезанный человек. Только лицо у него зачёркнуто.' &
+sleep 1; g 4 'И тут мой фотоаппарат мигает. В нём новый снимок. Я его не делал. На нём эта комната... и я. Со спины. Вырезанный. Смотрю на время. Снято пятьдесят девять минут назад.' &
+sleep 1; g 5 "А я здесь уже час. Значит, всё это время... он стоял рядом. И тут у меня за спиной... щелчок. Что мне делать? А: обернуться. Или Б: выключить фонарь и спрятаться. Решай быстрее." & wait; ls -la out/s?.wav

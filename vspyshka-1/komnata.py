@@ -47,6 +47,7 @@ def ruka(zx, zz):   # в зеркале: рукав, кисть, старый ф
     for i in range(4): b0(S, .44, -.16, .17 - i * .125, .17, .055, .052, p, .018)
     b0(S, .64, -.06, -.02, .13, .13, .27, p, .04); b0(S, .33, .0, .44, .16, .06, .055, p, .018); a = pus(p, (.78, .0, -.32)); a.rotation_euler = (0, -.22, 0); b0(R_, 0, 0, -1.0, .22, .2, 1.1, a, .05); b0(mat('man', (110, 62, 130), .8), 0, 0, .08, .24, .22, .07, a, .03)
     b0(mat('kol', (255, 196, 60), .25, .8, e=.12), .47, -.16, .045, .034, .072, .066, p, .012); b0(mat('kamn', (20, 200, 110), .08, e=.35), .47, -.245, .045, .036, .03, .042, p, .014)   # кольцо и гранёный камень
+    return p
 def chel():   # хозяин квартиры: от него нужна только форма
     W = mat('dyr', (255, 255, 255), 1, e=1.); m0 = Q.R15('zh', tx='tim', dz='dzhch', vol=None, r=.86); m0.poza((-.75, .02, -.75), (-.75, .02, -.75), g=(0, 0, .1), nL=(-1.5, 1.45), nR=(-1.5, 1.45), loc=(-.75, 1.55, .32), rz=0); R = []
     def w(o): R.append(o); [w(q) for q in o.children]
@@ -54,7 +55,7 @@ def chel():   # хозяин квартиры: от него нужна толь
     for o in R:
         if o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(W)
     return R
-def ren(s, p, j=True): s.render.image_settings.file_format = 'JPEG' if j else 'PNG'; s.render.image_settings.quality = 95; s.render.filepath = f'{OUT}/{p}'; bpy.ops.render.render(write_still=True)
+def ren(s, p, j=True): s.render.image_settings.file_format = 'JPEG' if j else 'PNG'; s.render.image_settings.color_mode = 'RGBA' if s.render.film_transparent and not j else 'RGB'; s.render.image_settings.quality = 95; s.render.filepath = f'{OUT}/{p}'; bpy.ops.render.render(write_still=True)
 def den():
     s, c = komn(1); c.data.dof.use_dof = False; s.cycles.samples = 14; s.render.resolution_x, s.render.resolution_y = 1080, 1920; ren(s, 'den.png', False)
 def maska():   # только форма хозяина, белым по чёрному
@@ -76,6 +77,49 @@ def snimok(c):   # фото в руках; всё в координатах ка
         for i in range(4): b0(G, -s_ * .03, .09 - i * .085, -.05, .11, .037, .035, h, .013)
         th = pus(h, (-s_ * .02, -.04, .05)); th.rotation_euler = (0, 0, -s_ * .55); b0(G, s_ * .03, 0, 0, .095, .055, .042, th, .024); b0(G, s_ * .13, -.03, -.02, .07, .08, .06, h, .03); w = pus(h, (s_ * .12, -.25, -.04)); w.rotation_euler = (-.75, 0, s_ * .25); b0(K3, 0, 0, 0, .125, .045, .11, w, .02); b0(K, 0, -.55, 0, .155, .52, .14, w, .04)
     l = bpy.data.lights.new('hl', 'AREA'); l.energy = 5; l.size = .8; l.color = (1, .92, .8); o = bpy.data.objects.new('hl', l); bpy.context.collection.objects.link(o); o.parent = c; o.location = (-.7, .9, -.9); o.rotation_euler = (V((0, -.4, -2.2)) - V((-.7, .9, -.9))).to_track_quat('-Z', 'Y').to_euler(); return p
+# ================= вторая часть: большие картинки и слои, движение — при монтаже (seria.py)
+def belym(R):   # всё лишнее спрятать, оставить белую форму
+    W = mat('dyr', (255, 255, 255), 1, e=1.); K = set(R)
+    for o in R:
+        if o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(W)
+    [setattr(o, 'hide_render', True) for o in bpy.data.objects if o not in K and o.type in ('MESH', 'FONT', 'LIGHT')]; bpy.context.scene.world.node_tree.nodes['Background'].inputs[1].default_value = 0
+def vse(o): return [o] + [q for c in o.children for q in vse(c)]
+def razm(s, x, y, sm=10): s.render.resolution_x, s.render.resolution_y = x, y; s.cycles.samples = sm
+def svetlo(c, e): l = bpy.data.lights.new('sv', 'POINT'); l.energy = e; l.shadow_soft_size = .25; l.color = (.86, .93, 1); o = bpy.data.objects.new('sv', l); bpy.context.collection.objects.link(o); o.parent = c; o.location = (.5, .5, 0); komn.fn.data.energy = 0; return o
+def plast(k, f, a, b, par, loc=(0, 0, 0)):   # лист с картинкой, прозрачность из картинки
+    Mt = mat(k); N = Mt.node_tree.nodes; L = Mt.node_tree.links; N.clear(); o = N.new('ShaderNodeOutputMaterial'); t = N.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(f, check_existing=True); e = N.new('ShaderNodeEmission'); e.inputs[1].default_value = .9; tr = N.new('ShaderNodeBsdfTransparent'); m = N.new('ShaderNodeMixShader'); L.new(t.outputs[0], e.inputs[0]); L.new(t.outputs[1], m.inputs[0]); L.new(tr.outputs[0], m.inputs[1]); L.new(e.outputs[0], m.inputs[2]); L.new(m.outputs[0], o.inputs[0])
+    me = bpy.data.meshes.new('q'); me.from_pydata([(-a, -b, 0), (a, -b, 0), (a, b, 0), (-a, b, 0)], [], [(0, 1, 2, 3)]); u = me.uv_layers.new(); [setattr(u.data[i], 'uv', q) for i, q in enumerate(((0, 0), (1, 0), (1, 1), (0, 1)))]; return put(me, Mt, loc, par=par)
+def dver():   # дверь с цепочкой на правой стене
+    s, c = komn(0); razm(s, 810, 1440); D = mat('dvr', (150, 86, 54), .5); Z = mat('zol', (226, 176, 70), .3, .8); W = mat('nal', (238, 230, 214), .5); box(W, 4.74, -.2, 3.9, .08, 1.75, 4.1, bev=.05); box(D, 4.66, -.2, 3.7, .08, 1.45, 3.7, bev=.05); [box(mat('fil', (128, 72, 44), .5), 4.57, -.2 + d * .68, z, .03, .48, h, bev=.03) for d in (-1, 1) for z, h in ((1.8, 1.2), (5.2, 1.5))]
+    box(Z, 4.55, .95, 3.5, .04, .14, .34, bev=.02); put(sq(.16, .16, .16, 1, 1), Z, (4.36, .95, 3.62)); box(Z, 4.55, .70, 4.95, .04, .42, .09, bev=.02); box(Z, 4.58, 1.45, 4.95, .05, .12, .16, bev=.02); [put(sq(.055, .085, .035, .5, 1), Z, (4.44, .72 + i * .105, 4.93 - .22 * sin(i / 7 * pi)), (0, .9 * (i % 2), 0)) for i in range(8)]
+    kam(c, (.6, -2.6, 4.9), (4.6, .55, 4.25), lens=30, f=2); svetlo(c, 900); ren(s, 'dver.jpg')
+def okno():
+    s, c = komn(0); razm(s, 810, 1440); Z = mat('zol', (226, 176, 70), .3, .8); box(Z, -2.75, 3.72, 6.75, .12, .06, .22, bev=.03); box(Z, -2.58, 3.64, 6.82, .30, .05, .07, bev=.03); kam(c, (-1.7, -1.6, 6.2), (-2.7, 4, 6.85), lens=34, f=2); svetlo(c, 800); ren(s, 'okno.jpg')
+def pol():   # под креслом лежит вырезанный человек
+    s, c = komn(0); razm(s, 810, 1440, 12); p = pus(None, (-.72, .62, .20)); p.rotation_euler = (.10, .06, .35); plast('obr', f'{OUT}/chel.png', .50, .66, p); kam(c, (-.35, -3.0, 1.9), (-.72, 1.2, .55), lens=30, f=1.2); svetlo(c, 300); ren(s, 'pol.jpg')
+def plat(): s, c = komn(0); razm(s, 810, 1440); kam(c, CAM, TO, lens=LENS, f=.3); svetlo(c, 1300); ren(s, 'plat.jpg')
+def noch(): s, c = komn(0); razm(s, 810, 1440, 12); kam(c, CAM, TO, lens=LENS, f=.9); komn.fn.data.energy = 0; svet((-2.75, 3.4, 7), (0, -3, 0), 260, 2, (.35, .5, 1)); ren(s, 'noch.jpg')
+def ten():   # кто-то в дверном проёме за спиной: силуэт и кольцо
+    s, c = komn(0); razm(s, 810, 1440, 14); komn.fn.data.energy = 0; box(mat('sten'), -3.6, -8.6, 5.5, 2.1, .2, 6, bev=0); box(mat('sten'), 3.6, -8.6, 5.5, 2.1, .2, 6, bev=0); box(mat('sten'), 0, -8.6, 9.6, 1.6, .2, 2, bev=0); P = mat('plsh', (46, 26, 58), .9, bump=12); put(sq(1.0, .5, 2.6, .5, .8), P, (.1, -9.6, 2.6)); put(sq(.56, .55, .66, .7, 1), P, (.1, -9.6, 5.6)); put(sq(.38, .2, .48, .8, 1), mat('pust', (6, 5, 10), 1), (.1, -9.12, 5.55))
+    p = ruka(0, 0); p.location = (-.15, -8.75, 4.5); p.rotation_euler = (0, 0, pi); svet((.2, -13, 7), (0, -9, 4), 900, 2, (.45, .4, 1)); svet((-2, -3, 6), (0, -9, 4), 130, 1, (.6, .5, 1)); kam(c, (0, -1.4, 4.6), (0, -9, 4.5), lens=30, f=1.5); ren(s, 'ten.jpg')
+def ya_(s, c):   # я со спины: синяя куртка, оранжевые перчатки
+    q = Q.R15('ya', koz=(255, 122, 30), kof=(38, 52, 84), tx='tim', dz='dzhch', sht=(40, 44, 58), obu=(24, 24, 30), vol='ezh', volc=(60, 42, 34)); q.poza((-1.15, -.05, -.45), (-1.15, -.05, -.45), loc=(.1, -2.4, .05), rz=pi); q.g.rotation_euler = (.15, 0, 0); put(sq(.67, .67, .30, .26, 1.), mat('sheya', (236, 184, 150), .6), (0, 0, -.33), par=q.H); razm(s, 900, 900); kam(c, (.9, -9.9, 5.6), (.0, 0, 3.5), lens=26, f=3); c.data.sensor_fit = 'VERTICAL'; svetlo(c, 1500); return q
+def ya(): s, c = komn(0); ya_(s, c); ren(s, 'ya.jpg')
+def yam(): s, c = komn(0); q = ya_(s, c); belym(vse(q.root)); s.cycles.samples = 4; ren(s, 'yam.png', False)
+def chel0():   # хозяин квартиры днём, на прозрачном
+    s, c = komn(1); c.data.dof.use_dof = False; razm(s, 1080, 1920); R = set(vse(hoz().root)); [setattr(o, 'hide_render', True) for o in bpy.data.objects if o not in R and o.type in ('MESH', 'FONT')]; s.render.film_transparent = True; s.render.image_settings.color_mode = 'RGBA'; ren(s, 'chel0.png', False)
+def hoz(): q = Q.R15('zh', koz=(240, 190, 150), kof=(176, 62, 70), tx='det1', dz='dzhch', sht=(60, 64, 90), vol=None, r=.86); q.poza((-.75, .02, -.75), (-.75, .02, -.75), g=(0, 0, .1), nL=(-1.5, 1.45), nR=(-1.5, 1.45), loc=(-.75, 1.55, .32), rz=0); return q
+def perch(p, x, y):   # две руки в перчатках по краям листа
+    G = mat('perch', (255, 122, 30), .55, bump=16); K = mat('kurt', (38, 52, 84), .75, bump=10); K3 = mat('manzh', (236, 232, 220), .6)
+    for s_ in (-1, 1):
+        h = pus(p, (s_ * x, y, 0)); h.rotation_euler = (0, 0, s_ * .18); b0(G, s_ * .10, -.05, -.07, .085, .165, .06, h, .03); [b0(G, -s_ * .03, .09 - i * .085, -.05, .11, .037, .035, h, .013) for i in range(4)]; th = pus(h, (-s_ * .02, -.04, .05)); th.rotation_euler = (0, 0, -s_ * .55); b0(G, s_ * .03, 0, 0, .095, .055, .042, th, .024); b0(G, s_ * .13, -.03, -.02, .07, .08, .06, h, .03); w = pus(h, (s_ * .12, -.25, -.04)); w.rotation_euler = (-.75, 0, s_ * .25); b0(K3, 0, 0, 0, .125, .045, .11, w, .02); b0(K, 0, -.75, 0, .155, .72, .14, w, .04)
+def sloy(imya, f):
+    s, c = nachalo(((40, 48, 70), (30, 36, 60)), .5); kam(c, (0, 0, 0), (0, 1, 0), foc=2.2, lens=LENS, f=20); razm(s, 1080, 1920, 14); s.render.film_transparent = True; s.render.image_settings.color_mode = 'RGBA'; p = pus(c, (0, .17, -2.2)); l = svet((0, 0, 0), (0, 1, 0), 9, .8, (1, .95, .88)); l.parent = c; l.location = (-.7, 1.0, -.7); l.rotation_euler = (V((0, -.3, -2.2)) - V((-.7, 1., -.7))).to_track_quat('-Z', 'Y').to_euler(); f(p); ren(s, imya, False)
+def obor(): sloy('l_obor.png', lambda p: (plast('ob', f'{OUT}/oborot.png', .60, .84, p), perch(p, .60, -.52)))
+def obrez(): sloy('l_obrez.png', lambda p: (plast('obr', f'{OUT}/chel.png', .56, .74, p), perch(p, .44, -.56)))
+def ekran():   # мой фотоаппарат: экран зелёный, картинку вставляем при монтаже
+    def f(p): B = mat('kor', (44, 46, 54), .45); box(B, 0, 0, -.10, .68, .66, .08, par=p, bev=.06); box(mat('kor2', (255, 122, 30), .5), 0, .69, -.10, .20, .05, .06, par=p, bev=.02); box(mat('ekr', (0, 255, 0), 1, e=1.), 0, .06, -.015, .54, .54, .01, par=p, bev=0); [put(sq(.045, .045, .03, .6, 1), mat('kno', (190, 194, 204), .4), (x, -.57, -.01), par=p) for x in (-.18, 0, .18)]; perch(p, .66, -.40)
+    sloy('l_ekran.png', f)
 DL = dict(a=3.8, c=.5)
 def plan(n, fr):
     s, c = komn(0); p = snimok(c); s.cycles.samples = SM; s.render.resolution_x, s.render.resolution_y = RX, RY; b = V(p.location); bs = lambda u, k: sin(u * 1.7 + k) * .6 + sin(u * 3.1 + k * 2) * .4
@@ -87,4 +131,4 @@ def plan(n, fr):
 if __name__ == '__main__':
     os.makedirs(f'{OUT}/fr', exist_ok=True); w = sys.argv[1]
     if w in DL: x = sys.argv[2] if len(sys.argv) > 2 else '0/1'; N_ = [i for i in range(round(DL[w] * FPS)) if not os.path.exists(f'{OUT}/fr/{w}{i:03d}.jpg')]; plan(w, N_[int(x.split('/')[0])::int(x.split('/')[1])] if '/' in x else [int(v) for v in x.split(',')])
-    else: globals()[w](*sys.argv[2:])
+    else: [(globals()[x](), print(x, 'готово', flush=True)) for x in sys.argv[1:]]
