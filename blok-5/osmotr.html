@@ -5,8 +5,10 @@
 #sl{right:44px;bottom:160px;display:grid;gap:10px;justify-items:end}#sl div{font-size:30px;padding:8px 20px;border-radius:10px;background:#0b0d1480;color:#aeb6c6}#sl div.on{background:#ff9a2e;color:#14100a;text-shadow:none;font-size:38px}#sl i{font-style:normal;opacity:.6;margin-right:14px}
 #am{right:44px;bottom:36px;font-size:72px;line-height:1;background:#0b0d14c8;border-radius:14px;padding:14px 26px}#am small{font-size:34px;color:#cfd6e6}
 #k{left:50%;bottom:44px;transform:translateX(-50%);display:flex;align-items:center;gap:18px;font-size:32px}#k b{font-weight:400;width:66px;height:66px;border-radius:12px;display:grid;place-items:center;background:#0b0d14c8;border:3px solid #fff8;font-size:36px}#k.p b{background:#ff9a2e;color:#14100a;border-color:#ffd9a8;text-shadow:none;transform:scale(.92)}
+#tr{left:56px;top:262px;font-size:44px}#tr i{font-style:normal;font-size:30px;color:#ffb04a;margin-right:18px}
 </style><body><div class="a" id="im"><small></small><b></b><u></u></div><div class="a" id="hp"><div><small>ЖИЗНЬ</small>100</div><div><small>БРОНЯ</small>85</div></div><div class="a" id="sl"></div><div class="a" id="am"></div><div class="a" id="k"><b>F</b>осмотр</div>
 <script>
-const O={ritm:['ВИНТОВКА','RAPTOR','NEON','#ff4fc0','30 <small>/ 90</small>'],iskra:['ПИСТОЛЕТ','VOLT','GOLD','#ffc94a','12 <small>/ 48</small>'],nozh:['НОЖ','FANG','LAVA','#ff9838','']},[n,p]=location.hash.slice(1).split('-'),o=O[n],q=x=>document.querySelector(x);
+const O={ritm:['ВИНТОВКА','RAPTOR','NEON','#ff4fc0','30 <small>/ 90</small>'],iskra:['ПИСТОЛЕТ','VOLT','GOLD','#ffc94a','12 <small>/ 48</small>'],nozh:['НОЖ','FANG','LAVA','#ff9838','']},[n,p,z]=location.hash.slice(1).split('-'),o=O[n],q=x=>document.querySelector(x);
 q('#im small').textContent=o[0];q('#im b').textContent=o[1];q('#im u').textContent='скин '+o[2];q('#im u').style.background=o[3];o[4]?q('#am').innerHTML=o[4]:q('#am').remove();if(p=='1')q('#k').className='a p';q('#sl').innerHTML=Object.keys(O).map((k,i)=>`<div class="${k==n?'on':''}"><i>${i+1}</i>${O[k][1]}</div>`).join('');
+if(z){const T=['','ПОДБРОС','ПЕРЕХВАТ','ВЕРТУШКА','УДАР'];if(+z){const d=document.createElement('div');d.className='a';d.id='tr';d.innerHTML=`<i>${z} / 4</i>${T[z]}`;document.body.append(d)}}
 </script>
