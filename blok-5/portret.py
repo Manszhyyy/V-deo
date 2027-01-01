@@ -1,0 +1,3 @@
+"""Бойцы на прозрачном фоне: python portret.py 1|0 → out/b1.png, out/b0.png"""
+from agenty import *
+k = int(sys.argv[1]); s, c = nachalo(((150, 150, 180), (60, 70, 120)), .6); osn(s, 560, 900); s.cycles.samples = 14; s.render.film_transparent = True; s.render.image_settings.color_mode = 'RGBA'; agent('sh' if k else 'ya', (0, 0, 0), .25 if k else -.25, k); svet((-5, -8, 8), (0, 0, 3.6), 900, 2, (1, .95, .9)); svet((5, -4, 5), (0, 0, 3.4), 380, 2, (.7, .8, 1)); svet((3, 5, 7), (0, 0, 4), 900, 1, (1, .6, .3) if k else (.4, .7, 1)); kam(c, (0, -15, 3.7), (0, 0, 3.35), foc=14, lens=72, f=6); zap(s, f'b{k}')
