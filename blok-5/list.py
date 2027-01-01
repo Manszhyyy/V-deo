@@ -1,0 +1,6 @@
+"""Лист своего оружия: python list.py → out/oruzhie.png"""
+from PIL import Image, ImageDraw, ImageFont; F = lambda z: ImageFont.truetype('/tmp/rubik.ttf', z)
+L = [('iskra', 'ИСКРА', 'пистолет', 'даётся сразу'), ('shmel', 'ШМЕЛЬ', 'ближний бой, стреляет быстро', '1200'), ('grom', 'ГРОМ', 'дробовик', '1600'), ('ritm', 'РИТМ', 'винтовка, точнее в такт', '2700'), ('luch', 'ЛУЧ', 'снайперка, оставляет след', '4300')]
+im = Image.new('RGB', (1560, 1000), (14, 20, 48)); d = ImageDraw.Draw(im); d.text((40, 28), 'ОРУЖИЕ «БЛОК 5»', font=F(46), fill=(255, 255, 255))
+for i, (k, n, o, p) in enumerate(L): x, y, w = (40 + i * 500, 110, 480) if i < 3 else (40 + (i - 3) * 750, 555, 730); d.rounded_rectangle((x, y, x + w, y + 415), 24, fill=(28, 38, 84), outline=(70, 90, 160), width=3); a = Image.open(f'out/o_{k}.png').convert('RGBA'); s = min((w - 20) / a.width, 260 / a.height); a = a.resize((int(a.width * s), int(a.height * s)), Image.LANCZOS); im.paste(a, (x + (w - a.width) // 2, y + 20), a); d.text((x + 26, y + 285), n, font=F(44), fill=(255, 197, 61)); d.text((x + 26, y + 350), o, font=F(24), fill=(190, 202, 240)); d.text((x + w - 26, y + 292), p, font=F(28), fill=(108, 196, 255), anchor='ra')
+im.save('out/oruzhie.png')

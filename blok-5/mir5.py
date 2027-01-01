@@ -11,7 +11,7 @@ def puska(t, k, cv, par=None, loc=(0, 0, 0)):   # оружие смотрит в
 CV = dict(iskra=(60, 130, 255), shmel=(60, 130, 255), ritm=(60, 130, 255), luch=(60, 130, 255), grom=(60, 130, 255))
 def zap(s, n): s.render.filepath = os.path.abspath(f'out/{n}.png'); bpy.ops.render.render(write_still=True); print(n, flush=True)
 def oruzhie():
-    for i, t in enumerate(CV): s, c = nachalo(((120, 130, 170), (90, 100, 150)), .7); osn(s, 720, 340); s.render.film_transparent = True; s.render.image_settings.color_mode = 'RGBA'; puska(t, 'p', CV[t]); svet((-3, -6, 6), (0, 0, 0), 420, 2, (1, .95, .9)); svet((4, 3, 4), (0, 0, 0), 300, 1.5, (.6, .8, 1)); x, l = dict(iskra=(.1, 95), shmel=(0, 70), ritm=(.15, 56), luch=(.5, 46), grom=(.25, 62))[t]; kam(c, (x - .9, -9, 1.5), (x, 0, -.05), foc=9, lens=l * .62, f=9); zap(s, 'o_' + t)
+    for i, t in enumerate(CV): s, c = nachalo(((120, 130, 170), (90, 100, 150)), .7); osn(s, 720, 340); s.render.film_transparent = True; s.render.image_settings.color_mode = 'RGBA'; puska(t, 'p', CV[t]); svet((-3, -6, 6), (0, 0, 0), 420, 2, (1, .95, .9)); svet((4, 3, 4), (0, 0, 0), 300, 1.5, (.6, .8, 1)); x, l = dict(iskra=(.1, 95), shmel=(0, 70), ritm=(.15, 56), luch=(.5, 46), grom=(.25, 62))[t]; kam(c, (x - .9, -9, 1.5), (x, 0, -.05), foc=9, lens=l * 2.05, f=9); zap(s, 'o_' + t)
 K = """##################
 #..............KKK
 #..............KKK
@@ -60,9 +60,17 @@ def mir(s):   # 1 клетка = 2 м; x вправо, y от Кобальта (
             if q == 'c': box(mat('yash', (240, 176, 70), .6), X(j), Y(i), .55, .85, .85, .55, bev=.05); box(mat('yash2', (70, 62, 80), .6), X(j), Y(i), .55, .87, .12, .57, bev=.02); box(mat('yash2'), X(j), Y(i), .55, .12, .87, .57, bev=.02)
             if q == 'a': box(mat('zona', (255, 206, 70), .6), X(j), Y(i), .005, .92, .92, .006, bev=0)
 def karta(): s, c = nachalo(((255, 220, 200), (200, 210, 240)), .8); osn(s, 864, 720); mir(s); svet((-20, -18, 40), (0, 0, 0), 2.6, .05, (1, .92, .82), 'SUN'); c.data.type = 'ORTHO'; c.data.ortho_scale = 62; kam(c, (0, -6, 60), (0, 0, 0), f=50); c.data.dof.use_dof = False; zap(s, 'karta')
-def boi():
-    s, c = nachalo(((255, 176, 120), (84, 120, 200)), .75); osn(s, 1560, 720); s.cycles.samples = 14; mir(s); svet((-26, -14, 20), (0, 0, 0), 3.4, .03, (1, .80, .60), 'SUN'); kam(c, (1.2, 12.5, 1.62), (-3.4, -4, 1.35), foc=14, lens=23, f=4); [(boets(f'y{i}', 0, (x, y, 0), rz), setattr(bpy.context.collection.objects[-1], 'name', 'z')) for i, (x, y, rz) in enumerate(())]
-    for i, (x, y, rz, kk) in enumerate(((-2.6, 1.4, 2.95, 0), (-.5, -3.5, 3.05, 0), (-5.2, 9.4, .5, 1))): r = boets(f'b{i}', kk, (x, y, 0), rz); r.scale = (.3,) * 3
-    v = pus(c, (.30, -.27, -.75)); v.rotation_euler = (math.radians(-90 + 90), 0, 0); v.scale = (.20,) * 3; g = puska('ritm', 'moe', (60, 130, 255), v); g.rotation_mode = 'XYZ'; g.matrix_basis = Matrix.Rotation(pi / 2, 4, 'Y') @ Matrix.Rotation(-pi / 2, 4, 'X') if False else (Matrix.Rotation(math.radians(95), 4, 'Y') @ Matrix.Rotation(math.radians(-90), 4, 'X')); S = mat('per', (34, 40, 70), .7); R_ = mat('ruk', (36, 92, 232), .6)
-    bl(S, .02, -.42, .55, .17, .19, .22, v); bl(R_, .22, -.75, 1.15, .22, .24, .55, v, .05, (.45, .15, 0)); bl(S, -.05, -.22, -1.0, .2, .17, .22, v); bl(R_, -.55, -.70, -.25, .22, .22, .72, v, .05, (.45, -.5, 0)); l = svet((0, 0, 0), (0, 0, -1), 3, .5, (1, .9, .8)); l.parent = c; l.location = (-.6, .5, .2); l.rotation_euler = (0, 0, 0); zap(s, 'boi')
+def boi():   # вид от первого лица: точка «Склад»
+    s, c = nachalo(((255, 176, 120), (84, 120, 200)), .8); osn(s, 1560, 720); s.cycles.samples = 14; mir(s); svet((10, -30, 24), (0, 0, 0), 3.2, .03, (1, .84, .66), 'SUN'); kam(c, (-5.2, 15.6, 1.62), (-20, 14.6, 1.30), foc=12, lens=25, f=5)
+    for i, (x, y, rz, kk) in enumerate(((-15.5, 17.0, 1.7, 0), (-19.5, 13.9, 1.45, 0), (-10.2, 13.4, -1.5, 1))): r = boets(f'b{i}', kk, (x, y, 0), rz); r.scale = (.3,) * 3
+    v = pus(c, (.34, -.30, -.95)); v.scale = (.19,) * 3; g = puska('ritm', 'moe', (60, 130, 255), v); g.matrix_basis = Matrix.Rotation(math.radians(4), 4, 'X') @ Matrix.Rotation(math.radians(6), 4, 'Y') @ Matrix(((0, -1, 0, 0), (0, 0, 1, 0), (-1, 0, 0, 0), (0, 0, 0, 1))); S = mat('per', (30, 36, 64), .7); R_ = mat('ruk', (36, 92, 232), .6)
+    seg(S, (.02, -.22, -1.15), (-.10, -.34, -.70), .19, .17, v, .05); seg(R_, (-.12, -.42, -.62), (-.85, -1.25, 1.1), .24, .24, v, .1); seg(S, (.03, -.42, .50), (.10, -.52, .80), .19, .19, v, .05); seg(R_, (.14, -.60, .86), (.60, -1.25, 1.9), .25, .25, v, .1)
+    l = svet((0, 0, 0), (0, 0, -1), 5, .6, (1, .92, .84)); l.parent = c; l.location = (-.7, .7, .1); l.rotation_euler = (.5, -.4, 0); zap(s, 'boi')
+def vyhod():   # команды выходят из ворот контейнеров под прожекторы
+    s, c = nachalo(((70, 60, 110), (18, 22, 52)), .5); osn(s, 1560, 720); s.cycles.samples = 14; box(mat('asf', (70, 76, 104), .28, bump=5), 0, 10, -.1, 50, 40, .1, bev=0); box(mat('lin', (250, 206, 80), .6, e=.4), 0, 4, .01, .07, 14, .01, bev=0)
+    for d, cv, tm in ((-1, (36, 92, 232), (70, 150, 255)), (1, (246, 176, 32), (255, 190, 70))):
+        k = f'v{d}'; M_ = mat(k, cv, .55); N_ = mat(k + 'n', tuple(int(q * .6) for q in cv), .6); x = d * 13.2; [box(M_, x + d * 3, 7.5 + q * 4.6, 4, 5.2, .25, 4, bev=.05) for q in (-1, 1)]; box(M_, x + d * 3, 7.5, 8.1, 5.2, 4.8, .25, bev=.05); box(mat(k + 's', tm, .5, e=2.2), x + d * 7.5, 7.5, 4, .1, 4.4, 3.8, bev=0); [box(N_, x - d * 1.6 + u * .0 + d * u, 2.62, 4, .12, .1, 3.8, bev=.03) for u in range(1, 9)]
+        for i in range(5): boets(f'{k}{i}', d < 0, (d * (2.0 + i * 2.15), .2 + i * .75, 0), d * (-.55 + .09 * i))
+        svet((d * 15, 6, 7), (d * 4, 0, 2), 2600, 2, tuple(q / 255 for q in tm)); svet((d * 5, -9, 9), (d * 5, 1, 3), 1300, 2, (1, .96, .92)); box(mat('pro', (255, 250, 236), .5, e=14), d * 5.6, 16, 10.2, 1.1, .1, .4)
+    svet((0, 14, 12), (0, 0, 3), 1500, 2, (.8, .85, 1)); kam(c, (0, -17.5, 3.6), (0, 0, 3.5), foc=18.5, lens=40, f=3); zap(s, 'vyhod')
 if __name__ == '__main__': globals()[sys.argv[1]]()
