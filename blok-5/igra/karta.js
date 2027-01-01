@@ -29,33 +29,36 @@ const KL = 2, KARTY = {
 #..............TTTT..............#
 ##################################` },
   gorod: { im: 'Белый город', pro: 'снег, арки и дома', tema: 'gorod', plan: `
-##################################
-#SSSS.......a........#iiiiii#....#
-#SSSS..p....#........#iiiiii#..c.#
-#.S.........#..CC....aiiiiiia....#
-#...####aa###..CC....#iiiiii#..p.#
-#...####..........c..###aa####a###
-#...#...p......................b.#
-#.c.#..AAAAA....####.....#..CC...#
-#...a..AAAAA....#ii#.....#..CC...#
-#...#..AAcAA....aiia.....###.....#
-#...#..AAAAA....#ii#........a....#
-#...####........####..hh....#.p..#
-#b..####..DD....##..####....BBBBB#
-#.........DD....##..####....BBBBB#
-#...............##..........BBcBB#
-####a####..c........CC......BBBBB#
-#.......###aa####...CC..####..####
-#iiiiii.#.......#.......#iii.....#
-#iiiiii.#...c...a...c...#iii.....#
-#iiiiii.a.......#.......aiii.h...#
-#iiiiii.#.......#..######iii.h.c.#
-#..c....####a####..######........#
-#...............p..b.............#
-#......................TTTTTTT...#
-#...b...c..............TTTTTTT...#
-#.......................p........#
-##################################` },
+####################################
+########........#########.....######
+########.SSSSSS.#iiiiii##......#####
+=.......aSSSSSS.#iiiiii#.....c..####
+=.......#.......aiiiiiia.........###
+=..p....#..CC...#iiiiii#..BBBBB...##
+=.......##.CC..###a####...BBBBB...##
+=.c.....##.......#..##....BBcBB..p.#
+=...AAAAA........#..a.....BBBBB....#
+=...AAAAA..##....#..##.............#
+=...AAcAA..##....#..####..##a#######
+=...AAAAA......c....####..##...#####
+##..........................#...####
+###.p..##a##....DD......##..#....###
+####...#iii#....DD..h...##..a..c..##
+####...#iii#........h...##..#.....##
+###....aiiia...c.....##.#...#..CC..#
+##..c..#iii#....##...##.#...#..CC..#
+#......#####a#####...####a###......#
+#...CC.#.......###......#...#......#
+=...CC.#.......#........#...###a####
+=......a...c...a........a.......####
+=......#.......#..CC....#...c....###
+=..p...###..####..CC..p.###......###
+##................................##
+###....c....TTTTTT........b.......##
+#####.......TTTTTT............######
+########...............p...#########
+############......##################
+####################################` },
 };
 let PLAN, NX, NZ_, X0, Z0, STENY = [], TOCHKI = {}, START = { S: [], T: [] }, SX, SZ, MOZHNO, TEMA;
 const mir = (c, r) => [X0 + (c + .5) * KL, Z0 + (r + .5) * KL];
@@ -77,7 +80,7 @@ function tekstura(w, h, f, rep) { const c = document.createElement('canvas'); c.
 // открыть карту: вернёт группу для сцены
 function postroit(im, scena) {
   PLAN = KARTY[im].plan.trim().split('\n'); TEMA = KARTY[im].tema; NX = PLAN[0].length; NZ_ = PLAN.length; X0 = -NX * KL / 2; Z0 = -NZ_ * KL / 2; STENY = []; TOCHKI = {}; START = { S: [], T: [] };
-  const sc = new T3.Group(), gor = TEMA == 'gorod';
+  const sc = new T3.Group(), gor = TEMA == 'gorod'; if (gor) { gorodMir(sc, scena); setka(); return sc; }
   const G = new Geo(), S = new Geo(), W = NX * KL / 2, D = NZ_ * KL / 2; let nk = 0;
   if (gor) gorodSteny(G, S); else for (const [c, r, w, h] of pryam('#')) {
     const x = X0 + (c + w / 2) * KL, z = Z0 + (r + h / 2) * KL, a = w * KL / 2, b = h * KL / 2, kr = c == 0 && w == 1 || c == NX - 1 && w == 1 || (r == 0 || r == NZ_ - 1); const H = kr ? 2.6 : w > 2 && h > 2 || w * h > 5 ? 3.1 : 2.1;
@@ -114,37 +117,17 @@ function postroit(im, scena) {
   sc.add(new T3.HemisphereLight(gor ? 0xe6f0ff : 0xd6e0ff, gor ? 0xc8b8a8 : 0x9a8478, gor ? 2.3 : 2.5)); const sv = new T3.DirectionalLight(gor ? 0xfff0dc : 0xffdcb0, gor ? 2.5 : 3.4); sv.position.set(-34, 46, 26); sv.castShadow = true; sv.shadow.mapSize.set(2048, 2048); Object.assign(sv.shadow.camera, { left: -48, right: 48, top: 44, bottom: -44, near: 5, far: 130 }); sv.shadow.bias = -.0012; sv.shadow.normalBias = .05; sc.add(sv);
   setka(); return sc;
 }
-function sledy(g, w, h) { // снег: дорожки следов и плитка на точках
-  const k = w / (NX * KL), pr = ch => pryam(ch).forEach(([c, r, a, b]) => { g.fillStyle = ch == 'i' ? '#c9a07a' : '#cfd8d6'; g.fillRect(c * KL * k, r * KL * k, a * KL * k, b * KL * k); g.strokeStyle = ch == 'i' ? '#a98260' : '#aeb9b8'; g.lineWidth = 1; for (let x = 0; x <= a * KL; x++) { g.beginPath(); g.moveTo((c * KL + x) * k, r * KL * k); g.lineTo((c * KL + x) * k, (r + b) * KL * k); g.stroke(); } for (let y = 0; y <= b * KL; y++) { g.beginPath(); g.moveTo(c * KL * k, (r * KL + y) * k); g.lineTo((c + a) * KL * k, (r * KL + y) * k); g.stroke(); } if (ch == 'i' && a > 2) { const x = (c * KL + 1.4) * k, y = (r * KL + 1.2) * k, W_ = (a * KL - 2.8) * k, H_ = (b * KL - 2.4) * k; g.fillStyle = '#7c2c2c'; g.fillRect(x, y, W_, H_); g.strokeStyle = '#e0b860'; g.lineWidth = 4; g.strokeRect(x + 7, y + 7, W_ - 14, H_ - 14); g.fillStyle = '#e0b860'; for (let q = 1; q < 6; q++) { g.save(); g.translate(x + W_ * q / 6, y + H_ / 2); g.rotate(.785); g.fillRect(-7, -7, 14, 14); g.restore(); } } }); pr('i'); pr('A'); pr('B');
-  g.fillStyle = 'rgba(120,145,180,.35)'; for (let q = 0; q < 26; q++) { let x = Math.random() * w, y = Math.random() * h, a = Math.random() * 6.3; for (let i = 0; i < 26; i++) { a += (Math.random() - .5) * .3; x += Math.cos(a) * 9; y += Math.sin(a) * 9; g.save(); g.translate(x + Math.cos(a + 1.57) * (i % 2 ? 4 : -4), y + Math.sin(a + 1.57) * (i % 2 ? 4 : -4)); g.rotate(a); g.fillRect(-3, -1.6, 6, 3.2); g.restore(); } }
-}
-function gorodSteny(G, S) {
-  const P1 = 0xd8b48e, P2 = 0xc79c76, NIZ = 0x6fa0b4, SNEG = 0xf2f6fa, DER = 0x6b4a34, okno = (x, y, z, n, k) => { const q = (X, Z, a, b, c, cv, o = G) => o.k(x + (n ? X : Z), y + b[0], z + (n ? Z : X), n ? a : c, b[1], n ? c : a, cv, 0, o == S ? 0 : .2); q(0, 0, .62, [0, .72], .04, DER); q(0, k * .03, .5, [0, .6], .04, 0xffdca0, S); q(0, k * .06, .04, [0, .6], .03, DER); q(0, k * .06, .5, [0, .04], .03, DER); for (const s of [-1, 1]) q(s * .9, k * .05, .26, [0, .74], .05, 0x3e7888); q(0, k * .1, .74, [-.8, .06], .12, SNEG); };
-  for (const [c, r, w, h] of pryam('#')) { const x = X0 + (c + w / 2) * KL, z = Z0 + (r + h / 2) * KL, a = w * KL / 2, b = h * KL / 2, kr = c == 0 && w == 1 || c == NX - 1 && w == 1 || r == 0 || r == NZ_ - 1, H = kr ? 2.9 : w * h > 5 && Math.min(w, h) > 1 ? 3.3 : 2.5, cv = (c * 3 + r) % 3 ? P1 : P2;
-    tverd(x, H, z, a, kr ? 12 : H, b); G.k(x, H, z, a, H, b, cv, 0, .12); G.k(x, .62, z, a + .03, .62, b + .03, NIZ, 0, .25); G.k(x, 1.27, z, a + .045, .04, b + .045, 0xe8e0d2); G.k(x, H * 2, z, a + .14, .13, b + .14, 0xb98c68); G.k(x, H * 2 + .2, z, a + .1, .1, b + .1, SNEG, 0, .06);
-    for (const k of [-1, 1]) { for (let q = -a + 2; q < a - .9; q += 4) if (!kr || z * k < 0) okno(x + q, H > 3 ? 4.3 : 3.2, z + k * (b + .02), 1, k); for (let q = -b + 2; q < b - .9; q += 4) if (!kr || x * k < 0) okno(x + k * (a + .02), H > 3 ? 4.3 : 3.2, z + q, 0, k); }
-    for (let q = 0; q < (a + b) * 1.2; q++) { const k = Math.random() < .5 ? 1 : -1, v = Math.random() * 1.6 + 1.6; Math.random() < a / (a + b) ? G.k(x + rnd(a - .4, -a + .4), v, z + k * b, .34, .13, .025, P2) : G.k(x + k * a, v, z + rnd(b - .4, -b + .4), .025, .13, .34, P2); } }
-  for (const [c, r, w, h] of pryam('a')) { const x = X0 + (c + w / 2) * KL, z = Z0 + (r + h / 2) * KL, a = w * KL / 2, b = h * KL / 2, v = PLAN[r][c - 1] == '#' || PLAN[r][c + w] == '#'; tverd(x, 3.75, z, a, 1.15, b); G.k(x, 3.75, z, a, 1.15, b, P2); G.k(x, 4.95, z, a + .1, .1, b + .1, SNEG); // арка ступеньками
-    for (const s of [-1, 1]) for (const [d, y, e] of [[.14, 1.3, 1.3], [.34, 2.3, .32], [.6, 2.5, .14]]) v ? G.k(x + s * (a - d / 2), y, z, d / 2, e, b * .86, 0xe2c6a4) : G.k(x, y, z + s * (b - d / 2), a * .86, e, d / 2, 0xe2c6a4); }
-  for (const [c, r, w, h] of pryam('i')) { const x = X0 + (c + w / 2) * KL, z = Z0 + (r + h / 2) * KL; tverd(x, 3.55, z, w, .15, h); G.k(x, 3.55, z, w, .15, h, 0xe8d8c0); G.k(x, 3.8, z, w, .1, h, SNEG); S.k(x, 3.3, z, .5, .05, .5, 0xfff0c8, 0, 0); for (let q = -w + .6; q < w; q += 1.4) G.k(x + q, 3.32, z, .09, .08, h, DER); }
-  for (const [c, r, w, h] of pryam('C')) { const x = X0 + (c + w / 2) * KL, z = Z0 + (r + h / 2) * KL; tverd(x, 1.3, z, w, 1.3, h); for (let y = 0; y < 9; y++) for (let q = 0; q < 6; q++) y % 2 ? G.k(x - w + .3 + q * (w * 2 - .6) / 5, .14 + y * .28, z, .26, .12, h, 0xa8794c) : G.k(x, .14 + y * .28, z - h + .3 + q * (h * 2 - .6) / 5, w, .12, .26, 0xb98a58); G.k(x, 2.62, z, w - .1, .08, h - .1, SNEG); }
-  for (const [c, r, w, h] of pryam('D')) { const x = X0 + (c + w / 2) * KL, z = Z0 + (r + h / 2) * KL; tverd(x, 3, z, w, 3, h); G.k(x, 3, z, w, 3, h, P1); G.k(x, .62, z, w + .03, .62, h + .03, NIZ); G.k(x, 6, z, w + .2, .16, h + .2, 0xe8e0d2); for (let q = 0; q < 5; q++) for (const u of [0, Math.PI / 4]) G.k(x, 6.3 + q * .42, z, (w - .1) * Math.cos(q * .3) * .78, .22, (h - .1) * Math.cos(q * .3) * .78, 0x3e8fa8, u); G.k(x, 8.6, z, .08, .4, .08, 0xe0b860); for (const k of [-1, 1]) { okno(x, 4, z + k * (h + .02), 1, k); okno(x + k * (w + .02), 4, z, 0, k); } }
-  PLAN.forEach((l, r) => [...l].forEach((ch, c) => { if (ch != 'p') return; const [x, z] = mir(c, r); palma(G, x, z); tverd(x, 2, z, .28, 2, .28); G.k(x, .18, z, .8, .18, .8, 0xe8e0d2); }));
-  // гирлянды
-  for (let q = 0; q < 7; q++) { const x = -26 + q * 8.5, z = -20 + (q * 11) % 40; for (let i = 0; i <= 12; i++) S.k(x + i * .7, 5.2 - Math.sin(i / 12 * Math.PI) * .7, z, .06, .08, .06, [0xffd060, 0xff6050, 0x60d0ff, 0x80f080][i % 4], 0, 0); }
-}
-function palma(G, x, z) { for (let q = 0; q < 8; q++) G.k(x + Math.sin(q * .35) * .12, .5 + q * .55, z, .17 - q * .008, .3, .17 - q * .008, q % 2 ? 0x8a6844 : 0x7a5a3a, q * .4); for (let q = 0; q < 8; q++) { const a = q * Math.PI / 4; for (let e = 0; e < 4; e++) G.box(new T3.Matrix4().makeRotationY(-a).multiply(new T3.Matrix4().makeRotationZ(.25 - e * .33)).setPosition(x + .08 + Math.cos(a) * (.35 + e * .55), 4.85 + .12 - e * e * .1, z + Math.sin(a) * (.35 + e * .55)), [.32, .04, .2 - e * .03], e % 2 ? 0x4c8a4a : 0x3c7440); } }
-function gorodVokrug(G, S) { const W = NX * KL / 2, D = NZ_ * KL / 2; for (let q = 0; q < 46; q++) { const a = q / 46 * Math.PI * 2, x = Math.cos(a) * (W + 13 + (q * 7) % 9), z = Math.sin(a) * (D + 13 + (q * 5) % 9), h = 3.5 + (q * 13) % 5; G.k(x, h, z, 3.4, h, 3.4, [0xd8b48e, 0xc79c76, 0xe2c6a4][q % 3], 0, .1); G.k(x, h * 2 + .2, z, 3.6, .2, 3.6, 0xf2f6fa); for (let e = 0; e < 3; e++) S.k(x * (1 - 3.5 / Math.hypot(x, z)) + (e - 1) * .01, h * 1.4, z * (1 - 3.5 / Math.hypot(x, z)), .4, .6, .4, 0xffdca0, a, 0); if (q % 7 == 0) { G.k(x, h * 2 + 5, z, 1.1, 5, 1.1, 0xe8e0d2); G.k(x, h * 2 + 10.3, z, 1.5, .3, 1.5, 0x3e8fa8); G.k(x, h * 2 + 11.4, z, .8, .9, .8, 0x3e8fa8); } } }
 // луч по стенам
 function luch(o, d, max) { let b = max, nx = 0, ny = 0, nz = 0; const ix = 1 / (d.x || 1e-9), iy = 1 / (d.y || 1e-9), iz = 1 / (d.z || 1e-9);
   for (const s of STENY) { let a = (s.x0 - o.x) * ix, e = (s.x1 - o.x) * ix; if (a > e) [a, e] = [e, a]; let t0 = a, t1 = e, q = 0; a = (s.y0 - o.y) * iy; e = (s.y1 - o.y) * iy; if (a > e) [a, e] = [e, a]; if (a > t0) { t0 = a; q = 1; } if (e < t1) t1 = e; a = (s.z0 - o.z) * iz; e = (s.z1 - o.z) * iz; if (a > e) [a, e] = [e, a]; if (a > t0) { t0 = a; q = 2; } if (e < t1) t1 = e; if (t0 <= t1 && t0 > 0 && t0 < b) { b = t0; nx = q == 0 ? -Math.sign(d.x) : 0; ny = q == 1 ? -Math.sign(d.y) : 0; nz = q == 2 ? -Math.sign(d.z) : 0; } }
   if (d.y < 0) { const t = -o.y * iy; if (t > 0 && t < b) { b = t; nx = nz = 0; ny = 1; } } return { t: b, n: [nx, ny, nz], hit: b < max }; }
 const _d = V3(); function vidno(a, b) { _d.subVectors(b, a); const l = _d.length(); _d.divideScalar(l || 1); return luch(a, _d, l).t >= l - .02; }
-const vStene = (x, y0, y1, z, r) => STENY.find(s => x + r > s.x0 && x - r < s.x1 && z + r > s.z0 && z - r < s.z1 && y1 > s.y0 && y0 < s.y1);
+const vStene = (x, y0, y1, z, r, bp) => STENY.find(s => !(bp && s.pol) && x + r > s.x0 && x - r < s.x1 && z + r > s.z0 && z - r < s.z1 && y1 > s.y0 && y0 < s.y1);
 // поиск дороги для ботов: сетка 1 м
-function setka() { SX = NX * KL; SZ = NZ_ * KL; MOZHNO = new Uint8Array(SX * SZ); for (let j = 0; j < SZ; j++) for (let i = 0; i < SX; i++) MOZHNO[j * SX + i] = vStene(X0 + i + .5, .1, 1.7, Z0 + j + .5, .42) ? 0 : 1; }
+function setka() { SX = NX * KL; SZ = NZ_ * KL; MOZHNO = new Uint8Array(SX * SZ); for (let j = 0; j < SZ; j++) for (let i = 0; i < SX; i++) { const x = X0 + i + .5, z = Z0 + j + .5, y = vys(x, z); MOZHNO[j * SX + i] = vStene(x, y + .1, y + 1.7, z, .42, 1) ? 0 : 1; } }
+const vys = (x, z) => STENY.reduce((m, s) => s.pol && x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1 ? Math.max(m, s.y1) : m, 0);
 const kl = (x, z) => [zazh(Math.floor(x - X0), 0, SX - 1), zazh(Math.floor(z - Z0), 0, SZ - 1)];
 function blizh(x, z) { const [a, b] = kl(x, z); for (let r = 0; r < 8; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (Math.max(Math.abs(i), Math.abs(j)) == r) { const q = (b + j) * SX + a + i; if (a + i >= 0 && a + i < SX && MOZHNO[q]) return q; } return -1; }
 function pole(x, z) { // расстояния от цели до всех клеток
   const D = new Float32Array(SX * SZ).fill(1e9), s = blizh(x, z); if (s < 0) return D; let Q = [s]; D[s] = 0; for (let h = 0; h < Q.length; h++) { const q = Q[h], i = q % SX, j = q / SX | 0; for (const [a, b, w] of [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.42], [1, -1, 1.42], [-1, 1, 1.42], [-1, -1, 1.42]]) { const n = (j + b) * SX + i + a; if (i + a < 0 || i + a >= SX || !MOZHNO[n] || (a && b && (!MOZHNO[j * SX + i + a] || !MOZHNO[(j + b) * SX + i]))) continue; const t = D[q] + w; if (t < D[n] - .01) { D[n] = t; Q.push(n); } } } return D; }
-function shagPolya(D, x, z) { let q = blizh(x, z), i = q % SX, j = q / SX | 0, v = D[q]; for (let k = 0; k < 3; k++) { let b = q, bv = v; for (const [a, e] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const n = (j + e) * SX + i + a; if (i + a < 0 || i + a >= SX || n < 0 || n >= D.length) continue; if (a && e && (!MOZHNO[j * SX + i + a] || !MOZHNO[(j + e) * SX + i])) continue; if (D[n] < bv) { bv = D[n]; b = n; } } if (b == q) break; q = b; v = bv; i = q % SX; j = q / SX | 0; } return [X0 + i + .5, Z0 + j + .5, v]; }
+function shagPolya(D, x, z) { let q = blizh(x, z), i = q % SX, j = q / SX | 0, v = D[q]; const v0 = v; for (let k = 0; k < 3; k++) { let b = q, bv = v; for (const [a, e] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const n = (j + e) * SX + i + a; if (i + a < 0 || i + a >= SX || n < 0 || n >= D.length) continue; if (a && e && (!MOZHNO[j * SX + i + a] || !MOZHNO[(j + e) * SX + i])) continue; if (D[n] < bv) { bv = D[n]; b = n; } } if (b == q) break; q = b; v = bv; i = q % SX; j = q / SX | 0; } return [X0 + i + .5, Z0 + j + .5, v0]; }

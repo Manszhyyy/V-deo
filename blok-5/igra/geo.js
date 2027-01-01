@@ -2,7 +2,7 @@
 const T3 = THREE, V3 = (x, y, z) => new T3.Vector3(x, y, z), rnd = (a = 1, b = 0) => b + Math.random() * (a - b), zazh = (v, a, b) => Math.max(a, Math.min(b, v));
 const GRANI = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 class Geo {
-  constructor() { this.p = []; this.n = []; this.c = []; this.i = []; }
+  constructor() { this.p = []; this.n = []; this.c = []; this.i = []; this.u = []; }
   // m — матрица, h — половины размеров, cv — цвет 0xRRGGBB, ten — насколько темнее низ
   box(m, h, cv, ten = .22) {
     const c = new T3.Color(cv), nm = new T3.Matrix3().getNormalMatrix(m), v = V3(), nn = V3();
@@ -11,14 +11,19 @@ class Geo {
       nn.set(...g).applyMatrix3(nm).normalize();
       for (const [q, w] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
         const l = [0, 1, 2].map(k => g[k] + b[k] * q * -1 + a[k] * w); v.set(l[0] * h[0], l[1] * h[1], l[2] * h[2]).applyMatrix4(m);
-        const k = l[1] < 0 ? 1 - ten : 1; this.p.push(v.x, v.y, v.z); this.n.push(nn.x, nn.y, nn.z); this.c.push(c.r * k, c.g * k, c.b * k);
+        const k = l[1] < 0 ? 1 - ten : 1; this.p.push(v.x, v.y, v.z); this.n.push(nn.x, nn.y, nn.z); this.c.push(c.r * k, c.g * k, c.b * k); this.uv(v, nn);
       }
       this.i.push(s, s + 1, s + 2, s, s + 2, s + 3);
     }
     return this;
   }
+  uv(v, n) { const a = Math.abs(n.x), b = Math.abs(n.y), c = Math.abs(n.z); b > a && b > c ? this.u.push(v.x, v.z) : a > c ? this.u.push(v.z, v.y) : this.u.push(v.x, v.y); } // метры по стене
+  // коробка с переходом цвета снизу вверх
+  grad(x, y, z, a, b, c, niz, verh) { const s = this.c.length, q = this.p.length; this.k(x, y, z, a, b, c, 0xffffff, 0, 0); const A = new T3.Color(niz), B = new T3.Color(verh); for (let i = 0; i < 24; i++) { const e = this.p[q + i * 3 + 1] < y ? A : B; this.c[s + i * 3] = e.r; this.c[s + i * 3 + 1] = e.g; this.c[s + i * 3 + 2] = e.b; } return this; }
+  // любая готовая геометрия
+  plus(g, m, cv) { g = g.index ? g.toNonIndexed() : g; const c = new T3.Color(cv), nm = new T3.Matrix3().getNormalMatrix(m), P = g.attributes.position, Q = g.attributes.normal, v = V3(), n = V3(); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m); n.fromBufferAttribute(Q, i).applyMatrix3(nm).normalize(); this.i.push(this.p.length / 3); this.p.push(v.x, v.y, v.z); this.n.push(n.x, n.y, n.z); this.c.push(c.r, c.g, c.b); this.uv(v, n); } return this; }
   k(x, y, z, a, b, c, cv, ry = 0, ten) { return this.box(new T3.Matrix4().makeRotationY(ry).setPosition(x, y, z), [a, b, c], cv, ten); }
-  geom() { const g = new T3.BufferGeometry(), f = (n, a) => g.setAttribute(n, new T3.Float32BufferAttribute(a, 3)); f('position', this.p); f('normal', this.n); f('color', this.c); g.setIndex(this.i); g.computeBoundingSphere(); return g; }
+  geom() { const g = new T3.BufferGeometry(), f = (n, a, k = 3) => g.setAttribute(n, new T3.Float32BufferAttribute(a, k)); f('position', this.p); f('normal', this.n); f('color', this.c); f('uv', this.u, 2); g.setIndex(this.i); g.computeBoundingSphere(); return g; }
 }
 const MAT = new T3.MeshLambertMaterial({ vertexColors: true });
 // звук: всё синтезируется на месте
