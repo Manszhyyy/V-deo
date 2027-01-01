@@ -1,0 +1,1 @@
+import cv2, glob, numpy as np; L = [cv2.resize(cv2.imread(f), (270, 480), interpolation=3) for f in sorted(glob.glob('out/t_[0-9]*.jpg'))]; L += [L[0] * 0] * (-len(L) % 7); cv2.imwrite('out/list.jpg', np.vstack([np.hstack(L[i:i + 7]) for i in range(0, len(L), 7)]))
