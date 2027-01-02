@@ -1,5 +1,5 @@
 """Вывоз подробных моделей из Blender в игру: python vyvoz.py <файл.json> <что…>   что: пушка | ruki | boec"""
-import sys, json, base64, math; import numpy as np; import arsenal as AR, pushki as P_, osmotr as O, boitsy6 as B6; from arsenal import *; from boitsy6 import tk
+import sys, json, base64, math; import numpy as np, os; os.environ['GAME'] = '1'; import real as RL; import arsenal as AR, pushki as P_, osmotr as O, boitsy6 as B6; from arsenal import *; from boitsy6 import tk
 from mathutils.bvhtree import BVHTree; from mathutils import noise
 def cvet(M_):   # главный цвет, металл и шершавость материала
     N = M_.node_tree.nodes; b = N['Principled BSDF']; r = [n for n in N if n.type == 'VALTORGB']; i = b.inputs['Base Color']; c = r[0].color_ramp.elements[1].color if i.is_linked and r else i.default_value; e = b.inputs['Emission Strength'].default_value; return [min(1, v * (1 + .5 * min(e, 1))) for v in c[:3]], b.inputs['Metallic'].default_value, b.inputs['Roughness'].default_value, e, bool(r)
@@ -80,11 +80,11 @@ def boec_(kom):
         if o.type == 'MESH' and len(o.data.polygons) > 700: m = o.modifiers.new('d', 'DECIMATE'); m.ratio = max(.06, 300 / len(o.data.polygons))
     bpy.context.view_layer.update(); n = [deti(a) for a, _ in zap_[:2]]; nn = set(o.name for q in n for o in q); return {'telo': sobrat([o for o in vse() if o.name not in nn], dal=1.1), 'n1': sobrat(n[0], Matrix.Translation((.5, 0, -2.3)), dal=1.1), 'n2': sobrat(n[1], Matrix.Translation((-.5, 0, -2.3)), dal=1.1)}
 if __name__ == '__main__':
-    F_ = {}
+    F_ = {}; KON = {}
     for n in sys.argv[2:]:
         if n.startswith('boec'): F_.update({f'{n}_{k}': upak(v) for k, v in boec_(n[-1]).items()})
         elif n.startswith('ruka'): _, k, c = n.split('_'); F_[n] = upak(ruka_(k, c))
         else:
-            chisto(); (ORU[n][0](None, 'a' + n) if n in ORU else nozh_() if n == 'nozh' else SHT[n]() if n in SHT else getattr(AR, n)()); bpy.context.view_layer.update(); F_[n] = upak(sobrat(vse()))
+            chisto(); RL.MT.clear(); KON.update({n: RL.sdelai(n)[1]}) if n in RL.VSE else (ORU[n][0](None, 'a' + n) if n in ORU else nozh_() if n == 'nozh' else SHT[n]() if n in SHT else getattr(AR, n)()); bpy.context.view_layer.update(); F_[n] = upak(sobrat(vse())); F_[n].update({'d': round(KON[n], 3)} if n in KON else {})
         print(n, sum(q['t'] for k, v in F_.items() if k.startswith(n) for q in v['k'].values()), flush=True)
     json.dump(F_, open(sys.argv[1], 'w'), separators=(',', ':')); print('GOTOVO', flush=True)
