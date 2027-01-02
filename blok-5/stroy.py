@@ -129,7 +129,7 @@ class Sten:   # стена: начало, направление; лицо см�
             if w.ch: w.b(.21 if U == 0 else w.L - .21, w.H / 2, -.205, .2, w.H / 2, .2, w.m, .012); continue
             w.b(.21 if U == 0 else w.L - .21, w.H / 2, -.215, .2, w.H / 2, .2, w.m, 0) if not w.obe else None   # угол без щели
             for i in range(n): a = .30 if i % 2 else .18; w.b(U + (a if U == 0 else -a), .48 + (i + .5) * .34, .012 if not w.obe else -w.th / 2, a, .163, .05 if not w.obe else w.th / 2 + .035, k, .022, .006) if .48 + (i + 1) * .34 < w.H - .3 else 0
-        w.b(w.L / 2, w.H + .05, -w.th / 2, w.L / 2 + .06, .06, w.th / 2 + .10, k, .025)
+        w.b(w.L / 2, w.H + .05 + (.008 if abs(sin(w.a)) > .5 else 0), -w.th / 2, w.L / 2 + .06, .06, w.th / 2 + .10, k, .025)   # на углу крышки не на одной высоте, иначе чёрные пятна
         if vn: w.b(w.L / 2, w.H / 2, -w.th - .6, w.L / 2, w.H / 2, .5, pr('tma', (.012, .013, .016), .9), 0); w.b(w.L / 2, w.H - .25, -w.th - 2.5, w.L / 2, .05, 2.5, mt('plit'), 0)
 def polotno(P, cv, cv2, n=12, prov=.5):   # растянутая ткань между четырьмя точками
     bm = bmesh.new(); K = 24; A, B, C, D = [V(p) for p in P]; G = [[None] * (K + 1) for _ in range(n + 1)]; uv = bm.loops.layers.uv.new()
@@ -161,5 +161,5 @@ def svet():
 def snimok(p, q, f):
     slozhit(); svet()
     c = bpy.data.cameras.new('c'); c.angle = math.radians(f); co = bpy.data.objects.new('c', c); s.collection.objects.link(co); co.location = p; co.rotation_euler = (V(q) - V(p)).to_track_quat('-Z', 'Y').to_euler(); s.camera = co
-    R = s.render; R.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.cycles.samples = SM; s.cycles.use_denoising = True; s.cycles.max_bounces = 5; s.cycles.diffuse_bounces = 3; R.resolution_x, R.resolution_y = W_, H_; R.threads_mode = 'FIXED'; R.threads = 2; s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = -.10; R.filepath = OUT; R.image_settings.file_format = 'PNG'
+    R = s.render; R.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.cycles.samples = SM; s.cycles.use_denoising = True; s.cycles.max_bounces = 5; s.cycles.diffuse_bounces = 3; R.resolution_x, R.resolution_y = W_, H_; R.threads_mode = 'FIXED'; R.threads = int(__import__('os').environ.get('NT', 2)); s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = -.10; R.filepath = OUT; R.image_settings.file_format = 'PNG'
     print('предметов', len(bpy.data.objects), flush=True); bpy.ops.render.render(write_still=True)
