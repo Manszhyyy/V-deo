@@ -38,15 +38,15 @@ const KL = 2, KARTY = {
 =.......##.CC..###a####...BBBBB...##
 =.c.....##.......#..##....BBcBB..p.#
 =...AAAAA........#..a.....BBBBB....#
-=...AAAAA..##....#..##.............#
-=...AAcAA..##....#..####..##a#######
-=...AAAAA......c....####..##...#####
-##..........................#...####
-###.p..##a##....DD......##..#....###
-####...#iii#....DD..h...##..a..c..##
-####...#iii#........h...##..#.....##
-###....aiiia...c.....##.#...#..CC..#
-##..c..#iii#....##...##.#...#..CC..#
+=...AAAAAsskkkss.#..##.............#
+=...AAcAA..kkk...#..####..##a#######
+=...AAAAA......c....####.s##...#####
+##.......................s..#...####
+###.p..##a##....DD......kk..#....###
+####...#iii#....DD..h...kk..a..c..##
+####...#iii#........h...kk..#.....##
+###....aiiia...c.....##.#s..#..CC..#
+##..c..#iii#....##...##.#s..#..CC..#
 #......#####a#####...####a###......#
 #...CC.#.......###......#...#......#
 =...CC.#.......#........#...###a####
@@ -60,7 +60,7 @@ const KL = 2, KARTY = {
 ############......##################
 ####################################` },
 };
-let PLAN, NX, NZ_, X0, Z0, STENY = [], TOCHKI = {}, START = { S: [], T: [] }, SX, SZ, MOZHNO, TEMA;
+let PLAN, NX, NZ_, X0, Z0, STENY = [], TOCHKI = {}, START = { S: [], T: [] }, SX, SZ, MOZHNO, VYS, TEMA;
 const mir = (c, r) => [X0 + (c + .5) * KL, Z0 + (r + .5) * KL];
 function pryam(ch) { // жадно собираем одинаковые клетки в прямоугольники
   const z = PLAN.map(r => [...r].map(c => c == ch)), o = [];
@@ -124,10 +124,10 @@ function luch(o, d, max) { let b = max, nx = 0, ny = 0, nz = 0; const ix = 1 / (
 const _d = V3(); function vidno(a, b) { _d.subVectors(b, a); const l = _d.length(); _d.divideScalar(l || 1); return luch(a, _d, l).t >= l - .02; }
 const vStene = (x, y0, y1, z, r, bp) => STENY.find(s => !(bp && s.pol) && x + r > s.x0 && x - r < s.x1 && z + r > s.z0 && z - r < s.z1 && y1 > s.y0 && y0 < s.y1);
 // поиск дороги для ботов: сетка 1 м
-function setka() { SX = NX * KL; SZ = NZ_ * KL; MOZHNO = new Uint8Array(SX * SZ); for (let j = 0; j < SZ; j++) for (let i = 0; i < SX; i++) { const x = X0 + i + .5, z = Z0 + j + .5, y = vys(x, z); MOZHNO[j * SX + i] = vStene(x, y + .1, y + 1.7, z, .42, 1) ? 0 : 1; } }
-const vys = (x, z) => STENY.reduce((m, s) => s.pol && x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1 ? Math.max(m, s.y1) : m, 0);
+function setka() { SX = NX * KL; SZ = NZ_ * KL; MOZHNO = new Uint8Array(SX * SZ); VYS = new Float32Array(SX * SZ); for (let j = 0; j < SZ; j++) for (let i = 0; i < SX; i++) { const x = X0 + i + .5, z = Z0 + j + .5, y = VYS[j * SX + i] = vys(x, z); MOZHNO[j * SX + i] = vStene(x, y + .1, y + 1.7, z, .42, 1) ? 0 : 1; } }
+const vys = (x, z) => STENY.reduce((m, s) => s.pol && x >= s.x0 - .01 && x <= s.x1 + .01 && z >= s.z0 - .01 && z <= s.z1 + .01 ? Math.max(m, s.y1) : m, 0);
 const kl = (x, z) => [zazh(Math.floor(x - X0), 0, SX - 1), zazh(Math.floor(z - Z0), 0, SZ - 1)];
 function blizh(x, z) { const [a, b] = kl(x, z); for (let r = 0; r < 8; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (Math.max(Math.abs(i), Math.abs(j)) == r) { const q = (b + j) * SX + a + i; if (a + i >= 0 && a + i < SX && MOZHNO[q]) return q; } return -1; }
 function pole(x, z) { // расстояния от цели до всех клеток
-  const D = new Float32Array(SX * SZ).fill(1e9), s = blizh(x, z); if (s < 0) return D; let Q = [s]; D[s] = 0; for (let h = 0; h < Q.length; h++) { const q = Q[h], i = q % SX, j = q / SX | 0; for (const [a, b, w] of [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.42], [1, -1, 1.42], [-1, 1, 1.42], [-1, -1, 1.42]]) { const n = (j + b) * SX + i + a; if (i + a < 0 || i + a >= SX || !MOZHNO[n] || (a && b && (!MOZHNO[j * SX + i + a] || !MOZHNO[(j + b) * SX + i]))) continue; const t = D[q] + w; if (t < D[n] - .01) { D[n] = t; Q.push(n); } } } return D; }
-function shagPolya(D, x, z) { let q = blizh(x, z), i = q % SX, j = q / SX | 0, v = D[q]; const v0 = v; for (let k = 0; k < 3; k++) { let b = q, bv = v; for (const [a, e] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const n = (j + e) * SX + i + a; if (i + a < 0 || i + a >= SX || n < 0 || n >= D.length) continue; if (a && e && (!MOZHNO[j * SX + i + a] || !MOZHNO[(j + e) * SX + i])) continue; if (D[n] < bv) { bv = D[n]; b = n; } } if (b == q) break; q = b; v = bv; i = q % SX; j = q / SX | 0; } return [X0 + i + .5, Z0 + j + .5, v0]; }
+  const D = new Float32Array(SX * SZ).fill(1e9), s = blizh(x, z); if (s < 0) return D; let Q = [s]; D[s] = 0; for (let h = 0; h < Q.length; h++) { const q = Q[h], i = q % SX, j = q / SX | 0; for (const [a, b, w] of [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.42], [1, -1, 1.42], [-1, 1, 1.42], [-1, -1, 1.42]]) { const n = (j + b) * SX + i + a; if (i + a < 0 || i + a >= SX || !MOZHNO[n] || (a && b && (!MOZHNO[j * SX + i + a] || !MOZHNO[(j + b) * SX + i]))) continue; if (Math.abs(VYS[n] - VYS[q]) > .8) continue; const t = D[q] + w; if (t < D[n] - .01) { D[n] = t; Q.push(n); } } } return D; }
+function shagPolya(D, x, z) { let q = blizh(x, z), i = q % SX, j = q / SX | 0, v = D[q]; const v0 = v; for (let k = 0; k < 3; k++) { let b = q, bv = v; for (const [a, e] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const n = (j + e) * SX + i + a; if (i + a < 0 || i + a >= SX || n < 0 || n >= D.length) continue; if (a && e && (!MOZHNO[j * SX + i + a] || !MOZHNO[(j + e) * SX + i])) continue; if (D[n] < bv && Math.abs(VYS[n] - VYS[q]) < .8) { bv = D[n]; b = n; } } if (b == q) break; q = b; v = bv; i = q % SX; j = q / SX | 0; } return [X0 + i + .5, Z0 + j + .5, v0]; }
