@@ -9,3 +9,6 @@ D = lambda n: 'data:image/webp;base64,' + base64.b64encode(open(f'igra/oru/{n}.w
 for f in sorted(glob.glob('igra/oru/*_c.webp')):   # одна пушка или один скин — один файл
     n = os.path.basename(f)[:-7]; o = dict(G[n], h=D(n + '_n')) if n in G else {}; json.dump(dict(o, c=D(n + '_c'), o=D(n + '_o')), open(f'igra/oru/{n}.json', 'w'), separators=(',', ':')); b += os.path.getsize(f'igra/oru/{n}.json')
 [os.remove(f) for f in glob.glob('igra/oru/*.webp')]; print(len(os.listdir('igra/oru')), 'файлов', b // 1024, 'КБ')
+def temnyi():   # рукав спецназа — тёмно-синий, перчатки чуть светлее
+    import numpy as np; p = 'igra/oru/ruki_S.json'; o = json.load(open(p)); f = cv2.imdecode(np.frombuffer(base64.b64decode(o['c'].split(',', 1)[1]), np.uint8), 1).astype(np.float32); B, R = f[..., 0], f[..., 2]; m = np.clip((B - R) / np.maximum(B, 1) * 2.2, 0, 1)[..., None]; l = f.mean(2, keepdims=True); f = l * np.array([1.18, .98, .84]) * .92 * m + (f * 1.18 + 4) * (1 - m); o['c'] = 'data:image/webp;base64,' + base64.b64encode(cv2.imencode('.webp', np.clip(f, 0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 88])[1]).decode(); json.dump(o, open(p, 'w'), separators=(',', ':'))
+if 'ruki_S' in G: temnyi()
