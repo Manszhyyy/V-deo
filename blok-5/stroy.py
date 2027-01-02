@@ -3,9 +3,9 @@ import bpy, bmesh, sys, math, random, numpy as np; from math import pi, cos, sin
 PH, OUT, KAM = sys.argv[1], sys.argv[2], int(sys.argv[3]); W_, H_, SM = [int(x) for x in (sys.argv[4:7] or (960, 540, 40))]
 bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; rr = random.Random(7); MT = {}; PR = {}
 # ---------- материалы: сканы, наложение по мировым метрам, грязь снизу ----------
-TX = dict(kam=('sandstone_blocks_05', 3, (1.06, 1., .92)), svk=('white_sandstone_blocks_02', 2.2, (1.05, 1., .92)), sht=('rough_plaster_broken', 3.2, (1.52, 1.68, 2.05)), sh2=('damaged_plaster', 3, (1.25, 1.18, 1.05)), zem=('cobblestone_floor_08', 2.4, (1.25, 1.10, .88)), plit=('stone_pavers', 2.4, (1.9, 1.7, 1.42)), der=('weathered_brown_planks', 1.8, (1., .92, .84)))
-def mt(n, cv=(1, 1, 1)):
-    k = (n, cv)
+TX = dict(glad=('painted_plaster_wall', 3.4, (2.0, 2.18, 2.22)), kam=('sandstone_blocks_05', 3, (1.06, 1., .92)), svk=('white_sandstone_blocks_02', 2.2, (1.05, 1., .92)), sht=('rough_plaster_broken', 3.2, (1.52, 1.68, 2.05)), sh2=('damaged_plaster', 3, (1.25, 1.18, 1.05)), zem=('cobblestone_floor_08', 2.4, (1.25, 1.10, .88)), plit=('stone_pavers', 2.4, (1.9, 1.7, 1.42)), der=('weathered_brown_planks', 1.8, (1., .92, .84)))
+def mt(n, cv=(1, 1, 1), niz=None, zn=1.3):   # niz — цвет крашеной полосы внизу, zn — её высота в мире
+    k = (n, cv, niz, zn)
     if k in MT: return MT[k]
     f, me, t = TX[n]; m = bpy.data.materials.new(n); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; b = N['Principled BSDF']; g = N.new('ShaderNodeNewGeometry'); mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1 / me,) * 3; L.new(g.outputs['Position'], mp.inputs[0])
     def im(w, cs):
@@ -17,15 +17,18 @@ def mt(n, cv=(1, 1, 1)):
     def noi(sc, d=4, v=None): q = N.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value = sc; q.inputs['Detail'].default_value = d; L.new(v or g.outputs['Position'], q.inputs['Vector']); return q.outputs[0]
     def st(x, a, b_, lo=0., hi=1.): q = N.new('ShaderNodeMapRange'); q.interpolation_type = 'SMOOTHSTEP'; L.new(x, q.inputs[0]); [setattr(q.inputs[i + 1], 'default_value', v) for i, v in enumerate((a, b_, lo, hi))]; return q.outputs[0]
     def ma(o, a, b_): q = N.new('ShaderNodeMath'); q.operation = o; [(L.new(v, q.inputs[i]) if hasattr(v, 'is_linked') else setattr(q.inputs[i], 'default_value', v)) for i, v in enumerate((a, b_))]; q.use_clamp = True; return q.outputs[0]
-    c = mix(1., im('Diffuse', 'sRGB'), tuple(a * b_ for a, b_ in zip(t, cv)) + (1,), 'MULTIPLY'); c = mix(st(noi(.35), .35, .65, .0, .35), c, mix(1., c, (.62, .55, .46, 1), 'MULTIPLY'))
+    D_ = im('Diffuse', 'sRGB'); c = mix(1., D_, tuple(a * b_ for a, b_ in zip(t, cv)) + (1,), 'MULTIPLY')
+    if niz: sz = N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Position'], sz.inputs[0]); c = mix(st(ma('ADD', ma('MULTIPLY', sz.outputs[2], 0.) if 0 else sz_(N, L, sz.outputs[2], zn), ma('MULTIPLY', noi(7., 6), .10)), .555, .545), c, mix(1., D_, tuple(a * b_ for a, b_ in zip(t, niz)) + (1,), 'MULTIPLY'))
+    c = mix(st(noi(.35), .35, .65, .0, .35), c, mix(1., c, (.62, .55, .46, 1), 'MULTIPLY'))
     sx = N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Position'], sx.inputs[0]); ao = N.new('ShaderNodeAmbientOcclusion'); ao.samples = 6; ao.inputs['Distance'].default_value = .5
     if n in ('zem', 'plit'): c = mix(ma('MULTIPLY', st(ma('ADD', ma('MULTIPLY', noi(.5), .75), ma('MULTIPLY', noi(3.), .25)), .44, .60), .8), c, (.50, .36, .22, 1))
     else: c = mix(ma('MULTIPLY', st(ma('ADD', ma('MULTIPLY', sx.outputs[2], .5), ma('MULTIPLY', noi(1.6), .5)), .55, .16), .62), c, mix(1., c, (.42, .33, .24, 1), 'MULTIPLY'))
     c = mix(st(ao.outputs[1], .75, .25, 0, .65), c, mix(1., c, (.34, .27, .20, 1), 'MULTIPLY')); L.new(c, b.inputs['Base Color']); L.new(im('Rough', 'Non-Color'), b.inputs['Roughness'])
     bu = N.new('ShaderNodeBump'); bu.inputs['Strength'].default_value = .75; bu.inputs['Distance'].default_value = .045; L.new(im('Displacement', 'Non-Color'), bu.inputs['Height']); L.new(bu.outputs[0], b.inputs['Normal']); MT[k] = m; return m
+def sz_(N, L, z, zn): q = N.new('ShaderNodeMapRange'); q.clamp = True; L.new(z, q.inputs[0]); [setattr(q.inputs[i + 1], 'default_value', v) for i, v in enumerate((zn - 1, zn + 1, 0., 1.))]; return q.outputs[0]   # середина полосы = .5
 def pr(n, c, ro=.6, me=0., em=0):
     if n in MT: return MT[n]
-    m = bpy.data.materials.new(n); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (*c, 1); b.inputs['Roughness'].default_value = ro; b.inputs['Metallic'].default_value = me
+    m = bpy.data.materials.new(str(n)[:50]); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (*c, 1); b.inputs['Roughness'].default_value = ro; b.inputs['Metallic'].default_value = me
     if em: b.inputs['Emission Color'].default_value = (*c, 1); b.inputs['Emission Strength'].default_value = em
     MT[n] = m; return m
 def zhel(): return pr('zhel', (.035, .032, .030), .5, .6)
@@ -64,12 +67,13 @@ def predm(n, X, sc=1.):   # модель Poly Haven
     S = M.Diagonal((*(sc if isinstance(sc, tuple) else (sc,) * 3), 1))
     for me, K in PR[n]: o = bpy.data.objects.new(n, me); s.collection.objects.link(o); o.matrix_world = X @ S @ K
 class Sten:   # стена: начало, направление; лицо смотрит вправо от направления. u — вдоль, v — вверх, d — наружу
-    def __init__(w, x, y, a, L, H, m, th=.45, obe=0): a = math.radians(a); w.a, w.L, w.H, w.m, w.th = a, L, H, m, th; w.X = M.Translation((x, y, 0)) @ M.Rotation(a, 4, 'Z'); w.pr, w.dy = [], []; w.obe = obe
+    def __init__(w, x, y, a, L, H, m, th=.45, obe=0): a = math.radians(a); w.a, w.L, w.H, w.m, w.th = a, L, H, m, th; w.X = M.Translation((x, y, 0)) @ M.Rotation(a, 4, 'Z'); w.pr, w.dy = [], []; w.obe = obe; w.ch = 0
     def t(w, u, v, d=0., r=0.): return w.X @ M.Translation((u, -d, v)) @ M.Rotation(r, 4, 'Z')
     def b(w, u, v, d, a, c, b, m, bev=.02, kol=0.): return box(w.t(u, v, d), a, b, c, m, bev, kol)   # a вдоль, c вверх, b наружу
     def proem(w, u, W, h, ark=1): w.pr.append((u, W, h, ark)); w.obr(u, 0, W, h, ark)
     def obr(w, u, v0, W, h, ark):   # камни вокруг проёма
         k = mt('svk')
+        if w.ch and not ark: K = mt('glad', (.95, .92, .85)); [w.b(u + q * (W / 2 + .06), v0 + h / 2, .01, .06, h / 2 + .06, .035, K, .01) for q in (-1, 1)]; w.b(u, v0 + h + .07, .01, W / 2 + .15, .07, .05, K, .012); return
         for sd in ((0,) if not w.obe else (0, w.th)):
             d = .03 if sd == 0 else -w.th - .03
             n = max(2, int((h - (W / 2 if ark else 0)) / .32)); hh = (h - (W / 2 if ark else 0)) / n
@@ -80,6 +84,7 @@ class Sten:   # стена: начало, направление; лицо см�
                 for i in range(n): a = pi * (i + .5) / n; r = W / 2 + .15; X = w.t(u - r * cos(a), v0 + h - W / 2 + r * sin(a), d) @ M.Rotation(a - pi / 2, 4, 'Y'); box(X, (W / 2 + .15) * pi / n * .48, .075 + (.03 if i == n // 2 else 0), .16 + (.05 if i == n // 2 else 0), k, .018, .005)
             else: w.b(u, v0 + h + .12, d, W / 2 + .30, .12, .075, k, .02, .005)
     def okno(w, u, v, W=.95, h=1.35, ark=1, st=1, cv=(.35, .62, .66), resh=0, sv=0):
+        if w.ch: ark = 0
         w.dy.append(arkP(u, v, W, h) if ark else rekP(u, v, W, h)); w.obr(u, v, W, h, ark); w.b(u, v - .05, .07, W / 2 + .26, .055, .15, mt('svk'), .02, .004); gl = -w.th + .10; D = mt('der', (.72, .62, .52))
         w.b(u, v + h / 2, gl - .05, W / 2, h / 2, .01, pr('tma', (.012, .013, .016), .9) if not sv else pr('sv', (1., .62, .28), .9, 0, .5), 0); w.b(u, v + h / 2, gl, W / 2, h / 2, .006, pr('steklo', (.10, .13, .16), .06, .0), 0)
         for q in (-1, 1): w.b(u + q * (W / 2 - .03), v + h / 2, gl + .03, .035, h / 2, .03, D, .008)
@@ -110,15 +115,18 @@ class Sten:   # стена: начало, направление; лицо см�
         otr = lambda: (lambda E: [(a, b) for a, b in zip([0] + [e[1] for e in E], [e[0] for e in E] + [w.L]) if b - a > .15])(sorted((u - W / 2 - .30, u + W / 2 + .30) for u, W, h, _ in w.pr))
         for sd in obe:
             D = (lambda d: d) if sd > 0 else (lambda d: -w.th - d)
-            if cok:
+            if cok and w.ch: w.b(w.L / 2, .05, D(.0), w.L / 2, .05, .03, mt('svk'), .01) if not w.pr else None
+            elif cok:
                 for a, b in otr():
                     n = max(1, int((b - a) / .62)); q = (b - a) / n
                     for i in range(n): w.b(a + (i + .5) * q, .24, D(.02), q * .492, .24, .065, k, .03, .008)
             if poyas: w.b(w.L / 2, poyas, D(.02), w.L / 2, .075, .07, k, .025); w.b(w.L / 2, poyas + .10, D(.02), w.L / 2, .03, .10, k, .012)
-            if karn: w.b(w.L / 2, w.H - .22, D(.02), w.L / 2, .06, .09, k, .02); w.b(w.L / 2, w.H - .10, D(.02), w.L / 2 + .05, .06, .17, k, .02); [w.b((i + .5) * .42, w.H - .30, D(.03), .07, .06, .10, k, .015) for i in range(int(w.L / .42))]
+            if karn and w.ch: w.b(w.L / 2, w.H - .08, D(.0), w.L / 2 + .04, .08, .08, k, .02)
+            elif karn: w.b(w.L / 2, w.H - .22, D(.02), w.L / 2, .06, .09, k, .02); w.b(w.L / 2, w.H - .10, D(.02), w.L / 2 + .05, .06, .17, k, .02); [w.b((i + .5) * .42, w.H - .30, D(.03), .07, .06, .10, k, .015) for i in range(int(w.L / .42))]
         n = int(w.H / .34)
         for e, U in zip(ug, (0, w.L)):
             if not e: continue
+            if w.ch: w.b(.21 if U == 0 else w.L - .21, w.H / 2, -.205, .2, w.H / 2, .2, w.m, .012); continue
             w.b(.21 if U == 0 else w.L - .21, w.H / 2, -.215, .2, w.H / 2, .2, w.m, 0) if not w.obe else None   # угол без щели
             for i in range(n): a = .30 if i % 2 else .18; w.b(U + (a if U == 0 else -a), .48 + (i + .5) * .34, .012 if not w.obe else -w.th / 2, a, .163, .05 if not w.obe else w.th / 2 + .035, k, .022, .006) if .48 + (i + 1) * .34 < w.H - .3 else 0
         w.b(w.L / 2, w.H + .05, -w.th / 2, w.L / 2 + .06, .06, w.th / 2 + .10, k, .025)

@@ -1,12 +1,22 @@
 """Карта «Полдень»: дома по плану plan_solnce.py. python polden.py <папка ph> <выход.png> <камера> [W H SM]"""
 from stroy import *; import plan_solnce as PL
 G, CW, CH = PL.G, PL.W, PL.H; KL = 2; wx = lambda c: (c - CW / 2) * KL; wy = lambda r: (CH / 2 - r) * KL; VN = -3.0
-KM = [((19.9, 26.2, 1.65), (18.9, 15, 2.6), 80), ((26.0, 24.2, VN + 1.65), (26.0, 12, VN + 2.2), 80), ((22.2, 16.6, 1.65), (33, 16.0, 1.5), 80), ((11.5, 12.6, 1.65), (4.4, 7.2, 1.2), 82), ((4.9, 22.4, 1.65), (3.2, 12, .9), 80), ((9.9, 25.3, 1.65), (9.9, 16, 1.5), 80), ((35.2, 16.4, 1.65), (31.5, 7.5, 1.3), 82), ((20, 50, 74), (20, 17.6, 0), 42), ((20.0, 7.6, 1.62), (19.6, 18, 1.3), 74)]
+KM = [((20.6, 22.6, 1.65), (18.3, 14, 2.7), 82), ((26.0, 24.2, VN + 1.65), (26.0, 12, VN + 2.2), 80), ((22.2, 16.6, 1.65), (33, 16.0, 1.5), 80), ((11.5, 12.6, 1.65), (4.4, 7.2, 1.2), 82), ((4.9, 22.4, 1.65), (3.2, 12, .9), 80), ((9.9, 25.3, 1.65), (9.9, 16, 1.5), 80), ((35.2, 16.4, 1.65), (31.5, 7.5, 1.3), 82), ((20, 50, 74), (20, 17.6, 0), 42), ((20.0, 7.6, 1.62), (19.6, 18, 1.3), 74)]
 import time; T0 = time.time(); KP, KQ, KF = KM[KAM]; RAD = 999 if KAM == 7 else {0: 17, 5: 9, 4: 15}.get(KAM, 13)
 bl = lambda c, r: math.dist((c, r), KP[:2]) < RAD or math.dist((c, r), ((KP[0] + KQ[0]) / 2, (KP[1] + KQ[1]) / 2)) < RAD
 at = lambda c, r: G[r][c] if 0 <= r < CH and 0 <= c < CW else '#'
 STN = '#aw'; stena = lambda c, r: at(c, r) in STN; h01 = lambda *a: random.Random(hash(a) & 0xffffffff).random()
 und = lambda c, r: 25 <= c <= 26 and 13 <= r <= 26; yama = lambda c, r: 2 <= c <= 4 and 15 <= r <= 18; lest = lambda c, r: 22 <= c <= 24 and 21 <= r <= 22
+CHIST = 1   # чистый вид: ровные стены, у каждого места свой цвет
+def zona(c, r, i, n):   # цвет стены и полосы внизу
+    if i: return ((.88, .66, .54), (.46, .13, .10)) if c < 13 else ((.92, .92, .90), (.26, .52, .66))
+    if n: return (.84, .82, .75), (.36, .48, .39)
+    if r <= 4 and 8 <= c <= 31: return (.93, .90, .83), (.40, .48, .54)
+    if c <= 13 and r <= 13: return (.94, .84, .68), (.66, .44, .28)
+    if c >= 26 and r <= 17: return (.95, .93, .88), (.34, .57, .66)
+    if r >= 28: return (.92, .78, .58), (.62, .40, .26)
+    if c <= 7: return (.93, .85, .71), (.42, .52, .40)
+    return (.95, .88, .76), (.62, .38, .26)
 # ---------- стороны стен ----------
 RUN = []
 for v, (dc, dr), a in ((0, (0, 1), 0), (0, (0, -1), 180), (1, (1, 0), 90), (1, (-1, 0), -90)):
@@ -43,6 +53,7 @@ for n, R_ in enumerate(RUN):
     if not any(bl(*((t, p) if not R_['v'] else (p, t))) for t in range(c0, c1)): continue
     x, y = {0: (wx(c0), wy(p + 1)), 180: (wx(c1), wy(p)), 90: (wx(p + 1), wy(c1)), -90: (wx(p), wy(c0))}[a]; u_ = lambda t: ((t - c0) if a in (0, -90) else (c1 - t)) * KL   # клетка → место вдоль стены
     z0 = VN if R_['n'] else 0; w = Sten(x, y, a, L, (3.35 if R_['i'] else H) - z0, mt('sht', (1.05, 1., .95)) if R_['i'] else ST[CV[n]] if not T_ else mt('kam'), .45); w.X = M.Translation((0, 0, z0)) @ w.X; R0 = random.Random(n * 7 + 3); zan = []
+    if CHIST and not T_ and (R_['i'] or L > 4 or R0.random() < .6): q = zona(mc[0] + R_['d'][0], mc[1] + R_['d'][1], R_['i'], R_['n']); w.ch = 1; w.m = mt('glad', q[0], q[1], (VN if R_['n'] else 0) + 1.35)
     for t in range(c0, c1):
         cc = (t, p) if not R_['v'] else (p, t); u = (u_(t) + u_(t + 1)) / 2
         if at(*cc) == 'a': w.proem(u, 1.5, 2.6); zan.append((u - 1.4, u + 1.4))
@@ -51,7 +62,7 @@ for n, R_ in enumerate(RUN):
     if R_['i']:
         for k in range(int(L / 3.2)):
             u = (k + .5) * L / max(1, int(L / 3.2))
-            if sv(u, .8): w.obr(u, 1.1, .8, 1.1, 1); w.b(u, 1.62, -.02, .36, .48, .03, pr('tma', (.012, .013, .016), .9), 0); zan.append((u - .8, u + .8))
+            if sv(u, .8) and not CHIST: w.obr(u, 1.1, .8, 1.1, 1); w.b(u, 1.62, -.02, .36, .48, .03, pr('tma', (.012, .013, .016), .9), 0); zan.append((u - .8, u + .8))
         w.gotovo(cok=1, karn=0, ug=(0, 0), vn=0); continue
     if T_:
         w.okno(2, 3.2 - z0, .7, 1.3, st=0, resh=1); w.okno(2, 5.2, .7, 1.2, st=0); 
@@ -69,14 +80,14 @@ for n, R_ in enumerate(RUN):
     step = 2.7; nn = max(1, int(L / step)); cs = (BL, SR, TR, ZL)[int(R0.random() * 4)]
     for k in range(nn):
         u = (k + .5) * L / nn
-        if sv(u, .95) and R0.random() < .8: w.okno(u, 1.15 - z0, .9, 1.3, resh=R0.random() < .6, cv=cs); zan.append((u - 1, u + 1))
+        if sv(u, .95) and R0.random() < (.28 if w.ch else .8): w.okno(u, 1.15 - z0, .9, 1.3, resh=R0.random() < .6, cv=cs); zan.append((u - 1, u + 1))
     bal = R0.randrange(nn) if R0.random() < .5 and L >= 4 else -1
     for k in range(nn):
         u = (k + .5) * L / nn
-        if u > .9 and u < L - .9: w.okno(u, 3.75 - z0, .9, 1.25, cv=cs, sv=R0.random() < .08, resh=0); (w.balkon(u, 3.5 - z0, 2.3) if k == bal else None)
+        if u > .9 and u < L - .9 and (not w.ch or k == bal or R0.random() < .5): w.okno(u, 3.75 - z0, .9, 1.25, cv=cs, sv=R0.random() < .08, resh=0); (w.balkon(u, 3.5 - z0, 2.3) if k == bal else None)
     if R0.random() < .45 and L > 3: predm('exterior_aircon_unit', w.t(R0.uniform(.8, L - .8), 2.75 - z0, .22), 1.)
     if R_['n'] and L > 5: [prut(w.t(u, 0, .09).translation, w.t(u, H - z0 - .5, .09).translation, .045, zhel()) for u in (L * .33,)]
-    w.gotovo(poyas=3.2 - z0, ug=(R_['u0'], R_['u1']) if a in (0, -90) else (R_['u1'], R_['u0']), vn=0)
+    w.gotovo(poyas=0 if w.ch else 3.2 - z0, ug=(R_['u0'], R_['u1']) if a in (0, -90) else (R_['u1'], R_['u0']), vn=0)
 # ---------- тело домов: чтобы за окнами не было пусто, и крыши ----------
 from collections import deque
 Q = deque(vys); 
@@ -134,6 +145,28 @@ if bl(18, 17):
 # ткань над улицами: (клетки двух краёв, высота, цвет)
 for c0, r0, c1, r1, z, a_, b_ in ((17, 24.3, 22, 26.2, 4.6, (.55, .47, .34), (.48, .16, .10)), (25, 19.0, 27, 21.0, 3.1, (.10, .26, .28), (.10, .26, .28)), (2, 19.6, 7, 21.4, 4.2, (.55, .47, .34), (.55, .47, .34)), (30, 14.4, 36, 16.0, 4.3, (.48, .16, .10), (.60, .52, .40)), (13, 12.1, 17, 13.9, 4.0, (.10, .26, .28), (.55, .47, .34))):
     if bl((c0 + c1) / 2, (r0 + r1) / 2): polotno([(wx(c0) + .1, wy(r0), z), (wx(c1) - .1, wy(r0), z + .3), (wx(c1) - .1, wy(r1), z + .2), (wx(c0) + .1, wy(r1), z - .1)], a_, b_, 12, .45)
+# стрелки, провода, мостик, мебель
+def znak(c, r, z, a, t, vp):   # надпись на стене: буква и стрелка; a — куда смотрит стена
+    X = M.Translation((wx(c), wy(r), z)) @ M.Rotation(math.radians(a), 4, 'Z') @ M.Rotation(pi / 2, 4, 'X') @ M.Translation((0, 0, .012)); K = pr('krasn', (.50, .05, .035), .85); cu = bpy.data.curves.new('t', 'FONT'); cu.body = t; cu.size = 1.0; cu.align_x = cu.align_y = 'CENTER'; cu.font = bpy.data.fonts.load('igra/rubik.ttf', check_existing=True); cu.materials.append(K); o = bpy.data.objects.new('t', cu); s.collection.objects.link(o); o.matrix_world = X @ M.Translation((-vp * .75, 0, 0))
+    bm = bmesh.new(); bm.faces.new([bm.verts.new((vp * x + vp * .35, y, 0)) for x, y in ((-.5, .07), (.15, .07), (.15, .24), (.6, 0), (.15, -.24), (.15, -.07), (-.5, -.07))]); me = bpy.data.meshes.new('s'); bm.to_mesh(me); bm.free(); obj(me, K, X)
+for c, r, z, a, t, vp in ((17.0, 25.6, 1.9, 90, 'A', -1), (22.0, 25.4, 1.9, -90, 'Б', 1), (13.5, 28.0, 1.9, 0, 'A', -1), (23.3, 28.0, 1.9, 0, 'Б', 1), (22.0, 19.6, 1.9, -90, 'Б', -1), (27.0, 23.0, VN + 1.9, -90, 'Б', -1)):
+    if bl(c, r): znak(c, r, z, a, t, vp)
+def provod(c0, r0, z0_, c1, r1, z1, pr_=.7, n=12):
+    P = [(wx(c0 + (c1 - c0) * i / n), wy(r0 + (r1 - r0) * i / n), z0_ + (z1 - z0_) * i / n - pr_ * sin(pi * i / n)) for i in range(n + 1)]; [prut(a_, b_, .011, zhel()) for a_, b_ in zip(P, P[1:])]
+for q in ((17, 24.6, 5.2, 22, 21.4, 5.0), (17, 25, 5.0, 22, 24.2, 5.4), (15, 18, 5.0, 22, 14, 5.2), (18, 15.9, 6.4, 17, 10.5, 5.2), (22, 12, 5.1, 17, 11.2, 4.9), (25, 24, 4.2, 27, 21.5, 4.6), (2, 21, 5.0, 7, 23, 5.3), (24, 28, 5.0, 12, 28, 5.2), (28, 6, 5.0, 38, 9, 5.2)):
+    if bl((q[0] + q[3]) / 2, (q[1] + q[4]) / 2): provod(*q)
+if bl(19.5, 23.5):   # деревянный мостик между домами (только украшение)
+    D = mt('der', (.72, .6, .5)); y0 = wy(23.5); [box(T(wx(18) + .12 + i * .25, y0, 3.9), .115, .75, .03, D, .006) for i in range(24)]; [box(T(wx(19.5), y0 + q * .62, 3.78), 3.0, .07, .10, D, .01) for q in (-1, 1)]
+    for q in (-1, 1): [box(T(wx(18) + .1 + i * 1.16, y0 + q * .72, 4.4), .04, .04, .5, D, .008) for i in range(6)]; [box(T(wx(19.5), y0 + q * .72, z), 3.0, .03, .05, D, .008) for z in (4.45, 4.88)]
+def kover(x, y, a, L_, W_2, c1, c2, c3):
+    X = T(x, y, .035, a); box(X, L_, W_2, .008, pr(('kv', c1), c1, .95), 0)
+    for k_, c in ((.90, c2), (.84, c1), (.62, c3), (.56, c1)): box(X @ T(0, 0, .0095 + (1 - k_) * .004), L_ * k_ if k_ > .7 else L_ * k_ * .9, W_2 * (k_ - (.06 if k_ > .7 else .15)), .0006, pr(('kv', c), c, .95), 0)
+    [box(X @ T(i * L_ * .28, 0, .0125) @ M.Rotation(pi / 4, 4, 'Z'), .17, .17, .0006, pr(('kv', c2), c2, .95), 0) for i in (-1, 0, 1)]
+if bl(10, 20):
+    RD, GD, BL_ = (.22, .025, .025), (.55, .38, .16), (.05, .09, .18); kover(wx(10), wy(22.6), pi / 2, 2.4, 1.3, RD, GD, BL_); kover(wx(9.6), wy(18.6), 0, 1.9, 1.2, BL_, GD, RD)
+    X0h, X1h = wx(8), wx(12)
+    for n_, x, y, a, q in (('Sofa_01', X0h + .62, wy(22.9), pi / 2, 1.15), ('ArmChair_01', X0h + .9, wy(21.6), pi / 2 - .5, 1.1), ('CoffeeTable_01', X0h + 1.9, wy(22.9), pi / 2, 1.0), ('wooden_bookshelf_worn', X1h - .40, wy(19.4), -pi / 2, 1.1), ('Shelf_01', X1h - .35, wy(18.0), -pi / 2, 1.1), ('WoodenTable_02', X0h + 1.0, wy(19.0), pi / 2, 1.1), ('potted_plant_02', X0h + .5, wy(17.2), 0, 1.2), ('ArmChair_01', X1h - 1.6, wy(17.0), 2.6, 1.1)): predm(n_, T(x, y, .03, a), q)
+    predm('Television_01', T(X0h + 1.0, wy(19.0), .86, pi / 2 - .2), 1.0)
 # знак точки
 for t, (c, r) in (('A', (6.5, 9)), ('B', (33.5, 9))):
     if bl(c, r): cu = bpy.data.curves.new('t', 'FONT'); cu.body = {'A': 'A', 'B': 'Б'}[t]; cu.size = 3.2; cu.align_x = cu.align_y = 'CENTER'; cu.font = bpy.data.fonts.load('//' if 0 else __file__.rsplit('/', 1)[0] + '/igra/rubik.ttf') if '/' in __file__ else bpy.data.fonts.load('igra/rubik.ttf'); o = bpy.data.objects.new('t', cu); s.collection.objects.link(o); cu.materials.append(pr('kraska', (.62, .22, .04), .9)); o.location = (wx(c), wy(r + .3), .012)
