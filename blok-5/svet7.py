@@ -1,0 +1,9 @@
+"""Небо с облаками, цвет, слои → igra/img/l4_*.webp. python svet7.py S_w …"""
+import cv2, numpy as np, sys
+def shum(H, W, g, k): return sum(cv2.resize(g.random((int(3 * 2 ** i * H / W * 2.2) + 2, 3 * 2 ** i + 2)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC) * .55 ** i for i in range(k)) / sum(.55 ** i for i in range(k))
+def tsvet(a): a = a * 1.06 + 4; m = a.mean(2, keepdims=True); return np.clip(m + (a - m) * 1.14, 0, 255)
+for n in sys.argv[1:] or ('S_w', 'T_w', 'S_t', 'T_t'):
+    a = cv2.imread(f'out/l4_{n}_fon.png', -1).astype(np.float32); H, W = a.shape[:2]; Y = np.mgrid[:H, :W][0].astype(np.float32) / H; g = np.random.default_rng(11); t = np.clip(Y / .55, 0, 1)[..., None]; sky = np.float32((214, 138, 62)) * (1 - t) + np.float32((244, 218, 184)) * t; c = np.clip((shum(H, W, g, 6) - .50) * 6, 0, 1)[..., None] * (.35 + .65 * (1 - abs(Y - .22) / .5).clip(0, 1))[..., None]; c2 = np.clip((cv2.warpAffine(shum(H, W, np.random.default_rng(11), 6), np.float32(((1, 0, 0), (0, 1, H * .02))), (W, H), borderMode=cv2.BORDER_REPLICATE) - .52) * 5, 0, 1)[..., None]; sky = sky * (1 - c) + (np.float32((255, 252, 248)) * (1 - c2 * .16) - c2 * np.float32((0, 8, 14))) * c
+    al = a[..., 3:] / 255; f = sky * (1 - al) + a[..., :3] * al; hz = np.exp(-((Y - .50) / .10) ** 2)[..., None] * .16; f = f * (1 - hz) + np.float32((246, 228, 206)) * hz; b = np.clip(f - 215, 0, None); f = 255 - (255 - f) * (1 - np.clip(cv2.GaussianBlur(b, (0, 0), 22) * .5, 0, 90) / 255); cv2.imwrite(f'igra/img/l4_{n}_fon.webp', tsvet(f).astype('u1'), [cv2.IMWRITE_WEBP_QUALITY, 86])
+    for s in ('boec', 'chaika'):
+        q = cv2.imread(f'out/l4_{n}_{s}.png', -1); q = q.astype(np.float32); q[..., :3] = tsvet(q[..., :3]); cv2.imwrite(f'igra/img/l4_{n}_{s}.webp', q.astype('u1'), [cv2.IMWRITE_WEBP_QUALITY, 88])
