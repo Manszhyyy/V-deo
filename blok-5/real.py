@@ -1,4 +1,5 @@
 """Реалистичное оружие «Блок 5» (формы свои). python real.py [имя[:скин]…] → out/r_*.png. Пушка: x вперёд, z вверх, единица ≈ 0.3 м"""
+from mathutils.bvhtree import BVHTree
 import sys, os, math, bpy, bmesh; from math import pi, cos, sin; from mathutils import Vector as V, Matrix
 GAME = int(os.environ.get('GAME', 0)); LOW = int(os.environ.get('LOW', 0)); SEG = 14 if GAME else 20 if LOW else 48; SKIN = None; G_ = [None]; MT = {}
 # ---------- материалы ----------
@@ -86,8 +87,44 @@ def okr(P, n=None):   # скруглить углы, у которых указ�
         if len(p) < 3 or not p[2]: R.append(V(p[:2])); continue
         a, c, b = V(P[i - 1][:2]), V(p[:2]), V(P[(i + 1) % len(P)][:2]); u, w = (a - c), (b - c); r = min(p[2], u.length * .48, w.length * .48); s, e = c + u.normalized() * r, c + w.normalized() * r; R += [(1 - t) ** 2 * s + 2 * t * (1 - t) * c + t * t * e for t in (j / n for j in range(n + 1))]
     return R
+KR = []   # уже готовые круглые корпуса: прорези, винты и насечки ложатся по их изгибу
+def sdvig(x, z, w, d):
+    b = max([h.y * d for h in (t.ray_cast(V((x, d * 2, z)), V((0, -d, 0)))[0] for t in KR) if h] or [0]); return b - w if w - .05 < b < w else 0
+def prilozh(bm, w, d):
+    if not KR: return
+    R0 = [sdvig(v.co.x, v.co.z, w, d) for v in bm.verts]; kr = min(R0)
+    if kr == 0: return
+    def sdv(v): q = sdvig(v.co.x, v.co.z, w, d); return q or (0 if any(t.ray_cast(V((v.co.x, d * 2, v.co.z)), V((0, -d, 0)))[0] and t.ray_cast(V((v.co.x, d * 2, v.co.z)), V((0, -d, 0)))[0].y * d >= w for t in KR) else min(kr, -.03))
+    dr = [sdv(v) for v in bm.verts]
+    if max(dr) - min(dr) > .0015:
+        zs = [v.co.z for v in bm.verts]; a, b = min(zs), max(zs); n = min(6, int((b - a) / .011))
+        for i in range(1, n): bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, a + (b - a) * i / n), plane_no=(0, 0, 1))
+    for v in bm.verts: v.co.y += d * sdv(v)
+def rebro(m, x0, x1, z0, z1, w, R):   # поперечное ребро: скруглено сверху
+    C = [(-w, z0), (w, z0)] + [(w - R + R * cos(i * pi / 8), z1 - R + R * sin(i * pi / 8)) for i in range(5)] + [(-w + R - R * sin(i * pi / 8), z1 - R + R * cos(i * pi / 8)) for i in range(5)]
+    bm = bmesh.new(); a, b = [[bm.verts.new((x, y, z)) for y, z in C] for x in (x0, x1)]; bm.faces.new(a); bm.faces.new(b); [bm.faces.new((a[i], a[(i + 1) % len(a)], b[(i + 1) % len(a)], b[i])) for i in range(len(a))]; return dob(obm(bm), m, .004)
+def krugl(Q, w, y, R):   # тот же силуэт, но края скруглены по дуге: вложенные контуры, каждый следующий чуть выше
+    from shapely.geometry import Polygon; from mathutils.geometry import delaunay_2d_cdt as cdt
+    P0 = Polygon([(p.x, p.y) for p in Q]); P0 = P0 if P0.is_valid else P0.buffer(0); VV, E, H = [], [], []
+    def kont(c, h): c = list(c)[:-1]; k = len(VV); VV.extend(V(q[:2]) for q in c); H.extend([h] * len(c)); E.extend((k + i, k + (i + 1) % len(c)) for i in range(len(c)))
+    for t in (0, 30, 60, 90):
+        d = R * (1 - cos(math.radians(t))); h = w - R + R * sin(math.radians(t)); g = P0.buffer(-d, join_style=1, quad_segs=2).simplify(.0012) if t else P0
+        for q in getattr(g, 'geoms', [g]):
+            if not q.is_empty and q.area > 1e-5: kont(q.exterior.coords, h)
+    v, _, f, ov, _, _ = cdt(VV, E, [], 1, 1e-5); h = [max(H[i] for i in o) if o else w - R for o in ov]; bm = bmesh.new(); A = [bm.verts.new((q.x, y - z, q.y)) for q, z in zip(v, h)]; B = [bm.verts.new((q.x, y + z, q.y)) for q, z in zip(v, h)]; K = {}
+    for q in f:
+        if not P0.buffer(1e-5).contains(Polygon([v[i] for i in q]).representative_point()): continue
+        bm.faces.new([A[i] for i in q]); bm.faces.new([B[i] for i in q][::-1])
+        for i, j in zip(q, q[1:] + q[:1]): K[i, j] = 1
+    for i, j in K:
+        if (j, i) not in K: bm.faces.new((A[i], B[i], B[j], A[j]))
+    for q in [q for q in bm.verts if not q.link_faces]: bm.verts.remove(q)
+    KR.append(BVHTree.FromBMesh(bm)) if not y else 0; return obm(bm)
 def pf(m, P, w=.08, bev=.014, y=0., seg=3):   # силуэт сбоку, вытянутый по ширине
-    bm = bmesh.new(); Q = okr(P); a = [bm.verts.new((p.x, y - w, p.y)) for p in Q]; b = [bm.verts.new((p.x, y + w, p.y)) for p in Q]; bm.faces.new(a); bm.faces.new(b); [bm.faces.new((a[i], a[(i + 1) % len(a)], b[(i + 1) % len(a)], b[i])) for i in range(len(a))]; return dob(obm(bm), m, bev, seg)
+    Q = okr(P); xs, zs = [p.x for p in Q], [p.y for p in Q]
+    if not GAME and w >= .045 and bev >= .008 and min(max(xs) - min(xs), max(zs) - min(zs)) > .09:
+        o = dob(krugl(Q, w, y, min(w * .62, .05)), m); k = o.modifiers.new('w', 'WEIGHTED_NORMAL'); k.keep_sharp = True; return o
+    bm = bmesh.new(); a = [bm.verts.new((p.x, y - w, p.y)) for p in Q]; b = [bm.verts.new((p.x, y + w, p.y)) for p in Q]; bm.faces.new(a); bm.faces.new(b); [bm.faces.new((a[i], a[(i + 1) % len(a)], b[(i + 1) % len(a)], b[i])) for i in range(len(a))]; prilozh(bm, abs(y) + w, 1 if y > 0 else -1) if y and w < .013 and abs(y) > .03 else 0; return dob(obm(bm), m, bev, seg)
 def bx(m, x0, x1, z0, z1, w, bev=.012, y=0): return pf(m, [(x0, z0), (x1, z0), (x1, z1), (x0, z1)], w, bev, y)
 def rev(m, P, z=.07, y=0., seg=None, cap=True):   # точёная деталь вокруг оси x: P = [(x, r)…]
     seg = seg or SEG; bm = bmesh.new(); K = []
@@ -98,12 +135,14 @@ def rev(m, P, z=.07, y=0., seg=None, cap=True):   # точёная деталь 
 def cy(m, x0, x1, r, z=.07, y=0., f=.008): return rev(m, [(x0, r - f), (x0 + f, r), (x1 - f, r), (x1, r - f)], z, y)
 def vint(x, z, r=.018, w=.088, m='st2', ob=1):   # штифты и винты по бокам
     for d in ((1, -1) if ob else (1,)):
-        bm = bmesh.new(); s = 8 if GAME else 20; a = [bm.verts.new((x + r * cos(i * 2 * pi / s), d * (w - .01), z + r * sin(i * 2 * pi / s))) for i in range(s)]; b = [bm.verts.new((v.co.x, d * (w + .008), v.co.z)) for v in a]; bm.faces.new(b); [bm.faces.new((a[i], a[(i + 1) % s], b[(i + 1) % s], b[i])) for i in range(s)]; dob(obm(bm), m, .003)
-        if not GAME: bx('te', x - r * .62, x + r * .62, z - .003, z + .003, .0012, 0, d * (w + .0085))
-def shl(x, z, l, h, w, m='te', bev=.0, ob=1): [pf(m, [(x - l, z - h, h), (x + l, z - h, h), (x + l, z + h, h), (x - l, z + h, h)], .0016, bev, d * (w + .0006)) for d in ((1, -1) if ob else (1,))]   # прорезь
-def shlv(x, z, l, h, w, n=.3, m='te'): [pf(m, [(x - l + n * h, z - h), (x + l + n * h, z - h), (x + l - n * h, z + h), (x - l - n * h, z + h)], .0016, 0, d * (w + .0006)) for d in (1, -1)]
+        bm = bmesh.new(); s = 8 if GAME else 20; a = [bm.verts.new((x + r * cos(i * 2 * pi / s), d * (w - .025), z + r * sin(i * 2 * pi / s))) for i in range(s)]; b = [bm.verts.new((v.co.x, d * (w + .008), v.co.z)) for v in a]; bm.faces.new(b); [bm.faces.new((a[i], a[(i + 1) % s], b[(i + 1) % s], b[i])) for i in range(s)]; dy = d * sdvig(x, z, w, d)
+        for v in bm.verts: v.co.y += dy
+        dob(obm(bm), m, .003)
+        if not GAME: bx('te', x - r * .62, x + r * .62, z - .003, z + .003, .0012, 0, d * (w + .0085) + dy)
+def shl(x, z, l, h, w, m='te', bev=.0, ob=1): [pf(m, [(x - l, z - h, h), (x + l, z - h, h), (x + l, z + h, h), (x - l, z + h, h)], .0082, bev, d * (w - .0060)) for d in ((1, -1) if ob else (1,))]   # прорезь
+def shlv(x, z, l, h, w, n=.3, m='te'): [pf(m, [(x - l + n * h, z - h), (x + l + n * h, z - h), (x + l - n * h, z + h), (x - l - n * h, z + h)], .0082, 0, d * (w - .0060)) for d in (1, -1)]
 def planka(x0, x1, z, w=.048, m='po', sh=.066):
-    bx(m, x0, x1, z, z + .018, w * .72, .004); n = int((x1 - x0) / sh); [bx(m, x0 + (i + .18) * sh, x0 + (i + .74) * sh, z + .016, z + .040, w, .004) for i in range(n)]
+    bx(m, x0, x1, z, z + .018, w * .72, .004); n = int((x1 - x0) / sh); [bx(m, x0 + (i + .18) * sh, x0 + (i + .74) * sh, z + .016, z + .040, w, .0095) for i in range(n)]
 def lenta(m, P, th=.016, w=.03, bev=.005, n=10):   # гнутая полоска (скоба, приклад-рамка)
     Q = okr(P, 3 if GAME else 8); L_, R_ = [], []
     for i, p in enumerate(Q):
@@ -135,7 +174,7 @@ def stvol(x0, x1, r=.036, z=.07, tip='tor', L=.20, m='st'):
     else: rev('st', [(x1 - .04, r * 1.2), (x1 - .02, R), (x1 + .035, R), (x1 + .045, R * .9), (e - .045, R * .9), (e - .035, R), (e - .008, R), (e, R * .9)], z); [shl(x1 + .072 + i * .048, z, .013 if tip == 'tor' else .04, R * .55 if tip == 'tor' else .012, R * .82) for i in range(int((L - .10) / .048) if tip == 'tor' else 1)]
     cy('te', e - .002, e + .0012, r * .72, z, f=.0005); return e
 def mushka(x, z, h=.12, m='st'): pf(m, [(x - .045, z), (x + .045, z), (x + .016, z + h * .8), (x - .016, z + h * .8)], .030, .006); bx(m, x - .007, x + .007, z + h * .7, z + h * 1.12, .006, .002); [pf(m, [(x - .018, z + h * .66), (x + .018, z + h * .66), (x + .014, z + h * 1.2, .01), (x - .014, z + h * 1.2, .01)], .005, .002, d * .026) for d in (1, -1)]
-def celik(x, z, h=.07, m='st'): bx(m, x - .05, x + .03, z, z + h * .45, .034, .005); [pf(m, [(x - .02, z + h * .3), (x + .02, z + h * .3), (x + .010, z + h * 1.15, .01), (x - .014, z + h * 1.15, .01)], .007, .002, d * .024) for d in (1, -1)]
+def celik(x, z, h=.07, m='st'): bx(m, x - .05, x + .03, z, z + h * .45, .034, .010); [pf(m, [(x - .02, z + h * .3), (x + .02, z + h * .3), (x + .010, z + h * 1.15, .01), (x - .014, z + h * 1.15, .01)], .009, .006, d * .024) for d in (1, -1)]
 def optika(x, z, L=.44, r=.055, R=.082, r0=None):   # оптический прицел
     rev('st', [(x - L - .01, R * .84), (x - L, R * .88), (x - L + .17, R * .88), (x - L + .24, r), (x + L - .30, r), (x + L - .20, R), (x + L, R), (x + L + .008, R * .94)], z); cy('ste', x + L - .012, x + L + .010, R * .86, z, f=.001); cy('ste', x - L - .012, x - L, R * .7, z, f=.001); ruk_v('st', x, z, z + r + .060, .036); rev_y('st', x, z, 0, r + .058, .036); [cy('st', x + d - .032, x + d + .032, r + .014, z, f=.004) for d in (-.16, .13)]; [bx('st', x + d - .034, x + d + .034, z - r - .075, z - r + .01, .036, .005) for d in (-.16, .13)]; [vint(x + d, z - r - .03, .012, .037) for d in (-.16, .13)]
     [bx('st2', x - .03 + i * .0, x + .03, z + r + .02 + i * .012, z + r + .025 + i * .012, .0365, 0) for i in range(3)] if not GAME else 0
@@ -154,7 +193,7 @@ def ghost():   # GHOST: тихая, с длинным глушителем
     SKC.update(('st', 'po')); karkas(); planka(-.60, .60, .145); rev('po', [(.62, .100), (.64, .108), (1.34, .108), (1.38, .094), (1.38, .05)], .060); planka(.64, 1.34, .150); [shl(.76 + i * .15, .060 + j * .05, .045, .012, .1015 if j else .108) for i in range(4) for j in (-1, 0, 1)]
     celik(-.48, .186, .09); mushka(1.28, .186, .09); e = stvol(1.34, 1.52, .034, .06, 'gl', .62); ruk(-.24, -.15); mag(.275, -.335, .34, .050, .115, .30, 'st2', 3); cy('st', -1.34, -.64, .052, .065); pf('po', [(-.98, .125, .03), (-1.48, .132, .03), (-1.52, .10), (-1.52, -.22, .04), (-1.42, -.22, .04), (-1.30, -.07, .1), (-1.02, -.005, .04)], .056, .018, seg=4); pf('te', [(-1.51, .125, .02), (-1.56, .11, .02), (-1.56, -.21, .02), (-1.51, -.22, .02)], .054, .01); shl(-1.25, .045, .11, .015, .056); remen(-1.42, -.215); kolim(-.05, .186); return e
 def fury():   # FURY: дерево и сталь
-    SKC.update(('de', 'st')); pf('sk', [(-.72, .10, .02), (.58, .10), (.60, .02), (.60, -.11), (.44, -.14), (-.22, -.14), (-.72, -.11, .02)], .076, .008); pf('st', [(-.70, .095), (.34, .095), (.34, .16, .03), (-.64, .18, .05), (-.71, .15, .03)], .062, .030, seg=5); [bx('st', x - .008, x + .008, .09, .182, .064, .004) for x in (-.38, -.16, .06)]; okno(.13, .068, .076, .17, .026); ruchka(.10, .07, .07, .07); pf('st2', [(-.42, .0), (.02, .03), (.02, .012), (-.42, -.022)], .008, .003, .080); [vint(x, z, .014, .077) for x, z in ((-.60, -.03), (-.42, -.07), (-.10, -.08), (.40, -.06), (.50, .05))]; spusk(-.02, -.14)
+    SKC.update(('de', 'st')); pf('sk', [(-.72, .10, .02), (.58, .10), (.60, .02), (.60, -.11), (.44, -.14), (-.22, -.14), (-.72, -.11, .02)], .076, .008); pf('st', [(-.70, .095), (.34, .095), (.34, .16, .03), (-.64, .18, .05), (-.71, .15, .03)], .062, .030, seg=5); [rebro('st', x - .008, x + .008, .09, .1685 + .0204 * (.34 - x), .066, .040) for x in (-.38, -.16, .06)]; okno(.13, .068, .076, .17, .026); ruchka(.10, .07, .07, .07); pf('st2', [(-.42, .0), (.02, .03), (.02, .012), (-.42, -.022)], .008, .003, .080); [vint(x, z, .014, .077) for x, z in ((-.60, -.03), (-.42, -.07), (-.10, -.08), (.40, -.06), (.50, .05))]; spusk(-.02, -.14)
     pf('de', [(.62, .065, .02), (1.20, .055, .04), (1.24, .02, .02), (1.22, -.10, .05), (.66, -.13, .05), (.60, -.08, .02)], .092, .040, seg=6); pf('de', [(.64, .085), (1.18, .085), (1.18, .15, .05), (.66, .165, .05)], .060, .035, seg=5); [shl(.78 + i * .14, .078, .040, .008, .075) for i in range(3)]; bx('st', 1.22, 1.27, -.09, .17, .062, .008); bx('st', .58, .63, -.10, .16, .070, .008); cy('st', 1.24, 1.56, .034, .125); bx('st', 1.46, 1.56, .0, .155, .036, .010)
     e = stvol(1.2, 1.90, .034, .03, 'tor', .15); mushka(1.72, .05, .15); cy('se', 1.0, 1.84, .010, -.03); pf('st', [(.36, .11), (.62, .11), (.60, .175, .01), (.38, .155, .01)], .030, .006); bx('st', .385, .405, .16, .195, .028, .003)
     ruk(-.28, -.13, 'de2', .062, .42, .44); mag(.33, -.13, .74, .048, .105, .95, 'st2', 4, 'st2'); pf('de', [(-.70, .075, .02), (-.92, .06, .05), (-1.64, .03, .03), (-1.66, -.30, .04), (-1.56, -.34, .04), (-.96, -.12, .08), (-.70, -.10, .02)], .060, .030, seg=6); pf('st', [(-1.635, .035), (-1.675, .03, .01), (-1.69, -.305, .01), (-1.65, -.325)], .058, .008); remen(-1.40, -.265); vint(-.80, -.02, .016, .061); return e
@@ -303,7 +342,7 @@ def d_nozh(): nad('FANG', .33, -.035, .038, .0262, 'te'); nad('BLOK-5', .62, .00
 def d_zap5(): nad('ZAP', .18, .065, .050, .078, 'bel'); nad('50 000 V', -.20, .125, .020, .073, 'te'); zakl([(-.38, .12), (.35, .12), (.35, .02)], .074, .010, 'st2')
 VSE = 'iskra hush jet snap twin brick rock shmel whisper hive buzz grom stump shtorm mammoth ritm ghost prism luch swift fury scrap lynx nozh boom flash fog fire trick zap5'.split()
 def sdelai(n, skin=None, par=None):
-    global SKIN; SKIN = skin; SKC.clear(); g = bpy.data.objects.new('g_' + n, None); bpy.context.scene.collection.objects.link(g); g.parent = par; G_[0] = g
+    global SKIN; SKIN = skin; SKC.clear(); g = bpy.data.objects.new('g_' + n, None); bpy.context.scene.collection.objects.link(g); g.parent = par; G_[0] = g; KR.clear()
     if skin: SKC.update(SKN.get(n, ())); SKC.update(('sk',) if 'st' in SKC else ())
     e = globals()[n](); globals().get('d_' + n, lambda: 0)(); return g, e
 GRA = ('boom', 'flash', 'fog', 'fire', 'trick'); SKN = {}   # что красить скином: узнаём пробным прогоном
